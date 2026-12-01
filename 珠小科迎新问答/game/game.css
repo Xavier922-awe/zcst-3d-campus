@@ -156,6 +156,14 @@ dialog #close{white-space:nowrap}
 .message.question{background:#d7eee5;margin-left:12%}
 .message p,.message ul{margin:0}.message ul{padding-left:1.4em;margin:.45em 0}
 .message a{display:block;color:#12658e;font-size:.79rem;margin-top:5px}
+.ai-mode-badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.7rem;font-weight:700;background:#e4eff5;color:#2e556b;vertical-align:middle}
+.ai-mode-badge[data-mode="llm"]{background:#d4f4e7;color:#0e5c42}
+.msg-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;padding-top:8px;border-top:1px dashed #c1d8e5}
+.msg-action-btn{padding:5px 11px;font-size:.78rem;font-weight:700;border-radius:7px;cursor:pointer}
+.msg-action-btn[data-action="navigate"]{background:#188d7f;border-color:#157a6e;color:#fff}
+.msg-action-btn[data-action="navigate"]:hover{background:#127165}
+.msg-action-btn[data-action="teleport"]{background:#fff;border-color:#8cb7cc;color:#173b51}
+.msg-action-btn[data-action="teleport"]:hover{background:#eef7fb}
 .choices{padding:10px 20px;background:#edf7f2;border-block:1px solid #d5e8dc}
 .choices p{margin:0 0 7px;font-size:.9rem}.choices button{margin:3px 7px 3px 0}
 .examples{padding:10px 20px;display:flex;flex-wrap:wrap;gap:5px}.examples button{font-size:.76rem;padding:6px 8px}

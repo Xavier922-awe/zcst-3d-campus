@@ -18,7 +18,7 @@
 - [ ] **Phase 3**：外部 AI 3D 珠小科清理、潮玩 PBR 材质、骨骼绑定与 4 套动作接入（待 `raw_zhuxiaoke.glb` 与第二批次验收确认）
 - [x] **Phase 4**：Three.js r186 写实渲染升级 + **第二批次已修复**动态湖面马赛克伪影（8 组解析波+无缝微涟漪法线贴图）及路灯穿帮/玉兰花多头景观灯造型升级
 - [x] **Phase 5**：OSM 路网 `campus-road-graph.json` + A* 步行寻路荧光引导线 + 16 地标目录 + 右下角实时小地图 + `M` 键全屏交互地图（缩放平移/5 分类/搜索/实用卡片）+ `N` 键防重叠 3D 悬浮名牌 + 15 学院 5 步「新生报到第一天」引导模式与可下载 3D 合影通关纪念卡
-- [ ] **Phase 6**：大模型 API + 校园知识库 RAG + 3D 导航/传送联动（带本地兜底）（停靠等待第二批次验收确认）
+- [x] **Phase 6**：大模型 API + 校园知识库 RAG + 3D 导航/传送联动（已扩展 16 地标 `knowledge.js`、升级 `assistant.js` RAG 检索与动作、完成 Cloudflare Pages Function `functions/api/chat.js` 与 `dev-server.mjs`、接入游戏内联动按钮/位置感知快捷提问与无感本地兜底，16 项自动化测试与 Chrome 实机 Console 0 Error 验证通过）
 - [ ] **Phase 7**：公网性能体检、回归验证与 Cloudflare Pages 部署收口
 
 ---
@@ -188,3 +188,29 @@
 
 ### 5. 停靠等待验收声明
 - 本专项已全部完成并通过 Blender 与 Chrome 双端核验。**当前严格停靠等待用户对比验收，在收到用户明确指令前不进入下一阶段（Phase 3 / Phase 6 / Phase 7）。**
+
+---
+
+## Phase 6：珠小科 RAG 大模型问答与 3D 联动开发记录（2026-12-01）
+
+### 1. 本阶段修改与新增文件清单（分支：`feat/phase6-rag-assistant`）
+- `D:\珠海科技学院\人工智能导论\珠小科迎新问答\knowledge.js`（升级：为报到、材料、宿舍、军训、食堂、交通条目补全 `relatedLocationId`，并新增覆盖全部 16 处 3D 校园地标的 `locations` 结构化条目及官方出处，未核实处明确标注“以学校官方及学院通知为准”）
+- `D:\珠海科技学院\人工智能导论\珠小科迎新问答\assistant.js`（升级：保留全部原版问答口径，新增 `retrieveContext` 轻量 RAG 检索、`getSuggestionsForLocation` 位置感知推荐问题、16 地标匹配与 `actions: [{ type: "navigate"|"teleport", targetId, label }]` 本地生成）
+- `D:\珠海科技学院\人工智能导论\珠小科迎新问答\functions\api\chat.js`（新建：Cloudflare Pages Function 后端代理，读取 `LLM_API_BASE`、`LLM_API_KEY`、`LLM_MODEL` 调用 OpenAI 兼容接口，注入当前位置/学院/4–6 条 RAG 检索片段，强制返回 `{ reply, citations, actions }` 结构化 JSON 并校验过滤非法地标，内置 300 字长度限制、12 秒超时控制与 per-IP 频率保护，无 Key 时返回 HTTP 200 兜底信号确保浏览器 Console 零报错）
+- `D:\珠海科技学院\人工智能导论\珠小科迎新问答\dev-server.mjs`（新建：零依赖本地 Node 调试服务器，同时托管静态页面与 `/api/chat` 路由）
+- `D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\index.html`、`game.css`、`game.js`（升级：新增角落模式标识 `#ai-mode-badge`、`AI 大模型在线` / `本地知识库模式`、位置感知快捷提问 `#knowledge-examples`、问答气泡内「地面导航去…」「一键传送到…」动作按钮点击触发 3D A* 导航/传送，以及无 Key/断网/超时无感自动回退本地 `ZhuxiaokeAssistant.respond()`）
+- `D:\珠海科技学院\人工智能导论\珠小科迎新问答\test_phase6_rag.mjs`（新建：16 项自动化回归与 Mock LLM/兜底测试）
+- `D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_batch4\`（新建：2 张 Chrome 实机联动验收截图）
+
+### 2. 自动化测试与 Chrome 实机核验结果
+- **自动化测试（`node test_phase6_rag.mjs`）**：**16 / 16 全部通过**（覆盖原版核心新生问答全部用例、16 处 3D 地标动作生成、`retrieveContext` RAG 检索、Mock OpenAI `/api/chat` 结构化 JSON 与虚假地标过滤/Key 零泄漏、上游异常兜底、超 300 字拦截与无 Key 兜底）。
+- **Chrome 实机端到端验收（1920×1080 ANGLE D3D11）**：
+  - Mock 大模型在线模式：`AI 大模型在线` 正常显示，气泡内渲染「地面导航去图书馆」「一键传送到图书馆」按钮，点击导航按钮后弹窗自动关闭并在 3D 校园成功启动 A* 荧光引导线（`navActive: true`, `navTarget: "图书馆"`）；
+  - 无 API Key 本地兜底模式：无任何报错弹窗，自动回退为 `本地知识库模式` 并正常生成地标导航/传送按钮，**Console 0 Error / 0 外链**。
+
+### 3. Phase 6 Chrome 实机截图路径（均已目视核验）
+1. 游戏内大模型 RAG 问答气泡与联动动作按钮：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_batch4\01_rag_bubble_actions.png`（1920×1080）
+2. 点击气泡「地面导航去图书馆」后触发 3D A* 荧光引导线：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_batch4\02_rag_triggered_astar_nav.png`（1920×1080）
+
+### 4. 停靠等待验收声明
+- Phase 6 已在分支 `feat/phase6-rag-assistant` 完成全部开发、测试与实机截图核验。**当前停靠等待用户验收并确认合并/推送分支，未擅自推进 Phase 3 或 Phase 7。**

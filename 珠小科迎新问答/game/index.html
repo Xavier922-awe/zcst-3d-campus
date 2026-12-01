@@ -163,13 +163,13 @@
 
   <dialog id="knowledge-dialog" aria-labelledby="dialog-title">
     <header>
-      <div><p>迎新知识库</p><h2 id="dialog-title">珠小科问答助手</h2></div>
+      <div><p>迎新知识库 · <span id="ai-mode-badge" class="ai-mode-badge" data-mode="local">本地知识库模式</span></p><h2 id="dialog-title">珠小科问答助手</h2></div>
       <button type="button" id="close">返回校园</button>
     </header>
     <p id="guide" class="guide">输入问题，查看学校官方出处。</p>
     <section id="messages" role="log" aria-live="polite" aria-label="问答记录"></section>
     <section class="choices" id="choices" aria-label="任务核对" hidden></section>
-    <nav class="examples" aria-label="常见问题">
+    <nav id="knowledge-examples" class="examples" aria-label="常见问题">
       <button type="button">报到当天要带哪些材料？</button>
       <button type="button">宿舍是几人间，有没有空调？</button>
       <button type="button">选课系统什么时候开放？</button>
