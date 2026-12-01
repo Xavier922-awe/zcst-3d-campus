@@ -3,9 +3,11 @@ import { GLTFLoader } from "./vendor/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "./vendor/jsm/loaders/DRACOLoader.js";
 import { HDRLoader } from "./vendor/jsm/loaders/HDRLoader.js";
 import { Sky } from "./vendor/jsm/objects/Sky.js";
+import { mergeGeometries } from "./vendor/jsm/utils/BufferGeometryUtils.js";
 
 const $ = id => document.getElementById(id);
 const viewport = $("viewport");
+const labelsLayer = $("labels-layer");
 const pending = $("loading");
 const loadingText = $("loading-text");
 const loadingBar = $("loading-bar");
@@ -13,6 +15,8 @@ const loadingFill = $("loading-fill");
 const loadingPct = $("loading-pct");
 const dialog = $("knowledge-dialog");
 const locationsDialog = $("locations-dialog");
+const collegeDialog = $("college-dialog");
+const cardDialog = $("card-dialog");
 const openLocationsButton = $("open-locations");
 const questTravelButton = $("travel-quest");
 const navQuestButton = $("nav-quest");
@@ -22,42 +26,268 @@ const messages = $("messages");
 const choices = $("choices");
 const questTitle = $("quest-title");
 const questDetail = $("quest-detail");
+const questCollegeLabel = $("quest-college");
+const questStepLabel = $("quest-step-label");
+const questProgressFill = $("quest-progress-fill");
+const questNavBtn = $("quest-nav-btn");
+const openCardBtn = $("open-card-btn");
+const chooseCollegeBtn = $("choose-college");
 const distanceLabel = $("distance");
 const navStatusBox = $("nav-status");
 const navText = $("nav-text");
 const cancelNavButton = $("cancel-nav");
 const navNotice = $("nav-notice");
 const toggleCameraButton = $("toggle-camera");
+const toggleLabelsButton = $("toggle-labels");
 const toggleQualityButton = $("toggle-quality");
 const qualityToast = $("quality-toast");
 const qualityToastText = $("quality-toast-text");
 const qualityToastClose = $("quality-toast-close");
 const todButtons = Array.from(document.querySelectorAll("#tod-switcher button[data-tod]"));
 
-const start = new THREE.Vector3(326, .27, 626);
-const globe = new THREE.Vector3(282, .27, 610);
-const welcome = new THREE.Vector3(242, .27, 595);
-// Landing coordinates are on exterior paths and plazas in campus-exterior.glb.
-const destinations = [
-  {name:"东门", position:start, facing:globe},
-  {name:"东门地球仪", position:globe, facing:{x:287,z:601}},
-  {name:"图书馆", position:new THREE.Vector3(198.6,.27,92.6), facing:{x:221.1,z:105.6}},
-  {name:"明德楼", position:new THREE.Vector3(-62,.27,347.7), facing:{x:-39.7,z:350.3}},
-  {name:"博文楼", position:new THREE.Vector3(24,.27,66.2), facing:{x:42.6,z:73.7}},
-  {name:"至善楼", position:new THREE.Vector3(212,.27,288.4), facing:{x:199,z:310.9}},
-  {name:"国学院", position:new THREE.Vector3(-514,.27,362.8), facing:{x:-525.3,z:386.3}},
-  {name:"五环体育馆", position:new THREE.Vector3(-166.8,.27,965.6), facing:{x:-179.8,z:988.1}},
-  {name:"第一饭堂", position:new THREE.Vector3(-429,.27,760.7), facing:{x:-450.1,z:764.4}},
-  {name:"梅园宿舍区", position:new THREE.Vector3(-147.6,.27,-31), facing:{x:-106.4,z:-8.7}},
-  {name:"兰园宿舍区", position:new THREE.Vector3(-302.6,.27,836.8), facing:{x:-367.6,z:860.8}}
+// Minimap & Fullmap DOM
+const minimapWidget = $("minimap-widget");
+const minimapBody = $("minimap-body");
+const minimapCanvas = $("minimap-canvas");
+const minimapZoomBtn = $("minimap-zoom");
+const minimapCollapseBtn = $("minimap-collapse");
+const fullmapCanvas = $("fullmap-canvas");
+const fullmapZoomInBtn = $("fullmap-zoom-in");
+const fullmapZoomOutBtn = $("fullmap-zoom-out");
+const fullmapResetBtn = $("fullmap-reset");
+const mapCategoriesEl = $("map-categories");
+const mapSearchInput = $("map-search");
+const locationDetailCard = $("location-detail-card");
+const destinationListEl = $("destination-list");
+const collegeGroupsEl = $("college-groups");
+const souvenirCanvas = $("souvenir-canvas");
+const downloadCardLink = $("download-card");
+const retakeCardBtn = $("retake-card");
+
+const start = new THREE.Vector3(326, 0.27, 626);
+const globe = new THREE.Vector3(282, 0.27, 610);
+const welcome = new THREE.Vector3(242, 0.27, 595);
+const GLOBE_CENTER = { x: 287, z: 601 };
+const EAST_GATE_AXIS_A = { x: 350, z: 636 };
+const EAST_GATE_AXIS_B = { x: 215, z: 582 };
+
+const MAP_CATEGORIES = ["全部", "核心地标", "教学科研", "宿舍生活", "餐饮运动", "迎新报到"];
+
+// Expanded campus landmark directory (landing coordinates sit on walkable exterior paths/plazas)
+const CAMPUS_LOCATIONS = [
+  {
+    id: "east-gate",
+    name: "东门",
+    category: "核心地标",
+    position: start,
+    facing: globe,
+    anchor: { x: 326, z: 626 },
+    labelHeight: 10.5,
+    priority: 10,
+    keywords: ["校门", "大门", "入口", "安基东路", "公交", "三灶东站"],
+    summary: "学校主入口（珠海市金湾区三灶镇安基东路 8 号）。可从珠海站乘城轨至三灶东站，或乘 207、504 路公交至珠海科技学院站。",
+    note: "线路班次及临时接驳安排请按出发当天信息复核。"
+  },
+  {
+    id: "east-globe",
+    name: "东门地球仪",
+    category: "核心地标",
+    position: globe,
+    facing: { x: 287, z: 601 },
+    anchor: { x: 287, z: 601 },
+    labelHeight: 11.5,
+    priority: 10,
+    keywords: ["地球仪", "广场", "标志", "拍照", "材料"],
+    summary: "校门中轴标志性景观。迎新报到需携带录取通知书及近期免冠半身白底彩照（同底版 1 寸、2 寸各 4 张）。",
+    note: "档案及户口、党团关系等事项按所属学院新生群及入学须知办理。"
+  },
+  {
+    id: "welcome-plaza",
+    name: "迎新报到服务区",
+    graphKey: "迎新演示点",
+    category: "迎新报到",
+    position: welcome,
+    facing: { x: 224, z: 591 },
+    anchor: { x: 242, z: 595 },
+    labelHeight: 6.5,
+    priority: 10,
+    keywords: ["迎新", "报到", "登记", "新生", "咨询", "绿色通道", "演示点"],
+    summary: "2026 级普通本科新生集中报到时间为 8 月 22 日至 23 日（办理时段 08:30–18:30 / 18:00）；专升本集中报到为 8 月 26 日。",
+    note: "线上未办完手续的同学先在迎新现场办理，具体各学院报到点位以现场指引与学院通知为准。"
+  },
+  {
+    id: "library",
+    name: "图书馆",
+    category: "核心地标",
+    position: new THREE.Vector3(198.6, 0.27, 92.6),
+    facing: { x: 221.1, z: 105.6 },
+    anchor: { x: 255.0, z: 126.0 },
+    labelHeight: 34.0,
+    priority: 10,
+    keywords: ["图书馆", "自习", "借书", "阅读", "八层"],
+    summary: "校园核心学术地标（地上 8 层结构，红砖主体与玻璃中庭）。适合新学期自习查阅文献与校园打卡。",
+    note: "开馆时间、入馆权限及座位预约规则请以学校图书馆官网通知为准。"
+  },
+  {
+    id: "mingde",
+    name: "明德楼",
+    category: "教学科研",
+    position: new THREE.Vector3(-62, 0.27, 347.7),
+    facing: { x: -39.7, z: 350.3 },
+    anchor: { x: 3.2, z: 379.7 },
+    labelHeight: 19.0,
+    priority: 7,
+    keywords: ["明德楼", "第一教学楼", "一教", "上课", "教室"],
+    summary: "即第一教学楼，临湖教学主楼之一。课表查询可通过教务系统「选课 → 学生课表查询」查看具体教室。",
+    note: "具体课程教室与教学楼分配以教务系统个人课表为准。"
+  },
+  {
+    id: "bowen",
+    name: "博文楼",
+    category: "教学科研",
+    position: new THREE.Vector3(24, 0.27, 66.2),
+    facing: { x: 42.6, z: 73.7 },
+    anchor: { x: 67.6, z: 94.6 },
+    labelHeight: 19.0,
+    priority: 7,
+    keywords: ["博文楼", "第二教学楼", "二教", "上课", "教室"],
+    summary: "即第二教学楼，毗邻图书馆与中心湖区，砖红主体与白色端墙为主要外观特征。",
+    note: "各班上课教室及楼层分布以教务系统及学院通知为准。"
+  },
+  {
+    id: "zhishan",
+    name: "至善楼",
+    category: "教学科研",
+    position: new THREE.Vector3(212, 0.27, 288.4),
+    facing: { x: 199, z: 310.9 },
+    anchor: { x: 172.1, z: 377.5 },
+    labelHeight: 19.0,
+    priority: 7,
+    keywords: ["至善楼", "第三教学楼", "三教", "上课", "教室"],
+    summary: "即第三教学楼，位于校园东侧主干道旁，靠近明德楼与东门轴线，浅色列柱外廊与红砖框架相映。",
+    note: "具体教学使用安排以教务处课表及学院通知为准。"
+  },
+  {
+    id: "guoxue",
+    name: "国学院",
+    category: "教学科研",
+    position: new THREE.Vector3(-514, 0.27, 362.8),
+    facing: { x: -525.3, z: 386.3 },
+    anchor: { x: -534.3, z: 443.0 },
+    labelHeight: 27.0,
+    priority: 6,
+    keywords: ["国学院", "传统建筑", "坡檐", "教学楼"],
+    summary: "沿水而建的传统坡檐风格楼群，含国学院教学楼及办公楼，兼具文化展示与教学功能。",
+    note: "具体开放时段与院系活动安排以校方及学院通知为准。"
+  },
+  {
+    id: "guoxue-pavilion",
+    name: "国学院景观阁",
+    category: "核心地标",
+    position: new THREE.Vector3(-306, 0.27, 150),
+    facing: { x: -330, z: 144 },
+    anchor: { x: -329.9, z: 144.1 },
+    labelHeight: 23.0,
+    priority: 8,
+    keywords: ["景观阁", "国学院", "七层", "湖景", "打卡"],
+    summary: "国学院片区七层叠出檐景观阁，环廊护栏临湖而立，是校园风光标志性取景点之一。",
+    note: "内部登阁开放管理规定请以学校现场提示为准。"
+  },
+  {
+    id: "lab-building",
+    name: "实验楼",
+    category: "教学科研",
+    position: new THREE.Vector3(235.7, 0.27, -77.8),
+    facing: { x: 233.6, z: -174.4 },
+    anchor: { x: 233.6, z: -174.4 },
+    labelHeight: 19.0,
+    priority: 5,
+    keywords: ["实验楼", "实验室", "实训", "科研"],
+    summary: "位于图书馆北侧的教学实验楼群，承担各类专业实验与实训课程。",
+    note: "实验室安全准入及排课安排以教务处与所属学院通知为准。"
+  },
+  {
+    id: "art-building",
+    name: "艺术楼",
+    category: "教学科研",
+    position: new THREE.Vector3(-273, 0.27, 1278),
+    facing: { x: -333, z: 1225 },
+    anchor: { x: -333.2, z: 1224.7 },
+    labelHeight: 19.0,
+    priority: 5,
+    keywords: ["艺术楼", "美术", "设计", "音乐", "舞蹈"],
+    summary: "位于校园西南翼的艺术教学区，服务于美术设计与建筑学院、音乐舞蹈学院等专业教学。",
+    note: "具体琴房、画室使用规定以相关学院通知为准。"
+  },
+  {
+    id: "canteen-1",
+    name: "第一饭堂",
+    category: "餐饮运动",
+    position: new THREE.Vector3(-429, 0.27, 760.7),
+    facing: { x: -450.1, z: 764.4 },
+    anchor: { x: -488.0, z: 756.9 },
+    labelHeight: 15.0,
+    priority: 8,
+    keywords: ["第一饭堂", "一饭", "食堂", "餐厅", "吃饭"],
+    summary: "紧邻兰园宿舍区与五环体育馆的大型学生食堂，大悬挑雨棚入口方便日常就餐。",
+    note: "具体营业时间与窗口菜品请以学校后勤处及现场公示为准。"
+  },
+  {
+    id: "shanxiangyuan",
+    name: "膳香园（新饭）",
+    category: "餐饮运动",
+    position: new THREE.Vector3(265, 0.27, -520),
+    facing: { x: 354, z: -546 },
+    anchor: { x: 354.1, z: -546.5 },
+    labelHeight: 19.0,
+    priority: 7,
+    keywords: ["膳香园", "新饭", "食堂", "餐厅", "吃饭"],
+    summary: "学校官网校园风光展示的主要餐饮场所之一，位于校园北区东侧，玻璃幕墙与外挑屋盖为特色。",
+    note: "具体各楼层营业时间及供餐安排以学校后勤处通知为准。"
+  },
+  {
+    id: "gym",
+    name: "五环体育馆",
+    category: "餐饮运动",
+    position: new THREE.Vector3(-166.8, 0.27, 965.6),
+    facing: { x: -179.8, z: 988.1 },
+    anchor: { x: -193.0, z: 1011.6 },
+    labelHeight: 20.5,
+    priority: 8,
+    keywords: ["五环体育馆", "体育馆", "运动", "体育课", "军训"],
+    summary: "校园西南侧大型室内体育场馆。选体育课可在教务系统「自主选课 → 板块课」操作；军训初定 8 月 27 日至 9 月 12 日。",
+    note: "场馆开放时段、预约规则与军训具体分队地点以校方及学院通知为准。"
+  },
+  {
+    id: "meiyuan-dorm",
+    name: "梅园宿舍区",
+    category: "宿舍生活",
+    position: new THREE.Vector3(-147.6, 0.27, -31),
+    facing: { x: -106.4, z: -8.7 },
+    anchor: { x: -135.0, z: -30.0 },
+    labelHeight: 22.0,
+    priority: 9,
+    keywords: ["梅园", "宿舍", "寝室", "四人间", "空调", "床铺"],
+    summary: "2026 级普通本科《入学须知》列明空调四人间，住宿费 3000 元/学年（水电费另计），床铺规格 1.9 米 × 0.9 米。",
+    note: "自选宿舍预计安排在 8 月 16–18 日，实际楼栋分配以「珠科学声」及学院新生群通知为准。"
+  },
+  {
+    id: "lanyuan-dorm",
+    name: "兰园宿舍区",
+    category: "宿舍生活",
+    position: new THREE.Vector3(-302.6, 0.27, 836.8),
+    facing: { x: -367.6, z: 860.8 },
+    anchor: { x: -355.0, z: 865.0 },
+    labelHeight: 22.0,
+    priority: 8,
+    keywords: ["兰园", "宿舍", "寝室", "住宿", "四人间"],
+    summary: "紧邻第一饭堂与五环体育馆的生活宿舍区。已完成线上报到并选定床位的新生可按指引前往所属宿舍楼办理入住。",
+    note: "未提前选宿舍可在迎新现场按学校安排入住，详情以校方及学院通知为准。"
+  }
 ];
-const welcomeDestination = {name:"迎新演示点", position:welcome, facing:{x:224,z:591}};
-const stages = {
-  "walk-globe": { target:globe, title:"前往东门地球仪", description:"沿标记走到地球仪旁，向珠小科查询报到材料。", interaction:"查看报到任务" },
-  "ask-materials": { target:globe, title:"核对报到材料", description:"问答助手有官方材料清单，查完后完成核对卡。", interaction:"核对报到材料" },
-  "walk-welcome": { target:welcome, title:"前往迎新演示点", description:"带着确认后的材料清单，继续前往任务标记。", interaction:"完成迎新报到" },
-  complete: { title:"迎新任务完成", description:"你已核对报到材料。现在可以探索校园，继续询问住宿或选课。" }
-};
+
+const locationById = new Map(CAMPUS_LOCATIONS.map(l => [l.id, l]));
+const locationByName = new Map(CAMPUS_LOCATIONS.map(l => [l.name, l]));
 
 // Built-in road/plaza anchors used for streetlamps before or alongside campus-road-graph.json
 const BUILTIN_LAMP_CORRIDORS = [
@@ -67,6 +297,26 @@ const BUILTIN_LAMP_CORRIDORS = [
   [[195, 95], [115, 82], [30, 68], [-55, 40], [-145, -25]],
   [[-165, 960], [-235, 900], [-302, 838], [-375, 795], [-428, 760]]
 ];
+
+// Symmetric outer-greenbelt magnolia lamp anchors along East Gate Avenue (±12.5 m off centerline, clear of globe 20m zone)
+function buildEastGateAvenueAnchors() {
+  const anchors = [];
+  const ax = 334, az = 629;
+  const bx = 175, bz = 564;
+  const dx = bx - ax, dz = bz - az;
+  const len = Math.hypot(dx, dz) || 1;
+  const ux = dx / len, uz = dz / len;
+  const nx = -uz, nz = ux;
+  const stations = [8, 22, 76, 98, 120, 144, 168];
+  for (const distAlong of stations) {
+    const cx = ax + ux * distAlong;
+    const cz = az + uz * distAlong;
+    anchors.push([cx + nx * 12.5, cz + nz * 12.5]);
+    anchors.push([cx - nx * 12.5, cz - nz * 12.5]);
+  }
+  return anchors;
+}
+const EAST_GATE_SYMMETRIC_ANCHORS = buildEastGateAvenueAnchors();
 
 const WATER_VERT = /* glsl */`
 #include <fog_pars_vertex>
@@ -81,11 +331,13 @@ void main() {
 }
 `;
 
+// Calm campus lake shader: 8 irrational-angle analytic sine waves + 256x256 seamless micro-ripple normal map + distance specular smoothing
 const WATER_FRAG = /* glsl */`
 #include <fog_pars_fragment>
 
 uniform float uTime;
 uniform sampler2D uShoreSDF;
+uniform sampler2D uNormalMap;
 uniform vec4 uLakeBounds;
 uniform vec3 uSunDir;
 uniform vec3 uSunColor;
@@ -97,45 +349,57 @@ uniform float uDetail;
 
 varying vec3 vWorldPos;
 
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
+// 8 irrational-angle analytic sine waves: returns analytic gradient (dh/dx, dh/dz)
+vec2 analyticLakeGradient(vec2 xz, float t) {
+  vec2 grad = vec2(0.0);
 
-float vnoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
-    mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
-    u.y
-  );
-}
+  // Wave 0..3 (broad calm swells)
+  vec2 k0 = vec2(0.194, 0.082);
+  grad += k0 * (0.011 * cos(dot(k0, xz) + t * 0.41));
 
-float waveHeight(vec2 xz, float t) {
-  vec2 p1 = xz * 0.42 + vec2(t * 0.35, -t * 0.22);
-  vec2 p2 = xz * 1.15 + vec2(-t * 0.48, t * 0.31);
-  float h = (sin(p1.x * 1.7 + p1.y * 1.1) * 0.45 + vnoise(p1 * 1.6)) * 0.55;
+  vec2 k1 = vec2(-0.128, 0.315);
+  grad += k1 * (0.0085 * cos(dot(k1, xz) - t * 0.53));
+
+  vec2 k2 = vec2(-0.431, -0.267);
+  grad += k2 * (0.0058 * cos(dot(k2, xz) + t * 0.67));
+
+  vec2 k3 = vec2(0.562, -0.519);
+  grad += k3 * (0.0042 * cos(dot(k3, xz) - t * 0.79));
+
   if (uDetail > 0.5) {
-    h += (cos(p2.x * 2.1 - p2.y * 1.8) * 0.35 + vnoise(p2 * 2.4)) * 0.30;
-  }
-  return h;
-}
+    // Wave 4..7 (fine calm ripples at irrational angles)
+    vec2 k4 = vec2(0.913, 0.641);
+    grad += k4 * (0.0026 * cos(dot(k4, xz) + t * 0.97));
 
-vec3 computeWaterNormal(vec2 xz, float t) {
-  float eps = 0.08;
-  float hL = waveHeight(xz - vec2(eps, 0.0), t);
-  float hR = waveHeight(xz + vec2(eps, 0.0), t);
-  float hD = waveHeight(xz - vec2(0.0, eps), t);
-  float hU = waveHeight(xz + vec2(0.0, eps), t);
-  float strength = mix(0.06, 0.11, uDetail);
-  return normalize(vec3((hL - hR) * strength / eps, 1.0, (hD - hU) * strength / eps));
+    vec2 k5 = vec2(-1.247, 0.988);
+    grad += k5 * (0.0019 * cos(dot(k5, xz) - t * 1.13));
+
+    vec2 k6 = vec2(-1.618, -1.532);
+    grad += k6 * (0.0013 * cos(dot(k6, xz) + t * 1.29));
+
+    vec2 k7 = vec2(1.414, -2.718);
+    grad += k7 * (0.0009 * cos(dot(k7, xz) - t * 1.47));
+  }
+
+  return grad;
 }
 
 void main() {
-  vec3 N = computeWaterNormal(vWorldPos.xz, uTime);
+  vec2 grad = analyticLakeGradient(vWorldPos.xz, uTime);
+
+  // Two-layer scrolling seamless 256x256 micro-ripple normal map
+  vec2 uv1 = vWorldPos.xz * 0.072 + vec2(uTime * 0.013, -uTime * 0.009);
+  vec2 uv2 = vec2(vWorldPos.x * 0.114 - vWorldPos.z * 0.068, vWorldPos.x * 0.068 + vWorldPos.z * 0.114)
+           + vec2(-uTime * 0.010, uTime * 0.015);
+  vec2 micro1 = texture2D(uNormalMap, uv1).xy * 2.0 - 1.0;
+  vec2 micro2 = texture2D(uNormalMap, uv2).xy * 2.0 - 1.0;
+  grad += (micro1 + micro2) * mix(0.007, 0.012, uDetail);
+
+  // Distance-attenuated specular smoothing to eliminate far aliasing
+  float camDist = length(cameraPosition - vWorldPos);
+  vec3 rawN = normalize(vec3(-grad.x, 1.0, -grad.y));
+  vec3 N = normalize(mix(rawN, vec3(0.0, 1.0, 0.0), smoothstep(35.0, 220.0, camDist)));
+
   vec3 V = normalize(cameraPosition - vWorldPos);
   vec3 R = reflect(-V, N);
   float NdotV = max(dot(N, V), 0.001);
@@ -144,27 +408,31 @@ void main() {
   float shoreNorm = texture2D(uShoreSDF, sdfUv).r;
   float depthFactor = smoothstep(0.02, 0.45, shoreNorm);
 
-  float patchNoise = vnoise(vWorldPos.xz * 0.06 + uTime * 0.03);
-  vec3 waterBody = mix(uShallowColor, uDeepColor, clamp(depthFactor + (patchNoise - 0.5) * 0.14, 0.0, 1.0));
+  // Smooth trig tint variation (zero grid noise)
+  float tintWave = sin(vWorldPos.x * 0.031 + vWorldPos.z * 0.019 + uTime * 0.04)
+                 * cos(vWorldPos.x * 0.017 - vWorldPos.z * 0.029);
+  vec3 waterBody = mix(uShallowColor, uDeepColor, clamp(depthFactor + tintWave * 0.06, 0.0, 1.0));
 
-  float skyT = pow(clamp(R.y, 0.0, 1.0), 0.55);
+  float skyT = pow(clamp(R.y, 0.0, 1.0), 0.58);
   vec3 skyRefl = mix(uSkyHorizon, uSkyZenith, skyT);
-  float sunGlow = pow(max(dot(R, normalize(uSunDir)), 0.0), 18.0);
-  skyRefl += uSunColor * sunGlow * 0.35;
+  float sunGlow = pow(max(dot(R, normalize(uSunDir)), 0.0), 22.0);
+  skyRefl += uSunColor * sunGlow * 0.34;
 
-  float fresnel = 0.02 + 0.98 * pow(1.0 - NdotV, 5.0);
+  // Schlick Fresnel tuned for calm glassy campus lake reflection
+  float fresnel = 0.03 + 0.97 * pow(1.0 - NdotV, 5.0);
   vec3 color = mix(waterBody, skyRefl, clamp(fresnel * 0.92 + 0.08, 0.0, 1.0));
 
   vec3 H = normalize(normalize(uSunDir) + V);
-  float specBroad = pow(max(dot(N, H), 0.0), 96.0);
-  float specSharp = pow(max(dot(N, H), 0.0), 640.0);
-  color += uSunColor * (specBroad * 0.18 + specSharp * 1.45);
+  float specBroad = pow(max(dot(N, H), 0.0), 120.0);
+  float specSharp = pow(max(dot(N, H), 0.0), 760.0);
+  float distFade = 1.0 - smoothstep(140.0, 420.0, camDist) * 0.6;
+  color += uSunColor * (specBroad * 0.14 + specSharp * 1.15) * distFade;
 
-  float shoreRipple = 0.5 + 0.5 * sin(shoreNorm * 95.0 - uTime * 2.2 + patchNoise * 3.0);
-  float shoreFoam = (1.0 - smoothstep(0.0, 0.055, shoreNorm)) * mix(0.35, 0.75, shoreRipple);
-  color = mix(color, mix(uSkyHorizon, vec3(0.92, 0.97, 1.0), 0.5), shoreFoam * 0.45);
+  float shoreRipple = 0.5 + 0.5 * sin(shoreNorm * 82.0 - uTime * 1.8 + tintWave * 1.8);
+  float shoreFoam = (1.0 - smoothstep(0.0, 0.045, shoreNorm)) * mix(0.28, 0.62, shoreRipple);
+  color = mix(color, mix(uSkyHorizon, vec3(0.92, 0.97, 1.0), 0.45), shoreFoam * 0.38);
 
-  float alpha = mix(0.78, 0.96, clamp(depthFactor + fresnel * 0.5, 0.0, 1.0));
+  float alpha = mix(0.76, 0.96, clamp(depthFactor + fresnel * 0.5, 0.0, 1.0));
   gl_FragColor = vec4(color, alpha);
 
   #include <tonemapping_fragment>
@@ -262,7 +530,7 @@ const TOD_PRESETS = {
     envIntensity: 0.58,
     water: { skyZenith: "#5a6ea8", skyHorizon: "#efaa78", shallow: "#266e72", deep: "#102e42", sun: "#ffb06a" },
     windowGlow: 0.35,
-    lampGlow: 0.75,
+    lampGlow: 0.85,
     pointIntensity: 6
   },
   night: {
@@ -292,7 +560,11 @@ const TOD_PRESETS = {
 
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: "high-performance",
+    preserveDrawingBuffer: true
+  });
 } catch {
   pending.textContent = "此浏览器暂时无法打开 3D 场景，可先使用问答助手。";
 }
@@ -300,7 +572,7 @@ if (renderer) startGame(renderer);
 else $("ask").addEventListener("click", () => { location.href = "../index.html"; });
 
 function startGame(gl) {
-  const mobile = matchMedia("(pointer:coarse)").matches;
+  const mobile = matchMedia("(pointer:coarse)").matches || innerWidth <= 690;
   let qualityMode = mobile ? "smooth" : "high";
   let cameraMode = "third"; // "third" | "first"
   let currentTod = "morning";
@@ -317,7 +589,7 @@ function startGame(gl) {
   scene.background = new THREE.Color(TOD_PRESETS.morning.bgColor);
   scene.fog = new THREE.Fog(TOD_PRESETS.morning.fogColor, TOD_PRESETS.morning.fogNear, TOD_PRESETS.morning.fogFar);
 
-  const camera = new THREE.PerspectiveCamera(61, 1, .2, 5500);
+  const camera = new THREE.PerspectiveCamera(61, 1, 0.2, 5500);
   const sky = new Sky();
   sky.scale.setScalar(8000);
   sky.frustumCulled = false;
@@ -350,23 +622,29 @@ function startGame(gl) {
 
   const bodies = [];
   const water = [];
+  const roadMeshes = [];
   const waterMaterials = [];
   const windowMaterials = [];
   const lampMaterials = [];
   const envMaps = { morning: null, sunset: null };
   let floor, rig;
-  let stage = "walk-globe";
+
+  // Onboarding state (5 steps)
+  let onboardingStep = 1;
+  let onboardingComplete = false;
+  let selectedCollege = null; // { name, day }
+  let pendingStep3CollegeSelect = false;
   let activeTopic = "";
   let loaded = false;
   let readyForChoice = false;
   let yaw = heading(start, globe);
-  let pitch = .30;
+  let pitch = 0.30;
   let fpPitch = -0.04;
   let cameraDistance = 5.65;
   let walkPhase = 0;
   let time = 0;
   let drag = null;
-  let lastLanding = destinations[0];
+  let lastLanding = CAMPUS_LOCATIONS[0];
 
   // Shadow snapping state
   let shadowHalfExtent = 90;
@@ -379,6 +657,7 @@ function startGame(gl) {
 
   // Streetlamp system
   let lampPositions = [];
+  let roadLampCollisions = 0;
   let lampGroup = new THREE.Group();
   lampGroup.name = "ProceduralStreetlamps";
   scene.add(lampGroup);
@@ -401,9 +680,40 @@ function startGame(gl) {
     active: false,
     name: "",
     goal: new THREE.Vector3(),
-    points: [], // [{x, z}]
+    points: [],
     mesh: null,
     material: null
+  };
+
+  // 3D Floating Labels state
+  let labelsEnabled = true;
+  let visibleLabelCount = 0;
+  const labelEntries = [];
+  let hudSafeRects = [];
+  let labelHudDirty = true;
+  let labelFrameTick = 0;
+  const _projVec = new THREE.Vector3();
+
+  // Minimap & Fullmap state
+  const FALLBACK_BOUNDS = { minX: -660, maxX: 520, minZ: -680, maxZ: 1360 };
+  const minimapState = {
+    ready: false,
+    imageLoaded: false,
+    image: null,
+    bounds: { ...FALLBACK_BOUNDS },
+    zoomMode: "follow", // "follow" | "overview"
+    collapsed: mobile
+  };
+  const fullmapState = {
+    centerX: 0,
+    centerZ: 340,
+    scale: 0.34, // CSS px per meter
+    selectedId: CAMPUS_LOCATIONS[1].id,
+    category: "全部",
+    search: "",
+    drag: null,
+    movedDist: 0,
+    pinScreenPositions: []
   };
 
   // Reusable math/raycast scratch
@@ -425,12 +735,12 @@ function startGame(gl) {
     const group = new THREE.Group();
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(1.12, 1.37, 40),
-      new THREE.MeshBasicMaterial({ color: "#5ff1bd", side: THREE.DoubleSide, transparent: true, opacity: .9, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: "#5ff1bd", side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false })
     );
     ring.rotation.x = -Math.PI / 2;
-    ring.position.y = .02;
+    ring.position.y = 0.02;
     const arrow = new THREE.Mesh(
-      new THREE.ConeGeometry(.29, .48, 4),
+      new THREE.ConeGeometry(0.29, 0.48, 4),
       new THREE.MeshBasicMaterial({ color: "#ffe5a1" })
     );
     arrow.rotation.x = Math.PI;
@@ -442,7 +752,7 @@ function startGame(gl) {
 
   // --- Byte-level Asset Loading Progress ---
   const assetProgress = {
-    campus: { loaded: 0, total: 119153520, done: false },
+    campus: { loaded: 0, total: 7311904, done: false },
     hero: { loaded: 0, total: 1523000, done: false },
     hdrMorning: { loaded: 0, total: 1118343, done: false },
     hdrSunset: { loaded: 0, total: 1061624, done: false }
@@ -471,6 +781,7 @@ function startGame(gl) {
       if (!xhr) return;
       const entry = assetProgress[key];
       if (xhr.lengthComputable && xhr.total > 0) entry.total = xhr.total;
+      else if (xhr.loaded > entry.total) entry.total = Math.round(xhr.loaded * 1.1);
       entry.loaded = xhr.loaded;
       refreshLoadProgress();
     };
@@ -482,7 +793,69 @@ function startGame(gl) {
     refreshLoadProgress();
   }
 
-  // --- Water Shoreline SDF & ShaderMaterial ---
+  // --- Seamless 256x256 Water Normal Map & 128x128 Shoreline SDF ---
+  function createWaterNormalMap(size = 256) {
+    const data = new Uint8Array(size * size * 4);
+    // Periodic integer-cycle wave components guarantee zero tile seams
+    const harmonics = [
+      [2, 3, 0.28, 0.4],
+      [-3, 2, 0.24, 1.7],
+      [4, -5, 0.18, 2.9],
+      [-5, -4, 0.16, 0.8],
+      [7, 3, 0.12, 4.1],
+      [-4, 8, 0.11, 2.2],
+      [9, -6, 0.08, 5.0],
+      [-8, -9, 0.07, 1.3],
+      [11, 5, 0.055, 3.6],
+      [-7, 13, 0.05, 0.2],
+      [14, -10, 0.04, 4.8],
+      [-13, -11, 0.035, 2.6],
+      [17, 7, 0.025, 1.1],
+      [-9, 16, 0.025, 3.9]
+    ];
+    const twoPi = Math.PI * 2;
+    const invSize = 1 / size;
+
+    for (let y = 0; y < size; y++) {
+      const v = y * invSize * twoPi;
+      for (let x = 0; x < size; x++) {
+        const u = x * invSize * twoPi;
+        let gx = 0;
+        let gz = 0;
+        for (let k = 0; k < harmonics.length; k++) {
+          const [mx, mz, amp, phase] = harmonics[k];
+          const c = Math.cos(mx * u + mz * v + phase) * amp;
+          gx += c * mx;
+          gz += c * mz;
+        }
+        // Gentle ripple slope scale
+        gx *= 0.085;
+        gz *= 0.085;
+        const len = Math.hypot(gx, gz, 1);
+        const nx = (-gx / len) * 0.5 + 0.5;
+        const ny = (-gz / len) * 0.5 + 0.5;
+        const nz = (1 / len) * 0.5 + 0.5;
+        const idx = (y * size + x) * 4;
+        data[idx] = Math.max(0, Math.min(255, Math.round(nx * 255)));
+        data[idx + 1] = Math.max(0, Math.min(255, Math.round(ny * 255)));
+        data[idx + 2] = Math.max(0, Math.min(255, Math.round(nz * 255)));
+        data[idx + 3] = 255;
+      }
+    }
+
+    const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat, THREE.UnsignedByteType);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    tex.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  const sharedWaterNormalTex = createWaterNormalMap(256);
+
   function distPointToSegSq2D(px, pz, ax, az, bx, bz) {
     const abx = bx - ax;
     const abz = bz - az;
@@ -494,7 +867,7 @@ function startGame(gl) {
     return dx * dx + dz * dz;
   }
 
-  function createShoreSDF(mesh, texSize = 64, maxDistMeters = 18) {
+  function createShoreSDF(mesh, texSize = 128, maxDistMeters = 18) {
     const geom = mesh.geometry;
     const posAttr = geom.attributes.position;
     const idxAttr = geom.index;
@@ -515,8 +888,8 @@ function startGame(gl) {
       if (v.z > maxZ) maxZ = v.z;
     }
 
-    if (maxX - minX < 1) { maxX = minX + 1; }
-    if (maxZ - minZ < 1) { maxZ = minZ + 1; }
+    if (maxX - minX < 1) maxX = minX + 1;
+    if (maxZ - minZ < 1) maxZ = minZ + 1;
 
     const edgeCount = new Map();
     const triCount = idxAttr ? idxAttr.count / 3 : posAttr.count / 3;
@@ -541,9 +914,14 @@ function startGame(gl) {
     const segments = [];
     for (const entry of edgeCount.values()) {
       if (entry.count === 1) {
+        const ax = worldXZ[entry.ia * 2];
+        const az = worldXZ[entry.ia * 2 + 1];
+        const bx = worldXZ[entry.ib * 2];
+        const bz = worldXZ[entry.ib * 2 + 1];
         segments.push([
-          worldXZ[entry.ia * 2], worldXZ[entry.ia * 2 + 1],
-          worldXZ[entry.ib * 2], worldXZ[entry.ib * 2 + 1]
+          ax, az, bx, bz,
+          Math.min(ax, bx) - maxDistMeters, Math.max(ax, bx) + maxDistMeters,
+          Math.min(az, bz) - maxDistMeters, Math.max(az, bz) + maxDistMeters
         ]);
       }
     }
@@ -551,13 +929,15 @@ function startGame(gl) {
     const data = new Uint8Array(texSize * texSize);
     const spanX = maxX - minX;
     const spanZ = maxZ - minZ;
+    const maxSq = maxDistMeters * maxDistMeters;
     for (let row = 0; row < texSize; row++) {
       const pz = minZ + ((row + 0.5) / texSize) * spanZ;
       for (let col = 0; col < texSize; col++) {
         const px = minX + ((col + 0.5) / texSize) * spanX;
-        let bestSq = maxDistMeters * maxDistMeters;
+        let bestSq = maxSq;
         for (let s = 0; s < segments.length; s++) {
           const seg = segments[s];
+          if (px < seg[4] || px > seg[5] || pz < seg[6] || pz > seg[7]) continue;
           const dSq = distPointToSegSq2D(px, pz, seg[0], seg[1], seg[2], seg[3]);
           if (dSq < bestSq) bestSq = dSq;
         }
@@ -578,7 +958,7 @@ function startGame(gl) {
   }
 
   function createWaterMaterial(mesh) {
-    const { tex, bounds } = createShoreSDF(mesh, 64, 18);
+    const { tex, bounds } = createShoreSDF(mesh, 128, 18);
     const preset = TOD_PRESETS[currentTod];
     const mat = new THREE.ShaderMaterial({
       fog: true,
@@ -589,6 +969,7 @@ function startGame(gl) {
         {
           uTime: { value: 0 },
           uShoreSDF: { value: tex },
+          uNormalMap: { value: sharedWaterNormalTex },
           uLakeBounds: { value: bounds },
           uSunDir: { value: sunDir.clone() },
           uSunColor: { value: new THREE.Color(preset.water.sun) },
@@ -605,77 +986,197 @@ function startGame(gl) {
     return mat;
   }
 
-  // --- Streetlamp Network (InstancedMesh + Pooled PointLights) ---
-  function sampleCorridorLamps(corridors, minSpacing = 32, maxLamps = 300) {
+  // --- Streetlamp Network (Multi-head Magnolia Lamps + Strict Road/Globe Collision Rejection) ---
+  function hitsAnyMeshSet(x, z, meshEntries, margin = 0) {
+    if (!meshEntries.length) return false;
+    const probes = margin > 0
+      ? [[x, z], [x - margin, z], [x + margin, z], [x, z - margin], [x, z + margin]]
+      : [[x, z]];
+    for (let i = 0; i < meshEntries.length; i++) {
+      const entry = meshEntries[i];
+      const b = entry.box;
+      if (x < b.min.x - margin || x > b.max.x + margin || z < b.min.z - margin || z > b.max.z + margin) continue;
+      for (let p = 0; p < probes.length; p++) {
+        const px = probes[p][0];
+        const pz = probes[p][1];
+        if (px >= b.min.x && px <= b.max.x && pz >= b.min.z && pz <= b.max.z) {
+          origin.set(px, 80, pz);
+          ray.set(origin, down);
+          ray.far = 82;
+          if (ray.intersectObject(entry.mesh, true).length > 0) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function inEastGateClearance(x, z) {
+    const dxG = x - GLOBE_CENTER.x;
+    const dzG = z - GLOBE_CENTER.z;
+    if (dxG * dxG + dzG * dzG < 20.0 * 20.0) return true;
+    // Central East Gate vehicle corridor axis band
+    const dAxisSq = distPointToSegSq2D(
+      x, z,
+      EAST_GATE_AXIS_A.x, EAST_GATE_AXIS_A.z,
+      EAST_GATE_AXIS_B.x, EAST_GATE_AXIS_B.z
+    );
+    return dAxisSq < 8.5 * 8.5;
+  }
+
+  function extractIntersectionNodes(graph) {
+    if (!graph?.adj || !graph?.nodesById) return [];
+    const intersections = [];
+    for (const [id, edges] of graph.adj.entries()) {
+      if (edges.length >= 3) {
+        const n = graph.nodesById.get(id);
+        if (n) intersections.push({ x: n.x, z: n.z });
+      }
+    }
+    return intersections;
+  }
+
+  function sampleCorridorLamps(corridors, graph, minSpacing = 32, maxLamps = 300) {
     const pts = [];
-    const exclusions = [...destinations, welcomeDestination];
-    function tryAdd(x, z) {
-      if (pts.length >= maxLamps) return;
+    const intersections = extractIntersectionNodes(graph);
+    const exclusions = CAMPUS_LOCATIONS;
+
+    function isLampCandidateValid(x, z) {
+      if (inEastGateClearance(x, z)) return false;
+
+      for (let i = 0; i < intersections.length; i++) {
+        const ix = intersections[i].x - x;
+        const iz = intersections[i].z - z;
+        if (ix * ix + iz * iz < 7.5 * 7.5) return false;
+      }
+
       for (let i = 0; i < exclusions.length; i++) {
         const ep = exclusions[i].position;
         const dx = ep.x - x;
         const dz = ep.z - z;
-        if (dx * dx + dz * dz < 10.5 * 10.5) return;
+        if (dx * dx + dz * dz < 10.5 * 10.5) return false;
       }
-      if (floor && !walkable({ x, z })) return;
-      if (bodies.length) {
-        origin.set(x, 80, z);
-        ray.set(origin, down);
-        ray.far = 82;
-        for (let i = 0; i < bodies.length; i++) {
-          const b = bodies[i].box;
-          if (x >= b.min.x - 0.5 && x <= b.max.x + 0.5 && z >= b.min.z - 0.5 && z <= b.max.z + 0.5) {
-            if (ray.intersectObject(bodies[i].mesh, true).length > 0) return;
-          }
-        }
-      }
-      if (water.length) {
-        const margin = 1.2;
-        const probes = [
-          [x, z],
-          [x - margin, z],
-          [x + margin, z],
-          [x, z - margin],
-          [x, z + margin]
-        ];
-        for (let i = 0; i < water.length; i++) {
-          const wb = water[i].box;
-          if (x < wb.min.x - margin || x > wb.max.x + margin || z < wb.min.z - margin || z > wb.max.z + margin) continue;
-          for (let p = 0; p < probes.length; p++) {
-            const px = probes[p][0];
-            const pz = probes[p][1];
-            if (px >= wb.min.x && px <= wb.max.x && pz >= wb.min.z && pz <= wb.max.z) {
-              origin.set(px, 80, pz);
-              ray.set(origin, down);
-              ray.far = 82;
-              if (ray.intersectObject(water[i].mesh, true).length > 0) return;
-            }
-          }
-        }
-      }
+
+      if (floor && !walkable({ x, z })) return false;
+      if (hitsAnyMeshSet(x, z, roadMeshes, 1.8)) return false;
+      if (hitsAnyMeshSet(x, z, bodies, 0.8)) return false;
+      if (hitsAnyMeshSet(x, z, water, 1.4)) return false;
+      return true;
+    }
+
+    function tryAdd(x, z, spacingSq = minSpacing * minSpacing * 0.65) {
+      if (pts.length >= maxLamps) return false;
+      if (!isLampCandidateValid(x, z)) return false;
       for (let i = 0; i < pts.length; i++) {
         const dx = pts[i].x - x;
         const dz = pts[i].z - z;
-        if (dx * dx + dz * dz < minSpacing * minSpacing * 0.65) return;
+        if (dx * dx + dz * dz < spacingSq) return false;
       }
       pts.push({ x, z });
+      return true;
     }
+
+    // First place East Gate symmetric outer-greenbelt magnolia lamp anchors
+    for (const [ax, az] of EAST_GATE_SYMMETRIC_ANCHORS) {
+      tryAdd(ax, az, 16 * 16);
+    }
+
+    // Then sample along road corridors, stepping outward from asphalt onto sidewalk/greenbelt edge
+    const sideOffsets = [7.5, 9.5, 11.5, 13.5];
     for (const line of corridors) {
       for (let i = 0; i < line.length - 1; i++) {
         const [ax, az] = line[i];
         const [bx, bz] = line[i + 1];
         const segLen = Math.hypot(bx - ax, bz - az);
+        if (segLen < 1) continue;
         const steps = Math.max(1, Math.round(segLen / minSpacing));
-        const nx = -(bz - az) / (segLen || 1);
-        const nz = (bx - ax) / (segLen || 1);
+        const nx = -(bz - az) / segLen;
+        const nz = (bx - ax) / segLen;
         for (let s = 0; s <= steps; s++) {
+          if (pts.length >= maxLamps) return pts;
           const t = s / steps;
-          const side = (s % 2 === 0 ? 1 : -1) * 6.2;
-          tryAdd(ax + (bx - ax) * t + nx * side, az + (bz - az) * t + nz * side);
+          const cx = ax + (bx - ax) * t;
+          const cz = az + (bz - az) * t;
+          const dirSign = s % 2 === 0 ? 1 : -1;
+          for (let k = 0; k < sideOffsets.length; k++) {
+            const off = dirSign * sideOffsets[k];
+            if (tryAdd(cx + nx * off, cz + nz * off)) break;
+          }
         }
       }
     }
     return pts;
+  }
+
+  function createMagnoliaLampGeometries() {
+    const poleParts = [];
+    const addPart = (geo, tx = 0, ty = 0, tz = 0, rotY = 0, sx = 1, sy = 1, sz = 1) => {
+      const g = geo.index ? geo.toNonIndexed() : geo.clone();
+      if (sx !== 1 || sy !== 1 || sz !== 1) g.scale(sx, sy, sz);
+      if (rotY !== 0) g.rotateY(rotY);
+      if (tx !== 0 || ty !== 0 || tz !== 0) g.translate(tx, ty, tz);
+      poleParts.push(g);
+    };
+
+    // Stepped plinth, tapered shaft, collar & top calyx
+    addPart(new THREE.CylinderGeometry(0.18, 0.24, 0.42, 10), 0, 0.21, 0);
+    addPart(new THREE.CylinderGeometry(0.13, 0.17, 0.24, 10), 0, 0.54, 0);
+    addPart(new THREE.CylinderGeometry(0.065, 0.11, 4.45, 10), 0, 2.88, 0);
+    addPart(new THREE.CylinderGeometry(0.115, 0.085, 0.16, 10), 0, 4.18, 0);
+    addPart(new THREE.CylinderGeometry(0.14, 0.075, 0.14, 10), 0, 5.15, 0);
+
+    // 4 curved magnolia branch arms + calyx cups
+    const armCurve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(0, 4.18, 0),
+      new THREE.Vector3(0.46, 4.42, 0),
+      new THREE.Vector3(0.76, 4.92, 0)
+    );
+    const armGeo = new THREE.TubeGeometry(armCurve, 8, 0.032, 6, false);
+    const cupGeo = new THREE.CylinderGeometry(0.11, 0.055, 0.12, 8);
+    for (let k = 0; k < 4; k++) {
+      const ang = (k * Math.PI) / 2;
+      addPart(armGeo, 0, 0, 0, ang);
+      addPart(cupGeo, Math.cos(ang) * 0.76, 4.94, -Math.sin(ang) * 0.76);
+    }
+    armGeo.dispose();
+    cupGeo.dispose();
+
+    const poleMerged = mergeGeometries(poleParts, false);
+    for (const p of poleParts) p.dispose();
+
+    // 5 creamy-white magnolia globes (1 center bud + 4 petal globes)
+    const globeParts = [];
+    const topBud = new THREE.SphereGeometry(0.22, 12, 10).toNonIndexed();
+    topBud.scale(0.95, 1.16, 0.95);
+    topBud.translate(0, 5.40, 0);
+    globeParts.push(topBud);
+
+    const sideOffsets = [
+      [0.76, 5.13, 0],
+      [-0.76, 5.13, 0],
+      [0, 5.13, 0.76],
+      [0, 5.13, -0.76]
+    ];
+    for (const [gx, gy, gz] of sideOffsets) {
+      const sb = new THREE.SphereGeometry(0.17, 10, 8).toNonIndexed();
+      sb.scale(0.95, 1.12, 0.95);
+      sb.translate(gx, gy, gz);
+      globeParts.push(sb);
+    }
+    const globeMerged = mergeGeometries(globeParts, false);
+    for (const g of globeParts) g.dispose();
+
+    return { poleGeo: poleMerged, globeGeo: globeMerged };
+  }
+
+  function countRoadLampCollisions() {
+    let count = 0;
+    for (let i = 0; i < lampPositions.length; i++) {
+      const { x, z } = lampPositions[i];
+      if (inEastGateClearance(x, z) || hitsAnyMeshSet(x, z, roadMeshes, 1.8)) {
+        count++;
+      }
+    }
+    return count;
   }
 
   function rebuildStreetlamps(graph) {
@@ -690,7 +1191,6 @@ function startGame(gl) {
     const prioritizedCorridors = [...BUILTIN_LAMP_CORRIDORS];
     if (graph?.nodes?.length && graph?.edges?.length) {
       const nodeMap = new Map(graph.nodes.map(n => [n.id, n]));
-      const coreAnchors = [...destinations, welcomeDestination];
       const edgeItems = [];
       for (const edge of graph.edges) {
         if (edge.kind === "plaza_connector") continue;
@@ -700,8 +1200,8 @@ function startGame(gl) {
         const mx = (a.x + b.x) * 0.5;
         const mz = (a.z + b.z) * 0.5;
         let minSq = Infinity;
-        for (let i = 0; i < coreAnchors.length; i++) {
-          const p = coreAnchors[i].position;
+        for (let i = 0; i < CAMPUS_LOCATIONS.length; i++) {
+          const p = CAMPUS_LOCATIONS[i].position;
           const dMid = (p.x - mx) ** 2 + (p.z - mz) ** 2;
           const dA = (p.x - a.x) ** 2 + (p.z - a.z) ** 2;
           const dB = (p.x - b.x) ** 2 + (p.z - b.z) ** 2;
@@ -715,22 +1215,27 @@ function startGame(gl) {
         prioritizedCorridors.push(edgeItems[i].line);
       }
     }
-    lampPositions = sampleCorridorLamps(prioritizedCorridors, 32, 300);
+
+    lampPositions = sampleCorridorLamps(prioritizedCorridors, graph, 32, 300);
+    roadLampCollisions = countRoadLampCollisions();
     if (!lampPositions.length) return;
 
-    const poleGeo = new THREE.CylinderGeometry(0.08, 0.12, 5.2, 8);
-    const poleMat = new THREE.MeshStandardMaterial({ color: "#2b3742", metalness: 0.72, roughness: 0.42 });
+    const { poleGeo, globeGeo } = createMagnoliaLampGeometries();
+    const poleMat = new THREE.MeshStandardMaterial({
+      color: "#dfd8c8",
+      metalness: 0.45,
+      roughness: 0.38
+    });
     const poles = new THREE.InstancedMesh(poleGeo, poleMat, lampPositions.length);
     poles.castShadow = false;
     poles.receiveShadow = true;
 
-    const globeGeo = new THREE.SphereGeometry(0.28, 12, 10);
     lampGlobeMat = new THREE.MeshStandardMaterial({
-      color: "#eaeff5",
-      emissive: new THREE.Color("#ffcf86"),
+      color: "#f6f2e7",
+      emissive: new THREE.Color("#ffd485"),
       emissiveIntensity: TOD_PRESETS[currentTod].lampGlow,
-      roughness: 0.25,
-      metalness: 0.1
+      roughness: 0.22,
+      metalness: 0.08
     });
     const globes = new THREE.InstancedMesh(globeGeo, lampGlobeMat, lampPositions.length);
     globes.castShadow = false;
@@ -739,12 +1244,10 @@ function startGame(gl) {
     const dummy = new THREE.Object3D();
     for (let i = 0; i < lampPositions.length; i++) {
       const { x, z } = lampPositions[i];
-      dummy.position.set(x, 2.6, z);
+      dummy.position.set(x, 0, z);
+      dummy.rotation.y = Math.atan2(x - GLOBE_CENTER.x, z - GLOBE_CENTER.z);
       dummy.updateMatrix();
       poles.setMatrixAt(i, dummy.matrix);
-
-      dummy.position.set(x, 5.35, z);
-      dummy.updateMatrix();
       globes.setMatrixAt(i, dummy.matrix);
     }
     poles.instanceMatrix.needsUpdate = true;
@@ -773,7 +1276,7 @@ function startGame(gl) {
     for (let i = 0; i < lampPool.length; i++) {
       if (i < activeLampPoolLimit && i < _lampRankScratch.length) {
         const lp = lampPositions[_lampRankScratch[i].idx];
-        lampPool[i].position.set(lp.x, 5.1, lp.z);
+        lampPool[i].position.set(lp.x, 5.2, lp.z);
         lampPool[i].intensity = targetIntensity;
       } else {
         lampPool[i].intensity = 0;
@@ -926,8 +1429,12 @@ function startGame(gl) {
   function showQualityToast(msg) {
     qualityToastText.textContent = msg;
     qualityToast.hidden = false;
+    labelHudDirty = true;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { qualityToast.hidden = true; }, 7000);
+    toastTimer = setTimeout(() => {
+      qualityToast.hidden = true;
+      labelHudDirty = true;
+    }, 7000);
   }
 
   // --- Camera Mode (3rd-person vs 1st-person 1.65 m) ---
@@ -965,7 +1472,6 @@ function startGame(gl) {
         adj.get(e.to).push({ to: e.from, weight: w });
       }
 
-      // Compute connected components so snapping always picks a reachable node
       const compOf = new Map();
       let compIdx = 0;
       for (const n of data.nodes) {
@@ -993,6 +1499,8 @@ function startGame(gl) {
         compOf
       };
       rebuildStreetlamps(navGraph);
+      drawMinimap();
+      if (locationsDialog.open) drawFullmap();
       return navGraph;
     } catch {
       return null;
@@ -1024,7 +1532,6 @@ function startGame(gl) {
     const cameFrom = new Map();
     const closed = new Set();
 
-    // Min-heap of { id, f }
     const heap = [{ id: startId, f: Math.hypot(goalNode.x - nodesById.get(startId).x, goalNode.z - nodesById.get(startId).z) }];
     function push(item) {
       heap.push(item);
@@ -1188,8 +1695,12 @@ function startGame(gl) {
   function showNavNotice(text) {
     navNotice.textContent = text;
     navNotice.hidden = false;
+    labelHudDirty = true;
     clearTimeout(navNoticeTimer);
-    navNoticeTimer = setTimeout(() => { navNotice.hidden = true; }, 5000);
+    navNoticeTimer = setTimeout(() => {
+      navNotice.hidden = true;
+      labelHudDirty = true;
+    }, 5000);
   }
 
   function stopNavigation(arrived = false) {
@@ -1206,6 +1717,7 @@ function startGame(gl) {
     }
     navStatusBox.hidden = true;
     navText.textContent = "";
+    labelHudDirty = true;
     if (arrived && prevName) {
       showNavNotice(`已抵达「${prevName}」`);
       const status = $("travel-status");
@@ -1265,7 +1777,7 @@ function startGame(gl) {
   }
 
   function startNavigation(destination) {
-    if (!loaded) return;
+    if (!loaded || !destination) return;
     if (!navGraph) {
       showNavNotice("路网数据暂未就绪，可先使用「传送」快速前往。");
       if (locationsDialog.open) {
@@ -1275,7 +1787,7 @@ function startGame(gl) {
       return;
     }
 
-    const landmarkId = navGraph.landmarks?.[destination.name];
+    const landmarkId = navGraph.landmarks?.[destination.graphKey || destination.name];
     let goalNode = landmarkId && navGraph.nodesById.get(landmarkId);
     if (!goalNode) goalNode = findNearestNode(destination.position.x, destination.position.z);
     if (!goalNode) {
@@ -1303,7 +1815,6 @@ function startGame(gl) {
       return { x: n.x, z: n.z };
     });
 
-    // Prepend player XZ cleanly without backtracking past node 0 -> node 1
     if (rawPts.length >= 2) {
       const d01 = Math.hypot(rawPts[1].x - rawPts[0].x, rawPts[1].z - rawPts[0].z);
       const dp1 = Math.hypot(rawPts[1].x - player.position.x, rawPts[1].z - player.position.z);
@@ -1355,6 +1866,7 @@ function startGame(gl) {
     navState.material = mat;
 
     navStatusBox.hidden = false;
+    labelHudDirty = true;
     updateNavigationProgress();
 
     if (locationsDialog.open) locationsDialog.close();
@@ -1364,19 +1876,177 @@ function startGame(gl) {
     requestAnimationFrame(() => { status.textContent = `已开始步行导航至${destination.name}`; });
   }
 
-  // --- Quest & Interaction ---
+  // --- 15 Colleges & 5-Step Onboarding Flow ---
+  function getCollegeGroups() {
+    return window.ZhuxiaokeKnowledge?.departments || [
+      { day: "8 月 24 日", names: ["金融与贸易学院", "文学院", "商学院", "电子信息工程学院", "物流管理与工程学院", "美术设计与建筑学院"] },
+      { day: "8 月 25 日", names: ["计算机学院", "智能制造与航空学院", "音乐舞蹈学院", "生命科学学院", "大数据学院", "旅游与公共管理学院", "健康学院", "外国语学院", "体育科学学院"] }
+    ];
+  }
+
+  function renderCollegePicker() {
+    collegeGroupsEl.replaceChildren();
+    const groups = getCollegeGroups();
+    for (const group of groups) {
+      const wrap = document.createElement("section");
+      wrap.className = "college-batch";
+
+      const h3 = document.createElement("h3");
+      h3.textContent = `${group.day} 正式选课批次`;
+      const tag = document.createElement("span");
+      tag.className = "college-batch-tag";
+      tag.textContent = `${group.day} 12:00–22:00（${group.names.length} 个学院）`;
+      h3.append(tag);
+
+      const grid = document.createElement("div");
+      grid.className = "college-grid";
+      for (const collegeName of group.names) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "college-btn";
+        if (selectedCollege?.name === collegeName) btn.classList.add("is-selected");
+        btn.textContent = collegeName;
+        btn.addEventListener("click", () => {
+          selectedCollege = { name: collegeName, day: group.day };
+          renderCollegePicker();
+          updateHud();
+          if (cardDialog.open) renderSouvenirCard();
+          collegeDialog.close();
+          if (pendingStep3CollegeSelect) {
+            pendingStep3CollegeSelect = false;
+            if (!onboardingComplete && onboardingStep === 3) {
+              advanceOnboardingTo(4);
+              showNavNotice(`已登记「${collegeName}」（${group.day} 选课），请前往梅园宿舍区。`);
+            }
+          }
+        });
+        grid.append(btn);
+      }
+
+      wrap.append(h3, grid);
+      collegeGroupsEl.append(wrap);
+    }
+  }
+
+  function openCollegeDialog(forStep3 = false) {
+    pendingStep3CollegeSelect = forStep3;
+    keys.clear();
+    renderCollegePicker();
+    if (!collegeDialog.open) collegeDialog.showModal();
+  }
+
+  function getCurrentStepSpec() {
+    const collegeText = selectedCollege
+      ? `${selectedCollege.name}正式选课为 ${selectedCollege.day} 12:00–22:00（预选 8 月 22 日 15:00）。`
+      : "请先选择所属学院查看选课日（8 月 24 日或 25 日 12:00–22:00）。";
+
+    if (onboardingComplete) {
+      return {
+        targetLoc: null,
+        target: null,
+        title: "迎新 5 步导览已完成",
+        description: "你已打卡东门、地球仪、迎新服务区、梅园宿舍区与图书馆/饭堂，可随时查看或重新截取 3D 通关纪念卡。",
+        interaction: ""
+      };
+    }
+
+    switch (onboardingStep) {
+      case 1:
+        return {
+          targetLoc: locationById.get("east-gate"),
+          target: locationById.get("east-gate").position,
+          title: "1/5 · 东门入校迎新",
+          description: "熟悉三灶镇安基东路 8 号校门主入口，靠近东门标记后按 E 或点击下方按钮完成首站打卡。",
+          interaction: "完成东门入校打卡"
+        };
+      case 2:
+        return {
+          targetLoc: locationById.get("east-globe"),
+          target: locationById.get("east-globe").position,
+          title: "2/5 · 地球仪核对报到材料",
+          description: "核对录取通知书 + 同一底版 1 寸/2 寸白底彩照各 4 张（可按 Q 在问答助手内核对清单）。",
+          interaction: "核对报到材料"
+        };
+      case 3:
+        return {
+          targetLoc: locationById.get("welcome-plaza"),
+          target: locationById.get("welcome-plaza").position,
+          title: "3/5 · 迎新报到服务区",
+          description: `${collegeText} 集中报到 8 月 22–23 日（08:30–18:30 / 18:00）；线上已选宿舍可直接入住，未办完可现场办理。`,
+          interaction: selectedCollege ? "完成学院迎新登记" : "选择学院并登记"
+        };
+      case 4:
+        return {
+          targetLoc: locationById.get("meiyuan-dorm"),
+          target: locationById.get("meiyuan-dorm").position,
+          title: "4/5 · 宿舍区入住体验",
+          description: "了解空调四人间（3000 元/学年，水电费另计）、1.9m×0.9m 床铺与自选宿舍/现场安排提示。",
+          interaction: "完成宿舍区入住打卡"
+        };
+      case 5:
+      default:
+        return {
+          targetLoc: locationById.get("library"),
+          target: locationById.get("library").position,
+          altTarget: locationById.get("canteen-1").position,
+          title: "5/5 · 图书馆 / 第一饭堂打卡",
+          description: "前往图书馆或第一饭堂完成校园生活打卡，解锁可下载的 3D 合影通关纪念卡！",
+          interaction: "完成校园打卡 · 生成纪念卡"
+        };
+    }
+  }
+
+  function advanceOnboardingTo(step) {
+    onboardingStep = Math.max(1, Math.min(5, step));
+    onboardingComplete = false;
+    readyForChoice = false;
+    updateHud();
+    showChoices();
+  }
+
+  function completeOnboarding() {
+    onboardingStep = 5;
+    onboardingComplete = true;
+    readyForChoice = false;
+    updateHud();
+    showChoices();
+    openSouvenirCard();
+  }
+
   function updateHud() {
-    const spec = stages[stage];
+    const spec = getCurrentStepSpec();
     questTitle.textContent = spec.title;
     questDetail.textContent = spec.description;
+    questStepLabel.textContent = onboardingComplete ? "已完成 5 / 5 步" : `第 ${onboardingStep} / 5 步`;
+    questProgressFill.style.width = `${(onboardingComplete ? 5 : onboardingStep) * 20}%`;
+
+    if (selectedCollege) {
+      questCollegeLabel.textContent = `${selectedCollege.name} · 选课批次：${selectedCollege.day} 12:00–22:00`;
+    } else {
+      questCollegeLabel.textContent = "尚未选择学院 · 点击右上角选择（15 个学院）";
+    }
+
+    questNavBtn.hidden = onboardingComplete || !spec.targetLoc;
+    openCardBtn.hidden = !onboardingComplete;
+
     marker.visible = Boolean(spec.target);
     if (spec.target) marker.position.copy(spec.target);
-    $("quest").dataset.stage = stage;
+    $("quest").dataset.stage = onboardingComplete ? "complete" : `step-${onboardingStep}`;
+    labelHudDirty = true;
     refreshProximity();
   }
 
+  function nearby() {
+    if (!loaded || onboardingComplete) return false;
+    const spec = getCurrentStepSpec();
+    if (!spec.target) return false;
+    if (player.position.distanceTo(spec.target) < 8.0) return true;
+    if (spec.altTarget && player.position.distanceTo(spec.altTarget) < 8.5) return true;
+    return false;
+  }
+
   function refreshProximity() {
-    const spec = stages[stage];
+    const spec = getCurrentStepSpec();
     const close = nearby();
     $("interact").hidden = !close;
     $("touch-interact").hidden = !close || !mobile;
@@ -1384,8 +2054,11 @@ function startGame(gl) {
       $("interact").textContent = "E · " + spec.interaction;
       $("touch-interact").textContent = spec.interaction;
     }
-    const distance = spec.target ? Math.round(player.position.distanceTo(spec.target)) : 0;
-    const label = spec.target ? (close ? "已到达任务点" : "距离任务点 " + distance + " 米") : "";
+    let distance = spec.target ? Math.round(player.position.distanceTo(spec.target)) : 0;
+    if (spec.altTarget) {
+      distance = Math.min(distance, Math.round(player.position.distanceTo(spec.altTarget)));
+    }
+    const label = spec.target ? (close ? "已到达打卡点" : "距离目标 " + distance + " 米") : "已解锁 3D 通关纪念卡";
     if (distanceLabel.textContent !== label) distanceLabel.textContent = label;
     const location = player.position.distanceToSquared(lastLanding.position) < 35 ** 2
       ? "珠科校园 · " + lastLanding.name : "珠科校园";
@@ -1393,19 +2066,38 @@ function startGame(gl) {
     updateNavigationProgress();
   }
 
-  function setStage(next) {
-    stage = next;
-    readyForChoice = false;
-    updateHud();
-    showChoices();
+  function interact() {
+    if (!nearby() || dialog.open || locationsDialog.open || collegeDialog.open || cardDialog.open) return;
+    if (onboardingStep === 1) {
+      advanceOnboardingTo(2);
+      showNavNotice("已完成东门入校打卡！请前往东门地球仪核对报到材料。");
+    } else if (onboardingStep === 2) {
+      openKnowledge();
+    } else if (onboardingStep === 3) {
+      if (!selectedCollege) {
+        openCollegeDialog(true);
+      } else {
+        advanceOnboardingTo(4);
+        showNavNotice(`已完成「${selectedCollege.name}」迎新登记，请前往梅园宿舍区体验。`);
+      }
+    } else if (onboardingStep === 4) {
+      advanceOnboardingTo(5);
+      showNavNotice("已完成梅园宿舍区体验！请前往图书馆或第一饭堂打卡。");
+    } else if (onboardingStep === 5) {
+      completeOnboarding();
+    }
   }
 
   function resetPlayer() {
     activeTopic = "";
     messages.replaceChildren();
     stopNavigation(false);
-    movePlayerTo(destinations[0]);
-    setStage("walk-globe");
+    movePlayerTo(CAMPUS_LOCATIONS[0]);
+    onboardingStep = 1;
+    onboardingComplete = false;
+    readyForChoice = false;
+    updateHud();
+    showChoices();
     gl.domElement.focus();
   }
 
@@ -1414,7 +2106,7 @@ function startGame(gl) {
     player.position.copy(destination.position);
     yaw = heading(destination.position, destination.facing);
     player.rotation.y = yaw;
-    pitch = .30;
+    pitch = 0.30;
     fpPitch = -0.04;
     keys.clear();
     drag = null;
@@ -1424,17 +2116,8 @@ function startGame(gl) {
     refreshProximity();
   }
 
-  function openLocations() {
-    if (!loaded || locationsDialog.open || dialog.open) return;
-    keys.clear();
-    travelError.hidden = true;
-    const hasQuestTarget = Boolean(stages[stage].target);
-    questTravelButton.hidden = !hasQuestTarget;
-    navQuestButton.hidden = !hasQuestTarget;
-    locationsDialog.showModal();
-  }
-
   function teleport(destination) {
+    if (!destination) return;
     const { position } = destination;
     if (!walkable(position) || bodies.some(({ mesh, box }) =>
       position.x >= box.min.x && position.x <= box.max.x &&
@@ -1446,13 +2129,14 @@ function startGame(gl) {
     }
     stopNavigation(false);
     movePlayerTo(destination);
-    locationsDialog.close();
+    if (locationsDialog.open) locationsDialog.close();
     gl.domElement.focus();
     const status = $("travel-status");
     status.textContent = "";
     requestAnimationFrame(() => { status.textContent = "已传送至" + destination.name; });
   }
 
+  // --- Knowledge Assistant & Step 2 Verification ---
   function paragraph(parent, text, tag = "p") {
     if (!text) return;
     const el = document.createElement(tag);
@@ -1472,10 +2156,11 @@ function startGame(gl) {
   function openKnowledge() {
     keys.clear();
     if (dialog.open) return;
-    $("guide").textContent = stage === "ask-materials"
-      ? "先问报到需要携带哪些材料，再根据答复完成核对卡。"
+    $("guide").textContent = !onboardingComplete && onboardingStep === 2
+      ? "第 2 步：可先询问「报到材料」，再点击下方核对卡完成确认。"
       : "输入问题，查看学校官方出处。";
     if (!messages.childElementCount) message("你好，我是珠小科。可以问我报到、宿舍、军训、选课或资助事项。");
+    if (!onboardingComplete && onboardingStep === 2) readyForChoice = true;
     showChoices();
     dialog.showModal();
     $("input").focus();
@@ -1503,7 +2188,7 @@ function startGame(gl) {
       link.target = "_blank";
       link.rel = "noopener";
     }
-    if (stage === "ask-materials" && answer.id === "materials" && answer.state === "answer") {
+    if (!onboardingComplete && onboardingStep === 2 && answer.id === "materials" && answer.state === "answer") {
       readyForChoice = true;
       showChoices();
     }
@@ -1512,14 +2197,14 @@ function startGame(gl) {
   }
 
   function showChoices() {
-    const active = stage === "ask-materials" && readyForChoice;
+    const active = !onboardingComplete && onboardingStep === 2 && readyForChoice;
     choices.hidden = !active;
     choices.replaceChildren();
     if (!active) return;
-    paragraph(choices, "核对卡：按入学须知，你该带什么？");
+    paragraph(choices, "报到材料核对卡：按 2026 级《入学须知》，报到当天必带什么？");
     const options = [
-      { label: "录取通知书和同版白底证件照", correct: true },
-      { label: "只带校园卡", correct: false },
+      { label: "录取通知书 + 同底版 1 寸/2 寸白底彩照各 4 张", correct: true },
+      { label: "只带校园卡即可", correct: false },
       { label: "一张蓝底照片就够", correct: false }
     ];
     for (const { label, correct } of options) {
@@ -1527,25 +2212,791 @@ function startGame(gl) {
       button.type = "button";
       button.addEventListener("click", () => {
         if (!correct) {
-          message("再看看刚才的答复。入学须知对通知书和照片有明确要求。");
+          message("再核对一下官方须知：需携带录取通知书，并准备同一底版 1 寸、2 寸免冠白底彩照各 4 张。");
           messages.scrollTop = messages.scrollHeight;
           return;
         }
-        setStage("walk-welcome");
         dialog.close();
+        advanceOnboardingTo(3);
+        showNavNotice("材料核对通过！请前往迎新报到服务区查看学院选课批次。");
       });
     }
   }
 
-  function nearby() {
-    return loaded && stages[stage].target && player.position.distanceTo(stages[stage].target) < 7.5;
+  // --- 3D Souvenir Card (preserveDrawingBuffer + live 3D render + 1200x760 export) ---
+  function drawRoundedRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
   }
 
-  function interact() {
-    if (!nearby() || dialog.open) return;
-    if (stage === "walk-globe") setStage("ask-materials");
-    if (stage === "ask-materials") openKnowledge();
-    else if (stage === "walk-welcome") setStage("complete");
+  function renderSouvenirCard() {
+    // Force immediate fresh 3D render right before reading gl.domElement
+    const prevRigVis = rig?.mesh?.visible;
+    if (rig?.mesh && cameraMode === "third") rig.mesh.visible = true;
+    gl.render(scene, camera);
+    if (rig?.mesh && prevRigVis !== undefined) rig.mesh.visible = prevRigVis;
+
+    const ctx = souvenirCanvas.getContext("2d");
+    const W = 1200, H = 760;
+
+    // Background gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, "#0c2233");
+    bgGrad.addColorStop(0.55, "#12344d");
+    bgGrad.addColorStop(1, "#0d2b3b");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle decorative glow & border
+    const glow = ctx.createRadialGradient(220, 120, 30, 220, 120, 540);
+    glow.addColorStop(0, "rgba(95, 241, 189, 0.14)");
+    glow.addColorStop(1, "rgba(95, 241, 189, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(158, 198, 208, 0.35)";
+    ctx.lineWidth = 2;
+    drawRoundedRectPath(ctx, 20, 20, W - 40, H - 40, 22);
+    ctx.stroke();
+
+    // Header
+    ctx.fillStyle = "#8ef3cf";
+    ctx.font = "bold 17px 'Microsoft YaHei','PingFang SC',sans-serif";
+    ctx.fillText("ZHUHAI COLLEGE OF SCIENCE AND TECHNOLOGY · 2026 ORIENTATION", 48, 56);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 32px 'Microsoft YaHei','PingFang SC',sans-serif";
+    ctx.fillText("珠海科技学院 · 2026 级新生报到通关纪念卡", 48, 96);
+
+    // 3D Live Capture Frame (left)
+    const fx = 48, fy = 122, fw = 706, fh = 524;
+    ctx.save();
+    drawRoundedRectPath(ctx, fx, fy, fw, fh, 18);
+    ctx.clip();
+
+    const srcW = gl.domElement.width || 1;
+    const srcH = gl.domElement.height || 1;
+    const targetAspect = fw / fh;
+    const srcAspect = srcW / srcH;
+    let sx = 0, sy = 0, sw = srcW, sh = srcH;
+    if (srcAspect > targetAspect) {
+      sw = srcH * targetAspect;
+      sx = (srcW - sw) * 0.5;
+    } else {
+      sh = srcW / targetAspect;
+      sy = (srcH - sh) * 0.5;
+    }
+    ctx.drawImage(gl.domElement, sx, sy, sw, sh, fx, fy, fw, fh);
+
+    // Subtle bottom photo caption bar
+    const capGrad = ctx.createLinearGradient(0, fy + fh - 70, 0, fy + fh);
+    capGrad.addColorStop(0, "rgba(9, 24, 36, 0)");
+    capGrad.addColorStop(1, "rgba(9, 24, 36, 0.84)");
+    ctx.fillStyle = capGrad;
+    ctx.fillRect(fx, fy + fh - 70, fw, 70);
+    ctx.fillStyle = "#dff7f0";
+    ctx.font = "bold 17px 'Microsoft YaHei','PingFang SC',sans-serif";
+    ctx.fillText(`3D 实时合影 · ${locationLabel.textContent || "珠科校园"} · ${TOD_PRESETS[currentTod].label}`, fx + 20, fy + fh - 22);
+    ctx.restore();
+
+    ctx.strokeStyle = "rgba(124, 255, 223, 0.55)";
+    ctx.lineWidth = 2.5;
+    drawRoundedRectPath(ctx, fx, fy, fw, fh, 18);
+    ctx.stroke();
+
+    // Right info card
+    const rx = 778, ry = 122, rw = 374, rh = 524;
+    ctx.fillStyle = "rgba(13, 39, 57, 0.88)";
+    drawRoundedRectPath(ctx, rx, ry, rw, rh, 18);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(158, 198, 208, 0.35)";
+    ctx.lineWidth = 1.5;
+    drawRoundedRectPath(ctx, rx, ry, rw, rh, 18);
+    ctx.stroke();
+
+    // College badge
+    ctx.fillStyle = "#b8eed4";
+    drawRoundedRectPath(ctx, rx + 22, ry + 24, 132, 28, 14);
+    ctx.fill();
+    ctx.fillStyle = "#12344a";
+    ctx.font = "bold 14px 'Microsoft YaHei','PingFang SC',sans-serif";
+    ctx.fillText("2026 级新生档案", rx + 36, ry + 43);
+
+    const collegeTitle = selectedCollege ? selectedCollege.name : "珠海科技学院 2026 级新生";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 24px 'Microsoft YaHei','PingFang SC',sans-serif";
+    ctx.fillText(collegeTitle, rx + 22, ry + 84, rw - 44);
+
+    // Official facts box
+    ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+    drawRoundedRectPath(ctx, rx + 22, ry + 104, rw - 44, 144, 12);
+    ctx.fill();
+
+    const batchLine = selectedCollege
+      ? `正式选课：${selectedCollege.day} 12:00–22:00`
+      : "正式选课：8 月 24 日 / 25 日分批";
+    const infoLines = [
+      batchLine,
+      "选课预选：8 月 22 日 15:00 开放",
+      "集中报到：8 月 22 日至 23 日",
+      "新生宿舍：空调四人间 · 3000 元/学年"
+    ];
+    ctx.fillStyle = "#d9eef6";
+    ctx.font = "16px 'Microsoft YaHei','PingFang SC',sans-serif";
+    for (let i = 0; i < infoLines.length; i++) {
+      ctx.fillText(infoLines[i], rx + 36, ry + 134 + i * 31, rw - 72);
+    }
+
+    // 5 Onboarding Badges
+    ctx.fillStyle = "#8ef3cf";
+    ctx.font = "bold 17px 'Microsoft YaHei','PingFang SC',sans-serif";
+    ctx.fillText("报到第一天 · 5 步通关徽章", rx + 22, ry + 282);
+
+    const badges = [
+      "✓ 01 东门入校迎新（安基东路 8 号）",
+      "✓ 02 地球仪核对通知书与白底照",
+      "✓ 03 迎新服务区确认学院选课日",
+      "✓ 04 梅园宿舍区入住标准体验",
+      "✓ 05 图书馆 / 第一饭堂校园打卡"
+    ];
+    for (let i = 0; i < badges.length; i++) {
+      const by = ry + 302 + i * 41;
+      ctx.fillStyle = "rgba(95, 241, 189, 0.14)";
+      drawRoundedRectPath(ctx, rx + 22, by, rw - 44, 32, 8);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(95, 241, 189, 0.45)";
+      ctx.lineWidth = 1;
+      drawRoundedRectPath(ctx, rx + 22, by, rw - 44, 32, 8);
+      ctx.stroke();
+      ctx.fillStyle = "#ebfff7";
+      ctx.font = "bold 15px 'Microsoft YaHei','PingFang SC',sans-serif";
+      ctx.fillText(badges[i], rx + 34, by + 21, rw - 68);
+    }
+
+    // Footer Motto & Address
+    ctx.fillStyle = "#ffe0a8";
+    ctx.font = "bold 24px 'Microsoft YaHei','PingFang SC',sans-serif";
+    ctx.fillText("校训：爱国 · 勤奋 · 和谐 · 创新", 48, 706);
+
+    ctx.fillStyle = "#b5d2e0";
+    ctx.font = "16px 'Microsoft YaHei','PingFang SC',sans-serif";
+    const dateStr = new Date().toLocaleDateString("zh-CN");
+    const rightFoot = `珠小科迎新导览留念 · ${dateStr}`;
+    const textW = ctx.measureText(rightFoot).width;
+    ctx.fillText(rightFoot, W - 48 - textW, 704);
+
+    try {
+      downloadCardLink.href = souvenirCanvas.toDataURL("image/png");
+    } catch {
+      downloadCardLink.removeAttribute("href");
+    }
+  }
+
+  function openSouvenirCard() {
+    keys.clear();
+    renderSouvenirCard();
+    if (!cardDialog.open) cardDialog.showModal();
+  }
+
+  // --- Map Coordinate Helpers & Minimap / Full-Screen Interactive Map ---
+  function parseMinimapMeta(meta) {
+    if (!meta || typeof meta !== "object") return null;
+    const b = meta.bounds || meta.worldBounds || meta;
+    if (Array.isArray(b) && b.length >= 4) {
+      return { minX: Number(b[0]), minZ: Number(b[1]), maxX: Number(b[2]), maxZ: Number(b[3]) };
+    }
+    const minX = b.minX ?? b.min_x ?? b.worldMinX;
+    const maxX = b.maxX ?? b.max_x ?? b.worldMaxX;
+    const minZ = b.minZ ?? b.min_z ?? b.worldMinZ;
+    const maxZ = b.maxZ ?? b.max_z ?? b.worldMaxZ;
+    if ([minX, maxX, minZ, maxZ].every(v => typeof v === "number" && Number.isFinite(v)) && maxX > minX && maxZ > minZ) {
+      return { minX, maxX, minZ, maxZ };
+    }
+    return null;
+  }
+
+  function loadMinimapAssets() {
+    minimapState.ready = true;
+    fetch("./assets/campus-minimap.json", { cache: "no-store" })
+      .then(r => (r.ok ? r.json() : null))
+      .then(meta => {
+        const parsed = parseMinimapMeta(meta);
+        if (parsed) minimapState.bounds = parsed;
+        drawMinimap();
+        if (locationsDialog.open) drawFullmap();
+      })
+      .catch(() => {});
+
+    const img = new Image();
+    img.onload = () => {
+      minimapState.image = img;
+      minimapState.imageLoaded = true;
+      drawMinimap();
+      if (locationsDialog.open) drawFullmap();
+    };
+    img.onerror = () => {
+      minimapState.imageLoaded = false;
+    };
+    img.src = "./assets/campus-minimap.webp";
+  }
+
+  function drawMapBase(ctx, width, height, viewCenterX, viewCenterZ, pxPerMeter) {
+    ctx.fillStyle = "#0e2536";
+    ctx.fillRect(0, 0, width, height);
+
+    const toScreenX = wx => width * 0.5 + (wx - viewCenterX) * pxPerMeter;
+    const toScreenY = wz => height * 0.5 + (wz - viewCenterZ) * pxPerMeter;
+
+    // Minimap baked image when available
+    if (minimapState.imageLoaded && minimapState.image) {
+      const b = minimapState.bounds;
+      const sx = toScreenX(b.minX);
+      const sy = toScreenY(b.minZ);
+      const sw = (b.maxX - b.minX) * pxPerMeter;
+      const sh = (b.maxZ - b.minZ) * pxPerMeter;
+      ctx.drawImage(minimapState.image, sx, sy, sw, sh);
+    } else {
+      // Safe fallback campus grid + road graph network
+      const step = pxPerMeter < 0.25 ? 200 : 100;
+      const halfWm = (width * 0.5) / pxPerMeter;
+      const halfHm = (height * 0.5) / pxPerMeter;
+      const startX = Math.floor((viewCenterX - halfWm) / step) * step;
+      const endX = viewCenterX + halfWm;
+      const startZ = Math.floor((viewCenterZ - halfHm) / step) * step;
+      const endZ = viewCenterZ + halfHm;
+
+      ctx.strokeStyle = "rgba(158, 198, 208, 0.11)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let gx = startX; gx <= endX; gx += step) {
+        const px = toScreenX(gx);
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, height);
+      }
+      for (let gz = startZ; gz <= endZ; gz += step) {
+        const py = toScreenY(gz);
+        ctx.moveTo(0, py);
+        ctx.lineTo(width, py);
+      }
+      ctx.stroke();
+
+      // Water bounds hint
+      if (water.length) {
+        ctx.fillStyle = "rgba(33, 108, 126, 0.42)";
+        for (let i = 0; i < water.length; i++) {
+          const wb = water[i].box;
+          const rx = toScreenX(wb.min.x);
+          const ry = toScreenY(wb.min.z);
+          ctx.fillRect(rx, ry, (wb.max.x - wb.min.x) * pxPerMeter, (wb.max.z - wb.min.z) * pxPerMeter);
+        }
+      }
+    }
+
+    // Road graph overlay (always crisp)
+    if (navGraph?.edges?.length) {
+      ctx.strokeStyle = minimapState.imageLoaded ? "rgba(195, 232, 245, 0.24)" : "rgba(165, 214, 228, 0.42)";
+      ctx.lineWidth = Math.max(1, Math.min(2.6, pxPerMeter * 4.2));
+      ctx.beginPath();
+      for (let i = 0; i < navGraph.edges.length; i++) {
+        const e = navGraph.edges[i];
+        if (e.kind === "plaza_connector") continue;
+        const a = navGraph.nodesById.get(e.from);
+        const b = navGraph.nodesById.get(e.to);
+        if (!a || !b) continue;
+        ctx.moveTo(toScreenX(a.x), toScreenY(a.z));
+        ctx.lineTo(toScreenX(b.x), toScreenY(b.z));
+      }
+      ctx.stroke();
+    }
+
+    // Active A* navigation path
+    if (navState.active && navState.points.length >= 2) {
+      ctx.save();
+      ctx.strokeStyle = "#38f2c8";
+      ctx.lineWidth = Math.max(2.5, Math.min(5, pxPerMeter * 6));
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.shadowColor = "rgba(56, 242, 200, 0.65)";
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.moveTo(toScreenX(navState.points[0].x), toScreenY(navState.points[0].z));
+      for (let i = 1; i < navState.points.length; i++) {
+        ctx.lineTo(toScreenX(navState.points[i].x), toScreenY(navState.points[i].z));
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    return { toScreenX, toScreenY };
+  }
+
+  function drawPlayerArrow(ctx, px, py, size = 7) {
+    // yaw = 0 faces +Z (down on map), yaw = +PI/2 faces +X (right on map)
+    // Screen heading vector: (sin(yaw), cos(yaw))
+    const ang = Math.atan2(Math.cos(yaw), Math.sin(yaw));
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(ang);
+    ctx.fillStyle = "#ffd166";
+    ctx.strokeStyle = "#112b3d";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(size * 1.45, 0);
+    ctx.lineTo(-size * 0.9, -size * 0.85);
+    ctx.lineTo(-size * 0.45, 0);
+    ctx.lineTo(-size * 0.9, size * 0.85);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawMinimap() {
+    if (minimapState.collapsed) return;
+    const cssSize = mobile ? 136 : 200;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetPx = Math.round(cssSize * dpr);
+    if (minimapCanvas.width !== targetPx || minimapCanvas.height !== targetPx) {
+      minimapCanvas.width = targetPx;
+      minimapCanvas.height = targetPx;
+    }
+
+    const ctx = minimapCanvas.getContext("2d");
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    const b = minimapState.bounds;
+    let cx, cz, ppm;
+    if (minimapState.zoomMode === "overview") {
+      cx = (b.minX + b.maxX) * 0.5;
+      cz = (b.minZ + b.maxZ) * 0.5;
+      const span = Math.max(b.maxX - b.minX, b.maxZ - b.minZ);
+      ppm = (cssSize - 16) / span;
+    } else {
+      cx = player.position.x;
+      cz = player.position.z;
+      ppm = cssSize / 420; // ~420m across minimap
+    }
+
+    const { toScreenX, toScreenY } = drawMapBase(ctx, cssSize, cssSize, cx, cz, ppm);
+    const spec = getCurrentStepSpec();
+
+    // Landmarks
+    for (let i = 0; i < CAMPUS_LOCATIONS.length; i++) {
+      const loc = CAMPUS_LOCATIONS[i];
+      const lx = toScreenX(loc.anchor.x);
+      const ly = toScreenY(loc.anchor.z);
+      if (lx < -10 || lx > cssSize + 10 || ly < -10 || ly > cssSize + 10) continue;
+      const isQuest = spec.targetLoc?.id === loc.id;
+      ctx.fillStyle = isQuest ? "#5ff1bd" : "#d6effa";
+      ctx.beginPath();
+      ctx.arc(lx, ly, isQuest ? 4.2 : 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      if (isQuest) {
+        ctx.strokeStyle = "rgba(95, 241, 189, 0.7)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 7 + Math.sin(time * 4) * 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // Player arrow
+    drawPlayerArrow(ctx, toScreenX(player.position.x), toScreenY(player.position.z), 6.5);
+    ctx.restore();
+  }
+
+  function setMinimapCollapsed(collapsed) {
+    minimapState.collapsed = collapsed;
+    minimapBody.hidden = collapsed;
+    minimapWidget.classList.toggle("is-collapsed", collapsed);
+    minimapZoomBtn.hidden = collapsed;
+    minimapCollapseBtn.textContent = collapsed ? "展开" : "收起";
+    minimapCollapseBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    labelHudDirty = true;
+    if (!collapsed) drawMinimap();
+  }
+
+  function drawFullmap() {
+    if (!locationsDialog.open) return;
+    const rect = fullmapCanvas.getBoundingClientRect();
+    const w = Math.max(240, Math.round(rect.width || 600));
+    const h = Math.max(220, Math.round(rect.height || 520));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (fullmapCanvas.width !== Math.round(w * dpr) || fullmapCanvas.height !== Math.round(h * dpr)) {
+      fullmapCanvas.width = Math.round(w * dpr);
+      fullmapCanvas.height = Math.round(h * dpr);
+    }
+
+    const ctx = fullmapCanvas.getContext("2d");
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    const { toScreenX, toScreenY } = drawMapBase(ctx, w, h, fullmapState.centerX, fullmapState.centerZ, fullmapState.scale);
+    const spec = getCurrentStepSpec();
+    fullmapState.pinScreenPositions = [];
+
+    ctx.font = "bold 12px 'Microsoft YaHei','PingFang SC',sans-serif";
+    for (let i = 0; i < CAMPUS_LOCATIONS.length; i++) {
+      const loc = CAMPUS_LOCATIONS[i];
+      const sx = toScreenX(loc.anchor.x);
+      const sy = toScreenY(loc.anchor.z);
+      fullmapState.pinScreenPositions.push({ id: loc.id, x: sx, y: sy });
+      if (sx < -40 || sx > w + 40 || sy < -30 || sy > h + 30) continue;
+
+      const isSelected = fullmapState.selectedId === loc.id;
+      const isQuest = spec.targetLoc?.id === loc.id;
+
+      if (isQuest) {
+        ctx.strokeStyle = "rgba(95, 241, 189, 0.75)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 10, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = isSelected ? "#ffcf66" : (isQuest ? "#5ff1bd" : "#ffffff");
+      ctx.strokeStyle = "#102a3c";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sx, sy, isSelected ? 7.5 : 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Pin label
+      const tw = ctx.measureText(loc.name).width;
+      const lx = sx - tw * 0.5 - 6;
+      const ly = sy - 24;
+      ctx.fillStyle = isSelected ? "rgba(255, 207, 102, 0.94)" : "rgba(15, 42, 60, 0.84)";
+      drawRoundedRectPath(ctx, lx, ly, tw + 12, 18, 6);
+      ctx.fill();
+      ctx.fillStyle = isSelected ? "#102838" : "#eef8fc";
+      ctx.fillText(loc.name, sx - tw * 0.5, ly + 13);
+    }
+
+    drawPlayerArrow(ctx, toScreenX(player.position.x), toScreenY(player.position.z), 8);
+    ctx.restore();
+  }
+
+  function resetFullmapView() {
+    const b = minimapState.bounds;
+    const rect = fullmapCanvas.getBoundingClientRect();
+    const w = rect.width || 600;
+    const h = rect.height || 520;
+    fullmapState.centerX = (b.minX + b.maxX) * 0.5;
+    fullmapState.centerZ = (b.minZ + b.maxZ) * 0.5;
+    fullmapState.scale = Math.max(0.14, Math.min(w / (b.maxX - b.minX), h / (b.maxZ - b.minZ)) * 0.95);
+    drawFullmap();
+  }
+
+  function renderLocationDetailCard(loc) {
+    if (!loc) {
+      locationDetailCard.hidden = true;
+      return;
+    }
+    locationDetailCard.hidden = false;
+    locationDetailCard.replaceChildren();
+    const dist = Math.round(player.position.distanceTo(loc.position));
+
+    const head = document.createElement("div");
+    head.className = "detail-head";
+    const titleWrap = document.createElement("div");
+    titleWrap.className = "detail-title-wrap";
+    const h3 = document.createElement("h3");
+    h3.textContent = loc.name;
+    const badge = document.createElement("span");
+    badge.className = "detail-badge";
+    badge.textContent = loc.category;
+    titleWrap.append(h3, badge);
+
+    const distEl = document.createElement("span");
+    distEl.className = "detail-dist";
+    distEl.textContent = `距离 ${dist} 米`;
+    head.append(titleWrap, distEl);
+
+    const summary = document.createElement("p");
+    summary.className = "detail-summary";
+    summary.textContent = loc.summary;
+
+    const note = document.createElement("p");
+    note.className = "detail-note";
+    note.textContent = `提示：${loc.note}`;
+
+    const actions = document.createElement("div");
+    actions.className = "detail-actions";
+    const navBtn = document.createElement("button");
+    navBtn.type = "button";
+    navBtn.className = "detail-nav";
+    navBtn.textContent = "路线导航";
+    navBtn.addEventListener("click", () => startNavigation(loc));
+
+    const tpBtn = document.createElement("button");
+    tpBtn.type = "button";
+    tpBtn.className = "detail-tp";
+    tpBtn.textContent = "一键传送";
+    tpBtn.addEventListener("click", () => teleport(loc));
+    actions.append(navBtn, tpBtn);
+
+    locationDetailCard.append(head, summary, note, actions);
+  }
+
+  function selectFullmapLocation(loc, panToIt = false) {
+    if (!loc) return;
+    fullmapState.selectedId = loc.id;
+    if (panToIt) {
+      fullmapState.centerX = loc.anchor.x;
+      fullmapState.centerZ = loc.anchor.z;
+      fullmapState.scale = Math.max(fullmapState.scale, 0.55);
+    }
+    renderLocationDetailCard(loc);
+    renderDestinationList();
+    drawFullmap();
+  }
+
+  function renderMapCategories() {
+    mapCategoriesEl.replaceChildren();
+    for (const cat of MAP_CATEGORIES) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = cat;
+      btn.setAttribute("aria-selected", fullmapState.category === cat ? "true" : "false");
+      btn.addEventListener("click", () => {
+        fullmapState.category = cat;
+        renderMapCategories();
+        renderDestinationList();
+      });
+      mapCategoriesEl.append(btn);
+    }
+  }
+
+  function renderDestinationList() {
+    destinationListEl.replaceChildren();
+    const q = fullmapState.search.trim().toLowerCase();
+    const filtered = CAMPUS_LOCATIONS.filter(loc => {
+      if (fullmapState.category !== "全部" && loc.category !== fullmapState.category) return false;
+      if (!q) return true;
+      return loc.name.toLowerCase().includes(q)
+        || loc.category.toLowerCase().includes(q)
+        || loc.summary.toLowerCase().includes(q)
+        || loc.keywords.some(k => k.toLowerCase().includes(q));
+    });
+
+    if (!filtered.length) {
+      const empty = document.createElement("p");
+      empty.className = "detail-note";
+      empty.textContent = "未找到匹配的校园地标，请更换关键词或分类筛选。";
+      destinationListEl.append(empty);
+      return;
+    }
+
+    for (const destination of filtered) {
+      const item = document.createElement("div");
+      item.className = "destination-item";
+      if (fullmapState.selectedId === destination.id) item.classList.add("is-selected");
+      item.addEventListener("click", () => selectFullmapLocation(destination, true));
+
+      const meta = document.createElement("div");
+      meta.className = "destination-meta";
+      const label = document.createElement("span");
+      label.className = "destination-name";
+      label.textContent = destination.name;
+      const sub = document.createElement("span");
+      sub.className = "destination-sub";
+      sub.textContent = `${destination.category} · ${Math.round(player.position.distanceTo(destination.position))} 米`;
+      meta.append(label, sub);
+
+      const btns = document.createElement("div");
+      btns.className = "destination-btns";
+
+      const tpBtn = document.createElement("button");
+      tpBtn.type = "button";
+      tpBtn.className = "dest-teleport";
+      tpBtn.textContent = "传送";
+      tpBtn.setAttribute("aria-label", `传送至${destination.name}`);
+      tpBtn.addEventListener("click", ev => { ev.stopPropagation(); teleport(destination); });
+
+      const navBtn = document.createElement("button");
+      navBtn.type = "button";
+      navBtn.className = "dest-nav";
+      navBtn.textContent = "导航";
+      navBtn.setAttribute("aria-label", `导航前往${destination.name}`);
+      navBtn.addEventListener("click", ev => { ev.stopPropagation(); startNavigation(destination); });
+
+      btns.append(tpBtn, navBtn);
+      item.append(meta, btns);
+      destinationListEl.append(item);
+    }
+  }
+
+  function openLocations() {
+    if (!loaded || locationsDialog.open || dialog.open || collegeDialog.open || cardDialog.open) return;
+    keys.clear();
+    travelError.hidden = true;
+    const spec = getCurrentStepSpec();
+    const hasQuestTarget = Boolean(spec.targetLoc);
+    questTravelButton.hidden = !hasQuestTarget;
+    navQuestButton.hidden = !hasQuestTarget;
+    if (spec.targetLoc) fullmapState.selectedId = spec.targetLoc.id;
+    renderMapCategories();
+    renderDestinationList();
+    renderLocationDetailCard(locationById.get(fullmapState.selectedId) || CAMPUS_LOCATIONS[0]);
+    locationsDialog.showModal();
+    requestAnimationFrame(() => resetFullmapView());
+  }
+
+  // --- Anti-Overlap Toggleable 3D Building Floating Labels ---
+  function initLabelsLayer() {
+    labelsLayer.replaceChildren();
+    labelEntries.length = 0;
+    for (const loc of CAMPUS_LOCATIONS) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "label-pill";
+      btn.hidden = true;
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = loc.name;
+      const distSpan = document.createElement("span");
+      distSpan.className = "label-dist";
+      btn.append(nameSpan, distSpan);
+      btn.addEventListener("click", () => startNavigation(loc));
+      labelsLayer.append(btn);
+      labelEntries.push({
+        loc,
+        el: btn,
+        distEl: distSpan,
+        lastDist: -1,
+        estWidth: loc.name.length * 13 + 64,
+        estHeight: 28
+      });
+    }
+  }
+
+  function setLabelsEnabled(enabled) {
+    labelsEnabled = Boolean(enabled);
+    toggleLabelsButton.setAttribute("aria-pressed", labelsEnabled ? "true" : "false");
+    labelsLayer.hidden = !labelsEnabled;
+    if (!labelsEnabled) {
+      visibleLabelCount = 0;
+      for (const item of labelEntries) item.el.hidden = true;
+    }
+  }
+
+  function refreshHudSafeRects() {
+    const rects = [];
+    const ids = ["quest", "minimap-widget", "touch-move"];
+    for (const id of ids) {
+      const el = $(id);
+      if (!el || el.hidden) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) rects.push({ l: r.left - 8, t: r.top - 8, r: r.right + 8, b: r.bottom + 8 });
+    }
+    for (const sel of [".menu", ".bottom", "footer"]) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) rects.push({ l: r.left - 8, t: r.top - 8, r: r.right + 8, b: r.bottom + 8 });
+    }
+    hudSafeRects = rects;
+    labelHudDirty = false;
+  }
+
+  function rectsOverlap(a, b) {
+    return a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+  }
+
+  function updateFloatingLabels() {
+    if (!loaded || !labelsEnabled || dialog.open || locationsDialog.open || collegeDialog.open || cardDialog.open) {
+      visibleLabelCount = 0;
+      for (let i = 0; i < labelEntries.length; i++) {
+        if (!labelEntries[i].el.hidden) labelEntries[i].el.hidden = true;
+      }
+      return;
+    }
+
+    const w = viewport.clientWidth;
+    const h = viewport.clientHeight;
+    if (!w || !h) return;
+
+    if (labelHudDirty || (labelFrameTick++ % 20 === 0)) {
+      refreshHudSafeRects();
+    }
+
+    const spec = getCurrentStepSpec();
+    const candidates = [];
+    for (let i = 0; i < labelEntries.length; i++) {
+      const entry = labelEntries[i];
+      const { loc } = entry;
+      _projVec.set(loc.anchor.x, loc.labelHeight, loc.anchor.z);
+      const dist = camera.position.distanceTo(_projVec);
+      if (dist >= 480) {
+        entry.el.hidden = true;
+        continue;
+      }
+      _projVec.project(camera);
+      if (_projVec.z < -1 || _projVec.z > 1) {
+        entry.el.hidden = true;
+        continue;
+      }
+      const sx = (_projVec.x * 0.5 + 0.5) * w;
+      const sy = (-_projVec.y * 0.5 + 0.5) * h;
+      if (sx < 30 || sx > w - 30 || sy < 24 || sy > h - 24) {
+        entry.el.hidden = true;
+        continue;
+      }
+
+      const isQuest = spec.targetLoc?.id === loc.id || navState.name === loc.name;
+      candidates.push({
+        entry,
+        sx,
+        sy,
+        dist,
+        isQuest,
+        score: (isQuest ? -10000 : 0) - loc.priority * 18 + dist
+      });
+    }
+
+    candidates.sort((a, b) => a.score - b.score);
+
+    const occupied = hudSafeRects.slice();
+    let shown = 0;
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      const { entry, sx, sy, dist, isQuest } = c;
+      const halfW = entry.estWidth * 0.5;
+      const halfH = entry.estHeight * 0.5;
+      const rect = {
+        l: sx - halfW - 4,
+        t: sy - halfH - 4,
+        r: sx + halfW + 4,
+        b: sy + halfH + 4
+      };
+
+      if (shown >= 12 || occupied.some(o => rectsOverlap(rect, o))) {
+        entry.el.hidden = true;
+        continue;
+      }
+
+      occupied.push(rect);
+      shown++;
+      entry.el.hidden = false;
+      entry.el.classList.toggle("is-quest", isQuest);
+      const dRounded = Math.round(dist);
+      if (entry.lastDist !== dRounded) {
+        entry.lastDist = dRounded;
+        entry.distEl.textContent = `${dRounded} 米`;
+      }
+      entry.el.style.transform = `translate3d(${Math.round(sx - halfW)}px, ${Math.round(sy - halfH)}px, 0)`;
+    }
+    visibleLabelCount = shown;
   }
 
   // --- Collision & Movement ---
@@ -1560,18 +3011,18 @@ function startGame(gl) {
   function clearStep(from, to) {
     direction.copy(to).sub(from);
     const distance = direction.length();
-    if (distance < .001 || !walkable(to)) return false;
+    if (distance < 0.001 || !walkable(to)) return false;
     direction.multiplyScalar(1 / distance);
     bbox.setFromPoints([from, to]);
-    bbox.expandByScalar(.58);
+    bbox.expandByScalar(0.58);
     const close = bodies.filter(o => o.box.intersectsBox(bbox));
-    ray.far = distance + .48;
-    for (const side of [0, -.36, .36]) {
+    ray.far = distance + 0.48;
+    for (const side of [0, -0.36, 0.36]) {
       origin.set(from.x - direction.z * side, 1.1, from.z + direction.x * side);
       ray.set(origin, direction);
       if (close.some(o => ray.intersectObject(o.mesh, true).length > 0)) return false;
     }
-    if (Math.hypot(to.x - 287, to.z - 601) < 3.6) return false;
+    if (Math.hypot(to.x - GLOBE_CENTER.x, to.z - GLOBE_CENTER.z) < 3.6) return false;
     return true;
   }
 
@@ -1600,13 +3051,13 @@ function startGame(gl) {
       player.rotation.y += difference * Math.min(1, dt * 14);
       walkPhase += dt * (running ? 15 : 10.5);
     }
-    const swing = moving ? Math.sin(walkPhase) * .57 : 0;
+    const swing = moving ? Math.sin(walkPhase) * 0.57 : 0;
     const smooth = Math.min(1, dt * 13);
-    for (const [name, motion] of [["Leg_L", swing], ["Leg_R", -swing], ["Arm_L", -swing * .66], ["Arm_R", swing * .66]]) {
+    for (const [name, motion] of [["Leg_L", swing], ["Leg_R", -swing], ["Arm_L", -swing * 0.66], ["Arm_R", swing * 0.66]]) {
       const limb = rig.limbs.get(name);
       limb.rotation.x = THREE.MathUtils.lerp(limb.rotation.x, motion, smooth);
     }
-    rig.mesh.position.y = moving ? Math.abs(Math.sin(walkPhase)) * .075 : Math.sin(time * 3.3) * .014;
+    rig.mesh.position.y = moving ? Math.abs(Math.sin(walkPhase)) * 0.075 : Math.sin(time * 3.3) * 0.014;
     if (moving) {
       updateSunShadow();
       updateLampPointLights();
@@ -1639,7 +3090,7 @@ function startGame(gl) {
     for (const entry of bodies) {
       if (!entry.box.intersectsBox(bbox)) continue;
       const hits = ray.intersectObject(entry.mesh, true);
-      if (hits.length) closest = Math.min(closest, Math.max(1.25, hits[0].distance - .28));
+      if (hits.length) closest = Math.min(closest, Math.max(1.25, hits[0].distance - 0.28));
     }
     if (closest < length) cameraGoal.copy(aim).addScaledVector(direction, closest);
     cameraPosition.lerp(cameraGoal, alpha);
@@ -1653,17 +3104,21 @@ function startGame(gl) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     gl.setSize(w, h, false);
+    labelHudDirty = true;
+    if (locationsDialog.open) drawFullmap();
   }
 
   // --- Input & UI Events ---
   const permitted = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight"]);
   addEventListener("keydown", event => {
-    if (dialog.open || locationsDialog.open || event.altKey || event.ctrlKey || event.metaKey || event.target instanceof HTMLInputElement) return;
+    if (dialog.open || locationsDialog.open || collegeDialog.open || cardDialog.open
+      || event.altKey || event.ctrlKey || event.metaKey || event.target instanceof HTMLInputElement) return;
     if (permitted.has(event.code)) { event.preventDefault(); keys.add(event.code); }
     if (event.repeat) return;
     if (event.code === "KeyE") interact();
     if (event.code === "KeyQ") openKnowledge();
     if (event.code === "KeyM") openLocations();
+    if (event.code === "KeyN") setLabelsEnabled(!labelsEnabled);
     if (event.code === "KeyV" && loaded) yaw += Math.PI;
     if (event.code === "KeyC" && loaded) setCameraMode(cameraMode === "third" ? "first" : "third");
   });
@@ -1688,11 +3143,11 @@ function startGame(gl) {
     if (drag?.id !== event.pointerId) return;
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
-    yaw -= dx * .005;
+    yaw -= dx * 0.005;
     if (cameraMode === "first") {
-      fpPitch = THREE.MathUtils.clamp(fpPitch - dy * .004, -1.05, 1.05);
+      fpPitch = THREE.MathUtils.clamp(fpPitch - dy * 0.004, -1.05, 1.05);
     } else {
-      pitch = THREE.MathUtils.clamp(pitch + dy * .004, .065, 1.04);
+      pitch = THREE.MathUtils.clamp(pitch + dy * 0.004, 0.065, 1.04);
     }
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
   });
@@ -1705,7 +3160,7 @@ function startGame(gl) {
       if (event.deltaY > 0) setCameraMode("third");
       return;
     }
-    cameraDistance = THREE.MathUtils.clamp(cameraDistance + Math.sign(event.deltaY) * .5, 3.7, 10);
+    cameraDistance = THREE.MathUtils.clamp(cameraDistance + Math.sign(event.deltaY) * 0.5, 3.7, 10);
   }, { passive: false });
 
   for (const btn of todButtons) {
@@ -1714,58 +3169,115 @@ function startGame(gl) {
   toggleCameraButton.addEventListener("click", () => {
     if (loaded) setCameraMode(cameraMode === "third" ? "first" : "third");
   });
+  toggleLabelsButton.addEventListener("click", () => setLabelsEnabled(!labelsEnabled));
   toggleQualityButton.addEventListener("click", () => {
     applyQuality(qualityMode === "high" ? "smooth" : "high");
   });
-  qualityToastClose.addEventListener("click", () => { qualityToast.hidden = true; });
+  qualityToastClose.addEventListener("click", () => {
+    qualityToast.hidden = true;
+    labelHudDirty = true;
+  });
   cancelNavButton.addEventListener("click", () => stopNavigation(false));
+
+  chooseCollegeBtn.addEventListener("click", () => openCollegeDialog(false));
+  questNavBtn.addEventListener("click", () => {
+    const spec = getCurrentStepSpec();
+    if (spec.targetLoc) startNavigation(spec.targetLoc);
+  });
+  openCardBtn.addEventListener("click", openSouvenirCard);
+  retakeCardBtn.addEventListener("click", () => renderSouvenirCard());
+
+  minimapZoomBtn.addEventListener("click", () => {
+    minimapState.zoomMode = minimapState.zoomMode === "follow" ? "overview" : "follow";
+    minimapZoomBtn.textContent = minimapState.zoomMode === "follow" ? "局部" : "全校";
+    drawMinimap();
+  });
+  minimapCollapseBtn.addEventListener("click", () => setMinimapCollapsed(!minimapState.collapsed));
+  minimapCanvas.addEventListener("click", () => openLocations());
+
+  // Fullmap canvas pan/zoom/click
+  fullmapCanvas.addEventListener("pointerdown", ev => {
+    fullmapCanvas.setPointerCapture(ev.pointerId);
+    fullmapState.drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+    fullmapState.movedDist = 0;
+  });
+  fullmapCanvas.addEventListener("pointermove", ev => {
+    if (fullmapState.drag?.id !== ev.pointerId) return;
+    const dx = ev.clientX - fullmapState.drag.x;
+    const dy = ev.clientY - fullmapState.drag.y;
+    fullmapState.movedDist += Math.hypot(dx, dy);
+    fullmapState.centerX -= dx / fullmapState.scale;
+    fullmapState.centerZ -= dy / fullmapState.scale;
+    fullmapState.drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+    drawFullmap();
+  });
+  fullmapCanvas.addEventListener("pointerup", ev => {
+    if (fullmapState.drag?.id === ev.pointerId && fullmapState.movedDist < 6) {
+      const rect = fullmapCanvas.getBoundingClientRect();
+      const px = ev.clientX - rect.left;
+      const py = ev.clientY - rect.top;
+      let bestId = null;
+      let bestDistSq = 22 * 22;
+      for (const pin of fullmapState.pinScreenPositions) {
+        const dSq = (pin.x - px) ** 2 + (pin.y - py) ** 2;
+        if (dSq < bestDistSq) {
+          bestDistSq = dSq;
+          bestId = pin.id;
+        }
+      }
+      if (bestId) selectFullmapLocation(locationById.get(bestId), false);
+    }
+    fullmapState.drag = null;
+  });
+  for (const ev of ["pointercancel", "lostpointercapture"]) {
+    fullmapCanvas.addEventListener(ev, () => { fullmapState.drag = null; });
+  }
+  fullmapCanvas.addEventListener("wheel", ev => {
+    ev.preventDefault();
+    const rect = fullmapCanvas.getBoundingClientRect();
+    const px = ev.clientX - rect.left;
+    const py = ev.clientY - rect.top;
+    const wx = fullmapState.centerX + (px - rect.width * 0.5) / fullmapState.scale;
+    const wz = fullmapState.centerZ + (py - rect.height * 0.5) / fullmapState.scale;
+    const factor = ev.deltaY < 0 ? 1.18 : 1 / 1.18;
+    const nextScale = THREE.MathUtils.clamp(fullmapState.scale * factor, 0.12, 2.2);
+    fullmapState.scale = nextScale;
+    fullmapState.centerX = wx - (px - rect.width * 0.5) / nextScale;
+    fullmapState.centerZ = wz - (py - rect.height * 0.5) / nextScale;
+    drawFullmap();
+  }, { passive: false });
+
+  fullmapZoomInBtn.addEventListener("click", () => {
+    fullmapState.scale = THREE.MathUtils.clamp(fullmapState.scale * 1.25, 0.12, 2.2);
+    drawFullmap();
+  });
+  fullmapZoomOutBtn.addEventListener("click", () => {
+    fullmapState.scale = THREE.MathUtils.clamp(fullmapState.scale / 1.25, 0.12, 2.2);
+    drawFullmap();
+  });
+  fullmapResetBtn.addEventListener("click", resetFullmapView);
+
+  mapSearchInput.addEventListener("input", () => {
+    fullmapState.search = mapSearchInput.value;
+    renderDestinationList();
+  });
 
   $("ask").addEventListener("click", openKnowledge);
   openLocationsButton.addEventListener("click", openLocations);
 
-  for (const destination of destinations) {
-    const item = document.createElement("div");
-    item.className = "destination-item";
-
-    const label = document.createElement("span");
-    label.className = "destination-name";
-    label.textContent = destination.name;
-
-    const btns = document.createElement("div");
-    btns.className = "destination-btns";
-
-    const tpBtn = document.createElement("button");
-    tpBtn.type = "button";
-    tpBtn.className = "dest-teleport";
-    tpBtn.textContent = "传送";
-    tpBtn.setAttribute("aria-label", `传送至${destination.name}`);
-    tpBtn.addEventListener("click", () => teleport(destination));
-
-    const navBtn = document.createElement("button");
-    navBtn.type = "button";
-    navBtn.className = "dest-nav";
-    navBtn.textContent = "导航前往";
-    navBtn.setAttribute("aria-label", `导航前往${destination.name}`);
-    navBtn.addEventListener("click", () => startNavigation(destination));
-
-    btns.append(tpBtn, navBtn);
-    item.append(label, btns);
-    $("destination-list").append(item);
-  }
-
   questTravelButton.addEventListener("click", () => {
-    if (stages[stage].target) {
-      teleport(stage === "walk-welcome" ? welcomeDestination : destinations[1]);
-    }
+    const spec = getCurrentStepSpec();
+    if (spec.targetLoc) teleport(spec.targetLoc);
   });
   navQuestButton.addEventListener("click", () => {
-    if (stages[stage].target) {
-      startNavigation(stage === "walk-welcome" ? welcomeDestination : destinations[1]);
-    }
+    const spec = getCurrentStepSpec();
+    if (spec.targetLoc) startNavigation(spec.targetLoc);
   });
 
   $("close").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("close", () => gl.domElement.focus());
+  for (const dlg of [dialog, locationsDialog, collegeDialog, cardDialog]) {
+    dlg.addEventListener("close", () => gl.domElement.focus());
+  }
   $("reset").addEventListener("click", () => { if (loaded) resetPlayer(); });
   $("form").addEventListener("submit", event => { event.preventDefault(); askQuestion($("input").value); });
   for (const button of dialog.querySelectorAll(".examples button")) {
@@ -1773,13 +3285,17 @@ function startGame(gl) {
   }
 
   // --- Initial Setup & Async Asset Loading ---
+  initLabelsLayer();
+  setLabelsEnabled(true);
+  setMinimapCollapsed(mobile);
   resize();
   updateHud();
   applyQuality(qualityMode);
   applyTimeOfDay(currentTod);
   rebuildStreetlamps(null);
+  loadMinimapAssets();
   if (mobile) {
-    showQualityToast("检测到移动端设备，已自动启用流畅模式，可随时点击顶部切换高画质。");
+    showQualityToast("检测到移动端设备，已自动启用流畅模式与折叠小地图，可随时展开或切换高画质。");
   }
 
   // Non-blocking road graph fetch
@@ -1789,6 +3305,7 @@ function startGame(gl) {
   pmrem.compileEquirectangularShader();
 
   const groundPattern = /(场景底座|公开地图校区边界|珠科周边公开高程|道路|步道|路肩|斑马线|场地|标线|水体|湖岸|树地)/;
+  const roadPattern = /(道路|标线|斑马线)/;
   const windowPattern = /(窗|玻璃|glass|window|emissive_window)/i;
   const lampPattern = /(路灯|streetlamp|emissive_streetlamp)/i;
 
@@ -1818,6 +3335,9 @@ function startGame(gl) {
     campus.scene.traverse(node => {
       if (!node.isMesh && !node.userData.osm_id) return;
       if (node.name.includes("场景底座")) floor = node;
+      if (node.isMesh && roadPattern.test(node.name)) {
+        roadMeshes.push({ mesh: node, box: new THREE.Box3().setFromObject(node) });
+      }
       if (node.name.includes("水体")) {
         water.push({ mesh: node, box: new THREE.Box3().setFromObject(node) });
         const wMat = createWaterMaterial(node);
@@ -1884,6 +3404,7 @@ function startGame(gl) {
     player.rotation.y = yaw;
     updateCamera(1);
     pending.hidden = true;
+    drawMinimap();
   }).catch(error => {
     console.error(error);
     loadingText.textContent = "未能载入 3D 资产。可以从顶部继续打开问答助手。";
@@ -1891,15 +3412,30 @@ function startGame(gl) {
     loadingPct.hidden = true;
   });
 
-  // Expose light inspection hooks for diagnostics without mutating gameplay
+  // Expose read-only diagnostic fields for inspection without mutating gameplay
   window.__campusApp = {
+    get minimapReady() { return minimapState.ready; },
+    get visibleLabelCount() { return visibleLabelCount; },
+    get selectedCollege() { return selectedCollege ? selectedCollege.name : null; },
+    get onboardingStep() { return onboardingStep; },
+    get roadLampCollisions() { return roadLampCollisions; },
     get state() {
       return {
         loaded,
         tod: currentTod,
         qualityMode,
         cameraMode,
+        labelsEnabled,
+        visibleLabelCount,
+        minimapReady: minimapState.ready,
+        minimapImageLoaded: minimapState.imageLoaded,
+        selectedCollege: selectedCollege ? selectedCollege.name : null,
+        selectedCollegeBatch: selectedCollege ? selectedCollege.day : null,
+        onboardingStep,
+        onboardingComplete,
+        stage: onboardingComplete ? "complete" : `step-${onboardingStep}`,
         bodiesCount: bodies.length,
+        roadMeshesCount: roadMeshes.length,
         waterCount: water.length,
         waterCenters: water.map(w => {
           const c = new THREE.Vector3();
@@ -1908,6 +3444,7 @@ function startGame(gl) {
         }),
         windowMatCount: windowMaterials.length,
         lampCount: lampPositions.length,
+        roadLampCollisions,
         hasNavGraph: Boolean(navGraph),
         navActive: navState.active,
         navTarget: navState.name,
@@ -1921,12 +3458,15 @@ function startGame(gl) {
     },
     get lamps() {
       return lampPositions.map(p => ({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10 }));
+    },
+    get locations() {
+      return CAMPUS_LOCATIONS.map(l => ({ id: l.id, name: l.name, category: l.category }));
     }
   };
 
   gl.setAnimationLoop(timestamp => {
     timer.update(timestamp);
-    const dt = Math.min(timer.getDelta(), .042);
+    const dt = Math.min(timer.getDelta(), 0.042);
     time += dt;
     sky.material.uniforms.time.value = time;
     for (let i = 0; i < waterMaterials.length; i++) {
@@ -1936,10 +3476,12 @@ function startGame(gl) {
       navState.material.uniforms.uTime.value = time;
     }
     if (loaded) {
-      if (!dialog.open && !locationsDialog.open) walk(dt);
+      if (!dialog.open && !locationsDialog.open && !collegeDialog.open && !cardDialog.open) walk(dt);
       refreshProximity();
-      marker.userData.arrow.position.y = 1.52 + Math.sin(time * 4) * .19;
+      marker.userData.arrow.position.y = 1.52 + Math.sin(time * 4) * 0.19;
       updateCamera(1 - Math.exp(-dt * 10));
+      updateFloatingLabels();
+      drawMinimap();
     }
     gl.render(scene, camera);
   });

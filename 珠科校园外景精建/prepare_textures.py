@@ -6,7 +6,7 @@ import random
 import zipfile
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 import requests
 
 ROOT = Path(__file__).parent
@@ -499,9 +499,224 @@ def main():
         arr = np.clip(arr * 255.0, 0, 255).astype(np.uint8)
         Image.fromarray(arr, mode="RGB").save(dst, format="JPEG", quality=86, optimize=True)
 
+    optimize_existing_textures()
+    generate_signage_textures()
+
     files = sorted(p.relative_to(TEX) for p in TEX.rglob("*") if p.is_file() and "_atlas_" not in p.name)
     total_kb = sum((TEX / f).stat().st_size for f in files) / 1024
     print(f"Prepared {len(files)} active texture files ({total_kb:.1f} KB total) under {TEX}")
+
+
+def optimize_existing_textures():
+    """Cap diffuse maps at 1024x1024 and normal/roughness maps at 512x512 (768x768 for brick/paving) for WebP size budget."""
+    for p in sorted(TEX.rglob("*")):
+        if not p.is_file() or "_atlas_" in p.name or "signage" in p.parts:
+            continue
+        if p.suffix.lower() not in (".jpg", ".jpeg", ".png"):
+            continue
+        rel = p.relative_to(TEX).as_posix().lower()
+        is_non_color = any(k in p.stem.lower() for k in ("_nor_gl", "_rough", "_metal"))
+        if is_non_color:
+            limit = 768 if (rel.startswith("brick/") or rel.startswith("paving/")) else 512
+        else:
+            limit = 1024
+        im = Image.open(p)
+        w, h = im.size
+        if max(w, h) > limit:
+            scale = limit / max(w, h)
+            nw, nh = max(16, int(round(w * scale))), max(16, int(round(h * scale)))
+            im = im.resize((nw, nh), Image.Resampling.LANCZOS)
+            if p.suffix.lower() in (".jpg", ".jpeg"):
+                im.convert("RGB").save(p, format="JPEG", quality=84, optimize=True)
+            else:
+                im.save(p, format="PNG", optimize=True)
+            print(f"[Resize] {rel}: {w}x{h} -> {nw}x{nh}")
+
+
+def _font(size: int, bold: bool = True):
+    path = r"C:\Windows\Fonts\msyhbd.ttc" if bold else r"C:\Windows\Fonts\simhei.ttf"
+    return ImageFont.truetype(path, size)
+
+
+def _draw_centered_text(draw: ImageDraw.ImageDraw, box, text: str, font, fill, stroke_width=0, stroke_fill=None):
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) * 0.5, (y0 + y1) * 0.5
+    draw.text((cx, cy), text, font=font, fill=fill, anchor="mm", stroke_width=stroke_width, stroke_fill=stroke_fill)
+
+
+def _make_nameplate(dest: Path, title: str, subtitle: str = "", bg=(24, 48, 88), border=(218, 178, 86), fg=(252, 248, 235), size=(768, 256)):
+    w, h = size
+    img = Image.new("RGB", (w, h), bg)
+    draw = ImageDraw.Draw(img)
+    # Subtle vertical metallic sheen gradient
+    arr = np.array(img, dtype=np.float32)
+    grad = np.linspace(1.12, 0.86, h)[:, None, None]
+    arr = np.clip(arr * grad, 0, 255).astype(np.uint8)
+    img = Image.fromarray(arr, mode="RGB")
+    draw = ImageDraw.Draw(img)
+    pad = 12
+    draw.rectangle((pad, pad, w - pad, h - pad), outline=border, width=6)
+    draw.rectangle((pad + 10, pad + 10, w - pad - 10, h - pad - 10), outline=(border[0], border[1], border[2]), width=2)
+    if subtitle:
+        f_main = _font(int(h * 0.34), bold=True)
+        f_sub = _font(int(h * 0.13), bold=False)
+        _draw_centered_text(draw, (0, 8, w, int(h * 0.68)), title, f_main, fg)
+        _draw_centered_text(draw, (0, int(h * 0.62), w, h - 14), subtitle, f_sub, border)
+    else:
+        fsize = int(h * (0.44 if len(title) <= 4 else 0.34 if len(title) <= 6 else 0.27))
+        f_main = _font(fsize, bold=True)
+        _draw_centered_text(draw, (0, 0, w, h), title, f_main, fg)
+    img.save(dest, format="PNG", optimize=True)
+
+
+def generate_signage_textures():
+    sdir = TEX / "signage"
+    sdir.mkdir(parents=True, exist_ok=True)
+
+    # 1. east_gate_plaque.png: Brushed mirror stainless steel + gold "珠海科技学院"
+    w, h = 1024, 256
+    base = np.zeros((h, w, 3), dtype=np.uint8)
+    y_grad = 198 + 28 * np.sin(np.linspace(0, math.pi * 3.0, h))[:, None]
+    x_grad = 14 * np.sin(np.linspace(0, math.pi * 5.0, w))[None, :]
+    val = np.clip(y_grad + x_grad, 150, 240).astype(np.uint8)
+    base[..., 0] = val
+    base[..., 1] = np.clip(val.astype(int) + 2, 0, 255).astype(np.uint8)
+    base[..., 2] = np.clip(val.astype(int) + 6, 0, 255).astype(np.uint8)
+    plaque = Image.fromarray(base, mode="RGB")
+    d = ImageDraw.Draw(plaque)
+    d.rectangle((8, 8, w - 9, h - 9), outline=(120, 128, 138), width=5)
+    d.rectangle((18, 18, w - 19, h - 19), outline=(196, 158, 62), width=3)
+    _draw_centered_text(d, (0, 0, w, h - 12), "珠海科技学院", _font(104, True), (218, 166, 44), stroke_width=3, stroke_fill=(118, 82, 16))
+    _draw_centered_text(d, (0, h - 56, w, h - 16), "ZHUHAI COLLEGE OF SCIENCE AND TECHNOLOGY", _font(22, False), (52, 64, 82))
+    plaque.save(sdir / "east_gate_plaque.png", format="PNG", optimize=True)
+
+    # 2. globe_ring_slogan.png: Cobalt blue center band + silver rim edges + white slogan text
+    w, h = 2048, 128
+    ring = Image.new("RGB", (w, h), (16, 108, 198))
+    d = ImageDraw.Draw(ring)
+    d.rectangle((0, 0, w, 16), fill=(210, 218, 226))
+    d.rectangle((0, h - 16, w, h), fill=(210, 218, 226))
+    d.line((0, 17, w, 17), fill=(245, 248, 252), width=2)
+    d.line((0, h - 18, w, h - 18), fill=(245, 248, 252), width=2)
+    slogan = "建设一流创新性、应用型大学  ·  大力实施人才强校战略"
+    f_ring = _font(32, True)
+    _draw_centered_text(d, (0, 16, w // 2, h - 16), slogan, f_ring, (255, 255, 255))
+    _draw_centered_text(d, (w // 2, 16, w, h - 16), slogan, f_ring, (255, 255, 255))
+    ring.save(sdir / "globe_ring_slogan.png", format="PNG", optimize=True)
+
+    # 3. east_gate_channel.png: Two stacked panels: top half 人行通道, bottom half 迎新通道
+    w, h = 1024, 256
+    ch = Image.new("RGB", (w, h), (12, 118, 96))
+    d = ImageDraw.Draw(ch)
+    for idx_row, label in enumerate(("人行通道", "迎新通道")):
+        y0 = idx_row * (h // 2)
+        y1 = y0 + (h // 2)
+        d.rectangle((0, y0, w, y1), fill=(10, 112, 92))
+        d.rectangle((24, y0 + 16, w - 24, y1 - 16), fill=(18, 92, 182), outline=(235, 244, 255), width=4)
+        _draw_centered_text(d, (24, y0 + 16, w - 24, y1 - 16), label, _font(62, True), (255, 255, 255))
+    ch.save(sdir / "east_gate_channel.png", format="PNG", optimize=True)
+
+    # 4. Building nameplates
+    nameplates = [
+        ("nameplate_library.png", "图书馆", "LIBRARY", (134, 48, 34), (235, 198, 110), (252, 248, 238)),
+        ("nameplate_mingde.png", "明德楼", "MINGDE BUILDING", (26, 56, 102), (218, 178, 86), (255, 252, 242)),
+        ("nameplate_bowen.png", "博文楼", "BOWEN BUILDING", (26, 56, 102), (218, 178, 86), (255, 252, 242)),
+        ("nameplate_zhishan.png", "至善楼", "ZHISHAN BUILDING", (26, 56, 102), (218, 178, 86), (255, 252, 242)),
+        ("nameplate_guoxue.png", "国学院", "SCHOOL OF CHINESE STUDIES", (110, 42, 28), (222, 184, 96), (252, 246, 230)),
+        ("nameplate_canteen1.png", "第一饭堂", "FIRST CANTEEN", (142, 62, 30), (242, 206, 128), (255, 252, 244)),
+        ("nameplate_meiyuan.png", "梅园宿舍区", "MEIYUAN RESIDENCE", (148, 54, 46), (240, 204, 122), (255, 252, 245)),
+        ("nameplate_lanyuan.png", "兰园宿舍区", "LANYUAN RESIDENCE", (24, 88, 132), (235, 202, 122), (255, 252, 245)),
+    ]
+    for fname, title, sub, bg, bd, fg in nameplates:
+        _make_nameplate(sdir / fname, title, sub, bg=bg, border=bd, fg=fg, size=(768, 256))
+
+    for i in range(1, 6):
+        _make_nameplate(sdir / f"nameplate_mei{i}.png", f"梅{['一','二','三','四','五'][i-1]}", "MEIYUAN", bg=(156, 60, 44), border=(246, 224, 168), fg=(255, 255, 255), size=(512, 256))
+        _make_nameplate(sdir / f"nameplate_lan{i}.png", f"兰园{i}栋", "LANYUAN", bg=(24, 94, 152), border=(240, 224, 172), fg=(255, 255, 255), size=(512, 256))
+
+    # 5. clock_face.png: Bowen Building circular clock face (19.jpg)
+    S = 512
+    clk = Image.new("RGB", (S, S), (166, 72, 46))
+    d = ImageDraw.Draw(clk)
+    cx = cy = S // 2
+    d.ellipse((16, 16, S - 16, S - 16), fill=(216, 218, 222), outline=(92, 54, 38), width=8)
+    d.ellipse((34, 34, S - 34, S - 34), fill=(248, 246, 238), outline=(44, 52, 64), width=6)
+    for m_i in range(60):
+        ang = math.radians(m_i * 6 - 90)
+        r_out = 202
+        r_in = 174 if m_i % 5 == 0 else 190
+        w_tick = 8 if m_i % 5 == 0 else 3
+        d.line((cx + math.cos(ang) * r_in, cy + math.sin(ang) * r_in, cx + math.cos(ang) * r_out, cy + math.sin(ang) * r_out), fill=(28, 36, 48), width=w_tick)
+    # 10:10 clock hands
+    for ang_deg, length, width in ((-148, 125, 14), (-30, 168, 10)):
+        ang = math.radians(ang_deg)
+        d.line((cx - math.cos(ang) * 20, cy - math.sin(ang) * 20, cx + math.cos(ang) * length, cy + math.sin(ang) * length), fill=(24, 32, 44), width=width)
+    d.ellipse((cx - 14, cy - 14, cx + 14, cy + 14), fill=(180, 140, 50), outline=(24, 32, 44), width=3)
+    clk.save(sdir / "clock_face.png", format="PNG", optimize=True)
+
+    # 6. campus_wayfinding.png: Dark navy blue & white directional campus sign
+    w, h = 768, 512
+    wf = Image.new("RGB", (w, h), (16, 52, 104))
+    d = ImageDraw.Draw(wf)
+    d.rectangle((14, 14, w - 14, h - 14), outline=(245, 248, 255), width=6)
+    d.rectangle((14, 14, w - 14, 98), fill=(12, 38, 78))
+    _draw_centered_text(d, (14, 14, w - 14, 98), "珠海科技学院校园导视 · CAMPUS GUIDE", _font(30, True), (242, 206, 98))
+    entries = [
+        "↑  图书馆 · 博文楼 · 实验楼",
+        "←  明德楼 · 至善楼 · 莲花湖",
+        "→  国学院 · 梅园宿舍区",
+        "↓  东门广场 · 体育馆 · 兰园",
+    ]
+    f_wf = _font(36, True)
+    for idx_e, text in enumerate(entries):
+        yy = 122 + idx_e * 92
+        d.line((36, yy - 6, w - 36, yy - 6), fill=(68, 114, 176), width=2)
+        d.text((54, yy + 38), text, font=f_wf, fill=(255, 255, 255), anchor="lm")
+    wf.save(sdir / "campus_wayfinding.png", format="PNG", optimize=True)
+
+    # 7. welcome_banner.png: 珠海科技学院 · 2026 级新生报到服务区
+    w, h = 1536, 256
+    bn = Image.new("RGB", (w, h), (18, 76, 152))
+    arr = np.array(bn, dtype=np.float32)
+    x_f = np.linspace(0.0, 1.0, w)[None, :, None]
+    c_left = np.array([16.0, 74.0, 156.0])
+    c_right = np.array([28.0, 118.0, 188.0])
+    arr[:] = c_left * (1.0 - x_f) + c_right * x_f
+    bn = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGB")
+    d = ImageDraw.Draw(bn)
+    d.rectangle((10, 10, w - 10, h - 10), outline=(244, 202, 88), width=8)
+    d.rectangle((22, 22, w - 22, h - 22), outline=(255, 255, 255), width=2)
+    _draw_centered_text(d, (0, 20, w, 168), "珠海科技学院 · 2026 级新生报到服务区", _font(64, True), (255, 255, 255), stroke_width=2, stroke_fill=(10, 42, 92))
+    _draw_centered_text(d, (0, 162, w, 232), "WELCOME TO ZCST  ·  爱国  ·  勤奋  ·  和谐  ·  创新", _font(28, True), (248, 214, 106))
+    bn.save(sdir / "welcome_banner.png", format="PNG", optimize=True)
+
+    # 8. welcome_board.png: 迎新报到流程与校训展板
+    w, h = 768, 1024
+    bd = Image.new("RGB", (w, h), (246, 249, 255))
+    d = ImageDraw.Draw(bd)
+    d.rectangle((0, 0, w, 176), fill=(18, 76, 152))
+    d.rectangle((0, 176, w, 190), fill=(224, 178, 62))
+    _draw_centered_text(d, (0, 16, w, 110), "2026 级新生报到指南", _font(54, True), (255, 255, 255))
+    _draw_centered_text(d, (0, 112, w, 168), "珠海科技学院迎新服务站", _font(30, False), (242, 214, 128))
+
+    steps = [
+        ("01  入校核验", "携带录取通知书与身份证，由东门迎新通道入校。"),
+        ("02  地球仪打卡", "前往东门地球仪广场，向「珠小科」核对报到材料。"),
+        ("03  服务区报到", "在迎新报到服务区领取校园一卡通及院系资料袋。"),
+        ("04  宿舍入住", "前往梅园 / 兰园宿管站领取钥匙，开启大学生活。"),
+    ]
+    for idx_s, (st_title, st_desc) in enumerate(steps):
+        y0 = 225 + idx_s * 145
+        d.rounded_rectangle((40, y0, w - 40, y0 + 122), radius=16, fill=(255, 255, 255), outline=(186, 206, 234), width=3)
+        d.rounded_rectangle((56, y0 + 16, 254, y0 + 58), radius=8, fill=(20, 92, 172))
+        _draw_centered_text(d, (56, y0 + 16, 254, y0 + 58), st_title, _font(26, True), (255, 255, 255))
+        d.text((58, y0 + 72), st_desc, font=_font(24, False), fill=(36, 48, 68))
+
+    # Motto footer box
+    d.rounded_rectangle((40, 820, w - 40, 980), radius=18, fill=(18, 76, 152), outline=(228, 182, 64), width=5)
+    _draw_centered_text(d, (40, 832, w - 40, 892), "珠海科技学院校训", _font(28, False), (244, 212, 116))
+    _draw_centered_text(d, (40, 892, w - 40, 968), "爱国 · 勤奋 · 和谐 · 创新", _font(48, True), (255, 255, 255))
+    bd.save(sdir / "welcome_board.png", format="PNG", optimize=True)
 
 
 if __name__ == "__main__":
