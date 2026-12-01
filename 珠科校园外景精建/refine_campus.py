@@ -131,7 +131,7 @@ def load_img(rel_path: str, colorspace: str):
     return existing
 
 
-def wire_pbr(mat, diff_rel, nor_rel=None, rough_rel=None, tint=(1.0, 1.0, 1.0), rough_val=0.78, metal_val=0.0, norm_strength=0.7, alpha_clip=False):
+def wire_pbr(mat, diff_rel, nor_rel=None, rough_rel=None, tint=(1.0, 1.0, 1.0), rough_val=0.78, metal_val=0.0, norm_strength=0.7, alpha_clip=False, vertex_color_attr=None):
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
@@ -155,17 +155,31 @@ def wire_pbr(mat, diff_rel, nor_rel=None, rough_rel=None, tint=(1.0, 1.0, 1.0), 
         diff_node.image = load_img(diff_rel, "sRGB")
         nt.links.new(tex_coord.outputs["UV"], diff_node.inputs["Vector"])
 
+        color_out = diff_node.outputs["Color"]
         if any(abs(c - 1.0) > 1e-3 for c in tint):
             mix = nt.nodes.new("ShaderNodeMix")
             mix.data_type = "RGBA"
             mix.blend_type = "MULTIPLY"
-            mix.location = (-80, 260)
+            mix.location = (-160, 260)
             mix.inputs["Factor"].default_value = 1.0
             mix.inputs["B"].default_value = (*tint, 1.0)
-            nt.links.new(diff_node.outputs["Color"], mix.inputs["A"])
-            nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
-        else:
-            nt.links.new(diff_node.outputs["Color"], bsdf.inputs["Base Color"])
+            nt.links.new(color_out, mix.inputs["A"])
+            color_out = mix.outputs["Result"]
+
+        if vertex_color_attr:
+            vcol = nt.nodes.new("ShaderNodeAttribute")
+            vcol.attribute_name = vertex_color_attr
+            vcol.location = (-400, 80)
+            vmix = nt.nodes.new("ShaderNodeMix")
+            vmix.data_type = "RGBA"
+            vmix.blend_type = "MULTIPLY"
+            vmix.location = (-20, 220)
+            vmix.inputs["Factor"].default_value = 0.85
+            nt.links.new(color_out, vmix.inputs["A"])
+            nt.links.new(vcol.outputs["Color"], vmix.inputs["B"])
+            color_out = vmix.outputs["Result"]
+
+        nt.links.new(color_out, bsdf.inputs["Base Color"])
 
         if alpha_clip:
             mat.use_backface_culling = False
@@ -217,7 +231,8 @@ for key, color in palette.items():
     m.diffuse_color = (*color, 1.0)
     if key in PBR_RECIPES:
         d, n, r, tint, rv, mv, ns = PBR_RECIPES[key]
-        wire_pbr(m, d, n, r, tint=tint, rough_val=rv, metal_val=mv, norm_strength=ns)
+        vcol_attr = "Col" if key in {"华南草坪", "草坪底"} else None
+        wire_pbr(m, d, n, r, tint=tint, rough_val=rv, metal_val=mv, norm_strength=ns, vertex_color_attr=vcol_attr)
     else:
         wire_pbr(m, None, tint=color, rough_val=0.78)
     M[key] = m
@@ -1399,6 +1414,7 @@ bay_lookup = {
 build = [obj for obj in scene.objects if obj.get("osm_id")]
 course_stats = Counter()
 refs = []
+building_fronts = {}
 rng = random.Random(681930)
 for old in list(scene.objects):
     if "窗带 " in old.name:
@@ -1484,6 +1500,7 @@ for body in build:
     front = max(long_edges, key=lambda r: (r[1] - r[0]).length * (0.45 + max(0, r[2].dot(facing))))
     if style in {"lecture", "chinese"}:
         front = max(long_edges, key=lambda r: (r[1] - r[0]).length * (0.22 + 2.7 * max(0, r[2].dot(facing)) ** 2))
+    building_fronts[key] = (body, front, edges, style, name)
 
     floor_count = max(1, round(height / (3.16 if style == "dorm" else 3.8)))
     if style == "sport":
@@ -1638,7 +1655,7 @@ for body in build:
             p_e = (a_e + q_e) / 2 - n_e * 1.26
             additions.slope(p_e, direction, length_e * 0.98, 4.75, roofz - 0.07, min(1.68, length_e / 12), 0.37, "檐口", "青灰瓦")
 
-    if style == "generic" and height <= 5.5:
+    if style == "generic" and height <= 5.5 and not name.startswith("有顶构筑物") and size.x * size.y < 650:
         direction = (longest[1] - longest[0]).normalized()
         pw = max(size.x, size.y) + 1.15
         pd = min(size.x, size.y) + 1.15
@@ -1729,54 +1746,68 @@ paints.finish("主路道路标线 · 场景表达", grounds)
 
 
 # ==============================================================================
-# Road 2D Clearance Index (0 shrubs/trees inside asphalt road meshes!)
+# Global 2D Spatial Clearance Index (Roads, Water, Buildings, Sports, Hardscape)
 # ==============================================================================
-def build_road_clearance():
-    col_02 = next((c for c in campus.children if c.name.startswith("02 ·")), None)
-    tris = []
-    grid = defaultdict(list)
-    CELL = 24.0
-    if col_02:
-        for ob in col_02.objects:
-            if ob.type != "MESH" or not ob.name.startswith("道路 ·"):
+def _pt_seg_dist2(px, py, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    l2 = dx * dx + dy * dy
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2)) if l2 > 1e-9 else 0.0
+    qx, qy = ax + t * dx, ay + t * dy
+    return (px - qx) ** 2 + (py - qy) ** 2
+
+
+def _pt_in_tri(px, py, a, b, c):
+    d1 = (px - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (py - b[1])
+    d2 = (px - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (py - c[1])
+    d3 = (px - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (py - a[1])
+    return not (((d1 < 0) or (d2 < 0) or (d3 < 0)) and ((d1 > 0) or (d2 > 0) or (d3 > 0)))
+
+
+class _TriGrid2D:
+    def __init__(self, cell=24.0):
+        self.cell = cell
+        self.tris = []
+        self.tags = []
+        self.grid = defaultdict(list)
+
+    def add_tri(self, p0, p1, p2, tag=None):
+        tid = len(self.tris)
+        self.tris.append((p0, p1, p2))
+        self.tags.append(tag)
+        c = self.cell
+        x0 = int(min(p0[0], p1[0], p2[0]) // c) - 1
+        x1 = int(max(p0[0], p1[0], p2[0]) // c) + 1
+        y0 = int(min(p0[1], p1[1], p2[1]) // c) - 1
+        y1 = int(max(p0[1], p1[1], p2[1]) // c) + 1
+        for gx in range(x0, x1 + 1):
+            for gy in range(y0, y1 + 1):
+                self.grid[(gx, gy)].append(tid)
+
+    def add_mesh(self, ob, tag=None):
+        mw = ob.matrix_world
+        me = ob.data
+        verts_2d = [(mw @ v.co).xy for v in me.vertices]
+        for poly in me.polygons:
+            if poly.normal.z < 0.25 and abs(poly.normal.z) < 0.25:
                 continue
-            mw = ob.matrix_world
-            me = ob.data
-            verts_2d = [(mw @ v.co).xy for v in me.vertices]
-            for poly in me.polygons:
-                idx = poly.vertices
-                for t_i in range(1, len(idx) - 1):
-                    p0 = (verts_2d[idx[0]].x, verts_2d[idx[0]].y)
-                    p1 = (verts_2d[idx[t_i]].x, verts_2d[idx[t_i]].y)
-                    p2 = (verts_2d[idx[t_i + 1]].x, verts_2d[idx[t_i + 1]].y)
-                    tid = len(tris)
-                    tris.append((p0, p1, p2))
-                    x0 = int(min(p0[0], p1[0], p2[0]) // CELL) - 1
-                    x1 = int(max(p0[0], p1[0], p2[0]) // CELL) + 1
-                    y0 = int(min(p0[1], p1[1], p2[1]) // CELL) - 1
-                    y1 = int(max(p0[1], p1[1], p2[1]) // CELL) + 1
-                    for gx in range(x0, x1 + 1):
-                        for gy in range(y0, y1 + 1):
-                            grid[(gx, gy)].append(tid)
+            idx = poly.vertices
+            for t_i in range(1, len(idx) - 1):
+                p0 = (verts_2d[idx[0]].x, verts_2d[idx[0]].y)
+                p1 = (verts_2d[idx[t_i]].x, verts_2d[idx[t_i]].y)
+                p2 = (verts_2d[idx[t_i + 1]].x, verts_2d[idx[t_i + 1]].y)
+                self.add_tri(p0, p1, p2, tag=tag)
 
-    def _pt_seg_dist2(px, py, ax, ay, bx, by):
-        dx, dy = bx - ax, by - ay
-        l2 = dx * dx + dy * dy
-        t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2)) if l2 > 1e-9 else 0.0
-        qx, qy = ax + t * dx, ay + t * dy
-        return (px - qx) ** 2 + (py - qy) ** 2
+    def add_quad(self, p0, p1, p2, p3, tag=None):
+        self.add_tri(p0, p1, p2, tag=tag)
+        self.add_tri(p0, p2, p3, tag=tag)
 
-    def _pt_in_tri(px, py, a, b, c):
-        d1 = (px - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (py - b[1])
-        d2 = (px - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (py - c[1])
-        d3 = (px - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (py - a[1])
-        return not (((d1 < 0) or (d2 < 0) or (d3 < 0)) and ((d1 > 0) or (d2 > 0) or (d3 > 0)))
-
-    def is_on_road(x, y, margin=0.95):
+    def contains(self, x, y, margin=0.0, ignore_tag=None):
         m2 = margin * margin
-        gx, gy = int(x // CELL), int(y // CELL)
-        for tid in grid.get((gx, gy), ()):
-            a, b, c = tris[tid]
+        gx, gy = int(x // self.cell), int(y // self.cell)
+        for tid in self.grid.get((gx, gy), ()):
+            if ignore_tag is not None and self.tags[tid] == ignore_tag:
+                continue
+            a, b, c = self.tris[tid]
             if _pt_in_tri(x, y, a, b, c):
                 return True
             if margin > 0:
@@ -1786,10 +1817,376 @@ def build_road_clearance():
                     return True
         return False
 
-    return is_on_road
+
+class CampusClearance:
+    def __init__(self):
+        self.roads = _TriGrid2D(24.0)
+        self.all_paths = _TriGrid2D(24.0)
+        self.water = _TriGrid2D(28.0)
+        self.buildings = _TriGrid2D(24.0)
+        self.sports = _TriGrid2D(28.0)
+        self.hardscape = _TriGrid2D(24.0)
+        self.boundary = _TriGrid2D(40.0)
+        self.road_network_pts = []
+        self.road_edge_samples = []
+
+        col_01 = next((c for c in campus.children if c.name.startswith("01 ·")), None)
+        col_02 = next((c for c in campus.children if c.name.startswith("02 ·")), None)
+        col_04 = next((c for c in campus.children if c.name.startswith("04 ·")), None)
+
+        if col_02:
+            for ob in col_02.objects:
+                if ob.type != "MESH":
+                    continue
+                if ob.name.startswith("道路 ·"):
+                    self.roads.add_mesh(ob)
+                    self.all_paths.add_mesh(ob)
+                elif ob.name.startswith(("步道 ·", "路肩 ·")):
+                    self.all_paths.add_mesh(ob)
+                if ob.name.startswith(("道路 ·", "步道 ·")):
+                    mw = ob.matrix_world
+                    for poly in ob.data.polygons:
+                        c = mw @ poly.center
+                        self.road_network_pts.append(Vector((c.x, c.y)))
+                        if ob.name.startswith("道路 ·") and len(poly.vertices) >= 2:
+                            v0 = mw @ ob.data.vertices[poly.vertices[0]].co
+                            v1 = mw @ ob.data.vertices[poly.vertices[1]].co
+                            d = Vector((v1.x - v0.x, v1.y - v0.y))
+                            if d.length > 0.5:
+                                n = Vector((-d.y, d.x)).normalized()
+                                self.road_edge_samples.append((Vector((c.x, c.y)), n))
+
+        if col_01:
+            for ob in col_01.objects:
+                if ob.type != "MESH":
+                    continue
+                if ob.name.startswith("水体 ·"):
+                    self.water.add_mesh(ob)
+                elif ob.name.startswith("公开地图校区边界"):
+                    self.boundary.add_mesh(ob)
+
+        for ob in grounds.objects:
+            if ob.type == "MESH" and ob.name.startswith("水体 ·"):
+                self.water.add_mesh(ob)
+
+        for ob in build:
+            self.buildings.add_mesh(ob, tag=int(ob["osm_id"]))
+
+        if col_04:
+            for ob in col_04.objects:
+                if ob.type == "MESH" and ob.name.startswith("场地 ·"):
+                    self.sports.add_mesh(ob)
+
+    def add_hardscape_box(self, center, u, w, d):
+        ax = Vector((u[0], u[1])).normalized()
+        tg = Vector((-ax.y, ax.x))
+        c = Vector((center[0], center[1]))
+        p0 = tuple(c - ax * (w * 0.5) - tg * (d * 0.5))
+        p1 = tuple(c + ax * (w * 0.5) - tg * (d * 0.5))
+        p2 = tuple(c + ax * (w * 0.5) + tg * (d * 0.5))
+        p3 = tuple(c - ax * (w * 0.5) + tg * (d * 0.5))
+        self.hardscape.add_quad(p0, p1, p2, p3)
+
+    def add_hardscape_strip(self, a, b, width):
+        va, vb = Vector((a[0], a[1])), Vector((b[0], b[1]))
+        if (vb - va).length < 0.05:
+            return
+        u = (vb - va).normalized()
+        t = Vector((-u.y, u.x)) * (width * 0.5)
+        self.hardscape.add_quad(tuple(va - t), tuple(vb - t), tuple(vb + t), tuple(va + t))
+
+    def is_on_road(self, x, y, margin=0.95):
+        return self.roads.contains(x, y, margin=margin)
+
+    def is_in_east_gate_sightline(self, x, y):
+        # East Gate Globe at (287, -601) + welcome plaza at (242, -595)
+        dx, dy = x - 287.0, y + 601.0
+        dist = hypot(dx, dy)
+        if dist < 17.0:
+            return True
+        # Clear sightline cone in front of East Gate (+X, -Y direction)
+        if 12.0 <= dist <= 75.0 and dx > 0 and dy < 22.0 and abs(dy + dx * 0.58) < 22.0:
+            return True
+        # Welcome plaza clear area
+        if 220.0 < x < 264.0 and -610.0 < y < -582.0:
+            return True
+        return False
+
+    def is_inside_campus(self, x, y):
+        return self.boundary.contains(x, y, margin=0.0)
+
+    def is_area_clear(self, x, y, r=10.0, allow_hardscape=False):
+        if not self.is_inside_campus(x, y):
+            return False
+        if self.roads.contains(x, y, margin=r * 0.65) or self.all_paths.contains(x, y, margin=r * 0.45):
+            return False
+        if self.water.contains(x, y, margin=r + 1.5):
+            return False
+        if self.buildings.contains(x, y, margin=r + 1.5):
+            return False
+        if self.sports.contains(x, y, margin=r + 1.0):
+            return False
+        if not allow_hardscape and self.hardscape.contains(x, y, margin=r * 0.5):
+            return False
+        if self.is_in_east_gate_sightline(x, y):
+            return False
+        return True
+
+    def is_veg_blocked(self, x, y, margin=1.2, allow_hardscape=False):
+        if self.all_paths.contains(x, y, margin=margin):
+            return True
+        if self.water.contains(x, y, margin=margin + 0.6):
+            return True
+        if self.buildings.contains(x, y, margin=margin + 0.8):
+            return True
+        if self.sports.contains(x, y, margin=margin + 0.5):
+            return True
+        if not allow_hardscape and self.hardscape.contains(x, y, margin=max(0.25, margin * 0.55)):
+            return True
+        if self.is_in_east_gate_sightline(x, y):
+            return True
+        return False
+
+    def segment_clear_for_path(self, a, b, ignore_osm=None):
+        steps = max(4, int((b - a).length / 2.2))
+        for s_i in range(1, steps):
+            t = s_i / steps
+            pt = a.lerp(b, t)
+            if self.water.contains(pt.x, pt.y, margin=1.2):
+                return False
+            if self.buildings.contains(pt.x, pt.y, margin=0.6, ignore_tag=ignore_osm):
+                return False
+            if self.sports.contains(pt.x, pt.y, margin=0.5):
+                return False
+        return True
 
 
-is_on_road = build_road_clearance()
+clearance = CampusClearance()
+is_on_road = clearance.is_on_road
+
+
+# ==============================================================================
+# Phase 3-1: Building Aprons, Entry Plazas, Connector Paths, Parking & Dorm Yards
+# ==============================================================================
+paving_b = Batch()
+paving_b.orig = Vector((0, 0, 0))
+plaza_planters = []  # (Vector(x, y, z), is_flower)
+
+# Build a fast spatial lookup for road network points
+ROAD_CELL = 40.0
+road_pt_grid = defaultdict(list)
+for rp in clearance.road_network_pts:
+    road_pt_grid[(int(rp.x // ROAD_CELL), int(rp.y // ROAD_CELL))].append(rp)
+
+
+def find_nearest_road_pt(pt, max_dist=85.0):
+    gx, gy = int(pt.x // ROAD_CELL), int(pt.y // ROAD_CELL)
+    best_p, best_d2 = None, max_dist * max_dist
+    span = int(max_dist // ROAD_CELL) + 1
+    for ix in range(gx - span, gx + span + 1):
+        for iy in range(gy - span, gy + span + 1):
+            for cand in road_pt_grid.get((ix, iy), ()):
+                d2 = (cand.x - pt.x) ** 2 + (cand.y - pt.y) ** 2
+                if d2 < best_d2:
+                    best_d2 = d2
+                    best_p = cand
+    return best_p
+
+
+for key, (body, front, edges, style, bname) in building_fronts.items():
+    if key == 20125294 or bname.startswith("有顶构筑物"):
+        # Keep Library (20125294) front plaza & lotus pond untouched; skip open-air corridors
+        continue
+
+    # 1) 2.8m concrete/stone apron around all exterior walls + corner miter patches
+    apron_w = 2.8
+    for a, q, n in edges:
+        length = (q - a).length
+        if length < 1.2:
+            continue
+        u = (q - a).normalized()
+        mid = (a + q) * 0.5 + n * (apron_w * 0.5)
+        paving_b.block(mid, u, length + apron_w * 0.85, apron_w, 0.035, 0.015, "水泥台基" if style in {"dorm", "generic"} else "石板路")
+        clearance.add_hardscape_box(mid, u, length + apron_w * 0.85, apron_w)
+
+    # 2) Front Entry Plaza + flanking planter boxes
+    fa, fq, fn = front
+    fu = (fq - fa).normalized()
+    fl = (fq - fa).length
+    fmid = (fa + fq) * 0.5
+    plaza_w = min(max(6.0, fl * 0.62), 20.0)
+    plaza_d = 7.2 if style in {"lecture", "lightlecture", "art", "sport", "chinese", "canteen", "canteen_glass"} else 5.0
+    # Shrink depth if road or water is close
+    while plaza_d > 3.2:
+        test_pt = fmid + fn * (apron_w + plaza_d)
+        if not clearance.roads.contains(test_pt.x, test_pt.y, margin=0.8) and not clearance.water.contains(test_pt.x, test_pt.y, margin=1.2):
+            break
+        plaza_d -= 1.2
+    if plaza_d >= 3.0:
+        plaza_c = fmid + fn * (apron_w * 0.5 + plaza_d * 0.5)
+        paving_b.block(plaza_c, fu, plaza_w, plaza_d, 0.045, 0.018, "水磨石")
+        paving_b.block(fmid + fn * (apron_w * 0.5 + plaza_d + 0.12), fu, plaza_w + 0.4, 0.24, 0.07, 0.018, "混凝土路缘")
+        clearance.add_hardscape_box(plaza_c, fu, plaza_w + 0.5, plaza_d + 0.4)
+
+        # Flanking planter boxes on left & right of entry plaza
+        if plaza_w >= 8.0:
+            for side in (-1, 1):
+                pl_c = plaza_c + fu * (side * (plaza_w * 0.5 + 1.15))
+                if not clearance.roads.contains(pl_c.x, pl_c.y, margin=0.8) and not clearance.water.contains(pl_c.x, pl_c.y, margin=1.0):
+                    paving_b.block(pl_c, fu, 2.1, min(3.4, plaza_d * 0.65), 0.26, 0.02, "混凝土路缘")
+                    paving_b.block(pl_c, fu, 1.75, min(3.0, plaza_d * 0.65) - 0.32, 0.22, 0.08, "花坛草")
+                    clearance.add_hardscape_box(pl_c, fu, 2.2, 3.4)
+                    plaza_planters.append((Vector((pl_c.x, pl_c.y, 0.22)), True))
+
+        # 3) Safe connector path to nearest road/walkway
+        p_entry = fmid + fn * (apron_w * 0.5 + plaza_d)
+        p_road = find_nearest_road_pt(p_entry, max_dist=85.0)
+        if p_road is not None and 2.5 < (p_road - p_entry).length < 85.0:
+            if clearance.segment_clear_for_path(p_entry, p_road, ignore_osm=key):
+                paving_b.strip(p_entry, p_road, 2.8, 0.028, "石板路")
+                clearance.add_hardscape_strip(p_entry, p_road, 3.0)
+
+
+def find_clear_spot(target_xy, r=12.0, step=8.0, rings=5):
+    tx, ty = target_xy
+    if clearance.is_area_clear(tx, ty, r=r):
+        return Vector((tx, ty))
+    for ring in range(1, rings + 1):
+        rad = ring * step
+        for k in range(12):
+            ang = k * 2 * pi / 12
+            cx, cy = tx + cos(ang) * rad, ty + sin(ang) * rad
+            if clearance.is_area_clear(cx, cy, r=r):
+                return Vector((cx, cy))
+    return None
+
+
+# 4) 6 Campus Surface Parking Lots (asphalt pad, curbs, white stall lines, wheel stops, instanced cars)
+car_spawns = []  # (Vector(x,y,z), yaw)
+parking_candidates = [
+    ("五环体育馆旁停车场", (-110.0, -935.0), Vector((1.0, 0.0)), 28.0, 15.5),
+    ("明德至善外侧停车场", (100.0, -525.0), Vector((0.866, 0.5)), 30.0, 15.5),
+    ("实验楼外侧停车场", (390.0, 180.0), Vector((0.0, 1.0)), 28.0, 15.5),
+    ("新饭北侧停车场", (245.0, 565.0), Vector((1.0, 0.0)), 26.0, 15.5),
+    ("国学院外侧停车场", (-575.0, -285.0), Vector((0.5, 0.866)), 26.0, 15.5),
+    ("第一饭堂兰园旁停车场", (-565.0, -830.0), Vector((0.0, 1.0)), 26.0, 15.5),
+]
+lot_rng = random.Random(3301)
+for pname, cand_xy, axis_u, lot_w, lot_d in parking_candidates:
+    spot = find_clear_spot(cand_xy, r=max(lot_w, lot_d) * 0.45, step=9.0, rings=6)
+    if spot is None:
+        continue
+    u = axis_u.normalized()
+    n = Vector((-u.y, u.x))
+    yaw = atan2(u.y, u.x)
+    # Asphalt base + curb border
+    paving_b.block(spot, u, lot_w, lot_d, 0.035, 0.015, "水泥台基")
+    for s_side in (-1, 1):
+        paving_b.block(spot + n * (s_side * (lot_d * 0.5 + 0.12)), u, lot_w + 0.4, 0.24, 0.10, 0.015, "混凝土路缘")
+        paving_b.block(spot + u * (s_side * (lot_w * 0.5 + 0.12)), n, lot_d + 0.4, 0.24, 0.10, 0.015, "混凝土路缘")
+    clearance.add_hardscape_box(spot, u, lot_w + 1.5, lot_d + 1.5)
+
+    # Double-row stalls (2.6m wide x 5.0m deep) with center aisle
+    n_stalls = int((lot_w - 2.0) // 2.7)
+    start_u = -((n_stalls - 1) * 2.7) * 0.5
+    for row_s in (-1, 1):
+        row_c = spot + n * (row_s * (lot_d * 0.5 - 2.65))
+        for si in range(n_stalls + 1):
+            line_u = start_u + (si - 0.5) * 2.7
+            p_line = row_c + u * line_u
+            paving_b.block(p_line, n, 4.9, 0.12, 0.015, 0.048, "标线白")
+        for si in range(n_stalls):
+            stall_c = row_c + u * (start_u + si * 2.7)
+            stop_p = stall_c + n * (row_s * 1.85)
+            paving_b.block(stop_p, u, 1.75, 0.16, 0.12, 0.048, "混凝土路缘")
+            if lot_rng.random() < 0.68:
+                car_yaw = yaw + (pi * 0.5 if row_s > 0 else -pi * 0.5) + lot_rng.uniform(-0.04, 0.04)
+                car_spawns.append((Vector((stall_c.x, stall_c.y, 0.05)), car_yaw))
+
+# 5) 7 Covered E-Bike / Bicycle Parking Sheds
+ebike_spawns = []  # (Vector(x,y,z), yaw)
+shed_candidates = [
+    ("梅园电动车棚", (-175.0, -45.0), Vector((0.866, 0.5)), 16.0, 4.2),
+    ("兰园电动车棚", (-385.0, -830.0), Vector((1.0, 0.0)), 18.0, 4.2),
+    ("第一饭堂电动车棚", (-430.0, -730.0), Vector((0.0, 1.0)), 16.0, 4.2),
+    ("新饭电动车棚", (285.0, 465.0), Vector((1.0, 0.0)), 16.0, 4.2),
+    ("明德楼旁电动车棚", (-65.0, -340.0), Vector((0.0, 1.0)), 16.0, 4.2),
+    ("实验楼旁电动车棚", (165.0, 140.0), Vector((0.0, 1.0)), 16.0, 4.2),
+    ("艺术楼旁电动车棚", (-250.0, -1185.0), Vector((1.0, 0.0)), 16.0, 4.2),
+]
+for sname, cand_xy, axis_u, sw, sd in shed_candidates:
+    spot = find_clear_spot(cand_xy, r=sw * 0.35, step=6.5, rings=6)
+    if spot is None:
+        continue
+    u = axis_u.normalized()
+    n = Vector((-u.y, u.x))
+    yaw = atan2(u.y, u.x)
+    paving_b.block(spot, u, sw + 0.8, sd + 0.8, 0.04, 0.015, "水泥台基")
+    clearance.add_hardscape_box(spot, u, sw + 1.2, sd + 1.2)
+    # Metal posts & slanted canopy roof
+    n_posts = max(3, int(sw // 4.0) + 1)
+    for pi_i in range(n_posts):
+        pu = -sw * 0.45 + pi_i * (sw * 0.9 / (n_posts - 1))
+        for side_n in (-1.6, 1.6):
+            pp = spot + u * pu + n * side_n
+            paving_b.circular(pp, 0.075, 0.05, 2.55, "冷灰金属", 8)
+    paving_b.slope(spot, u, sw + 0.6, sd + 0.5, 2.50, 0.55, 0.12, "冷灰金属", "迎新棚蓝")
+    # Wheel rack rail
+    paving_b.block(spot, u, sw - 0.8, 0.14, 0.35, 0.05, "黑灰立柱")
+    n_bikes = int((sw - 1.5) // 1.1)
+    for bi in range(n_bikes):
+        if lot_rng.random() < 0.78:
+            bp = spot + u * (-sw * 0.42 + bi * 1.1) + n * lot_rng.uniform(-0.35, 0.35)
+            ebike_spawns.append((Vector((bp.x, bp.y, 0.05)), yaw + pi * 0.5 + lot_rng.uniform(-0.08, 0.08)))
+
+# 6) Meiyuan & Lanyuan Dormitory Courtyards (drying racks, parcel lockers, guard booths, benches, planters)
+dorm_courtyards = [
+    ("梅园生活小院_北", (-155.0, -55.0), Vector((0.78, 0.62)), 18.0, 10.5),
+    ("梅园生活小院_南", (-235.0, -148.0), Vector((0.78, 0.62)), 18.0, 10.5),
+    ("兰园生活小院_中", (-405.0, -920.0), Vector((0.95, 0.30)), 20.0, 11.5),
+]
+for cname, cand_xy, axis_u, cw, cd in dorm_courtyards:
+    spot = find_clear_spot(cand_xy, r=max(cw, cd) * 0.40, step=5.5, rings=6)
+    if spot is None:
+        continue
+    u = axis_u.normalized()
+    n = Vector((-u.y, u.x))
+    paving_b.block(spot, u, cw, cd, 0.04, 0.018, "水磨石")
+    paving_b.block(spot + n * (cd * 0.5 + 0.10), u, cw + 0.3, 0.20, 0.07, 0.018, "混凝土路缘")
+    paving_b.block(spot - n * (cd * 0.5 + 0.10), u, cw + 0.3, 0.20, 0.07, 0.018, "混凝土路缘")
+    clearance.add_hardscape_box(spot, u, cw + 0.8, cd + 0.8)
+
+    # Clothes drying racks (晾晒架)
+    for rx in (-4.5, -1.5):
+        rp = spot + u * rx + n * 2.0
+        for p_end in (-2.2, 2.2):
+            paving_b.circular(rp + n * p_end, 0.045, 0.05, 1.95, "冷灰金属", 6)
+        paving_b.block(rp, n, 4.6, 0.07, 0.07, 1.92, "冷灰金属")
+        paving_b.block(rp, n, 4.6, 0.05, 0.05, 1.45, "冷灰金属")
+
+    # Parcel locker bank (快递自助柜) + canopy
+    lk_p = spot + u * 4.5 + n * (cd * 0.5 - 1.3)
+    paving_b.block(lk_p, u, 4.8, 0.85, 2.05, 0.05, "迎新棚蓝")
+    paving_b.block(lk_p - n * 0.44, u, 4.6, 0.06, 1.90, 0.12, "冷灰金属")
+    paving_b.block(lk_p, u, 5.2, 1.45, 0.12, 2.12, "石灰白")
+
+    # Dorm guard / service kiosk (值班亭)
+    kp = spot + u * (cw * 0.5 - 2.2) - n * (cd * 0.5 - 2.0)
+    paving_b.block(kp, u, 2.8, 2.4, 2.55, 0.05, "石灰白")
+    paving_b.block(kp - n * 1.22, u, 1.8, 0.08, 1.15, 1.05, "玻璃")
+    paving_b.hip_roof(kp, u, 3.3, 2.9, 2.60, 0.65, 0.14, "冷灰金属", "迎新棚蓝")
+
+    # Stone benches & flower planters
+    for bx in (-4.0, 2.0):
+        bp = spot + u * bx - n * (cd * 0.5 - 1.4)
+        paving_b.block(bp, u, 2.0, 0.55, 0.42, 0.05, "水岸石")
+    for px_s in (-cw * 0.5 + 1.6, cw * 0.5 - 1.6):
+        plp = spot + u * px_s
+        paving_b.block(plp, u, 2.2, 2.2, 0.30, 0.05, "混凝土路缘")
+        paving_b.block(plp, u, 1.85, 1.85, 0.25, 0.12, "花坛草")
+        plaza_planters.append((Vector((plp.x, plp.y, 0.26)), True))
+
+paving_b.finish("全校建筑散水广场支路停车场与宿舍院落", grounds)
 
 
 # ==============================================================================
@@ -1947,37 +2344,251 @@ def build_proto_shrub():
     return me
 
 
+def build_proto_flower_shrub():
+    me = bpy.data.meshes.new("Proto_FlowerShrub")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    for i in range(6):
+        ang = i * pi / 3
+        rot = Matrix.Rotation(ang, 3, "Z") @ Matrix.Rotation(0.30 if i % 2 else -0.24, 3, "X")
+        hw = 0.54
+        c = Vector((0, 0, 0.44))
+        vs = [bm.verts.new(c + rot @ Vector((x, 0, z))) for x, z in ((-hw, -hw), (hw, -hw), (hw, hw), (-hw, hw))]
+        f = bm.faces.new(vs)
+        f.material_index = 0
+        for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            lp[uv_layer].uv = uv
+    # Pink bougainvillea blossom clusters on top and sides
+    for k in range(4):
+        ang = k * pi * 0.5 + 0.35
+        fc = Vector((cos(ang) * 0.24, sin(ang) * 0.24, 0.66 + (k % 2) * 0.08))
+        rot = Matrix.Rotation(ang, 3, "Z") @ Matrix.Rotation(0.45, 3, "X")
+        hw = 0.24
+        vs = [bm.verts.new(fc + rot @ Vector((x, y, 0))) for x, y in ((-hw, -hw), (hw, -hw), (hw, hw), (-hw, hw))]
+        f = bm.faces.new(vs)
+        f.material_index = 1
+        for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            lp[uv_layer].uv = uv
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(FOLIAGE_MATS["shrub_leaf"])
+    me.materials.append(M["粉花"])
+    me.update()
+    return me
+
+
+def build_proto_hedge():
+    me = bpy.data.meshes.new("Proto_Hedge")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    # Tapered box hedge segment (1.8m x 0.85m x 0.72m) + top foliage cards
+    bw, bd, bh = 0.90, 0.44, 0.72
+    tw, td = 0.84, 0.36
+    b_pts = [(-bw, -bd, 0.0), (bw, -bd, 0.0), (bw, bd, 0.0), (-bw, bd, 0.0)]
+    t_pts = [(-tw, -td, bh), (tw, -td, bh), (tw, td, bh), (-tw, td, bh)]
+    bv = [bm.verts.new(p) for p in b_pts]
+    tv = [bm.verts.new(p) for p in t_pts]
+    faces = [
+        (tv[0], tv[1], tv[2], tv[3]),
+        (bv[0], bv[1], tv[1], tv[0]),
+        (bv[1], bv[2], tv[2], tv[1]),
+        (bv[2], bv[3], tv[3], tv[2]),
+        (bv[3], bv[0], tv[0], tv[3]),
+    ]
+    for f_vs in faces:
+        f = bm.faces.new(f_vs)
+        f.material_index = 0
+        for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            lp[uv_layer].uv = uv
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["篱冠"])
+    me.update()
+    return me
+
+
+def build_proto_car():
+    me = bpy.data.meshes.new("Proto_Car")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+
+    def add_box(cx, cy, cz, sx, sy, sz, mat_idx):
+        hx, hy = sx * 0.5, sy * 0.5
+        v = [
+            bm.verts.new((cx + x, cy + y, cz + z))
+            for z in (0.0, sz)
+            for x, y in ((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))
+        ]
+        for f_idx in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            f = bm.faces.new([v[i] for i in f_idx])
+            f.material_index = mat_idx
+            for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                lp[uv_layer].uv = uv
+
+    # Lower body, cabin glass, 4 wheels (oriented along +X)
+    add_box(0.0, 0.0, 0.22, 4.35, 1.82, 0.68, 0)
+    add_box(-0.15, 0.0, 0.90, 2.25, 1.54, 0.52, 1)
+    for wx in (-1.35, 1.35):
+        for wy in (-0.82, 0.82):
+            add_box(wx, wy, 0.0, 0.62, 0.24, 0.56, 2)
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["冷灰金属"])
+    me.materials.append(M["玻璃"])
+    me.materials.append(M["黑灰立柱"])
+    me.update()
+    return me
+
+
+def build_proto_ebike():
+    me = bpy.data.meshes.new("Proto_EBike")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+
+    def add_box(cx, cy, cz, sx, sy, sz, mat_idx):
+        hx, hy = sx * 0.5, sy * 0.5
+        v = [
+            bm.verts.new((cx + x, cy + y, cz + z))
+            for z in (0.0, sz)
+            for x, y in ((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))
+        ]
+        for f_idx in ((4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            f = bm.faces.new([v[i] for i in f_idx])
+            f.material_index = mat_idx
+            for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                lp[uv_layer].uv = uv
+
+    add_box(0.0, 0.0, 0.22, 1.55, 0.42, 0.55, 0)
+    add_box(0.55, 0.0, 0.77, 0.22, 0.62, 0.35, 1)
+    for wx in (-0.52, 0.52):
+        add_box(wx, 0.0, 0.0, 0.42, 0.14, 0.42, 1)
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["迎新棚蓝"])
+    me.materials.append(M["黑灰立柱"])
+    me.update()
+    return me
+
+
+def build_proto_bench():
+    me = bpy.data.meshes.new("Proto_Bench")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+
+    def add_box(cx, cy, cz, sx, sy, sz, mat_idx):
+        hx, hy = sx * 0.5, sy * 0.5
+        v = [
+            bm.verts.new((cx + x, cy + y, cz + z))
+            for z in (0.0, sz)
+            for x, y in ((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))
+        ]
+        for f_idx in ((4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            f = bm.faces.new([v[i] for i in f_idx])
+            f.material_index = mat_idx
+            for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                lp[uv_layer].uv = uv
+
+    add_box(0.0, 0.0, 0.40, 1.85, 0.52, 0.07, 0)
+    add_box(0.0, -0.22, 0.47, 1.85, 0.06, 0.42, 0)
+    for lx in (-0.75, 0.75):
+        add_box(lx, 0.0, 0.0, 0.08, 0.48, 0.40, 1)
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["木栈道"])
+    me.materials.append(M["铁艺深灰"])
+    me.update()
+    return me
+
+
+def build_proto_sport_light():
+    me = bpy.data.meshes.new("Proto_SportLight")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+
+    def add_box(cx, cy, cz, sx, sy, sz, mat_idx):
+        hx, hy = sx * 0.5, sy * 0.5
+        v = [
+            bm.verts.new((cx + x, cy + y, cz + z))
+            for z in (0.0, sz)
+            for x, y in ((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))
+        ]
+        for f_idx in ((4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            f = bm.faces.new([v[i] for i in f_idx])
+            f.material_index = mat_idx
+            for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                lp[uv_layer].uv = uv
+
+    add_box(0.0, 0.0, 0.0, 0.28, 0.28, 10.5, 0)
+    add_box(0.0, 0.25, 10.45, 1.8, 0.32, 0.55, 0)
+    add_box(0.0, 0.42, 10.50, 1.5, 0.10, 0.42, 1)
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["冷灰金属"])
+    me.materials.append(M["标线白"])
+    me.update()
+    return me
+
+
 proto_palm = build_proto_royal_palm()
 proto_banyan = build_proto_banyan()
 proto_shrub = build_proto_shrub()
+proto_flower = build_proto_flower_shrub()
+proto_hedge = build_proto_hedge()
+proto_car = build_proto_car()
+proto_ebike = build_proto_ebike()
+proto_bench = build_proto_bench()
+proto_sport_light = build_proto_sport_light()
 
 veg_col = next(c for c in campus.children if c.name.startswith("05 ·"))
 
 
-def make_instance_group(name):
+def make_instance_group(name, target_col=veg_col):
     emp = bpy.data.objects.new(name, None)
     emp.empty_display_type = "PLAIN_AXES"
     emp.empty_display_size = 1.0
-    veg_col.objects.link(emp)
+    target_col.objects.link(emp)
     return emp
 
 
 grp_palm = make_instance_group("植被实例 · 大王椰")
 grp_banyan = make_instance_group("植被实例 · 榕树")
 grp_shrub = make_instance_group("植被实例 · 球形灌木")
+grp_flower = make_instance_group("植被实例 · 三角梅花灌木")
+grp_hedge = make_instance_group("植被实例 · 修剪绿篱")
+
+grp_cars = make_instance_group("设施实例 · 简约汽车", grounds)
+grp_ebikes = make_instance_group("设施实例 · 电动车", grounds)
+grp_benches = make_instance_group("设施实例 · 休息长椅", grounds)
+grp_lights = make_instance_group("设施实例 · 球场高杆灯", grounds)
 
 skipped_road_veg = 0
 
 
-def spawn_tree(name, proto, parent_empty, loc, scale_xyz, yaw, check_road=True):
+def spawn_instance(name, proto, parent_empty, loc, scale_xyz, yaw, target_col):
+    ob = bpy.data.objects.new(name, proto)
+    ob.location = loc
+    ob.scale = scale_xyz
+    ob.rotation_euler = (0.0, 0.0, yaw)
+    ob.parent = parent_empty
+    target_col.objects.link(ob)
+    return ob
+
+
+def spawn_tree(name, proto, parent_empty, loc, scale_xyz, yaw, check_road=True, margin=1.1, allow_hardscape=False):
     global skipped_road_veg
-    if check_road and is_on_road(loc[0], loc[1], margin=0.95):
+    if check_road and clearance.is_veg_blocked(loc[0], loc[1], margin=margin, allow_hardscape=allow_hardscape):
         nudged = None
         for r_nudge in (2.2, 3.8):
             for ang_i in range(8):
                 ang = ang_i * pi / 4
                 nx, ny = loc[0] + cos(ang) * r_nudge, loc[1] + sin(ang) * r_nudge
-                if not is_on_road(nx, ny, margin=1.1):
+                if not clearance.is_veg_blocked(nx, ny, margin=margin + 0.15, allow_hardscape=allow_hardscape):
                     nudged = (nx, ny, loc[2])
                     break
             if nudged:
@@ -1986,13 +2597,7 @@ def spawn_tree(name, proto, parent_empty, loc, scale_xyz, yaw, check_road=True):
             skipped_road_veg += 1
             return None
         loc = nudged
-    ob = bpy.data.objects.new(name, proto)
-    ob.location = loc
-    ob.scale = scale_xyz
-    ob.rotation_euler = (0.0, 0.0, yaw)
-    ob.parent = parent_empty
-    veg_col.objects.link(ob)
-    return ob
+    return spawn_instance(name, proto, parent_empty, loc, scale_xyz, yaw, veg_col)
 
 
 old_veg = list(veg_col.objects)
@@ -2011,14 +2616,14 @@ for prefix, tr_ob in sorted(trunks_05.items()):
     if dist_eg < 240 and idx_tree % 3 == 0:
         h_scale = sc_base * veg_rng.uniform(0.95, 1.25)
         w_scale = sc_base * veg_rng.uniform(0.88, 1.08)
-        spawn_tree(f"{prefix}_大王椰", proto_palm, grp_palm, pos_xy, (w_scale, w_scale, h_scale), veg_rng.uniform(0, 2 * pi))
+        spawn_tree(f"{prefix}_大王椰", proto_palm, grp_palm, pos_xy, (w_scale, w_scale, h_scale), veg_rng.uniform(0, 2 * pi), margin=1.2)
     elif sc_base < 0.92 and idx_tree % 4 == 0:
         s_sc = sc_base * veg_rng.uniform(1.3, 1.7)
-        spawn_tree(f"{prefix}_灌木", proto_shrub, grp_shrub, pos_xy, (s_sc, s_sc, s_sc * 0.9), veg_rng.uniform(0, 2 * pi))
+        spawn_tree(f"{prefix}_灌木", proto_shrub, grp_shrub, pos_xy, (s_sc, s_sc, s_sc * 0.9), veg_rng.uniform(0, 2 * pi), margin=0.95)
     else:
         w_sc = sc_base * veg_rng.uniform(0.92, 1.18)
         h_sc = sc_base * veg_rng.uniform(0.95, 1.16)
-        spawn_tree(f"{prefix}_榕树", proto_banyan, grp_banyan, pos_xy, (w_sc, w_sc, h_sc), veg_rng.uniform(0, 2 * pi))
+        spawn_tree(f"{prefix}_榕树", proto_banyan, grp_banyan, pos_xy, (w_sc, w_sc, h_sc), veg_rng.uniform(0, 2 * pi), margin=1.25)
     idx_tree += 1
 
 for ob in old_veg:
@@ -2032,7 +2637,7 @@ if col_06:
     for o in legacy_palms:
         bpy.data.objects.remove(o, do_unlink=True)
     for p_i, ploc in enumerate(palm_locs):
-        spawn_tree(f"东门广场 · 大王椰_{p_i:02d}", proto_palm, grp_palm, ploc, (0.95, 0.95, 1.05 + 0.08 * (p_i % 3)), veg_rng.uniform(0, 2 * pi))
+        spawn_tree(f"东门广场 · 大王椰_{p_i:02d}", proto_palm, grp_palm, ploc, (0.95, 0.95, 1.05 + 0.08 * (p_i % 3)), veg_rng.uniform(0, 2 * pi), check_road=False)
 
 upgrade_east_gate(sign_batch, grounds, entrances)
 
@@ -2042,14 +2647,11 @@ east_detail.orig = Vector((e.x, e.y, 0))
 for j in range(18):
     t = 2 * pi * j / 18
     p_f = e + Vector((cos(t) * 4.07, sin(t) * 4.07))
-    spawn_tree(f"东门花坛_灌木_{j:02d}", proto_shrub, grp_shrub, (p_f.x, p_f.y, 0.14), (0.65, 0.65, 0.55), rng.uniform(0, 2 * pi), check_road=False)
+    spawn_tree(f"东门花坛_灌木_{j:02d}", proto_flower if j % 2 == 0 else proto_shrub, grp_flower if j % 2 == 0 else grp_shrub, (p_f.x, p_f.y, 0.14), (0.65, 0.65, 0.55), rng.uniform(0, 2 * pi), check_road=False)
 for idx_s, (u0, v0) in enumerate(((-18, 25), (-32, 34), (-47, 43), (-18, -26), (-33, -14))):
     a_s = e + Vector((u0, v0))
-    spawn_tree(f"东门绿篱_大灌木_{idx_s:02d}", proto_shrub, grp_shrub, (a_s.x, a_s.y, 0.05), (1.45, 1.45, 1.25), rng.uniform(0, 2 * pi))
-    spawn_tree(f"东门绿篱_旁灌木_{idx_s:02d}", proto_shrub, grp_shrub, (a_s.x + 1.45, a_s.y + 0.39, 0.05), (1.15, 1.15, 1.0), rng.uniform(0, 2 * pi))
-    for k in range(4):
-        p_fl = a_s + Vector((rng.uniform(-0.5, 0.5), rng.uniform(-0.4, 0.4)))
-        east_detail.circular(p_fl, 0.16, 0.71, 0.10, "粉花" if k % 2 else "香槟黄", 7)
+    spawn_tree(f"东门绿篱_大灌木_{idx_s:02d}", proto_shrub, grp_shrub, (a_s.x, a_s.y, 0.05), (1.45, 1.45, 1.25), rng.uniform(0, 2 * pi), check_road=False)
+    spawn_tree(f"东门绿篱_旁灌木_{idx_s:02d}", proto_flower, grp_flower, (a_s.x + 1.45, a_s.y + 0.39, 0.05), (1.15, 1.15, 1.0), rng.uniform(0, 2 * pi), check_road=False)
 east_detail.finish("东门地球仪 · 花坛与绿篱", entrances)
 
 for i in range(1, 17):
@@ -2057,12 +2659,145 @@ for i in range(1, 17):
         centerline = e + Vector((-0.866, 0.5)) * (18 + i * 11)
         p_p = centerline + Vector((0.5, 0.866)) * (side * 15.2)
         h_sc = (5.7 + rng.uniform(-0.55, 0.65)) / 5.0
-        spawn_tree(f"东门大道_大王椰_{i:02d}_{side}", proto_palm, grp_palm, (p_p.x, p_p.y, 0.08), (1.0, 1.0, h_sc), rng.uniform(0, 2 * pi))
-        if i % 3 == 0:
-            small = centerline + Vector((0.5, 0.866)) * (side * 13.0)
-            spawn_tree(f"东门大道_低篱_{i:02d}_{side}", proto_shrub, grp_shrub, (small.x, small.y, 0.05), (0.85, 0.85, 0.72), rng.uniform(0, 2 * pi))
+        spawn_tree(f"东门大道_大王椰_{i:02d}_{side}", proto_palm, grp_palm, (p_p.x, p_p.y, 0.08), (1.0, 1.0, h_sc), rng.uniform(0, 2 * pi), margin=0.95)
+        small = centerline + Vector((0.5, 0.866)) * (side * 13.0)
+        if i % 2 == 0:
+            spawn_tree(f"东门大道_花灌木_{i:02d}_{side}", proto_flower, grp_flower, (small.x, small.y, 0.05), (0.90, 0.90, 0.78), rng.uniform(0, 2 * pi), margin=0.85)
+        else:
+            spawn_tree(f"东门大道_绿篱_{i:02d}_{side}", proto_hedge, grp_hedge, (small.x, small.y, 0.02), (1.15, 1.0, 0.95), atan2(0.5, -0.866), margin=0.85)
 
-print(f"[Veg] Road clearance skipped/relocated unplaceable plants: {skipped_road_veg}")
+# Phase 3-2A: Building/Courtyard Planter Flower Shrubs
+for p_i, (pl_pos, is_fl) in enumerate(plaza_planters):
+    for sub in (-0.45, 0.45):
+        sp = (pl_pos.x + sub * 0.6, pl_pos.y + sub * 0.4, pl_pos.z)
+        spawn_tree(f"花坛花灌木_{p_i:03d}_{sub:+.1f}", proto_flower if is_fl else proto_shrub, grp_flower if is_fl else grp_shrub, sp, (0.78, 0.78, 0.72), veg_rng.uniform(0, 2 * pi), check_road=False)
+
+# Phase 3-2B: Road-edge Continuous Hedges & Bougainvillea Flower Shrubs
+placed_hedge_pts = []
+hedge_cell = 8.0
+hedge_grid = set()
+for s_pt, s_n in clearance.road_edge_samples[::3]:
+    if len(placed_hedge_pts) >= 420:
+        break
+    for side in (-1, 1):
+        cand = s_pt + s_n * (side * 6.8)
+        key_c = (int(cand.x // hedge_cell), int(cand.y // hedge_cell))
+        if key_c in hedge_grid:
+            continue
+        if not clearance.is_inside_campus(cand.x, cand.y):
+            continue
+        if clearance.is_veg_blocked(cand.x, cand.y, margin=1.05):
+            continue
+        hedge_grid.add(key_c)
+        placed_hedge_pts.append(cand)
+        yaw_h = atan2(-s_n.x, s_n.y)
+        if len(placed_hedge_pts) % 3 == 0:
+            spawn_instance(f"沿路花灌木_{len(placed_hedge_pts):03d}", proto_flower, grp_flower, (cand.x, cand.y, 0.02), (1.05, 1.05, 0.92), veg_rng.uniform(0, 2 * pi), veg_col)
+        else:
+            spawn_instance(f"沿路绿篱_{len(placed_hedge_pts):03d}", proto_hedge, grp_hedge, (cand.x, cand.y, 0.02), (1.15, 0.95, 0.95), yaw_h, veg_col)
+
+# Phase 3-2C: Natural Clustered Campus Woods (target total 05 · 植被 = 2,650 - 2,850)
+placed_pts = [(o.location.x, o.location.y) for o in veg_col.objects if o.type == "MESH"]
+VEG_MIN_DIST2 = 4.2 * 4.2
+PCELL = 6.0
+p_grid = defaultdict(list)
+for px, py in placed_pts:
+    p_grid[(int(px // PCELL), int(py // PCELL))].append((px, py))
+
+
+def too_close_to_veg(x, y, min_d2=VEG_MIN_DIST2):
+    gx, gy = int(x // PCELL), int(y // PCELL)
+    for ix in range(gx - 1, gx + 2):
+        for iy in range(gy - 1, gy + 2):
+            for ox, oy in p_grid.get((ix, iy), ()):
+                if (ox - x) ** 2 + (oy - y) ** 2 < min_d2:
+                    return True
+    return False
+
+
+def try_add_cluster_veg(x, y, kind_roll):
+    if not clearance.is_inside_campus(x, y):
+        return False
+    if clearance.is_veg_blocked(x, y, margin=1.45):
+        return False
+    if too_close_to_veg(x, y):
+        return False
+    p_grid[(int(x // PCELL), int(y // PCELL))].append((x, y))
+    idx_n = sum(len(v) for v in p_grid.values())
+    if kind_roll < 0.52:
+        sc = veg_rng.uniform(0.88, 1.24)
+        spawn_instance(f"林荫榕树_{idx_n:04d}", proto_banyan, grp_banyan, (x, y, 0.0), (sc, sc, sc * veg_rng.uniform(0.95, 1.12)), veg_rng.uniform(0, 2 * pi), veg_col)
+    elif kind_roll < 0.70:
+        sc = veg_rng.uniform(0.90, 1.18)
+        spawn_instance(f"林荫椰树_{idx_n:04d}", proto_palm, grp_palm, (x, y, 0.0), (sc, sc, sc * veg_rng.uniform(0.95, 1.22)), veg_rng.uniform(0, 2 * pi), veg_col)
+    elif kind_roll < 0.86:
+        sc = veg_rng.uniform(0.95, 1.45)
+        spawn_instance(f"林下灌木_{idx_n:04d}", proto_shrub, grp_shrub, (x, y, 0.0), (sc, sc, sc * 0.90), veg_rng.uniform(0, 2 * pi), veg_col)
+    else:
+        sc = veg_rng.uniform(0.95, 1.35)
+        spawn_instance(f"林缘花灌木_{idx_n:04d}", proto_flower, grp_flower, (x, y, 0.0), (sc, sc, sc * 0.88), veg_rng.uniform(0, 2 * pi), veg_col)
+    return True
+
+
+# Seed cluster centers across East Gate flanks, lakeshores, academic lawns, and campus edges
+cluster_seeds = [
+    # East gate north & south flanks (dense near East Gate boulevard)
+    (320, -490), (355, -530), (260, -460), (210, -510), (295, -535), (245, -545), (345, -570),
+    (315, -670), (275, -715), (210, -680), (350, -630), (290, -645), (235, -640), (195, -605),
+    (165, -560), (130, -630), (140, -720),
+    # Lakeshore groves (Swan, Lotus, Droplet, North lake)
+    (-90, -40), (10, -30), (-155, -160), (-155, -350), (-80, -450), (-210, -560),
+    (-140, -680), (-230, -780), (-110, -820), (120, 60), (190, 260), (40, 220),
+    # Academic & lab surrounds
+    (150, -230), (260, -320), (310, -260), (340, 40), (420, 110), (430, 320),
+    (110, 120), (80, 260), (-20, 160), (-100, 140),
+    # Dormitory & western athletic/boundary edges
+    (-350, -50), (-450, -100), (-580, -200), (-680, -330), (-740, -520),
+    (-680, -640), (-580, -780), (-580, -940), (-450, -1100), (-260, -1120),
+    # North & south campus woods
+    (220, 420), (320, 380), (480, 460), (540, 560), (620, 680),
+    (150, -780), (50, -850), (-80, -900), (-120, -1100), (-40, -1180),
+]
+# Add extra procedural cluster seeds inside campus boundary
+for _ in range(80):
+    rx = veg_rng.uniform(-820, 820)
+    ry = veg_rng.uniform(-1320, 900)
+    if clearance.is_inside_campus(rx, ry) and not clearance.is_veg_blocked(rx, ry, margin=4.0):
+        cluster_seeds.append((rx, ry))
+
+TARGET_TOTAL_VEG = 2850
+cur_veg_count = sum(1 for o in veg_col.objects if o.type == "MESH")
+for cx_s, cy_s in cluster_seeds:
+    if cur_veg_count >= TARGET_TOTAL_VEG:
+        break
+    n_in_cluster = veg_rng.randint(14, 24)
+    rad_c = veg_rng.uniform(14.0, 28.0)
+    for _ in range(n_in_cluster * 2):
+        if cur_veg_count >= TARGET_TOTAL_VEG:
+            break
+        r_pt = rad_c * (veg_rng.random() ** 0.6)
+        ang_pt = veg_rng.uniform(0, 2 * pi)
+        px = cx_s + cos(ang_pt) * r_pt
+        py = cy_s + sin(ang_pt) * r_pt
+        if try_add_cluster_veg(px, py, veg_rng.random()):
+            cur_veg_count += 1
+
+# Top up with scattered campus trees if still below 2,650
+for _ in range(2500):
+    if cur_veg_count >= 2720:
+        break
+    px = veg_rng.uniform(-850, 860)
+    py = veg_rng.uniform(-1350, 920)
+    if try_add_cluster_veg(px, py, veg_rng.random()):
+        cur_veg_count += 1
+
+# Spawn instanced cars & ebikes
+for ci, (cloc, cyaw) in enumerate(car_spawns):
+    spawn_instance(f"停车场汽车_{ci:03d}", proto_car, grp_cars, cloc, (1.0, 1.0, 1.0), cyaw, grounds)
+for ei, (eloc, eyaw) in enumerate(ebike_spawns):
+    spawn_instance(f"停放电动车_{ei:03d}", proto_ebike, grp_ebikes, eloc, (1.0, 1.0, 1.0), eyaw, grounds)
+
+print(f"[Veg] Total 05 · 植被 instances: {sum(1 for o in veg_col.objects if o.type == 'MESH')} (skipped={skipped_road_veg}, cars={len(car_spawns)}, ebikes={len(ebike_spawns)})")
 
 
 # ==============================================================================
@@ -2127,6 +2862,333 @@ for bu, bn_off, b_rot in ((-14.2, 2.6, 0.25), (0.0, 2.8, 0.0), (14.2, 2.6, -0.25
 
 wel_b.finish("迎新报到 · 蓝白棚桌椅拱门与展板", welcome_col)
 sign_batch.finish("校园标识与迎新展板 · 精建贴图", entrances)
+
+
+# ==============================================================================
+# Phase 3-3: Waterfronts, Bridges, Sports Fences, Campus Wall, Street Props & Lawn Variation
+# ==============================================================================
+env_b = Batch()
+env_b.orig = Vector((0, 0, 0))
+col_01 = next((c for c in campus.children if c.name.startswith("01 ·")), None)
+col_04 = next((c for c in campus.children if c.name.startswith("04 ·")), None)
+
+# 1) Stone seawalls (水岸石), 5 waterfront decks, 3 arched footbridges & lakeside benches
+water_objs = [o for o in col_01.objects if o.type == "MESH" and o.name.startswith("水体 ·")] if col_01 else []
+deck_count = 0
+bridge_count = 0
+bench_count = 0
+
+for w_ob in water_objs:
+    bm_w = bmesh.new()
+    bm_w.from_mesh(w_ob.data)
+    bm_w.edges.ensure_lookup_table()
+    mw = w_ob.matrix_world
+    b_edges = []
+    for ed in bm_w.edges:
+        if ed.is_boundary:
+            p0 = (mw @ ed.verts[0].co).xy
+            p1 = (mw @ ed.verts[1].co).xy
+            if (p1 - p0).length > 1.2:
+                b_edges.append((p0, p1))
+    bm_w.free()
+
+    # Continuous stone seawall along lake boundary
+    for p0, p1 in b_edges:
+        mid = (p0 + p1) * 0.5
+        d_vec = p1 - p0
+        seg_l = d_vec.length
+        u = d_vec.normalized()
+        n = Vector((-u.y, u.x))
+        # Ensure normal points outward from water
+        test_out = mid + n * 1.2
+        if clearance.water.contains(test_out.x, test_out.y, margin=0.0):
+            n = -n
+        env_b.block(mid + n * 0.25, u, seg_l + 0.35, 0.55, 0.42, 0.02, "水岸石")
+
+    # Waterfront viewing decks (5 total across main lakes)
+    if any(k in w_ob.name for k in ("天鹅湖", "莲花湖", "水滴湖", "165468928")):
+        for idx_e, (p0, p1) in enumerate(b_edges):
+            if deck_count >= 5:
+                break
+            d_vec = p1 - p0
+            if d_vec.length < 9.0 or idx_e % 3 != 0:
+                continue
+            mid = (p0 + p1) * 0.5
+            u = d_vec.normalized()
+            n = Vector((-u.y, u.x))
+            if clearance.water.contains((mid + n * 1.2).x, (mid + n * 1.2).y, margin=0.0):
+                n = -n
+            # Check landward side is clear of roads/buildings
+            land_pt = mid + n * 4.0
+            if clearance.roads.contains(land_pt.x, land_pt.y, margin=1.5) or clearance.buildings.contains(land_pt.x, land_pt.y, margin=1.5):
+                continue
+            deck_c = mid - n * 1.2
+            env_b.block(deck_c, u, 8.2, 5.2, 0.32, 0.04, "水岸石")
+            env_b.block(deck_c, u, 7.8, 4.8, 0.10, 0.36, "木栈道")
+            # Guardrails on waterward edge
+            rail_p = deck_c - n * 2.25
+            for r_i in range(5):
+                rp = rail_p + u * (-3.6 + r_i * 1.8)
+                env_b.circular(rp, 0.045, 0.44, 0.95, "铁艺深灰", 6)
+            env_b.block(rail_p, u, 7.4, 0.08, 0.06, 1.38, "木栈道")
+            # Place a bench on deck
+            spawn_instance(f"亲水平台长椅_{bench_count:02d}", proto_bench, grp_benches, (deck_c.x + n.x * 1.4, deck_c.y + n.y * 1.4, 0.46), (1.0, 1.0, 1.0), atan2(u.y, u.x), grounds)
+            bench_count += 1
+            deck_count += 1
+            break
+
+    # Lakeside benches along clear shore segments
+    for idx_e, (p0, p1) in enumerate(b_edges):
+        if idx_e % 4 != 1 or (p1 - p0).length < 5.0:
+            continue
+        mid = (p0 + p1) * 0.5
+        u = (p1 - p0).normalized()
+        n = Vector((-u.y, u.x))
+        if clearance.water.contains((mid + n * 1.2).x, (mid + n * 1.2).y, margin=0.0):
+            n = -n
+        bp = mid + n * 1.4
+        if not clearance.is_veg_blocked(bp.x, bp.y, margin=0.8):
+            spawn_instance(f"湖岸长椅_{bench_count:02d}", proto_bench, grp_benches, (bp.x, bp.y, 0.02), (1.0, 1.0, 1.0), atan2(u.y, u.x), grounds)
+            bench_count += 1
+
+    # Arched footbridges across narrow necks of 天鹅湖, 莲花湖, 水滴湖
+    if bridge_count < 3 and any(k in w_ob.name for k in ("天鹅湖", "莲花湖", "水滴湖")):
+        vs_w = [mw @ v.co for v in w_ob.data.vertices]
+        min_x, max_x = min(v.x for v in vs_w), max(v.x for v in vs_w)
+        min_y, max_y = min(v.y for v in vs_w), max(v.y for v in vs_w)
+        best_span = None
+        for sy in [min_y + (max_y - min_y) * t for t in (0.20, 0.32, 0.45, 0.58, 0.72, 0.84)]:
+            in_w = False
+            seg_start = None
+            for sx in [min_x - 4 + k * 2.0 for k in range(int((max_x - min_x + 8) / 2.0))]:
+                is_w = clearance.water.contains(sx, sy, margin=0.0)
+                if is_w and not in_w:
+                    seg_start = sx
+                    in_w = True
+                elif not is_w and in_w:
+                    span_l = sx - seg_start
+                    if 10.0 <= span_l <= 75.0:
+                        a_br = Vector((seg_start - 2.5, sy))
+                        b_br = Vector((sx + 2.5, sy))
+                        if not clearance.buildings.contains(a_br.x, a_br.y, margin=1.5) and not clearance.buildings.contains(b_br.x, b_br.y, margin=1.5):
+                            if best_span is None or span_l < best_span[0]:
+                                best_span = (span_l, a_br, b_br)
+                    in_w = False
+        for sx in [min_x + (max_x - min_x) * t for t in (0.22, 0.38, 0.55, 0.72, 0.85)]:
+            in_w = False
+            seg_start = None
+            for sy in [min_y - 4 + k * 2.0 for k in range(int((max_y - min_y + 8) / 2.0))]:
+                is_w = clearance.water.contains(sx, sy, margin=0.0)
+                if is_w and not in_w:
+                    seg_start = sy
+                    in_w = True
+                elif not is_w and in_w:
+                    span_l = sy - seg_start
+                    if 10.0 <= span_l <= 75.0:
+                        a_br = Vector((sx, seg_start - 2.5))
+                        b_br = Vector((sx, sy + 2.5))
+                        if not clearance.buildings.contains(a_br.x, a_br.y, margin=1.5) and not clearance.buildings.contains(b_br.x, b_br.y, margin=1.5):
+                            if best_span is None or span_l < best_span[0]:
+                                best_span = (span_l, a_br, b_br)
+                    in_w = False
+        if best_span:
+            _, a_br, b_br = best_span
+            u_br = (b_br - a_br).normalized()
+            n_br = Vector((-u_br.y, u_br.x))
+            total_l = (b_br - a_br).length
+            n_segs = 10
+            for s_i in range(n_segs):
+                t0 = s_i / n_segs
+                t1 = (s_i + 1) / n_segs
+                tm = (t0 + t1) * 0.5
+                p_seg = a_br.lerp(b_br, tm)
+                z_arch = 0.25 + 1.15 * sin(pi * tm)
+                env_b.block(p_seg, u_br, total_l / n_segs + 0.15, 2.8, 0.16, z_arch, "木栈道")
+                if s_i in (0, n_segs - 1):
+                    env_b.block(p_seg, u_br, total_l / n_segs + 0.3, 3.1, 0.35, 0.02, "水岸石")
+                for side_r in (-1.28, 1.28):
+                    env_b.circular(p_seg + n_br * side_r, 0.04, z_arch + 0.16, 0.90, "铁艺深灰", 6)
+                    env_b.block(p_seg + n_br * side_r, u_br, total_l / n_segs + 0.1, 0.07, 0.06, z_arch + 1.04, "木栈道")
+            bridge_count += 1
+
+# 2) Sports court transparent perimeter fences & high-mast floodlights
+light_count = 0
+if col_04:
+    for s_ob in col_04.objects:
+        if s_ob.type != "MESH" or not s_ob.name.startswith("场地 ·"):
+            continue
+        vs_s = [s_ob.matrix_world @ v.co for v in s_ob.data.vertices]
+        xs_s, ys_s = [v.x for v in vs_s], [v.y for v in vs_s]
+        min_x, max_x = min(xs_s), max(xs_s)
+        min_y, max_y = min(ys_s), max(ys_s)
+        w_s, h_s = max_x - min_x, max_y - min_y
+        # Skip tiny fragments or the huge golf field
+        if w_s < 15.0 or h_s < 15.0 or w_s > 200.0:
+            continue
+        # Perimeter fence 1.2m outside bounding box (skipping open gates on midpoints)
+        pad = 1.2
+        corners = [
+            Vector((min_x - pad, min_y - pad)),
+            Vector((max_x + pad, min_y - pad)),
+            Vector((max_x + pad, max_y + pad)),
+            Vector((min_x - pad, max_y + pad)),
+        ]
+        fence_h = 3.2 if w_s < 40.0 else 2.2
+        for ci in range(4):
+            ca, cb = corners[ci], corners[(ci + 1) % 4]
+            edge_l = (cb - ca).length
+            u_f = (cb - ca).normalized()
+            n_posts = max(3, int(edge_l // 5.0) + 1)
+            for pi_f in range(n_posts):
+                pp = ca + u_f * (pi_f * edge_l / (n_posts - 1))
+                env_b.circular(pp, 0.045, 0.02, fence_h, "冷灰金属", 6)
+            # Top, mid, and bottom horizontal rails (keeping view transparent)
+            mid_f = (ca + cb) * 0.5
+            env_b.block(mid_f, u_f, edge_l, 0.05, 0.05, fence_h, "冷灰金属")
+            env_b.block(mid_f, u_f, edge_l, 0.05, 0.05, fence_h * 0.5, "冷灰金属")
+            env_b.block(mid_f, u_f, edge_l, 0.14, 0.16, 0.02, "混凝土路缘")
+        # 4 corner high-mast floodlights for main courts
+        for lc in corners:
+            yaw_l = atan2((min_y + max_y) * 0.5 - lc.y, (min_x + max_x) * 0.5 - lc.x) - pi * 0.5
+            spawn_instance(f"球场高杆灯_{light_count:03d}", proto_sport_light, grp_lights, (lc.x, lc.y, 0.02), (1.0, 1.0, 1.0), yaw_l, grounds)
+            light_count += 1
+
+# 3) Campus perimeter fence/wall along 公开地图校区边界内地面 (skipping road entrances)
+bnd_ob = next((o for o in col_01.objects if o.type == "MESH" and o.name.startswith("公开地图校区边界")), None) if col_01 else None
+if bnd_ob:
+    bm_b = bmesh.new()
+    bm_b.from_mesh(bnd_ob.data)
+    bm_b.edges.ensure_lookup_table()
+    mw_b = bnd_ob.matrix_world
+    for ed in bm_b.edges:
+        if not ed.is_boundary:
+            continue
+        p0 = (mw_b @ ed.verts[0].co).xy
+        p1 = (mw_b @ ed.verts[1].co).xy
+        seg_l = (p1 - p0).length
+        if seg_l < 2.0:
+            continue
+        u_w = (p1 - p0).normalized()
+        n_sub = max(1, int(seg_l // 8.0))
+        sub_l = seg_l / n_sub
+        for si in range(n_sub):
+            sa = p0 + u_w * (si * sub_l)
+            sb = p0 + u_w * ((si + 1) * sub_l)
+            smid = (sa + sb) * 0.5
+            # Skip road crossings & East Gate area
+            if clearance.roads.contains(smid.x, smid.y, margin=7.5) or clearance.is_in_east_gate_sightline(smid.x, smid.y):
+                continue
+            env_b.block(smid, u_w, sub_l + 0.15, 0.34, 0.75, 0.02, "水岸石")
+            env_b.block(sa, u_w, 0.42, 0.42, 2.15, 0.02, "红砖")
+            env_b.block(smid, u_w, sub_l - 0.3, 0.06, 0.06, 2.05, "铁艺深灰")
+            env_b.block(smid, u_w, sub_l - 0.3, 0.06, 0.06, 1.35, "铁艺深灰")
+    bm_b.free()
+
+# 4) Roadside notice boards (宣传栏), bus shelters (候车亭) & waste sorting stations (垃圾分类亭)
+prop_rng = random.Random(7788)
+road_prop_spots = []
+for s_pt, s_n in clearance.road_edge_samples[::12]:
+    if len(road_prop_spots) >= 40:
+        break
+    cand = s_pt + s_n * 7.6
+    if clearance.is_inside_campus(cand.x, cand.y) and not clearance.is_veg_blocked(cand.x, cand.y, margin=2.0):
+        if all((cand - prev[0]).length > 55.0 for prev in road_prop_spots):
+            road_prop_spots.append((cand, s_n))
+
+for idx_p, (p_loc, p_n) in enumerate(road_prop_spots[:19]):
+    u_p = Vector((-p_n.y, p_n.x)).normalized()
+    if idx_p < 6:
+        # Campus notice board / showcase (宣传栏)
+        env_b.block(p_loc, u_p, 3.6, 0.55, 0.12, 0.02, "水泥台基")
+        env_b.circular(p_loc - u_p * 1.5, 0.06, 0.14, 2.25, "冷灰金属", 8)
+        env_b.circular(p_loc + u_p * 1.5, 0.06, 0.14, 2.25, "冷灰金属", 8)
+        env_b.block(p_loc, u_p, 2.9, 0.18, 1.35, 0.90, "玻璃")
+        env_b.hip_roof(p_loc, u_p, 3.8, 0.85, 2.35, 0.42, 0.10, "冷灰金属", "迎新棚蓝")
+    elif idx_p < 11:
+        # Campus shuttle bus shelter (候车亭)
+        env_b.block(p_loc, u_p, 4.6, 2.0, 0.06, 0.02, "水磨石")
+        for sx in (-2.0, 2.0):
+            env_b.circular(p_loc + u_p * sx - p_n * 0.65, 0.07, 0.08, 2.45, "冷灰金属", 8)
+        env_b.block(p_loc - p_n * 0.72, u_p, 4.1, 0.08, 2.1, 0.25, "玻璃")
+        env_b.slope(p_loc, u_p, 4.8, 2.1, 2.48, 0.35, 0.10, "冷灰金属", "迎新棚蓝")
+        spawn_instance(f"候车亭长椅_{bench_count:02d}", proto_bench, grp_benches, (p_loc.x, p_loc.y, 0.08), (1.0, 1.0, 1.0), atan2(u_p.y, u_p.x), grounds)
+        bench_count += 1
+    else:
+        # Waste sorting pavilion (垃圾分类亭)
+        env_b.block(p_loc, u_p, 3.4, 1.5, 0.06, 0.02, "水泥台基")
+        for sx in (-1.45, 1.45):
+            for sy in (-0.55, 0.55):
+                env_b.circular(p_loc + u_p * sx + p_n * sy, 0.05, 0.08, 2.15, "冷灰金属", 6)
+        env_b.hip_roof(p_loc, u_p, 3.6, 1.7, 2.22, 0.45, 0.10, "冷灰金属", "绿篱青")
+        for bi, bmat in enumerate(("迎新棚蓝", "绿篱青", "红砖", "黑灰立柱")):
+            env_b.block(p_loc + u_p * (-1.05 + bi * 0.70), u_p, 0.55, 0.52, 0.85, 0.08, bmat)
+
+# 5) Gentle grass mound micro-islands (绿地微岛) on open lawns
+mound_count = 0
+for _ in range(180):
+    if mound_count >= 16:
+        break
+    mx = prop_rng.uniform(-760, 760)
+    my = prop_rng.uniform(-1250, 820)
+    rad_m = prop_rng.uniform(9.0, 16.0)
+    if not clearance.is_area_clear(mx, my, r=rad_m + 3.0):
+        continue
+    # Build low smooth dome (0.35-0.55m high)
+    h_m = prop_rng.uniform(0.35, 0.55)
+    n_seg_m = 14
+    c_v = (mx, my, h_m)
+    ring1 = [(mx + cos(i * 2 * pi / n_seg_m) * rad_m * 0.55, my + sin(i * 2 * pi / n_seg_m) * rad_m * 0.55, h_m * 0.55) for i in range(n_seg_m)]
+    ring2 = [(mx + cos(i * 2 * pi / n_seg_m) * rad_m, my + sin(i * 2 * pi / n_seg_m) * rad_m, 0.0) for i in range(n_seg_m)]
+    v_all = [c_v] + ring1 + ring2
+    f_all = []
+    for i in range(n_seg_m):
+        j = (i + 1) % n_seg_m
+        f_all.append((0, 1 + j, 1 + i))
+        f_all.append((1 + i, 1 + j, 1 + n_seg_m + j, 1 + n_seg_m + i))
+    env_b.append(v_all, f_all, "花坛草")
+    mound_count += 1
+
+env_b.finish("湖岸驳岸观景平台小桥围网围墙与路边设施", grounds)
+
+# 6) Subdivide campus lawn & base ground and bake smooth multi-frequency Vertex Color (Col -> glTF COLOR_0)
+def apply_lawn_vertex_colors(ob, subdiv_cuts=2, base_tint=(0.82, 0.94, 0.68)):
+    if ob is None or ob.type != "MESH":
+        return
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    for _ in range(subdiv_cuts):
+        long_edges = [e for e in bm.edges if (e.verts[0].co - e.verts[1].co).length > 22.0]
+        if not long_edges:
+            break
+        bmesh.ops.subdivide_edges(bm, edges=long_edges, cuts=1, use_grid_fill=True)
+    bm.to_mesh(ob.data)
+    bm.free()
+    me = ob.data
+    col_attr = me.color_attributes.get("Col") or me.color_attributes.new(name="Col", type="BYTE_COLOR", domain="CORNER")
+    me.color_attributes.active_color = col_attr
+    mw = ob.matrix_world
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            vi = me.loops[li].vertex_index
+            wp = mw @ me.vertices[vi].co
+            # Multi-frequency smooth organic variation in [0.65, 1.0]
+            n1 = sin(wp.x * 0.018 + wp.y * 0.013) * cos(wp.y * 0.021 - wp.x * 0.009)
+            n2 = sin(wp.x * 0.047 - wp.y * 0.039) * 0.5
+            f = 0.84 + 0.14 * (0.65 * n1 + 0.35 * n2)
+            r = max(0.45, min(1.0, base_tint[0] * f))
+            g = max(0.55, min(1.0, base_tint[1] * f * 1.03))
+            b = max(0.35, min(1.0, base_tint[2] * f * 0.96))
+            col_attr.data[li].color = (r, g, b, 1.0)
+    me.update()
+
+
+if bnd_ob:
+    apply_lawn_vertex_colors(bnd_ob, subdiv_cuts=4, base_tint=(0.84, 0.95, 0.68))
+ground_base_ob = next((o for o in col_01.objects if o.type == "MESH" and o.name.startswith("场景底座")), None) if col_01 else None
+if ground_base_ob:
+    apply_lawn_vertex_colors(ground_base_ob, subdiv_cuts=3, base_tint=(0.82, 0.92, 0.66))
+
+print(f"[Phase3 Env] decks={deck_count}, bridges={bridge_count}, benches={bench_count}, sport_lights={light_count}, mounds={mound_count}")
 
 
 # ==============================================================================
@@ -2263,6 +3325,10 @@ camera("P2_03_明德博文临湖教学楼", (18, -210, 8.5), (-220, 35, 38), 28)
 camera("P2_04_国学院与景观阁", (-425, -245, 10.0), (-155, 135, 48), 24)
 camera("P2_05_宿舍区与饭堂", (-415, -830, 8.0), (155, 65, 42), 32)
 camera("P2_06_五环体育馆", (-180, -988, 9.0), (46, 82, 11.5), 34)
+
+camera("P3_01_东门两侧与大道平视", (250, -582, 5.5), (92, -48, 12.0), 26)
+camera("P3_02_宿舍生活区", (-395, -905, 8.0), (135, 85, 46), 30)
+camera("P3_03_教学楼周边", (75, -340, 8.0), (165, -145, 58), 30)
 
 scene.camera = bpy.data.objects["全校鸟瞰"]
 scene.camera.data.clip_start = 5.0

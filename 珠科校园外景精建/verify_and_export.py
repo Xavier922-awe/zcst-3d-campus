@@ -14,6 +14,8 @@ ROOT = Path(__file__).parent
 GAME_ASSETS = ROOT.parent / "珠小科迎新问答" / "game" / "assets"
 RENDERS_P2 = ROOT / "renders_phase2"
 RENDERS_P2.mkdir(parents=True, exist_ok=True)
+RENDERS_P3 = ROOT / "renders_phase3_env"
+RENDERS_P3.mkdir(parents=True, exist_ok=True)
 
 scene = bpy.context.scene
 bpy.context.view_layer.update()
@@ -45,13 +47,15 @@ for ob in buildings:
     assert all(0.014 < p.x < 0.986 and 0.014 < p.y < 0.986 for p in points), (ob.name, [tuple(p) for p in points])
 
 veg_col = next(c for c in bpy.data.collections if c.name.startswith("05 ·"))
+grounds_col = next(c for c in bpy.data.collections if c.name.startswith("09 ·"))
 veg_empties = {ob.name for ob in veg_col.objects if ob.type == "EMPTY"}
+inst_empties = veg_empties | {ob.name for ob in grounds_col.objects if ob.type == "EMPTY"}
 veg_instance_count = sum(1 for ob in veg_col.objects if ob.type == "MESH")
-assert veg_empties and veg_instance_count > 100, (veg_empties, veg_instance_count)
+assert veg_empties and 2500 <= veg_instance_count <= 3000, (veg_empties, veg_instance_count)
 
 bpy.context.view_layer.update()
 for ob in scene.objects:
-    ob.select_set(ob.type == "MESH" or ob.name in veg_empties)
+    ob.select_set(ob.type == "MESH" or ob.name in inst_empties)
 
 glb = ROOT / "珠海科技学院全校园外景精建.glb"
 params = bpy.ops.export_scene.gltf.get_rna_type().properties
@@ -188,17 +192,14 @@ def render(out_path: Path, cam, width: int, height: int):
 # 1. Overview render
 render(ROOT / "全校外景精建鸟瞰.png", overview, 1760, 1040)
 
-# 2. 6 Phase 2 close-up verification renders (1440x960)
-p2_cams = [
-    ("01_东门入口与地球仪.png", "P2_01_东门入口与地球仪"),
-    ("02_图书馆与荷花广场全景.png", "P2_02_图书馆与荷花广场全景"),
-    ("03_明德博文临湖教学楼.png", "P2_03_明德博文临湖教学楼"),
-    ("04_国学院与景观阁.png", "P2_04_国学院与景观阁"),
-    ("05_宿舍区与饭堂.png", "P2_05_宿舍区与饭堂"),
-    ("06_五环体育馆.png", "P2_06_五环体育馆"),
+# 2. 3 Phase 3 environment verification renders (1440x960)
+p3_cams = [
+    ("01_东门两侧与大道平视.png", "P3_01_东门两侧与大道平视"),
+    ("02_宿舍生活区.png", "P3_02_宿舍生活区"),
+    ("03_教学楼周边.png", "P3_03_教学楼周边"),
 ]
-for fname, cam_name in p2_cams:
-    render(RENDERS_P2 / fname, bpy.data.objects[cam_name], 1440, 960)
+for fname, cam_name in p3_cams:
+    render(RENDERS_P3 / fname, bpy.data.objects[cam_name], 1440, 960)
 
 # 3. 2048x2048 Orthographic top-down minimap
 focus_objs = list(buildings) + [
@@ -235,6 +236,16 @@ cam_mini.location = Vector((cx_b, cy_b, 2000.0))
 cam_mini.rotation_euler = (0.0, 0.0, 0.0)
 
 render(RENDERS_P2 / "campus-minimap.png", cam_mini, 2048, 2048)
+
+prev_fmt = scene.render.image_settings.file_format
+prev_qual = scene.render.image_settings.quality
+try:
+    scene.render.image_settings.file_format = "WEBP"
+    scene.render.image_settings.quality = 86
+    render(GAME_ASSETS / "campus-minimap.webp", cam_mini, 2048, 2048)
+finally:
+    scene.render.image_settings.file_format = prev_fmt
+    scene.render.image_settings.quality = prev_qual
 
 minimap_meta = {
     "centerX": cx_b,
