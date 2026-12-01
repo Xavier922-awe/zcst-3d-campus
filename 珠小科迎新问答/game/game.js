@@ -637,6 +637,8 @@ function startGame(gl) {
   let activeTopic = "";
   let loaded = false;
   let readyForChoice = false;
+  let lastQaMode = "local";
+  let lastQaActionCount = 0;
   let yaw = heading(start, globe);
   let pitch = 0.30;
   let fpPitch = -0.04;
@@ -2153,47 +2155,162 @@ function startGame(gl) {
     return el;
   }
 
+  function resolveActionLocation(targetId) {
+    if (!targetId) return null;
+    return locationByName.get(targetId) || locationById.get(targetId) || null;
+  }
+
+  function renderLocationSuggestions() {
+    const nav = $("knowledge-examples");
+    if (!nav) return;
+    const locName = locationLabel.textContent || lastLanding?.name || "";
+    const list = window.ZhuxiaokeAssistant?.getSuggestionsForLocation
+      ? window.ZhuxiaokeAssistant.getSuggestionsForLocation(locName)
+      : ["报到当天要带哪些材料？", "宿舍是几人间，有没有空调？", "选课系统什么时候开放？"];
+    nav.replaceChildren();
+    for (const qText of list) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = qText;
+      btn.addEventListener("click", () => askQuestion(qText));
+      nav.append(btn);
+    }
+  }
+
+  function setAiModeBadge(mode) {
+    lastQaMode = mode === "llm" ? "llm" : "local";
+    const badge = $("ai-mode-badge");
+    if (!badge) return;
+    badge.dataset.mode = lastQaMode;
+    badge.textContent = lastQaMode === "llm" ? "AI 大模型在线" : "本地知识库模式";
+  }
+
+  function renderAssistantActions(article, actions) {
+    if (!Array.isArray(actions) || !actions.length) {
+      lastQaActionCount = 0;
+      return;
+    }
+    const valid = [];
+    for (const act of actions) {
+      const loc = resolveActionLocation(act?.targetId);
+      if (loc && (act.type === "navigate" || act.type === "teleport")) {
+        valid.push({ type: act.type, loc, label: act.label || (act.type === "navigate" ? `地面导航去${loc.name}` : `一键传送到${loc.name}`) });
+      }
+    }
+    lastQaActionCount = valid.length;
+    if (!valid.length) return;
+    const box = document.createElement("div");
+    box.className = "msg-actions";
+    for (const act of valid) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "msg-action-btn";
+      btn.dataset.action = act.type;
+      btn.dataset.target = act.loc.name;
+      btn.textContent = act.label;
+      btn.addEventListener("click", () => {
+        if (dialog.open) dialog.close();
+        if (act.type === "navigate") startNavigation(act.loc);
+        else teleport(act.loc);
+      });
+      box.append(btn);
+    }
+    article.append(box);
+  }
+
   function openKnowledge() {
     keys.clear();
     if (dialog.open) return;
     $("guide").textContent = !onboardingComplete && onboardingStep === 2
       ? "第 2 步：可先询问「报到材料」，再点击下方核对卡完成确认。"
-      : "输入问题，查看学校官方出处。";
-    if (!messages.childElementCount) message("你好，我是珠小科。可以问我报到、宿舍、军训、选课或资助事项。");
+      : "输入问题，查看学校官方出处（支持大模型 RAG 与本地兜底）。";
+    if (!messages.childElementCount) message("你好，我是珠小科。可以问我报到、宿舍、军训、选课、资助或校园地点导览。");
+    renderLocationSuggestions();
     if (!onboardingComplete && onboardingStep === 2) readyForChoice = true;
     showChoices();
     dialog.showModal();
     $("input").focus();
   }
 
-  function askQuestion(raw) {
+  let qaBusy = false;
+  async function askQuestion(raw) {
     const question = raw.trim();
-    if (!question) return;
+    if (!question || qaBusy) return;
+    qaBusy = true;
     message(question, "question");
-    const answer = window.ZhuxiaokeAssistant.respond(question, activeTopic);
-    activeTopic = answer.id;
-    const article = message(answer.summary);
-    if (answer.state !== "answer") {
-      const status = document.createElement("strong");
-      status.textContent = answer.state === "partial" ? "部分信息待核实" : "资料范围外";
-      article.prepend(status);
-    }
-    if (answer.details.length) {
-      const list = paragraph(article, " ", "ul");
-      for (const line of answer.details) paragraph(list, line, "li");
-    }
-    for (const source of answer.sources) {
-      const link = paragraph(article, source.title + " · " + source.detail, "a");
-      link.href = source.url;
-      link.target = "_blank";
-      link.rel = "noopener";
-    }
-    if (!onboardingComplete && onboardingStep === 2 && answer.id === "materials" && answer.state === "answer") {
-      readyForChoice = true;
-      showChoices();
-    }
     $("input").value = "";
-    messages.scrollTop = article.offsetTop - messages.offsetTop - 4;
+    const thinkingEl = message("珠小科正在检索校园知识库…");
+    messages.scrollTop = thinkingEl.offsetTop - messages.offsetTop - 4;
+
+    let renderedFromLlm = false;
+    try {
+      const res = await fetch("../api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question,
+          currentLocation: locationLabel.textContent || "",
+          selectedCollege: selectedCollege || "",
+          previousTopic: activeTopic || ""
+        }),
+        signal: AbortSignal.timeout(12000)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ok && typeof data.reply === "string" && data.reply.trim()) {
+          renderedFromLlm = true;
+          setAiModeBadge("llm");
+          thinkingEl.replaceChildren();
+          paragraph(thinkingEl, data.reply.trim());
+          if (Array.isArray(data.citations)) {
+            for (const source of data.citations) {
+              if (!source?.title || !source?.url) continue;
+              const link = paragraph(thinkingEl, source.detail ? `${source.title} · ${source.detail}` : source.title, "a");
+              link.href = source.url;
+              link.target = "_blank";
+              link.rel = "noopener";
+            }
+          }
+          renderAssistantActions(thinkingEl, data.actions);
+        }
+      }
+    } catch {
+      // Silent fallback to local knowledge assistant
+    }
+
+    if (!renderedFromLlm) {
+      setAiModeBadge("local");
+      const answer = window.ZhuxiaokeAssistant.respond(question, activeTopic, {
+        currentLocation: locationLabel.textContent || "",
+        selectedCollege: selectedCollege || ""
+      });
+      activeTopic = answer.id;
+      thinkingEl.replaceChildren();
+      paragraph(thinkingEl, answer.summary);
+      if (answer.state !== "answer") {
+        const status = document.createElement("strong");
+        status.textContent = answer.state === "partial" ? "部分信息待核实" : "资料范围外";
+        thinkingEl.prepend(status);
+      }
+      if (answer.details.length) {
+        const list = paragraph(thinkingEl, " ", "ul");
+        for (const line of answer.details) paragraph(list, line, "li");
+      }
+      for (const source of answer.sources) {
+        const link = paragraph(thinkingEl, source.title + " · " + source.detail, "a");
+        link.href = source.url;
+        link.target = "_blank";
+        link.rel = "noopener";
+      }
+      renderAssistantActions(thinkingEl, answer.actions);
+      if (!onboardingComplete && onboardingStep === 2 && answer.id === "materials" && answer.state === "answer") {
+        readyForChoice = true;
+        showChoices();
+      }
+    }
+
+    qaBusy = false;
+    messages.scrollTop = thinkingEl.offsetTop - messages.offsetTop - 4;
   }
 
   function showChoices() {
@@ -3448,6 +3565,8 @@ function startGame(gl) {
         hasNavGraph: Boolean(navGraph),
         navActive: navState.active,
         navTarget: navState.name,
+        lastQaMode,
+        lastQaActionCount,
         playerPos: [player.position.x, player.position.y, player.position.z],
         cameraPos: [camera.position.x, camera.position.y, camera.position.z],
         heroVisible: rig?.mesh?.visible ?? null,
