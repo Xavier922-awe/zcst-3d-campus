@@ -1,0 +1,39 @@
+{
+  "sports": 17,
+  "roads": 104,
+  "water": 6,
+  "buildings": 92,
+  "relation_blocks": 12,
+  "courtyards": 14,
+  "type estimate": 34,
+  "OSM height": 9,
+  "OSM levels, estimated metres": 47,
+  "official 8 floors, estimated metres": 1,
+  "estimated exterior envelope": 1,
+  "trees": 1033,
+  "exterior": {
+    "建筑外墙施工": 92,
+    "外观照片已匹配": 12
+  },
+  "blender": "4.5.16 LTS",
+  "mesh_objects": 1850,
+  "no_uv_meshes": 0,
+  "bad_building_solids": [],
+  "height_bases": {
+    "type estimate": 34,
+    "OSM height": 9,
+    "OSM levels, estimated metres": 47,
+    "official 8 floors, estimated metres": 1,
+    "estimated exterior envelope": 1
+  },
+  "glb_bytes": 119153520,
+  "glb_gpu_instance_groups": 3,
+  "glb_vegetation_instances": 1130,
+  "glb_nodes": 723,
+  "glb_meshes": 723,
+  "glb_materials": 51,
+  "glb_images": 48,
+  "glb_triangles_unique": 1484204,
+  "glb_triangles_with_instances": 1558776,
+  "blender_glb_reimport": "passed"
+}

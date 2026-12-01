@@ -1,0 +1,31 @@
+# 先忽略当前目录下的其他无关课程实验、压缩包与工具缓存，只精确纳入本项目内容
+*
+!.gitignore
+!.gitattributes
+!README.md
+!PROJECT_MASTER_PLAN.md
+!PROGRESS_LOG.md
+!珠小科迎新组-选题六-大作业报告-*.docx
+
+# 本项目核心目录
+!珠科校园外景精建/
+!珠科校园外景精建/**
+!珠科校园3D初版/
+!珠科校园3D初版/**
+!珠小科迎新问答/
+!珠小科迎新问答/**
+!珠小科视觉初稿/
+!珠小科视觉初稿/**
+
+# 排除大体积本地参考视频与临时备份（保留官方来源 JSON 与代码/贴图/模型）
+珠科校园外景精建/参考资料/*.mp4
+珠科校园外景精建/*_v1_backup.py
+珠小科迎新问答/game/_backup_v1/
+珠小科迎新问答/game/assets/campus-exterior-v1-backup.glb
+
+# 系统与临时文件
+*.blend1
+*.tmp
+__pycache__/
+.DS_Store
+Thumbs.db

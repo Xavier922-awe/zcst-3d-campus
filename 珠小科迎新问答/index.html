@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="珠小科是课程项目中的 2026 级本科新生迎新问答助手。">
+  <title>珠小科 · 迎新问答</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="knowledge.js" defer></script>
+  <script src="assistant.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="workspace">
+    <aside class="guide">
+      <div class="campus">
+        <img class="campus-photo" src="campus.jpg" alt="学校招生网发布的东门地球仪照片">
+        <img class="mascot" src="zhuxiaoke.png" alt="挥手的珠小科">
+      </div>
+      <div class="guide-copy">
+        <p class="edition">2026 级新生</p>
+        <h1>珠小科</h1>
+        <p class="guide-caption">迎新问答助手</p>
+        <a href="https://zsb.zcst.edu.cn/2026/0713/c4470a193167/page.htm" target="_blank" rel="noopener">查看新生入学须知 ↗</a>
+        <a class="poster-jump" href="poster.html">看迎新海报与角色设定 ↗</a>
+      </div>
+    </aside>
+    <section class="chat" aria-label="迎新对话">
+      <header class="chat-header">
+        <div>
+          <h2>新生问答</h2>
+          <p>《人工智能导论》课程作品</p>
+        </div>
+        <button type="button" class="reset" id="reset" disabled>清空对话</button>
+      </header>
+      <div class="conversation" id="conversation">
+        <div id="content" role="log" aria-label="问答记录" aria-live="polite"></div>
+        <section class="suggestions" id="suggestions" aria-label="常见问题">
+          <h3>你可以这样问</h3>
+          <div>
+            <button type="button">报到当天要带哪些材料？</button>
+            <button type="button">宿舍是几人间，有没有空调？</button>
+            <button type="button">军训服装在哪里领？</button>
+            <button type="button">选课系统什么时候开放？</button>
+            <button type="button">助学贷款怎么申请？</button>
+          </div>
+        </section>
+      </div>
+      <form id="composer" class="composer">
+        <label class="visually-hidden" for="question">输入你的问题</label>
+        <input id="question" name="question" maxlength="180" placeholder="输入你的问题" autocomplete="off" required>
+        <button type="submit">发送</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
+

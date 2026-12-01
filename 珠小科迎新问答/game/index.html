@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="在第三人称与第一人称校园场景中扮演珠小科，借助迎新知识库与步行导航完成报到任务。">
+  <title>珠小科 · 校园迎新</title>
+  <link rel="stylesheet" href="game.css">
+  <script type="importmap">{"imports":{"three":"./vendor/build/three.module.js"}}</script>
+  <script src="../knowledge.js" defer></script>
+  <script src="../assistant.js" defer></script>
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <main aria-label="珠小科校园迎新探索">
+    <div id="viewport"></div>
+    <div class="game-hud">
+      <header class="menu" aria-label="游戏菜单">
+        <a href="../poster.html">返回迎新海报</a>
+        <div id="tod-switcher" class="tod-switcher" role="group" aria-label="时段切换">
+          <button type="button" data-tod="morning" aria-pressed="true">晴朗上午</button>
+          <button type="button" data-tod="sunset" aria-pressed="false">黄金日落</button>
+          <button type="button" data-tod="night" aria-pressed="false">校园夜景</button>
+        </div>
+        <button type="button" id="toggle-camera" aria-pressed="false">视角 <kbd>C</kbd></button>
+        <button type="button" id="toggle-quality" aria-pressed="true">画质: 高画质</button>
+        <button type="button" id="ask">问答助手 <kbd>Q</kbd></button>
+        <button type="button" id="open-locations" aria-haspopup="dialog" aria-controls="locations-dialog" disabled>地点导览 <kbd>M</kbd></button>
+        <button type="button" id="reset">回到东门</button>
+      </header>
+      <section id="quest" aria-label="迎新任务">
+        <p class="location" id="current-location">珠科校园 · 东门</p>
+        <h1 id="quest-title">前往东门地球仪</h1>
+        <p id="quest-detail">沿彩色标记走到地球仪旁。</p>
+        <p id="distance"></p>
+        <div id="nav-status" hidden>
+          <p id="nav-text"></p>
+          <button type="button" id="cancel-nav">取消导航</button>
+        </div>
+        <p id="nav-notice" role="status" hidden></p>
+      </section>
+    </div>
+    <div id="loading" role="status" aria-live="polite">
+      <p id="loading-text">正在载入校园与珠小科…</p>
+      <div id="loading-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="loading-fill"></div>
+      </div>
+      <p id="loading-pct">0%</p>
+    </div>
+    <div id="quality-toast" role="status" hidden>
+      <span id="quality-toast-text"></span>
+      <button type="button" id="quality-toast-close" aria-label="关闭提示">×</button>
+    </div>
+    <p id="travel-status" class="visually-hidden" role="status"></p>
+    <div class="bottom">
+      <p id="interact" hidden>靠近任务点后按 <kbd>E</kbd> 互动</p>
+      <button type="button" id="touch-interact" hidden>互动</button>
+      <p id="controls"><kbd>W A S D</kbd> 移动 <span>·</span> 拖动视角 <span>·</span> <kbd>Shift</kbd> 跑步 <span>·</span> <kbd>C</kbd> 切换视角 <span>·</span> <kbd>V</kbd> 转身</p>
+    </div>
+    <div id="touch-move" aria-label="方向按键">
+      <button data-move="KeyW" aria-label="向前">↑</button>
+      <button data-move="KeyA" aria-label="向左">←</button>
+      <button data-move="KeyS" aria-label="向后">↓</button>
+      <button data-move="KeyD" aria-label="向右">→</button>
+    </div>
+    <footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · 校园外景原型</footer>
+  </main>
+  <dialog id="locations-dialog" aria-labelledby="locations-title">
+    <header>
+      <h2 id="locations-title">地点导航与传送</h2>
+      <form method="dialog"><button type="submit">关闭</button></form>
+    </header>
+    <div class="destination-picker">
+      <div class="picker-actions">
+        <button type="button" id="travel-quest">传送到当前任务点</button>
+        <button type="button" id="nav-quest">导航至当前任务点</button>
+      </div>
+      <div id="destination-list" aria-label="校园地标"></div>
+      <p id="travel-error" role="alert" hidden></p>
+    </div>
+  </dialog>
+  <dialog id="knowledge-dialog" aria-labelledby="dialog-title">
+    <header>
+      <div><p>迎新知识库</p><h2 id="dialog-title">珠小科问答助手</h2></div>
+      <button type="button" id="close">返回校园</button>
+    </header>
+    <p id="guide" class="guide">输入问题，查看学校官方出处。</p>
+    <section id="messages" role="log" aria-live="polite" aria-label="问答记录"></section>
+    <section class="choices" id="choices" aria-label="任务核对" hidden></section>
+    <nav class="examples" aria-label="常见问题">
+      <button type="button">报到当天要带哪些材料？</button>
+      <button type="button">宿舍是几人间，有没有空调？</button>
+      <button type="button">选课系统什么时候开放？</button>
+    </nav>
+    <form id="form">
+      <label class="visually-hidden" for="input">输入你的问题</label>
+      <input id="input" maxlength="180" required autocomplete="off" placeholder="输入你的问题">
+      <button type="submit">发送</button>
+    </form>
+  </dialog>
+</body>
+</html>

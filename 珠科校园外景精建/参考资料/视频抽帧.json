@@ -1,0 +1,150 @@
+[
+  {
+    "file": "校园风景视频.mp4",
+    "duration": 12.933333,
+    "frames": [
+      {
+        "seconds": 0.42,
+        "file": "V2-01.jpg"
+      },
+      {
+        "seconds": 1.14,
+        "file": "V2-02.jpg"
+      },
+      {
+        "seconds": 1.85,
+        "file": "V2-03.jpg"
+      },
+      {
+        "seconds": 2.57,
+        "file": "V2-04.jpg"
+      },
+      {
+        "seconds": 3.29,
+        "file": "V2-05.jpg"
+      },
+      {
+        "seconds": 4.01,
+        "file": "V2-06.jpg"
+      },
+      {
+        "seconds": 4.73,
+        "file": "V2-07.jpg"
+      },
+      {
+        "seconds": 5.45,
+        "file": "V2-08.jpg"
+      },
+      {
+        "seconds": 6.16,
+        "file": "V2-09.jpg"
+      },
+      {
+        "seconds": 6.88,
+        "file": "V2-10.jpg"
+      },
+      {
+        "seconds": 7.6,
+        "file": "V2-11.jpg"
+      },
+      {
+        "seconds": 8.32,
+        "file": "V2-12.jpg"
+      },
+      {
+        "seconds": 9.04,
+        "file": "V2-13.jpg"
+      },
+      {
+        "seconds": 9.76,
+        "file": "V2-14.jpg"
+      },
+      {
+        "seconds": 10.48,
+        "file": "V2-15.jpg"
+      },
+      {
+        "seconds": 11.19,
+        "file": "V2-16.jpg"
+      },
+      {
+        "seconds": 11.91,
+        "file": "V2-17.jpg"
+      },
+      {
+        "seconds": 12.63,
+        "file": "V2-18.jpg"
+      }
+    ]
+  },
+  {
+    "file": "后勤宣传视频.mp4",
+    "duration": 280,
+    "frames": [
+      {
+        "seconds": 10.5,
+        "file": "HQ-01.jpg"
+      },
+      {
+        "seconds": 28,
+        "file": "HQ-02.jpg"
+      },
+      {
+        "seconds": 45.5,
+        "file": "HQ-03.jpg"
+      },
+      {
+        "seconds": 63,
+        "file": "HQ-04.jpg"
+      },
+      {
+        "seconds": 80.5,
+        "file": "HQ-05.jpg"
+      },
+      {
+        "seconds": 98,
+        "file": "HQ-06.jpg"
+      },
+      {
+        "seconds": 115.5,
+        "file": "HQ-07.jpg"
+      },
+      {
+        "seconds": 133,
+        "file": "HQ-08.jpg"
+      },
+      {
+        "seconds": 150.5,
+        "file": "HQ-09.jpg"
+      },
+      {
+        "seconds": 168,
+        "file": "HQ-10.jpg"
+      },
+      {
+        "seconds": 185.5,
+        "file": "HQ-11.jpg"
+      },
+      {
+        "seconds": 203,
+        "file": "HQ-12.jpg"
+      },
+      {
+        "seconds": 220.5,
+        "file": "HQ-13.jpg"
+      },
+      {
+        "seconds": 238,
+        "file": "HQ-14.jpg"
+      },
+      {
+        "seconds": 255.5,
+        "file": "HQ-15.jpg"
+      },
+      {
+        "seconds": 273,
+        "file": "HQ-16.jpg"
+      }
+    ]
+  }
+]

@@ -1,0 +1,856 @@
+[
+  {
+    "osm_id": 9241371,
+    "name": "明德楼",
+    "height_m": 15.4,
+    "height_basis": "type estimate",
+    "photos": [
+      "18"
+    ],
+    "feature": "红砖内凹窗格与两端浅色体块",
+    "type": "lecture"
+  },
+  {
+    "osm_id": 20125182,
+    "name": "体育与健康学院教学楼",
+    "height_m": 24.0,
+    "height_basis": "OSM height",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 20125186,
+    "name": "国学院教师办公楼",
+    "height_m": 23.98,
+    "height_basis": "OSM height",
+    "photos": [
+      "09"
+    ],
+    "feature": "沿水砖红墙及屋顶坡檐",
+    "type": "chinese"
+  },
+  {
+    "osm_id": 20125195,
+    "name": "国学院教学楼",
+    "height_m": 24.0,
+    "height_basis": "OSM height",
+    "photos": [
+      "21"
+    ],
+    "feature": "国学院沿水立面，砖体和传统坡檐",
+    "type": "chinese"
+  },
+  {
+    "osm_id": 20125196,
+    "name": "校园楼栋",
+    "height_m": 23.2,
+    "height_basis": "OSM height",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 20125282,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 20125283,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 20125284,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 20125285,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 20125286,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 20125287,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 20125294,
+    "name": "珠海科技学院图书馆",
+    "height_m": 31.0,
+    "height_basis": "official 8 floors, estimated metres",
+    "photos": [
+      "05",
+      "06"
+    ],
+    "feature": "红砖主体、竖向壁柱、玻璃中庭与侧翼屋顶花架",
+    "type": "library"
+  },
+  {
+    "osm_id": 170277511,
+    "name": "五环体育馆",
+    "height_m": 17.0,
+    "height_basis": "estimated exterior envelope",
+    "photos": [
+      "28"
+    ],
+    "feature": "金属宽悬挑坡屋檐、暖色立面、红砖转角柱及高窗",
+    "type": "sport"
+  },
+  {
+    "osm_id": 170640776,
+    "name": "第一饭堂",
+    "height_m": 11.95,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [
+      "26"
+    ],
+    "feature": "大悬挑井字格雨棚与红砖底层立面",
+    "type": "canteen"
+  },
+  {
+    "osm_id": 226145683,
+    "name": "校园建筑",
+    "height_m": 8.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 226145685,
+    "name": "校园建筑",
+    "height_m": 8.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 633679400,
+    "name": "博文楼",
+    "height_m": 15.4,
+    "height_basis": "type estimate",
+    "photos": [
+      "19"
+    ],
+    "feature": "砖红色主体、楼梯塔和白色端墙",
+    "type": "lecture"
+  },
+  {
+    "osm_id": 635574388,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161065,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161066,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161068,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161069,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161071,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161072,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161073,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161074,
+    "name": "梅五",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161075,
+    "name": "梅四",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161076,
+    "name": "梅三",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161077,
+    "name": "梅二",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161078,
+    "name": "梅一",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161079,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161080,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161081,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161082,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161086,
+    "name": "宿舍楼",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161087,
+    "name": "宿舍楼",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161088,
+    "name": "宿舍楼",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 665161089,
+    "name": "宿舍楼",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1015267948,
+    "name": "兰园1栋",
+    "height_m": 16.3,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1015267949,
+    "name": "兰园2栋",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1015267950,
+    "name": "兰园3栋",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1015267951,
+    "name": "兰园4栋",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1306620025,
+    "name": "实验楼",
+    "height_m": 15.4,
+    "height_basis": "type estimate",
+    "photos": [
+      "22"
+    ],
+    "feature": "红砖框架和楼板水平带",
+    "type": "lecture"
+  },
+  {
+    "osm_id": 1306620026,
+    "name": "至善楼",
+    "height_m": 15.4,
+    "height_basis": "type estimate",
+    "photos": [
+      "20"
+    ],
+    "feature": "浅石材竖向列柱外廊与红砖框架",
+    "type": "lightlecture"
+  },
+  {
+    "osm_id": 1306711839,
+    "name": "实验楼",
+    "height_m": 15.4,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1306711848,
+    "name": "新饭",
+    "height_m": 15.4,
+    "height_basis": "type estimate",
+    "photos": [
+      "27"
+    ],
+    "feature": "外挑屋盖和大面玻璃入口",
+    "type": "canteen_glass"
+  },
+  {
+    "osm_id": 1306711849,
+    "name": "艺术楼",
+    "height_m": 15.4,
+    "height_basis": "type estimate",
+    "photos": [
+      "25"
+    ],
+    "feature": "黄棕线脚和浅赭砖外墙",
+    "type": "art"
+  },
+  {
+    "osm_id": 1306711852,
+    "name": "观海亭",
+    "height_m": 8.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1306711853,
+    "name": "观海亭",
+    "height_m": 8.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1314976404,
+    "name": "宿舍楼",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1314976405,
+    "name": "宿舍楼",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1314976406,
+    "name": "宿舍楼",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1314976407,
+    "name": "宿舍楼",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1314976408,
+    "name": "宿舍楼",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1314976409,
+    "name": "宿舍楼",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1314976410,
+    "name": "宿舍楼",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1314976476,
+    "name": "校园建筑",
+    "height_m": 8.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469345056,
+    "name": "国学院景观阁",
+    "height_m": 19.55,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [
+      "09",
+      "21"
+    ],
+    "feature": "七层叠出檐与环廊护栏景观阁",
+    "type": "pagoda"
+  },
+  {
+    "osm_id": 1469345085,
+    "name": "校园建筑",
+    "height_m": 8.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469345086,
+    "name": "校园楼栋",
+    "height_m": 15.4,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469345087,
+    "name": "校园楼栋",
+    "height_m": 15.4,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469345088,
+    "name": "校园建筑",
+    "height_m": 8.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469345089,
+    "name": "宿舍楼",
+    "height_m": 21.3,
+    "height_basis": "OSM height",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469345090,
+    "name": "宿舍楼",
+    "height_m": 21.3,
+    "height_basis": "OSM height",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469345099,
+    "name": "有顶构筑物",
+    "height_m": 4.35,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469345100,
+    "name": "有顶构筑物",
+    "height_m": 4.35,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469345101,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469345102,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469345103,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469350840,
+    "name": "校园楼栋",
+    "height_m": 15.4,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469350841,
+    "name": "校园楼栋",
+    "height_m": 15.4,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469350844,
+    "name": "有顶构筑物",
+    "height_m": 4.35,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469350845,
+    "name": "兰园5栋",
+    "height_m": 17.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469350846,
+    "name": "校园建筑",
+    "height_m": 8.5,
+    "height_basis": "type estimate",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469350847,
+    "name": "校园建筑",
+    "height_m": 6.49,
+    "height_basis": "OSM height",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469350848,
+    "name": "校园建筑",
+    "height_m": 6.49,
+    "height_basis": "OSM height",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469350849,
+    "name": "校园楼栋",
+    "height_m": 8.6,
+    "height_basis": "OSM height",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469350850,
+    "name": "校园建筑",
+    "height_m": 4.35,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469350851,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469350852,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469350853,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469350854,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469350855,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469350856,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469350857,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469350858,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469350859,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469350860,
+    "name": "宿舍楼",
+    "height_m": 19.45,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "dorm"
+  },
+  {
+    "osm_id": 1469350888,
+    "name": "校园建筑",
+    "height_m": 4.35,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469350889,
+    "name": "校园建筑",
+    "height_m": 4.35,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469350890,
+    "name": "校园建筑",
+    "height_m": 4.35,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  },
+  {
+    "osm_id": 1469350891,
+    "name": "校园建筑",
+    "height_m": 4.35,
+    "height_basis": "OSM levels, estimated metres",
+    "photos": [],
+    "feature": "未完成逐栋立面核对",
+    "type": "generic"
+  }
+]

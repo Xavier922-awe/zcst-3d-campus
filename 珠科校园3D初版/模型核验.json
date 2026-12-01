@@ -1,0 +1,50 @@
+{
+  "sports": 17,
+  "roads": 104,
+  "water": 6,
+  "buildings": 92,
+  "relation_blocks": 12,
+  "courtyards": 14,
+  "type estimate": 34,
+  "OSM height": 9,
+  "OSM levels, estimated metres": 47,
+  "official 8 floors, estimated metres": 1,
+  "estimated exterior envelope": 1,
+  "trees": 1033,
+  "blender": "4.5.16 LTS",
+  "mesh_objects": 2704,
+  "bad_building_solids": [],
+  "height_bases": {
+    "type estimate": 34,
+    "OSM height": 9,
+    "OSM levels, estimated metres": 47,
+    "official 8 floors, estimated metres": 1,
+    "estimated exterior envelope": 1
+  },
+  "glb_bytes": 9821020,
+  "glb_vegetation_batches": 165,
+  "glb_nodes": 803,
+  "glb_meshes": 803,
+  "glb_materials": 29,
+  "glb_triangles_unique": 142974,
+  "glb_triangles_with_instances": 142974,
+  "blender_glb_reimport": "passed",
+  "renders": {
+    "全校鸟瞰": {
+      "pixels": [
+        1920,
+        1120
+      ],
+      "sampled_colors": 1106,
+      "sampled_rgb_sum_contrast": 197
+    },
+    "东门地球仪近景": {
+      "pixels": [
+        1400,
+        960
+      ],
+      "sampled_colors": 1173,
+      "sampled_rgb_sum_contrast": 372
+    }
+  }
+}
