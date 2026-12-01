@@ -19,9 +19,9 @@
 
 # 排除大体积本地参考视频与临时备份（保留官方来源 JSON 与代码/贴图/模型）
 珠科校园外景精建/参考资料/*.mp4
-珠科校园外景精建/*_v1_backup.py
-珠小科迎新问答/game/_backup_v1/
-珠小科迎新问答/game/assets/campus-exterior-v1-backup.glb
+珠科校园外景精建/*_v*_backup.py
+珠小科迎新问答/game/_backup_v*/
+珠小科迎新问答/game/assets/campus-exterior-v*-backup.glb
 
 # 系统与临时文件
 *.blend1

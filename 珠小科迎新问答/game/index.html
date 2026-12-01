@@ -15,6 +15,7 @@
 <body>
   <main aria-label="珠小科校园迎新探索">
     <div id="viewport"></div>
+    <div id="labels-layer" aria-label="3D建筑悬浮名牌"></div>
     <div class="game-hud">
       <header class="menu" aria-label="游戏菜单">
         <a href="../poster.html">返回迎新海报</a>
@@ -24,16 +25,29 @@
           <button type="button" data-tod="night" aria-pressed="false">校园夜景</button>
         </div>
         <button type="button" id="toggle-camera" aria-pressed="false">视角 <kbd>C</kbd></button>
+        <button type="button" id="toggle-labels" aria-pressed="true">3D名牌 <kbd>N</kbd></button>
         <button type="button" id="toggle-quality" aria-pressed="true">画质: 高画质</button>
         <button type="button" id="ask">问答助手 <kbd>Q</kbd></button>
         <button type="button" id="open-locations" aria-haspopup="dialog" aria-controls="locations-dialog" disabled>地点导览 <kbd>M</kbd></button>
         <button type="button" id="reset">回到东门</button>
       </header>
       <section id="quest" aria-label="迎新任务">
-        <p class="location" id="current-location">珠科校园 · 东门</p>
-        <h1 id="quest-title">前往东门地球仪</h1>
-        <p id="quest-detail">沿彩色标记走到地球仪旁。</p>
+        <div class="quest-top">
+          <p class="location" id="current-location">珠科校园 · 东门</p>
+          <button type="button" id="choose-college" aria-haspopup="dialog" aria-controls="college-dialog">选择学院</button>
+        </div>
+        <p id="quest-college" class="quest-college">尚未选择学院 · 点击右上角选择</p>
+        <div class="quest-progress" aria-label="迎新进度">
+          <span id="quest-step-label">第 1 / 5 步</span>
+          <div class="quest-progress-bar"><div id="quest-progress-fill"></div></div>
+        </div>
+        <h1 id="quest-title">东门入校迎新</h1>
+        <p id="quest-detail">在珠海市金湾区三灶镇安基东路 8 号东门报到入校，按 E 或点击按钮打卡。</p>
         <p id="distance"></p>
+        <div class="quest-actions">
+          <button type="button" id="quest-nav-btn">路线导航</button>
+          <button type="button" id="open-card-btn" hidden>查看 3D 纪念卡</button>
+        </div>
         <div id="nav-status" hidden>
           <p id="nav-text"></p>
           <button type="button" id="cancel-nav">取消导航</button>
@@ -41,6 +55,18 @@
         <p id="nav-notice" role="status" hidden></p>
       </section>
     </div>
+    <aside id="minimap-widget" aria-label="实时小地图">
+      <div class="minimap-bar">
+        <span class="minimap-title">小地图</span>
+        <div class="minimap-btns">
+          <button type="button" id="minimap-zoom" title="切换局部跟随/全校俯瞰">局部</button>
+          <button type="button" id="minimap-collapse" aria-expanded="true">收起</button>
+        </div>
+      </div>
+      <div id="minimap-body" class="minimap-body">
+        <canvas id="minimap-canvas" width="200" height="200" title="点击打开全屏交互地图 (M)"></canvas>
+      </div>
+    </aside>
     <div id="loading" role="status" aria-live="polite">
       <p id="loading-text">正在载入校园与珠小科…</p>
       <div id="loading-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -56,7 +82,7 @@
     <div class="bottom">
       <p id="interact" hidden>靠近任务点后按 <kbd>E</kbd> 互动</p>
       <button type="button" id="touch-interact" hidden>互动</button>
-      <p id="controls"><kbd>W A S D</kbd> 移动 <span>·</span> 拖动视角 <span>·</span> <kbd>Shift</kbd> 跑步 <span>·</span> <kbd>C</kbd> 切换视角 <span>·</span> <kbd>V</kbd> 转身</p>
+      <p id="controls"><kbd>W A S D</kbd> 移动 <span>·</span> 拖动视角 <span>·</span> <kbd>Shift</kbd> 跑步 <span>·</span> <kbd>C</kbd> 视角 <span>·</span> <kbd>N</kbd> 名牌 <span>·</span> <kbd>M</kbd> 地图</p>
     </div>
     <div id="touch-move" aria-label="方向按键">
       <button data-move="KeyW" aria-label="向前">↑</button>
@@ -66,20 +92,75 @@
     </div>
     <footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · 校园外景原型</footer>
   </main>
+
   <dialog id="locations-dialog" aria-labelledby="locations-title">
     <header>
-      <h2 id="locations-title">地点导航与传送</h2>
+      <div>
+        <p>全校交互导览 · 滚轮缩放 · 拖拽平移 · 点击地标查看详情</p>
+        <h2 id="locations-title">校园地图导航与传送</h2>
+      </div>
       <form method="dialog"><button type="submit">关闭</button></form>
     </header>
-    <div class="destination-picker">
-      <div class="picker-actions">
-        <button type="button" id="travel-quest">传送到当前任务点</button>
-        <button type="button" id="nav-quest">导航至当前任务点</button>
+    <div class="map-modal-body">
+      <div class="fullmap-pane">
+        <canvas id="fullmap-canvas" width="640" height="560" aria-label="全屏校园交互地图"></canvas>
+        <div class="fullmap-controls">
+          <button type="button" id="fullmap-zoom-in" aria-label="放大地图">+</button>
+          <button type="button" id="fullmap-zoom-out" aria-label="缩小地图">−</button>
+          <button type="button" id="fullmap-reset">复位视角</button>
+        </div>
+        <div class="fullmap-legend" aria-hidden="true">
+          <span><i class="legend-dot legend-player"></i>当前位置</span>
+          <span><i class="legend-dot legend-quest"></i>当前任务</span>
+          <span><i class="legend-dot legend-nav"></i>导航路线</span>
+        </div>
       </div>
-      <div id="destination-list" aria-label="校园地标"></div>
-      <p id="travel-error" role="alert" hidden></p>
+      <div class="map-sidebar">
+        <div class="picker-actions">
+          <button type="button" id="travel-quest">传送到任务点</button>
+          <button type="button" id="nav-quest">导航至任务点</button>
+        </div>
+        <div id="map-categories" class="map-categories" role="tablist" aria-label="地标分类筛选"></div>
+        <label class="visually-hidden" for="map-search">搜索校园地标</label>
+        <input id="map-search" type="search" placeholder="搜索楼栋、食堂、宿舍或关键词…" autocomplete="off">
+        <section id="location-detail-card" class="location-detail-card" aria-live="polite" hidden></section>
+        <div id="destination-list" aria-label="校园地标列表"></div>
+        <p id="travel-error" role="alert" hidden></p>
+      </div>
     </div>
   </dialog>
+
+  <dialog id="college-dialog" aria-labelledby="college-title">
+    <header>
+      <div>
+        <p>来自 2026–2027 学年第 1 学期教务处官方选课批次</p>
+        <h2 id="college-title">选择你的所属学院</h2>
+      </div>
+      <form method="dialog"><button type="submit">关闭</button></form>
+    </header>
+    <div class="college-picker-body">
+      <p class="college-note">选择所属学院后，迎新第 3 步将自动为你显示对应的正式选课开放日与通关纪念卡信息。</p>
+      <div id="college-groups"></div>
+    </div>
+  </dialog>
+
+  <dialog id="card-dialog" aria-labelledby="card-title">
+    <header>
+      <div>
+        <p>珠小科 · 新生报到第一天通关留念</p>
+        <h2 id="card-title">2026 级新生报到通关纪念卡</h2>
+      </div>
+      <form method="dialog"><button type="submit">关闭</button></form>
+    </header>
+    <div class="card-dialog-body">
+      <canvas id="souvenir-canvas" width="1200" height="760" aria-label="3D合影通关纪念卡预览"></canvas>
+      <div class="card-actions">
+        <a id="download-card" class="card-download-btn" href="#" download="珠科新生报到纪念卡.png">下载高清纪念卡 (PNG)</a>
+        <button type="button" id="retake-card">重新截取当前 3D 画面</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="knowledge-dialog" aria-labelledby="dialog-title">
     <header>
       <div><p>迎新知识库</p><h2 id="dialog-title">珠小科问答助手</h2></div>
