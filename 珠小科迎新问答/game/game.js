@@ -4,6 +4,11 @@ import { DRACOLoader } from "./vendor/jsm/loaders/DRACOLoader.js";
 import { HDRLoader } from "./vendor/jsm/loaders/HDRLoader.js";
 import { Sky } from "./vendor/jsm/objects/Sky.js";
 import { mergeGeometries } from "./vendor/jsm/utils/BufferGeometryUtils.js";
+import { EffectComposer } from "./vendor/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "./vendor/jsm/postprocessing/RenderPass.js";
+import { GTAOPass } from "./vendor/jsm/postprocessing/GTAOPass.js";
+import { UnrealBloomPass } from "./vendor/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "./vendor/jsm/postprocessing/OutputPass.js";
 
 const $ = id => document.getElementById(id);
 const viewport = $("viewport");
@@ -490,22 +495,23 @@ const TOD_PRESETS = {
   morning: {
     label: "晴朗上午",
     skyVisible: true,
-    sunElev: 38,
-    sunAzim: 145,
-    sky: { turbidity: 2.4, rayleigh: 1.35, mieCoefficient: 0.004, mieDirectionalG: 0.80, cloudCoverage: 0.32, cloudDensity: 0.42, showSunDisc: 1 },
-    sunColor: "#fff4dc",
+    sunElev: 34,
+    sunAzim: 142,
+    sky: { turbidity: 1.8, rayleigh: 1.45, mieCoefficient: 0.0038, mieDirectionalG: 0.80, cloudCoverage: 0.28, cloudDensity: 0.38, showSunDisc: 1 },
+    sunColor: "#fff5e2",
     sunIntensity: 2.35,
-    hemiSky: "#dff2ff",
-    hemiGround: "#728c6e",
-    hemiIntensity: 1.55,
-    fogColor: "#b8d7eb",
-    fogNear: 180,
-    fogFar: 2400,
-    bgColor: "#a5cde4",
+    hemiSky: "#c5e2ff",
+    hemiGround: "#62735c",
+    hemiIntensity: 1.08,
+    fogColor: "#b8d4ea",
+    fogDensity: 0.00042,
+    bgColor: "#9cc9e6",
     exposure: 0.96,
     envKey: "morning",
-    envIntensity: 0.68,
-    water: { skyZenith: "#3b83c9", skyHorizon: "#b8d7eb", shallow: "#298a88", deep: "#0d3c52", sun: "#fff3d6" },
+    envIntensity: 0.80,
+    bloomStrength: 0.20,
+    bloomThreshold: 1.65,
+    water: { skyZenith: "#2f78c4", skyHorizon: "#b8d4ea", shallow: "#258484", deep: "#0b374d", sun: "#fff4d9" },
     windowGlow: 0,
     lampGlow: 0,
     pointIntensity: 0
@@ -517,20 +523,21 @@ const TOD_PRESETS = {
     sunAzim: 245,
     sky: { turbidity: 8.5, rayleigh: 3.1, mieCoefficient: 0.008, mieDirectionalG: 0.86, cloudCoverage: 0.42, cloudDensity: 0.46, showSunDisc: 1 },
     sunColor: "#ff9e58",
-    sunIntensity: 2.55,
+    sunIntensity: 2.45,
     hemiSky: "#ffd3a8",
     hemiGround: "#594f47",
-    hemiIntensity: 1.15,
-    fogColor: "#dba37c",
-    fogNear: 140,
-    fogFar: 2100,
+    hemiIntensity: 0.98,
+    fogColor: "#dca783",
+    fogDensity: 0.00052,
     bgColor: "#d69d78",
-    exposure: 0.92,
+    exposure: 0.94,
     envKey: "sunset",
-    envIntensity: 0.58,
+    envIntensity: 0.68,
+    bloomStrength: 0.24,
+    bloomThreshold: 1.10,
     water: { skyZenith: "#5a6ea8", skyHorizon: "#efaa78", shallow: "#266e72", deep: "#102e42", sun: "#ffb06a" },
     windowGlow: 0.35,
-    lampGlow: 0.85,
+    lampGlow: 0.95,
     pointIntensity: 6
   },
   night: {
@@ -543,17 +550,18 @@ const TOD_PRESETS = {
     sunIntensity: 0.55,
     hemiSky: "#263c66",
     hemiGround: "#131b26",
-    hemiIntensity: 0.55,
+    hemiIntensity: 0.52,
     fogColor: "#0b1628",
-    fogNear: 95,
-    fogFar: 1550,
+    fogDensity: 0.00085,
     bgColor: "#08111f",
     exposure: 1.12,
     envKey: "morning",
-    envIntensity: 0.14,
+    envIntensity: 0.16,
+    bloomStrength: 0.26,
+    bloomThreshold: 0.92,
     water: { skyZenith: "#0c1c36", skyHorizon: "#1c3356", shallow: "#113745", deep: "#061624", sun: "#9cbfff" },
     windowGlow: 1.45,
-    lampGlow: 2.4,
+    lampGlow: 2.5,
     pointIntensity: 22
   }
 };
@@ -582,18 +590,79 @@ function startGame(gl) {
   gl.toneMappingExposure = TOD_PRESETS.morning.exposure;
   gl.shadowMap.enabled = true;
   gl.shadowMap.type = THREE.PCFShadowMap;
+  gl.shadowMap.autoUpdate = false;
+  gl.shadowMap.needsUpdate = true;
   gl.domElement.setAttribute("aria-label", "第三人称校园探索画面");
   viewport.append(gl.domElement);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(TOD_PRESETS.morning.bgColor);
-  scene.fog = new THREE.Fog(TOD_PRESETS.morning.fogColor, TOD_PRESETS.morning.fogNear, TOD_PRESETS.morning.fogFar);
+  scene.fog = new THREE.FogExp2(TOD_PRESETS.morning.fogColor, TOD_PRESETS.morning.fogDensity);
 
   const camera = new THREE.PerspectiveCamera(61, 1, 0.2, 5500);
   const sky = new Sky();
+  // Soft HDR shoulder on sky dome so Preetham sunDisc/horizon radiance never floods UnrealBloomPass
+  sky.material.fragmentShader = sky.material.fragmentShader.replace(
+    "gl_FragColor = vec4( texColor, 1.0 );",
+    "texColor = texColor / ( 1.0 + texColor * 0.55 );\n\t\t\tgl_FragColor = vec4( texColor, 1.0 );"
+  );
+  sky.material.needsUpdate = true;
   sky.scale.setScalar(8000);
   sky.frustumCulled = false;
   scene.add(sky);
+
+  // --- Cinematic Post-Processing Pipeline (High Quality: RenderPass -> GTAOPass -> UnrealBloomPass -> OutputPass) ---
+  let usePostProcessing = qualityMode === "high";
+  const initW = Math.max(1, viewport.clientWidth || innerWidth || 1280);
+  const initH = Math.max(1, viewport.clientHeight || innerHeight || 720);
+  const composerDepthTex = new THREE.DepthTexture(initW, initH);
+  composerDepthTex.format = THREE.DepthStencilFormat;
+  composerDepthTex.type = THREE.UnsignedInt248Type;
+  const composerTarget = new THREE.WebGLRenderTarget(initW, initH, {
+    type: THREE.HalfFloatType,
+    depthTexture: composerDepthTex,
+    samples: 0
+  });
+  const composer = new EffectComposer(gl, composerTarget);
+  const renderPass = new RenderPass(scene, camera);
+  const gtaoPass = new GTAOPass(scene, camera, Math.max(1, Math.round(initW * 0.38)), Math.max(1, Math.round(initH * 0.38)));
+  // Reuse main RenderPass depthTexture so GTAOPass skips a second full-scene G-buffer render
+  gtaoPass.setGBuffer(composerTarget.depthTexture);
+  gtaoPass.output = GTAOPass.OUTPUT.Default;
+  gtaoPass.blendIntensity = 0.68;
+  gtaoPass.updateGtaoMaterial({
+    radius: 1.75,
+    distanceExponent: 1.65,
+    thickness: 1.4,
+    distanceFallOff: 0.88,
+    scale: 1.05,
+    samples: 4,
+    screenSpaceRadius: false
+  });
+  gtaoPass.updatePdMaterial({
+    lumaPhi: 8,
+    depthPhi: 2.2,
+    normalPhi: 3.0,
+    radius: 5,
+    rings: 1,
+    samples: 4
+  });
+  const bloomPass = new UnrealBloomPass(
+    new THREE.Vector2(Math.max(1, Math.round(initW * 0.28)), Math.max(1, Math.round(initH * 0.28))),
+    TOD_PRESETS.morning.bloomStrength,
+    0.28,
+    TOD_PRESETS.morning.bloomThreshold
+  );
+  const outputPass = new OutputPass();
+  composer.addPass(renderPass);
+  composer.addPass(gtaoPass);
+  composer.addPass(bloomPass);
+  composer.addPass(outputPass);
+
+  function renderFrame() {
+    if (usePostProcessing) composer.render();
+    else gl.render(scene, camera);
+  }
 
   const sun = new THREE.DirectionalLight(TOD_PRESETS.morning.sunColor, TOD_PRESETS.morning.sunIntensity);
   sun.castShadow = true;
@@ -1314,6 +1383,7 @@ function startGame(gl) {
       sun.shadow.camera.bottom = -S;
       sun.shadow.camera.updateProjectionMatrix();
     }
+    gl.shadowMap.needsUpdate = true;
   }
 
   // --- Time-of-Day & Quality Modes ---
@@ -1348,9 +1418,10 @@ function startGame(gl) {
 
     scene.background = new THREE.Color(preset.bgColor);
     scene.fog.color.set(preset.fogColor);
-    scene.fog.near = preset.fogNear;
-    scene.fog.far = preset.fogFar;
+    scene.fog.density = preset.fogDensity;
     gl.toneMappingExposure = preset.exposure;
+    bloomPass.strength = preset.bloomStrength;
+    bloomPass.threshold = preset.bloomThreshold;
 
     const envRT = envMaps[preset.envKey] || envMaps.morning;
     if (envRT) scene.environment = envRT.texture;
@@ -1396,11 +1467,14 @@ function startGame(gl) {
   function applyQuality(mode) {
     qualityMode = mode === "smooth" ? "smooth" : "high";
     const isHigh = qualityMode === "high";
+    usePostProcessing = isHigh;
+    gtaoPass.enabled = isHigh;
+    bloomPass.enabled = isHigh;
 
     toggleQualityButton.setAttribute("aria-pressed", isHigh ? "true" : "false");
     toggleQualityButton.textContent = isHigh ? "画质: 高画质" : "画质: 流畅";
 
-    gl.setPixelRatio(Math.min(devicePixelRatio, isHigh ? 1.6 : 1.0));
+    gl.setPixelRatio(Math.min(devicePixelRatio, isHigh ? 1.5 : 1.0));
     resize();
 
     const targetShadows = isHigh || !mobile;
@@ -2359,7 +2433,7 @@ function startGame(gl) {
     // Force immediate fresh 3D render right before reading gl.domElement
     const prevRigVis = rig?.mesh?.visible;
     if (rig?.mesh && cameraMode === "third") rig.mesh.visible = true;
-    gl.render(scene, camera);
+    renderFrame();
     if (rig?.mesh && prevRigVis !== undefined) rig.mesh.visible = prevRigVis;
 
     const ctx = souvenirCanvas.getContext("2d");
@@ -3221,6 +3295,11 @@ function startGame(gl) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     gl.setSize(w, h, false);
+    const pr = gl.getPixelRatio();
+    composer.setPixelRatio(pr);
+    composer.setSize(w, h);
+    gtaoPass.setSize(Math.max(1, Math.round(w * pr * 0.38)), Math.max(1, Math.round(h * pr * 0.38)));
+    bloomPass.setSize(Math.max(1, Math.round(w * pr * 0.28)), Math.max(1, Math.round(h * pr * 0.28)));
     labelHudDirty = true;
     if (locationsDialog.open) drawFullmap();
   }
@@ -3482,11 +3561,18 @@ function startGame(gl) {
           }
           if (mat.name && windowPattern.test(mat.name) && !seenWindowMats.has(mat) && "emissive" in mat) {
             seenWindowMats.add(mat);
+            if ("roughness" in mat) mat.roughness = Math.min(mat.roughness ?? 0.14, 0.08);
+            if ("metalness" in mat) mat.metalness = Math.max(mat.metalness ?? 0.18, 0.34);
+            if ("envMapIntensity" in mat) mat.envMapIntensity = 1.9;
+            mat.needsUpdate = true;
             windowMaterials.push({
               mat,
               origEmissive: mat.emissive.clone(),
               origIntensity: mat.emissiveIntensity ?? 1
             });
+          } else if (mat.name && /(镜面不锈钢|globeRing|steel|冷灰金属)/i.test(mat.name) && "envMapIntensity" in mat) {
+            mat.envMapIntensity = 1.5;
+            mat.needsUpdate = true;
           } else if (mat.name && lampPattern.test(mat.name) && !seenLampMats.has(mat) && "emissive" in mat) {
             seenLampMats.add(mat);
             lampMaterials.push({
@@ -3572,7 +3658,11 @@ function startGame(gl) {
         heroVisible: rig?.mesh?.visible ?? null,
         pixelRatio: gl.getPixelRatio(),
         shadowEnabled: gl.shadowMap.enabled,
-        shadowMapRes
+        shadowMapRes,
+        postProcessingEnabled: usePostProcessing,
+        gtaoEnabled: gtaoPass.enabled,
+        bloomEnabled: bloomPass.enabled,
+        fogType: scene.fog?.isFogExp2 ? "FogExp2" : "Fog"
       };
     },
     get lamps() {
@@ -3583,6 +3673,7 @@ function startGame(gl) {
     }
   };
 
+  let minimapFrameTick = 0;
   gl.setAnimationLoop(timestamp => {
     timer.update(timestamp);
     const dt = Math.min(timer.getDelta(), 0.042);
@@ -3600,8 +3691,8 @@ function startGame(gl) {
       marker.userData.arrow.position.y = 1.52 + Math.sin(time * 4) * 0.19;
       updateCamera(1 - Math.exp(-dt * 10));
       updateFloatingLabels();
-      drawMinimap();
+      if ((minimapFrameTick++ & 3) === 0) drawMinimap();
     }
-    gl.render(scene, camera);
+    renderFrame();
   });
 }
