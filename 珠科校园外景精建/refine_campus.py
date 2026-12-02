@@ -72,13 +72,13 @@ MAT_NAMES = {
 }
 
 PBR_RECIPES = {
-    "红砖": ("brick/red_brick_diff.jpg", "brick/red_brick_nor_gl.jpg", "brick/red_brick_rough.jpg", (1.0, 0.86, 0.78), 0.82, 0.0, 0.85),
-    "深砖": ("brick/red_brick_diff.jpg", "brick/red_brick_nor_gl.jpg", "brick/red_brick_rough.jpg", (0.64, 0.50, 0.44), 0.85, 0.0, 0.85),
-    "浅赭砖": ("brick/red_brick_diff.jpg", "brick/red_brick_nor_gl.jpg", "brick/red_brick_rough.jpg", (1.0, 0.96, 0.84), 0.80, 0.0, 0.80),
-    "米白": ("plaster/white_plaster_bright_diff.jpg", "plaster/white_plaster_02_nor_gl.jpg", "plaster/white_plaster_02_rough.jpg", (0.95, 0.89, 0.76), 0.82, 0.0, 0.35),
-    "石灰白": ("plaster/white_plaster_bright_diff.jpg", "plaster/white_plaster_02_nor_gl.jpg", "plaster/white_plaster_02_rough.jpg", (0.94, 0.94, 0.90), 0.80, 0.0, 0.30),
-    "浅灰": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.76, 0.78, 0.76), 0.78, 0.0, 0.35),
-    "墙板": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.94, 0.74, 0.54), 0.75, 0.0, 0.40),
+    "红砖": ("brick/red_brick_diff.jpg", "brick/red_brick_nor_gl.jpg", "brick/red_brick_rough.jpg", (0.88, 0.76, 0.70), 0.84, 0.0, 0.85),
+    "深砖": ("brick/red_brick_diff.jpg", "brick/red_brick_nor_gl.jpg", "brick/red_brick_rough.jpg", (0.58, 0.48, 0.44), 0.86, 0.0, 0.85),
+    "浅赭砖": ("brick/red_brick_diff.jpg", "brick/red_brick_nor_gl.jpg", "brick/red_brick_rough.jpg", (0.90, 0.84, 0.74), 0.82, 0.0, 0.80),
+    "米白": ("plaster/white_plaster_bright_diff.jpg", "plaster/white_plaster_02_nor_gl.jpg", "plaster/white_plaster_02_rough.jpg", (0.90, 0.86, 0.78), 0.84, 0.0, 0.38),
+    "石灰白": ("plaster/white_plaster_bright_diff.jpg", "plaster/white_plaster_02_nor_gl.jpg", "plaster/white_plaster_02_rough.jpg", (0.90, 0.90, 0.87), 0.82, 0.0, 0.34),
+    "浅灰": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.74, 0.76, 0.75), 0.80, 0.0, 0.38),
+    "墙板": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.86, 0.72, 0.58), 0.78, 0.0, 0.42),
     "水泥台基": ("stone/concrete_floor_worn_001_diff.jpg", "stone/concrete_floor_worn_001_nor_gl.jpg", "stone/concrete_floor_worn_001_rough.jpg", (0.86, 0.86, 0.82), 0.84, 0.0, 0.65),
     "石板路": ("paving/Terrazzo013_diff.jpg", "paving/Terrazzo013_nor_gl.jpg", "paving/Terrazzo013_rough.jpg", (0.86, 0.83, 0.78), 0.78, 0.0, 0.65),
     "水磨石": ("paving/Terrazzo013_diff.jpg", "paving/Terrazzo013_nor_gl.jpg", "paving/Terrazzo013_rough.jpg", (0.94, 0.90, 0.82), 0.65, 0.0, 0.50),
@@ -92,9 +92,9 @@ PBR_RECIPES = {
     "檐口": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.36, 0.28, 0.22), 0.78, 0.0, 0.45),
     "冷灰金属": ("plaster/painted_plaster_bright_diff.jpg", "stone/granite_tile_nor_gl.jpg", "stone/granite_tile_rough.jpg", (0.82, 0.85, 0.87), 0.34, 0.55, 0.35),
     "黑灰立柱": ("stone/concrete_floor_worn_001_diff.jpg", "stone/concrete_floor_worn_001_nor_gl.jpg", "stone/concrete_floor_worn_001_rough.jpg", (0.30, 0.33, 0.35), 0.48, 0.25, 0.40),
-    "窗框": ("stone/concrete_floor_worn_001_diff.jpg", "stone/concrete_floor_worn_001_nor_gl.jpg", "stone/concrete_floor_worn_001_rough.jpg", (0.42, 0.45, 0.46), 0.45, 0.32, 0.40),
-    "玻璃": ("glass/Facade005_diff.jpg", "glass/Facade005_nor_gl.jpg", "glass/Facade005_rough.jpg", (0.58, 0.82, 0.98), 0.14, 0.16, 0.45),
-    "通透蓝玻璃": ("glass/Facade005_diff.jpg", "glass/Facade005_nor_gl.jpg", "glass/Facade005_rough.jpg", (0.44, 0.86, 1.0), 0.10, 0.20, 0.40),
+    "窗框": ("stone/concrete_floor_worn_001_diff.jpg", "stone/concrete_floor_worn_001_nor_gl.jpg", "stone/concrete_floor_worn_001_rough.jpg", (0.36, 0.39, 0.42), 0.36, 0.52, 0.35),
+    "玻璃": ("glass/Facade005_diff.jpg", "glass/Facade005_nor_gl.jpg", "glass/Facade005_rough.jpg", (0.56, 0.80, 0.96), 0.10, 0.22, 0.35),
+    "通透蓝玻璃": ("glass/Facade005_diff.jpg", "glass/Facade005_nor_gl.jpg", "glass/Facade005_rough.jpg", (0.44, 0.85, 0.99), 0.08, 0.24, 0.32),
     "标线白": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.96, 0.94, 0.86), 0.78, 0.0, 0.25),
     "标线黄": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.96, 0.74, 0.22), 0.78, 0.0, 0.25),
     "球场绿": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.14, 0.50, 0.32), 0.74, 0.0, 0.35),
@@ -232,7 +232,7 @@ for key, color in palette.items():
     m.diffuse_color = (*color, 1.0)
     if key in PBR_RECIPES:
         d, n, r, tint, rv, mv, ns = PBR_RECIPES[key]
-        vcol_attr = "Col" if key in {"华南草坪", "草坪底"} else None
+        vcol_attr = "Col" if key in {"华南草坪", "草坪底", "红砖", "深砖", "浅赭砖", "米白", "石灰白", "浅灰", "墙板"} else None
         wire_pbr(m, d, n, r, tint=tint, rough_val=rv, metal_val=mv, norm_strength=ns, vertex_color_attr=vcol_attr)
     else:
         wire_pbr(m, None, tint=color, rough_val=0.78)
@@ -1461,6 +1461,10 @@ lakes = {
 lib_ob = next(obj for obj in build if obj["osm_id"] == 20125294)
 reconstruct_library_solid(lib_ob)
 
+ac_louver_anchors = []      # (world_pos_3d, yaw_rad) for instanced dorm AC louver grilles
+hvac_anchors = []           # (world_pos_3d, yaw_rad, scale_f) for instanced rooftop HVAC units
+cooling_tower_anchors = []  # (world_pos_3d, yaw_rad) for instanced rooftop cooling towers
+
 for body in build:
     key = int(body["osm_id"])
     name = body.name.split(" · ")[0]
@@ -1524,7 +1528,8 @@ for body in build:
                 b.wall_box(a, u, n, -0.42, length + 0.42, -0.05, 0.48, roofz - 0.28, roofz + 0.05, eave_mat)
                 parapet_mat = "红砖" if style in {"lecture"} else "米白" if style in {"dorm", "generic", "art"} else "石灰白" if style == "lightlecture" else wall
                 b.wall_box(a, u, n, -0.26, length + 0.26, -0.02, 0.26, roofz + 0.05, roofz + 0.80, parapet_mat)
-                b.wall_box(a, u, n, -0.32, length + 0.32, -0.04, 0.32, roofz + 0.80, roofz + 0.92, "混凝土路缘")
+                # Parapet stone coping cap (女儿墙压顶石材线条)
+                b.wall_box(a, u, n, -0.34, length + 0.34, -0.06, 0.36, roofz + 0.80, roofz + 0.95, "水岸石")
 
         if not (length > 3.1 and height > 6.0) or style == "pagoda":
             continue
@@ -1533,42 +1538,110 @@ for body in build:
         b.wall_box(a, u, n, -0.32, 0.32, -0.02, 0.34, 0.88, roofz, corner_mat)
         b.wall_box(a, u, n, length - 0.32, length + 0.32, -0.02, 0.34, 0.88, roofz, corner_mat)
 
+        # Vertical rainwater downspouts (竖向雨水落水管) near facade corners on multi-story buildings
+        if height > 7.5 and length > 10.0 and style not in {"pagoda"}:
+            b.wall_box(a, u, n, 0.34, 0.46, 0.02, 0.16, 0.20, roofz - 0.12, "冷灰金属")
+            b.wall_box(a, u, n, length - 0.46, length - 0.34, 0.02, 0.16, 0.20, roofz - 0.12, "冷灰金属")
+
         if style in {"dorm", "generic"}:
             is_long_dorm = (style == "dorm" and length > 25.0)
+            pil_xs = []
             if is_long_dorm:
                 n_pil = max(4, round(length / 4.8))
                 for p_i in range(1, n_pil):
                     px = length * p_i / n_pil
+                    pil_xs.append(px)
                     b.wall_box(a, u, n, px - 0.20, px + 0.20, -0.02, 0.46, 0.88, roofz, "红砖")
             elif style == "generic" and length > 10.0:
                 n_pil = max(3, round(length / 5.5))
                 for p_i in range(1, n_pil):
                     px = length * p_i / n_pil
+                    pil_xs.append(px)
                     b.wall_box(a, u, n, px - 0.20, px + 0.20, -0.02, 0.26, 0.88, roofz, wall)
+
+            edge_yaw = atan2(n.y, n.x)
+            # Continuous full-height vertical aluminum mullions per balcony bay (6x fewer tris, identical look!)
+            if is_long_dorm:
+                bay_bounds = [0.35] + pil_xs + [length - 0.35]
+                for bi in range(len(bay_bounds) - 1):
+                    bx0, bx1 = bay_bounds[bi], bay_bounds[bi + 1]
+                    if bx1 - bx0 > 2.2:
+                        bmid = 0.5 * (bx0 + bx1)
+                        b.wall_box(a, u, n, bmid - 0.04, bmid + 0.04, 0.04, 0.12, 0.90, roofz - 0.15, "窗框")
 
             for j in range(floor_count):
                 z = 0.89 + j * floor_step
                 if z + floor_step * 0.80 > height:
                     break
                 if is_long_dorm:
+                    # Balcony floor slab + solid low parapet + double stainless-steel horizontal railings
                     b.wall_box(a, u, n, 0.0, length, 0.0, 0.56, z - 0.04, z + 0.14, "米白")
                     b.wall_box(a, u, n, 0.15, length - 0.15, 0.44, 0.56, z + 0.14, z + 0.62, "米白")
-                    b.wall_box(a, u, n, 0.2, length - 0.2, 0.47, 0.54, z + 0.90, z + 0.97, "冷灰金属")
-                    on_wall(b, a, u, n, 0.35, length - 0.35, z + 0.16, z + floor_step * 0.78, "玻璃", 0.06)
+                    b.wall_box(a, u, n, 0.20, length - 0.20, 0.47, 0.54, z + 0.75, z + 0.80, "冷灰金属")
+                    b.wall_box(a, u, n, 0.20, length - 0.20, 0.47, 0.54, z + 0.92, z + 0.98, "冷灰金属")
+                    wz0, wz1 = z + 0.16, z + floor_step * 0.78
+                    on_wall(b, a, u, n, 0.35, length - 0.35, wz0, wz1, "玻璃", 0.06)
+                    b.wall_box(a, u, n, 0.32, length - 0.32, 0.04, 0.12, wz0 + (wz1 - wz0) * 0.68, wz0 + (wz1 - wz0) * 0.73, "窗框")
+                    # Instanced AC outdoor unit louver grille tucked beside pilaster on upper floors
+                    if j >= 1 and len(ac_louver_anchors) < 520:
+                        bay_bounds = [0.35] + pil_xs + [length - 0.35]
+                        for bi in range(0, len(bay_bounds) - 1, 2):
+                            bx0, bx1 = bay_bounds[bi], bay_bounds[bi + 1]
+                            if (bx1 - bx0) > 2.6 and len(ac_louver_anchors) < 520:
+                                ac_xy = a + u * (bx0 + 0.72) + n * 0.34
+                                ac_louver_anchors.append(((ac_xy.x, ac_xy.y, z + 0.52), edge_yaw))
                 elif style == "dorm":
+                    # Detailed dorm end-wall windows: protruding stone sill + drip brow + aluminum outer frame + center mullion + transom
                     cols = 2 if length > 14 else 1
+                    wz0, wz1 = z + 0.52, z + floor_step * 0.74
+                    w_tr = wz0 + (wz1 - wz0) * 0.66
                     for c_i in range(cols):
                         mx = length * (0.34 + 0.32 * c_i) if cols == 2 else length * 0.5
-                        on_wall(b, a, u, n, mx - 0.62, mx + 0.62, z + 0.52, z + floor_step * 0.72, "玻璃", 0.06)
-                        b.wall_box(a, u, n, mx - 0.66, mx + 0.66, 0.0, 0.18, z + 0.40, z + 0.52, "混凝土路缘")
+                        x0, x1 = mx - 0.66, mx + 0.66
+                        on_wall(b, a, u, n, x0 + 0.04, x1 - 0.04, wz0, wz1, "玻璃", 0.06)
+                        # Aluminum outer frame (jambs + head + sill bar) + center mullion + transom
+                        b.wall_box(a, u, n, x0, x0 + 0.07, 0.03, 0.13, wz0, wz1, "窗框")
+                        b.wall_box(a, u, n, x1 - 0.07, x1, 0.03, 0.13, wz0, wz1, "窗框")
+                        b.wall_box(a, u, n, x0, x1, 0.03, 0.13, wz1 - 0.07, wz1 + 0.02, "窗框")
+                        b.wall_box(a, u, n, mx - 0.035, mx + 0.035, 0.04, 0.12, wz0, wz1, "窗框")
+                        b.wall_box(a, u, n, x0 + 0.05, x1 - 0.05, 0.04, 0.12, w_tr - 0.03, w_tr + 0.03, "窗框")
+                        # Protruding stone window sill & upper concrete drip brow
+                        b.wall_box(a, u, n, x0 - 0.10, x1 + 0.10, 0.0, 0.24, wz0 - 0.12, wz0, "水岸石")
+                        b.wall_box(a, u, n, x0 - 0.08, x1 + 0.08, 0.0, 0.18, wz1 + 0.02, wz1 + 0.11, "米白")
+                        # AC louver next to upper-floor end-wall window
+                        if j >= 1 and c_i == 0 and length > 10.0 and len(ac_louver_anchors) < 520:
+                            ac_xy = a + u * (x1 + 0.55) + n * 0.24
+                            ac_louver_anchors.append(((ac_xy.x, ac_xy.y, wz0 + 0.35), edge_yaw))
                 else:
-                    b.wall_box(a, u, n, -0.32, length + 0.32, -0.02, 0.28, z + floor_step * 0.80, z + floor_step * 0.98, "米白")
-                    on_wall(b, a, u, n, 0.4, length - 0.4, z + 0.38, z + floor_step * 0.78, "玻璃", 0.06)
+                    wz0, wz1 = z + 0.38, z + floor_step * 0.78
+                    b.wall_box(a, u, n, -0.32, length + 0.32, -0.02, 0.32, z + floor_step * 0.80, z + floor_step * 0.98, "米白")
+                    b.wall_box(a, u, n, 0.32, length - 0.32, 0.0, 0.16, wz0 - 0.10, wz0, "混凝土路缘")
+                    on_wall(b, a, u, n, 0.4, length - 0.4, wz0, wz1, "玻璃", 0.06)
+                    b.wall_box(a, u, n, 0.36, length - 0.36, 0.04, 0.13, wz1 - 0.07, wz1 + 0.02, "窗框")
+                    b.wall_box(a, u, n, 0.36, length - 0.36, 0.04, 0.12, wz0 + (wz1 - wz0) * 0.68, wz0 + (wz1 - wz0) * 0.73, "窗框")
 
             if is_long_dorm and is_front:
-                can_pos = mid + n * 1.15
-                additions.block(can_pos, u, min(9.5, length * 0.22), 2.3, 0.30, 3.25, "石灰白")
-                additions.block(mid + n * 2.1, u, min(9.5, length * 0.22), 1.4, 0.28, 0.05, "水磨石")
+                # Unit entrance steel tie-rod glass/metal canopy (单元门头钢拉杆玻璃雨棚)
+                can_w = min(8.8, length * 0.20)
+                can_d = 2.35
+                can_z = 3.25
+                can_pos = mid + n * (can_d * 0.5)
+                additions.block(can_pos, u, can_w, can_d, 0.16, can_z, "冷灰金属")
+                additions.block(can_pos, u, can_w - 0.36, can_d - 0.32, 0.08, can_z + 0.14, "通透蓝玻璃")
+                # Two diagonal steel tension tie-rods anchored up into facade wall
+                for sx in (-can_w * 0.36, can_w * 0.36):
+                    rod_p = mid + u * sx
+                    p_low = rod_p + n * (can_d * 0.86)
+                    p_hi = rod_p + n * 0.08
+                    for step_k in range(5):
+                        t0 = step_k / 5.0
+                        t1 = (step_k + 1) / 5.0
+                        pm = p_low.lerp(p_hi, 0.5 * (t0 + t1))
+                        zm = (can_z + 0.16) + 1.55 * (0.5 * (t0 + t1))
+                        additions.block(pm, u, 0.055, (can_d * 0.80) / 5.0 + 0.06, 0.055, zm, "黑灰立柱")
+                    # Wall anchor bracket
+                    additions.block(p_hi + n * 0.05, u, 0.18, 0.14, 0.18, can_z + 1.66, "黑灰立柱")
+                additions.block(mid + n * 2.1, u, can_w + 0.4, 1.5, 0.26, 0.05, "水磨石")
             continue
 
         band_mat = "米白" if style in {"lecture", "lightlecture", "art"} else "墙板" if style == "sport" else "灰屋面"
@@ -1576,15 +1649,31 @@ for body in build:
         g_mat = "通透蓝玻璃" if (style in {"canteen_glass", "sport"} and is_front) else "玻璃"
         rec_d = 0.42 if style == "lecture" else 0.32
         n_bays = max(2, round(length / spacing))
+        bay_xs = [0.35]
         for p_i in range(1, n_bays):
             px = length * p_i / n_bays
+            bay_xs.append(px)
             b.wall_box(a, u, n, px - 0.22, px + 0.22, -0.02, rec_d, 0.88, roofz, pil_mat)
+        bay_xs.append(length - 0.35)
+        # Continuous full-height vertical aluminum mullions per bay (6x fewer tris, crisp architectural verticality!)
+        for bi in range(len(bay_xs) - 1):
+            bx0, bx1 = bay_xs[bi], bay_xs[bi + 1]
+            span_b = bx1 - bx0
+            if span_b > 2.2:
+                mx = 0.5 * (bx0 + bx1)
+                b.wall_box(a, u, n, mx - 0.045, mx + 0.045, 0.05, 0.13, 0.90, roofz - 0.15, "窗框")
         for j in range(floor_count):
             z = 0.89 + j * floor_step
             if z + floor_step * 0.80 > height:
                 break
-            b.wall_box(a, u, n, -0.32, length + 0.32, -0.02, rec_d + 0.06, z + floor_step * 0.82, z + floor_step * 0.98, band_mat)
-            on_wall(b, a, u, n, 0.35, length - 0.35, z + 0.42, z + floor_step * 0.78, g_mat, 0.07)
+            wz0, wz1 = z + 0.42, z + floor_step * 0.78
+            # Protruding horizontal floor sunshade / cornice stringcourse (楼层外凸遮阳板)
+            b.wall_box(a, u, n, -0.34, length + 0.34, -0.02, rec_d + 0.22, z + floor_step * 0.80, z + floor_step * 0.98, band_mat)
+            # Protruding stone/concrete window sill ledge (外凸窗台挑板)
+            b.wall_box(a, u, n, 0.28, length - 0.28, 0.0, rec_d * 0.45 + 0.12, wz0 - 0.11, wz0, "水岸石")
+            on_wall(b, a, u, n, 0.35, length - 0.35, wz0, wz1, g_mat, 0.07)
+            # Crisp aluminum upper transom bar across ribbon window
+            b.wall_box(a, u, n, 0.32, length - 0.32, 0.05, 0.13, wz0 + (wz1 - wz0) * 0.68, wz0 + (wz1 - wz0) * 0.74, "窗框")
 
         if style == "lightlecture" and is_front and length > 28:
             fin_count = max(8, int(length / 4.2))
@@ -1592,6 +1681,9 @@ for body in build:
             for f_i in range(fin_count):
                 fx = (f_i + 0.5) * (length / fin_count)
                 b.wall_box(a, u, n, fx - 0.28, fx + 0.28, 0.25, 1.85, 0.04, col_top, "石灰白")
+                # Colonnade plinth base & capital trim
+                b.wall_box(a, u, n, fx - 0.38, fx + 0.38, 0.18, 1.94, 0.04, 0.42, "水岸石")
+                b.wall_box(a, u, n, fx - 0.36, fx + 0.36, 0.20, 1.92, col_top - 0.68, col_top - 0.45, "米白")
             b.wall_box(a, u, n, 0.0, length, 0.20, 1.95, col_top - 0.45, col_top, "石灰白")
 
     a, q, n = front
@@ -1604,13 +1696,43 @@ for body in build:
         canopy_h = 3.6
         can_pos = p + n * depth * 0.49
         additions.block(can_pos, u, width, depth, 0.38, canopy_h, "石灰白" if style != "canteen_glass" else "暖屋面")
+        # Fascia metallic edge trim on entrance canopy
+        additions.block(can_pos + n * (depth * 0.49), u, width + 0.12, 0.10, 0.14, canopy_h + 0.26, "冷灰金属")
         cnt = max(3, int(width / 4.0))
+        col_mat = "黑灰立柱" if style == "canteen_glass" else "石灰白"
         for j in range(cnt):
             s = can_pos + u * ((j / (cnt - 1) - 0.5) * (width - 0.9)) + n * (depth * 0.35)
-            additions.block(s, u, 0.36, 0.36, canopy_h, 0.19, "黑灰立柱" if style == "canteen_glass" else "石灰白")
+            # Column shaft + stepped granite plinth base + flared column capital (柱基与柱头细节)
+            additions.block(s, u, 0.36, 0.36, canopy_h, 0.19, col_mat)
+            additions.block(s, u, 0.56, 0.56, 0.34, 0.19, "水岸石")
+            additions.block(s, u, 0.52, 0.52, 0.22, canopy_h - 0.18, "米白")
+            additions.block(s, u, 0.64, 0.64, 0.12, canopy_h - 0.02, "水岸石")
         for i in range(3):
             step = p + n * (depth + 1.15 - i * 0.34)
             additions.block(step, u, width + 0.65, 1.7 - i * 0.16, 0.16 + i * 0.14, 0.09, "水磨石")
+
+    # Rooftop mechanical equipment penthouses + instanced HVAC & cooling tower anchors (屋顶设备机房/空调/冷却塔)
+    if style in {"lecture", "lightlecture", "art", "dorm", "canteen", "canteen_glass", "generic"} and height >= 9.0 and size.x * size.y >= 240:
+        roof_u = (longest[1] - longest[0]).normalized()
+        roof_n = Vector((-roof_u.y, roof_u.x))
+        roof_yaw = atan2(roof_u.y, roof_u.x)
+        # Stairwell / elevator mechanical penthouse box on roof
+        ph_w = min(6.2, max(3.6, size.x * 0.14))
+        ph_d = min(4.6, max(3.0, size.y * 0.14))
+        ph_pos = center + roof_u * (min(size.x, size.y) * 0.12)
+        additions.block(ph_pos, roof_u, ph_w, ph_d, 2.65, roofz, "浅灰")
+        additions.block(ph_pos, roof_u, ph_w + 0.35, ph_d + 0.35, 0.22, roofz + 2.65, "水岸石")
+        # Instanced rooftop HVAC chiller units
+        if len(hvac_anchors) < 140:
+            hp1 = center - roof_u * (min(size.x, size.y) * 0.16) + roof_n * 1.2
+            hvac_anchors.append(((hp1.x, hp1.y, roofz + 0.02), roof_yaw, 1.0))
+            if size.x * size.y >= 600:
+                hp2 = hp1 + roof_u * 3.8
+                hvac_anchors.append(((hp2.x, hp2.y, roofz + 0.02), roof_yaw, 0.88))
+        # Instanced cylindrical rooftop cooling towers on larger academic/canteen buildings
+        if style in {"lecture", "lightlecture", "art", "canteen", "canteen_glass"} and size.x * size.y >= 550 and len(cooling_tower_anchors) < 60:
+            ct_p = center - roof_u * (min(size.x, size.y) * 0.18) - roof_n * 2.2
+            cooling_tower_anchors.append(((ct_p.x, ct_p.y, roofz + 0.02), roof_yaw))
 
     if style == "sport":
         dir_u = (longest[1] - longest[0]).normalized()
@@ -2670,9 +2792,134 @@ def build_proto_sport_light():
     return me
 
 
+def build_proto_ac_louver():
+    """Instanced dormitory AC outdoor unit + metallic horizontal louver grille box."""
+    me = bpy.data.meshes.new("Proto_AC_Louver")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+
+    def add_box(cx, cy, cz, sx, sy, sz, mat_idx):
+        x0, x1 = cx - sx * 0.5, cx + sx * 0.5
+        y0, y1 = cy - sy * 0.5, cy + sy * 0.5
+        z0, z1 = cz, cz + sz
+        vs = [
+            bm.verts.new((x0, y0, z0)), bm.verts.new((x1, y0, z0)),
+            bm.verts.new((x1, y1, z0)), bm.verts.new((x0, y1, z0)),
+            bm.verts.new((x0, y0, z1)), bm.verts.new((x1, y0, z1)),
+            bm.verts.new((x1, y1, z1)), bm.verts.new((x0, y1, z1)),
+        ]
+        for fvs in ((vs[4], vs[5], vs[6], vs[7]), (vs[0], vs[1], vs[5], vs[4]), (vs[1], vs[2], vs[6], vs[5]),
+                    (vs[2], vs[3], vs[7], vs[6]), (vs[3], vs[0], vs[4], vs[7])):
+            f = bm.faces.new(fvs)
+            f.material_index = mat_idx
+            for lp in f.loops:
+                lp[uv_layer].uv = (lp.vert.co.x + lp.vert.co.y, lp.vert.co.z)
+
+    # Local +X points outward from wall, Y along wall, Z up
+    # Inner white AC outdoor unit housing
+    add_box(0.06, 0.0, 0.06, 0.34, 0.78, 0.58, 0)
+    # Dark fan grille recess on front
+    add_box(0.24, -0.10, 0.14, 0.04, 0.40, 0.40, 1)
+    # Outer architectural metallic louver frame (top, bottom, left, right + 4 horizontal slats)
+    add_box(0.14, 0.0, 0.00, 0.44, 0.94, 0.04, 2)
+    add_box(0.14, 0.0, 0.68, 0.44, 0.94, 0.04, 2)
+    add_box(0.14, -0.45, 0.04, 0.44, 0.04, 0.64, 2)
+    add_box(0.14, 0.45, 0.04, 0.44, 0.04, 0.64, 2)
+    for sz_i in range(4):
+        add_box(0.35, 0.0, 0.12 + sz_i * 0.145, 0.05, 0.88, 0.035, 2)
+
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["石灰白"])
+    me.materials.append(M["黑灰立柱"])
+    me.materials.append(M["冷灰金属"])
+    me.update()
+    return me
+
+
+def build_proto_hvac_unit():
+    """Instanced rooftop HVAC air-handling chiller unit with dual top fan shrouds."""
+    me = bpy.data.meshes.new("Proto_HVAC_Unit")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+
+    def add_box(cx, cy, cz, sx, sy, sz, mat_idx):
+        x0, x1 = cx - sx * 0.5, cx + sx * 0.5
+        y0, y1 = cy - sy * 0.5, cy + sy * 0.5
+        z0, z1 = cz, cz + sz
+        vs = [
+            bm.verts.new((x0, y0, z0)), bm.verts.new((x1, y0, z0)),
+            bm.verts.new((x1, y1, z0)), bm.verts.new((x0, y1, z0)),
+            bm.verts.new((x0, y0, z1)), bm.verts.new((x1, y0, z1)),
+            bm.verts.new((x1, y1, z1)), bm.verts.new((x0, y1, z1)),
+        ]
+        for fvs in ((vs[4], vs[5], vs[6], vs[7]), (vs[0], vs[1], vs[5], vs[4]), (vs[1], vs[2], vs[6], vs[5]),
+                    (vs[2], vs[3], vs[7], vs[6]), (vs[3], vs[0], vs[4], vs[7])):
+            f = bm.faces.new(fvs)
+            f.material_index = mat_idx
+            for lp in f.loops:
+                lp[uv_layer].uv = (lp.vert.co.x * 0.5, lp.vert.co.z * 0.5)
+
+    # Concrete plinth + main metallic housing + dark louver intake panels + 2 top fan rings
+    add_box(0.0, 0.0, 0.0, 2.8, 1.5, 0.16, 2)
+    add_box(0.0, 0.0, 0.16, 2.6, 1.35, 1.28, 0)
+    add_box(0.0, 0.69, 0.34, 2.1, 0.04, 0.78, 1)
+    add_box(0.0, -0.69, 0.34, 2.1, 0.04, 0.78, 1)
+    for fx in (-0.65, 0.65):
+        add_box(fx, 0.0, 1.44, 0.88, 0.88, 0.24, 1)
+
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["冷灰金属"])
+    me.materials.append(M["黑灰立柱"])
+    me.materials.append(M["水泥台基"])
+    me.update()
+    return me
+
+
+def build_proto_cooling_tower():
+    """Instanced rooftop cylindrical HVAC cooling tower."""
+    me = bpy.data.meshes.new("Proto_CoolingTower")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    n_seg = 10
+    z_rings = [(0.0, 1.15), (0.35, 1.15), (0.45, 1.05), (1.95, 1.05), (2.25, 0.72), (2.55, 0.72)]
+    rings = []
+    for zv, rv in z_rings:
+        rings.append([bm.verts.new((rv * cos(i * 2 * pi / n_seg), rv * sin(i * 2 * pi / n_seg), zv)) for i in range(n_seg)])
+    for r_i in range(len(rings) - 1):
+        mat_idx = 2 if r_i == 0 else (1 if r_i in (1, 4) else 0)
+        for i in range(n_seg):
+            j = (i + 1) % n_seg
+            f = bm.faces.new((rings[r_i][i], rings[r_i][j], rings[r_i + 1][j], rings[r_i + 1][i]))
+            f.material_index = mat_idx
+            f.smooth = True
+            for lp in f.loops:
+                lp[uv_layer].uv = (i / n_seg, z_rings[r_i][0] * 0.4)
+    # Dark top fan opening cap
+    f_top = bm.faces.new(rings[-1])
+    f_top.material_index = 1
+    for lp in f_top.loops:
+        lp[uv_layer].uv = (0.5, 0.5)
+
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["冷灰金属"])
+    me.materials.append(M["黑灰立柱"])
+    me.materials.append(M["水泥台基"])
+    me.update()
+    return me
+
+
 proto_palm = build_proto_royal_palm()
 proto_banyan = build_proto_banyan()
 proto_treepit = build_proto_treepit()
+proto_ac_louver = build_proto_ac_louver()
+proto_hvac = build_proto_hvac_unit()
+proto_cooling_tower = build_proto_cooling_tower()
 proto_shrub = build_proto_shrub()
 proto_flower = build_proto_flower_shrub()
 proto_hedge = build_proto_hedge()
@@ -2703,6 +2950,9 @@ grp_ebikes = make_instance_group("设施实例 · 电动车", grounds)
 grp_benches = make_instance_group("设施实例 · 休息长椅", grounds)
 grp_lights = make_instance_group("设施实例 · 球场高杆灯", grounds)
 grp_treepits = make_instance_group("设施实例 · 行道树池", grounds)
+grp_ac_louvers = make_instance_group("设施实例 · 空调外机格栅", grounds)
+grp_hvac = make_instance_group("设施实例 · 屋顶空调机组", grounds)
+grp_cooling_towers = make_instance_group("设施实例 · 屋顶冷却塔", grounds)
 
 skipped_road_veg = 0
 treepit_count = 0
@@ -2716,6 +2966,14 @@ def spawn_instance(name, proto, parent_empty, loc, scale_xyz, yaw, target_col):
     ob.parent = parent_empty
     target_col.objects.link(ob)
     return ob
+
+
+for idx_ac, (loc_ac, yaw_ac) in enumerate(ac_louver_anchors):
+    spawn_instance(f"空调格栅_{idx_ac:03d}", proto_ac_louver, grp_ac_louvers, loc_ac, (1.0, 1.0, 1.0), yaw_ac, grounds)
+for idx_hv, (loc_hv, yaw_hv, sc_hv) in enumerate(hvac_anchors):
+    spawn_instance(f"屋顶空调_{idx_hv:03d}", proto_hvac, grp_hvac, loc_hv, (sc_hv, sc_hv, sc_hv), yaw_hv, grounds)
+for idx_ct, (loc_ct, yaw_ct) in enumerate(cooling_tower_anchors):
+    spawn_instance(f"屋顶冷却塔_{idx_ct:03d}", proto_cooling_tower, grp_cooling_towers, loc_ct, (1.0, 1.0, 1.0), yaw_ct, grounds)
 
 
 def spawn_tree(name, proto, parent_empty, loc, scale_xyz, yaw, check_road=True, margin=1.1, allow_hardscape=False):
@@ -3339,7 +3597,51 @@ ground_base_ob = next((o for o in col_01.objects if o.type == "MESH" and o.name.
 if ground_base_ob:
     apply_lawn_vertex_colors(ground_base_ob, subdiv_cuts=3, base_tint=(0.88, 0.90, 0.80))
 
+
+# 7) Subtle macro weathering & ground-base dampness Vertex Color (Col -> glTF COLOR_0) on building walls & facades
+def apply_facade_weathering(ob):
+    if ob is None or ob.type != "MESH" or not ob.data.polygons:
+        return
+    me = ob.data
+    col_attr = me.color_attributes.get("Col") or me.color_attributes.new(name="Col", type="BYTE_COLOR", domain="CORNER")
+    me.color_attributes.active_color = col_attr
+    mw = ob.matrix_world
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            vi = me.loops[li].vertex_index
+            wp = mw @ me.vertices[vi].co
+            # Subtle ground-level dampness/splash darkening in z in [0, 1.4m]
+            base_damp = 0.86 + 0.14 * min(1.0, max(0.0, wp.z / 1.45))
+            # Subtle macro horizontal & floor-to-floor weathering breaks up 100m repeating walls
+            h_var = 0.96 + 0.045 * sin(wp.x * 0.048 + wp.y * 0.041) * cos(wp.x * 0.029 - wp.y * 0.053)
+            z_var = 0.98 + 0.025 * sin(wp.z * 0.82 + wp.x * 0.03)
+            f = max(0.76, min(1.0, base_damp * h_var * z_var))
+            # Slight warm-cool micro shift along wall
+            w_sh = 0.015 * sin(wp.x * 0.035 - wp.y * 0.028)
+            col_attr.data[li].color = (
+                max(0.72, min(1.0, f + w_sh)),
+                max(0.72, min(1.0, f)),
+                max(0.70, min(1.0, f - w_sh * 0.8)),
+                1.0,
+            )
+    me.update()
+
+
+weathered_count = 0
+for col_w in (facades, entrances):
+    for ob_w in col_w.objects:
+        if ob_w.type == "MESH":
+            apply_facade_weathering(ob_w)
+            weathered_count += 1
+col_03 = next((c for c in campus.children if c.name.startswith("03 ·")), None)
+if col_03:
+    for ob_w in col_03.objects:
+        if ob_w.type == "MESH":
+            apply_facade_weathering(ob_w)
+            weathered_count += 1
+
 print(f"[Phase3 Env] decks={deck_count}, bridges={bridge_count}, benches={bench_count}, sport_lights={light_count}, mounds={mound_count}, treepits={treepit_count}")
+print(f"[StepC MicroArch] ac_louvers={len(ac_louver_anchors)}, hvac={len(hvac_anchors)}, cooling_towers={len(cooling_tower_anchors)}, weathered_meshes={weathered_count}")
 
 
 # ==============================================================================
