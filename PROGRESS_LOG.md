@@ -319,4 +319,44 @@
   3. 至善楼立面近景（柱廊细部、多层铝合金窗框与自然草坪）：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_stepC\03_campus_facade_overview.png`
 
 ### 4. 停靠等待验收声明
-- Step C 已在分支 `feat/realism-overhaul-v2` 全部完成并通过 Blender 与 Chrome 1920×1080 双端核验（Step A + Step B + Step C 全套画质升级已闭环）。**当前严格停靠等待用户验收，通过后即可合并 `main` 并推进 Phase 3。**
+- Step C 已在分支 `feat/realism-overhaul-v2` 全部完成并通过 Blender 与 Chrome 1920×1080 双端核验（Step A + Step B + Step C 全套画质升级已闭环）。
+
+---
+
+## Phase 3：新版高精度白海豚“珠小科”角色精修、绑骨与骨骼动画接入（2026-12-02）
+
+### 1. 本阶段修改与新增文件清单（分支：`feat/phase3-zhuxiaoke-rig`）
+- **回滚备份**：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\_backup_phase3\`（旧版 `zhuxiaoke.glb`、`game.js`）
+- **可复现角色精修流水线脚本**：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\build_zhuxiaoke_phase3.py`
+- **Blender 源工程文件**：`D:\珠海科技学院\人工智能导论\珠小科3D角色精修.blend`
+- **1024×1024 重烘焙 PBR 贴图**：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\textures_zhuxiaoke\`（`zhuxiaoke_diff_1k.png`、`zhuxiaoke_rough_1k.png`、`zhuxiaoke_nor_1k.png`）
+- **最终导出角色资产**：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\assets\zhuxiaoke.glb`（Draco + WebP 压缩）
+- **Three.js 骨骼动画与合影升级**：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\game.js`
+  - 接入 `THREE.AnimationMixer` 替代旧版硬编码 `Leg_L/Arm_L` 枢轴摆动，实现 `Idle / Walk / Run / Wave` 平滑 `crossFadeTo` 过渡；
+  - 在打卡互动（`interact`）与提问（`askQuestion`）时自动触发 `Wave` 招手动画；
+  - 优化 `renderSouvenirCard()`：生成通关纪念卡时自动临时切至角色正面 3/4 合影视角（`fov: 44°`），截图后无缝恢复游戏相机。
+
+### 2. 角色规格、减面与 Chrome 1920×1080 实机压测数据
+- **几何与材质规范**：
+  - 原始 `raw_zhuxiaoke.glb`（`65.7 MB` / `1,988,712` 三角面 / 3×4K 贴图）→ 经全网格接缝顶点焊接（`1,158,659 → 947,860` 顶点）+ 保轮廓减面 + 全新连续 UV Cycles 高模烘焙（Diffuse / Roughness / Normal）→ **`20,692` 三角面**（身体 `19,916` + 立体 `ZCST` 胸标 `776`，达标 `15,000–25,000` 面）；
+  - 蓝马甲右胸口原模糊字母区域已平滑并用采样的马甲纯蓝纹理修补干净，正面贴合立体白色 **`ZCST`** 胸标并 100% 绑定 `Chest` 骨随动（零穿模、正面特写清晰可读）；
+  - 规范姿态：面向 `+Y`、脚底归零 `Z = 0.0`、身高 **`1.52 m`**（达标 `1.48–1.55 m`）；柔和磨砂潮玩 PBR（Roughness `0.24–0.65`，眼瞳与金星保留适度高光）；
+  - 最终 `zhuxiaoke.glb` 体积：**`0.74 MB`**（`772,236` 字节，压缩比 89×，远低于 `≤ 3 MB` 目标），内含 `1` 套人形+海豚尾骨架（15 根骨骼，分区平滑权重防马甲/书包/尾鳍撕裂）与 **`Idle / Walk / Run / Wave` 4 条循环 NLA 轨道**。
+- **Chrome 1920×1080 实机压测（高画质 GTAO + Bloom + PCF 2048 + FogExp2）**：
+  - **高画质帧率**：**`84.3 FPS`**（达标 ≥ 60 FPS）
+  - **动画状态机实测**：`heroAnimNames: ["Idle", "Run", "Walk", "Wave"]`，站立 `Idle` → 行走 `Walk` → 奔跑 `Run` → 打卡/提问 `Wave` 全部实时切换通过；
+  - **运行健康度**：`Console 0 Error` / `0 Warning` / `0 Page Error` / `0 外部网络请求`。
+
+### 3. Phase 3 验收图像路径（均已逐张目视核验）
+- **Blender 4.5.16 LTS 三视图 + `ZCST` 胸标特写（4 张，1024×1024）**：
+  1. 正视图：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\renders_phase3\01_front_view.png`
+  2. 侧视图：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\renders_phase3\02_side_view.png`
+  3. 背视图：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\renders_phase3\03_back_view.png`
+  4. 右胸口 `ZCST` 胸标特写：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\renders_phase3\04_zcst_chest_closeup.png`
+- **Chrome 1920×1080 实机截图（3 张，Console 0 Error）**：
+  1. 东门大道第三人称视角：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_phase3\01_third_person_east_gate.png`
+  2. 打卡触发招手正面视角：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_phase3\02_front_wave_closeup.png`
+  3. 3/4 正面合影通关纪念卡：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_phase3\03_souvenir_card_portrait.png`
+
+### 4. 停靠等待验收声明
+- Phase 3 已在分支 `feat/phase3-zhuxiaoke-rig` 全部完成并通过 Blender 与 Chrome 1920×1080 双端核验，已与 Step C 合并至 `main`。

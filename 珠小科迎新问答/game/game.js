@@ -697,6 +697,24 @@ function startGame(gl) {
   const lampMaterials = [];
   const envMaps = { morning: null, sunset: null };
   let floor, rig;
+  let waveUntil = 0;
+
+  function playHeroAnim(name, fadeSec = 0.22) {
+    if (!rig?.actions || !rig.actions.has(name)) return;
+    const next = rig.actions.get(name);
+    if (rig.activeAction === next) return;
+    next.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+    if (rig.activeAction) {
+      rig.activeAction.crossFadeTo(next, fadeSec, false);
+    }
+    rig.activeAction = next;
+    rig.activeAnimName = name;
+  }
+
+  function triggerHeroWave(durationSec = 2.1) {
+    waveUntil = time + durationSec;
+    playHeroAnim("Wave", 0.20);
+  }
 
   // Onboarding state (5 steps)
   let onboardingStep = 1;
@@ -2144,6 +2162,7 @@ function startGame(gl) {
 
   function interact() {
     if (!nearby() || dialog.open || locationsDialog.open || collegeDialog.open || cardDialog.open) return;
+    triggerHeroWave(2.2);
     if (onboardingStep === 1) {
       advanceOnboardingTo(2);
       showNavNotice("已完成东门入校打卡！请前往东门地球仪核对报到材料。");
@@ -2310,6 +2329,7 @@ function startGame(gl) {
   async function askQuestion(raw) {
     const question = raw.trim();
     if (!question || qaBusy) return;
+    triggerHeroWave(2.0);
     qaBusy = true;
     message(question, "question");
     $("input").value = "";
@@ -2430,10 +2450,41 @@ function startGame(gl) {
   }
 
   function renderSouvenirCard() {
-    // Force immediate fresh 3D render right before reading gl.domElement
+    // Temporarily switch to a flattering front 3/4 portrait camera facing ZhuXiaoke + campus landmark behind her
     const prevRigVis = rig?.mesh?.visible;
-    if (rig?.mesh && cameraMode === "third") rig.mesh.visible = true;
+    const prevCamPos = camera.position.clone();
+    const prevCamQuat = camera.quaternion.clone();
+    const prevFov = camera.fov;
+
+    if (rig?.mesh) rig.mesh.visible = true;
+    const fyaw = player.rotation.y;
+    const fwdX = Math.sin(fyaw);
+    const fwdZ = Math.cos(fyaw);
+    const rightX = Math.cos(fyaw);
+    const rightZ = -Math.sin(fyaw);
+
+    // Front 3/4 portrait vantage: 2.35 m ahead, 0.95 m to side, 1.08 m eye height
+    camera.position.set(
+      player.position.x + fwdX * 2.35 + rightX * 0.95,
+      player.position.y + 1.08,
+      player.position.z + fwdZ * 2.35 + rightZ * 0.95
+    );
+    camera.fov = 44;
+    camera.updateProjectionMatrix();
+    camera.lookAt(player.position.x, player.position.y + 0.84, player.position.z);
+
+    // Pose a cheerful Wave frame for the souvenir portrait if Wave animation is available
+    if (rig?.mixer && rig.actions?.has("Wave")) {
+      playHeroAnim("Wave", 0.01);
+      rig.mixer.update(0.65);
+    }
     renderFrame();
+
+    // Restore gameplay camera & visibility immediately
+    camera.position.copy(prevCamPos);
+    camera.quaternion.copy(prevCamQuat);
+    camera.fov = prevFov;
+    camera.updateProjectionMatrix();
     if (rig?.mesh && prevRigVis !== undefined) rig.mesh.visible = prevRigVis;
 
     const ctx = souvenirCanvas.getContext("2d");
@@ -3241,14 +3292,21 @@ function startGame(gl) {
       const difference = Math.atan2(Math.sin(angle - player.rotation.y), Math.cos(angle - player.rotation.y));
       player.rotation.y += difference * Math.min(1, dt * 14);
       walkPhase += dt * (running ? 15 : 10.5);
+      waveUntil = 0;
     }
-    const swing = moving ? Math.sin(walkPhase) * 0.57 : 0;
-    const smooth = Math.min(1, dt * 13);
-    for (const [name, motion] of [["Leg_L", swing], ["Leg_R", -swing], ["Arm_L", -swing * 0.66], ["Arm_R", swing * 0.66]]) {
-      const limb = rig.limbs.get(name);
-      limb.rotation.x = THREE.MathUtils.lerp(limb.rotation.x, motion, smooth);
+    if (rig?.mixer && rig.actions?.size) {
+      if (moving) playHeroAnim(running ? "Run" : "Walk", 0.16);
+      else if (time < waveUntil && rig.actions.has("Wave")) playHeroAnim("Wave", 0.20);
+      else playHeroAnim("Idle", 0.24);
+    } else if (rig?.limbs?.size === 4) {
+      const swing = moving ? Math.sin(walkPhase) * 0.57 : 0;
+      const smooth = Math.min(1, dt * 13);
+      for (const [name, motion] of [["Leg_L", swing], ["Leg_R", -swing], ["Arm_L", -swing * 0.66], ["Arm_R", swing * 0.66]]) {
+        const limb = rig.limbs.get(name);
+        limb.rotation.x = THREE.MathUtils.lerp(limb.rotation.x, motion, smooth);
+      }
+      rig.mesh.position.y = moving ? Math.abs(Math.sin(walkPhase)) * 0.075 : Math.sin(time * 3.3) * 0.014;
     }
-    rig.mesh.position.y = moving ? Math.abs(Math.sin(walkPhase)) * 0.075 : Math.sin(time * 3.3) * 0.014;
     if (moving) {
       updateSunShadow();
       updateLampPointLights();
@@ -3588,15 +3646,37 @@ function startGame(gl) {
     if (!floor || bodies.length < 80) throw new Error("校园地面或建筑碰撞数据缺失");
 
     const limbs = new Map();
+    hero.scene.rotation.y = Math.PI; // Blender +Y forward -> Three.js +Z forward
     hero.scene.traverse(node => {
       if (node.isMesh) {
         node.castShadow = true;
         node.receiveShadow = true;
+        if (node.isSkinnedMesh) node.frustumCulled = false;
       }
       if (["Leg_L", "Leg_R", "Arm_L", "Arm_R"].includes(node.name)) limbs.set(node.name, node);
     });
-    if (limbs.size !== 4) throw new Error("角色运动节点缺失");
-    rig = { mesh: hero.scene, limbs };
+    const mixer = hero.animations?.length ? new THREE.AnimationMixer(hero.scene) : null;
+    const actions = new Map();
+    if (mixer) {
+      for (const clip of hero.animations) {
+        const act = mixer.clipAction(clip);
+        act.setLoop(THREE.LoopRepeat, Infinity);
+        actions.set(clip.name, act);
+      }
+    }
+    rig = {
+      mesh: hero.scene,
+      limbs,
+      mixer,
+      actions,
+      activeAction: null,
+      activeAnimName: null
+    };
+    if (actions.has("Idle")) {
+      playHeroAnim("Idle", 0.01);
+    } else if (actions.size > 0) {
+      playHeroAnim(actions.keys().next().value, 0.01);
+    }
     player.add(hero.scene);
 
     loaded = true;
@@ -3656,6 +3736,8 @@ function startGame(gl) {
         playerPos: [player.position.x, player.position.y, player.position.z],
         cameraPos: [camera.position.x, camera.position.y, camera.position.z],
         heroVisible: rig?.mesh?.visible ?? null,
+        heroAnim: rig?.activeAnimName ?? null,
+        heroAnimNames: rig?.actions ? Array.from(rig.actions.keys()) : [],
         pixelRatio: gl.getPixelRatio(),
         shadowEnabled: gl.shadowMap.enabled,
         shadowMapRes,
@@ -3687,6 +3769,7 @@ function startGame(gl) {
     }
     if (loaded) {
       if (!dialog.open && !locationsDialog.open && !collegeDialog.open && !cardDialog.open) walk(dt);
+      if (rig?.mixer) rig.mixer.update(dt);
       refreshProximity();
       marker.userData.arrow.position.y = 1.52 + Math.sin(time * 4) * 0.19;
       updateCamera(1 - Math.exp(-dt * 10));
