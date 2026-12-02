@@ -99,18 +99,19 @@ PBR_RECIPES = {
     "标线黄": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.96, 0.74, 0.22), 0.78, 0.0, 0.25),
     "球场绿": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.14, 0.50, 0.32), 0.74, 0.0, 0.35),
     "场道红": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.68, 0.18, 0.12), 0.74, 0.0, 0.35),
-    "华南草坪": ("grass/Grass004_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.68, 0.90, 0.48), 0.90, 0.0, 0.55),
-    "花坛草": ("grass/Grass004_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.64, 0.86, 0.44), 0.90, 0.0, 0.55),
-    "草坪底": ("grass/Grass004_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.74, 0.92, 0.56), 0.92, 0.0, 0.50),
-    "栀子叶": ("grass/Grass004_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.44, 0.76, 0.34), 0.75, 0.0, 0.50),
-    "榕树叶": ("grass/Grass004_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.48, 0.80, 0.36), 0.75, 0.0, 0.50),
-    "篱冠": ("grass/Grass004_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.56, 0.84, 0.40), 0.78, 0.0, 0.50),
+    "华南草坪": ("grass/campus_lawn_natural_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.92, 0.94, 0.86), 0.95, 0.0, 0.50),
+    "花坛草": ("grass/campus_lawn_natural_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.86, 0.90, 0.80), 0.94, 0.0, 0.50),
+    "草坪底": ("grass/campus_lawn_natural_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.90, 0.92, 0.84), 0.95, 0.0, 0.45),
+    "树池泥土": ("terrain/treepit_soil_diff.jpg", "stone/concrete_floor_worn_001_nor_gl.jpg", None, (0.94, 0.90, 0.86), 0.96, 0.0, 0.65),
+    "栀子叶": ("grass/campus_lawn_natural_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.58, 0.76, 0.48), 0.80, 0.0, 0.45),
+    "榕树叶": ("grass/campus_lawn_natural_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.62, 0.80, 0.50), 0.80, 0.0, 0.45),
+    "篱冠": ("grass/campus_lawn_natural_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.68, 0.84, 0.54), 0.82, 0.0, 0.45),
     "粉花": ("plaster/painted_plaster_bright_diff.jpg", None, None, (0.86, 0.22, 0.36), 0.72, 0.0, 0.0),
     "香槟黄": ("plaster/painted_plaster_bright_diff.jpg", None, None, (0.94, 0.58, 0.20), 0.72, 0.0, 0.0),
     "莲花粉": ("plaster/painted_plaster_bright_diff.jpg", None, None, (0.92, 0.34, 0.62), 0.65, 0.0, 0.0),
-    "低地绿": ("grass/Grass004_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.72, 0.88, 0.54), 0.95, 0.0, 0.45),
-    "远山浅色": ("grass/Grass004_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.60, 0.80, 0.46), 0.96, 0.0, 0.45),
-    "远山深色": ("grass/Grass004_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.48, 0.68, 0.36), 0.96, 0.0, 0.45),
+    "低地绿": ("terrain/mountain_forest_rock_diff.jpg", "terrain/mountain_forest_rock_nor_gl.jpg", None, (0.90, 0.94, 0.84), 0.96, 0.0, 0.65),
+    "远山浅色": ("terrain/mountain_forest_rock_diff.jpg", "terrain/mountain_forest_rock_nor_gl.jpg", None, (0.86, 0.90, 0.82), 0.96, 0.0, 0.70),
+    "远山深色": ("terrain/mountain_forest_rock_diff.jpg", "terrain/mountain_forest_rock_nor_gl.jpg", None, (0.76, 0.82, 0.74), 0.96, 0.0, 0.75),
 }
 
 IMG_CACHE = {}
@@ -241,6 +242,7 @@ for key, color in palette.items():
 for key, color, rv, mv in (
     ("远山深色", (.105, .222, .104), 0.96, 0.0),
     ("远山浅色", (.15, .272, .123), 0.96, 0.0),
+    ("树池泥土", (.24, .20, .15), 0.96, 0.0),
     ("滨海水面", (.092, .248, .35), 0.18, 0.05),
     ("低地绿", (.27, .337, .176), 0.95, 0.0),
     ("镜面不锈钢", (.90, .93, .96), 0.14, 0.88),
@@ -269,7 +271,7 @@ for key, color, rv, mv in (
         wire_pbr(m, None, tint=color, rough_val=rv, metal_val=mv, norm_strength=0.0)
     M[key] = m
 
-# Smooth vertex-colored terrain material (multiplies Grass004 with smooth TerrainTint color attribute)
+# Smooth vertex-colored terrain material (multi-scale forest + rock PBR texture with TerrainTint slope/altitude modulation)
 terrain_mat = bpy.data.materials.get("外景 · 周边山体平滑地形") or bpy.data.materials.new("外景 · 周边山体平滑地形")
 terrain_mat.use_nodes = True
 t_nt = terrain_mat.node_tree
@@ -278,15 +280,15 @@ t_out = t_nt.nodes.new("ShaderNodeOutputMaterial")
 t_out.location = (520, 0)
 t_bsdf = t_nt.nodes.new("ShaderNodeBsdfPrincipled")
 t_bsdf.location = (220, 0)
-t_bsdf.inputs["Roughness"].default_value = 0.95
+t_bsdf.inputs["Roughness"].default_value = 0.96
 if "Specular IOR Level" in t_bsdf.inputs:
-    t_bsdf.inputs["Specular IOR Level"].default_value = 0.12
+    t_bsdf.inputs["Specular IOR Level"].default_value = 0.08
 t_nt.links.new(t_bsdf.outputs["BSDF"], t_out.inputs["Surface"])
 t_uv = t_nt.nodes.new("ShaderNodeTexCoord")
 t_uv.location = (-680, 120)
 t_diff = t_nt.nodes.new("ShaderNodeTexImage")
 t_diff.location = (-400, 220)
-t_diff.image = load_img("grass/Grass004_diff.jpg", "sRGB")
+t_diff.image = load_img("terrain/mountain_forest_rock_diff.jpg", "sRGB")
 t_nt.links.new(t_uv.outputs["UV"], t_diff.inputs["Vector"])
 t_attr = t_nt.nodes.new("ShaderNodeAttribute")
 t_attr.attribute_name = "TerrainTint"
@@ -295,17 +297,17 @@ t_mix = t_nt.nodes.new("ShaderNodeMix")
 t_mix.data_type = "RGBA"
 t_mix.blend_type = "MULTIPLY"
 t_mix.location = (-80, 140)
-t_mix.inputs["Factor"].default_value = 1.0
+t_mix.inputs["Factor"].default_value = 0.85
 t_nt.links.new(t_diff.outputs["Color"], t_mix.inputs["A"])
 t_nt.links.new(t_attr.outputs["Color"], t_mix.inputs["B"])
 t_nt.links.new(t_mix.outputs["Result"], t_bsdf.inputs["Base Color"])
 t_nor = t_nt.nodes.new("ShaderNodeTexImage")
 t_nor.location = (-400, -320)
-t_nor.image = load_img("grass/Grass004_nor_gl.jpg", "Non-Color")
+t_nor.image = load_img("terrain/mountain_forest_rock_nor_gl.jpg", "Non-Color")
 t_nt.links.new(t_uv.outputs["UV"], t_nor.inputs["Vector"])
 t_nmap = t_nt.nodes.new("ShaderNodeNormalMap")
 t_nmap.location = (-80, -320)
-t_nmap.inputs["Strength"].default_value = 0.40
+t_nmap.inputs["Strength"].default_value = 0.72
 t_nt.links.new(t_nor.outputs["Color"], t_nmap.inputs["Color"])
 t_nt.links.new(t_nmap.outputs["Normal"], t_bsdf.inputs["Normal"])
 M["平滑地形"] = terrain_mat
@@ -351,7 +353,7 @@ BASE_PBR_MAP = {
     "walk": ("stone/concrete_floor_worn_001_diff.jpg", "stone/concrete_floor_worn_001_nor_gl.jpg", "stone/concrete_floor_worn_001_rough.jpg", (0.94, 0.91, 0.86), 0.80, 0.0, 0.65),
     "stripe": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.96, 0.94, 0.86), 0.76, 0.0, 0.25),
     "shore": ("stone/granite_tile_diff.jpg", "stone/granite_tile_nor_gl.jpg", "stone/granite_tile_rough.jpg", (0.76, 0.80, 0.76), 0.82, 0.0, 0.75),
-    "grass": ("grass/Grass004_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.70, 0.92, 0.52), 0.90, 0.0, 0.55),
+    "grass": ("grass/campus_lawn_natural_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.90, 0.92, 0.84), 0.95, 0.0, 0.50),
     "concrete": ("plaster/painted_plaster_bright_diff.jpg", "stone/concrete_floor_worn_001_nor_gl.jpg", "stone/concrete_floor_worn_001_rough.jpg", (0.86, 0.86, 0.82), 0.80, 0.0, 0.45),
     "trim": ("paving/Terrazzo013_diff.jpg", "paving/Terrazzo013_nor_gl.jpg", "paving/Terrazzo013_rough.jpg", (0.94, 0.91, 0.84), 0.66, 0.0, 0.50),
     "steel": (None, None, None, (0.86, 0.89, 0.92), 0.08, 0.95, 0.0),
@@ -365,7 +367,8 @@ for bm_name, recipe in BASE_PBR_MAP.items():
     bm_mat = bpy.data.materials.get(bm_name)
     if bm_mat:
         d, n, r, tint, rv, mv, ns = recipe
-        wire_pbr(bm_mat, d, n, r, tint=tint, rough_val=rv, metal_val=mv, norm_strength=ns)
+        vcol_attr = "Col" if bm_name == "grass" else None
+        wire_pbr(bm_mat, d, n, r, tint=tint, rough_val=rv, metal_val=mv, norm_strength=ns, vertex_color_attr=vcol_attr)
 
 MAT_TILE_M = {
     "外景 · 红砖": 2.4, "外景 · 深砖": 2.4, "外景 · 浅赭砖": 2.4,
@@ -374,8 +377,8 @@ MAT_TILE_M = {
     "外景 · 青灰瓦": 2.4, "外景 · 陶瓦": 2.4, "外景 · 暖屋面": 3.5, "外景 · 灰屋面": 3.5, "外景 · 退台屋面": 3.5,
     "外景 · 冷灰金属": 3.0, "外景 · 黑灰立柱": 3.0, "外景 · 金属格栅": 2.5,
     "外景 · 玻璃窗_Emissive_Window": 3.2, "外景 · 通透蓝幕墙窗_Emissive_Window": 4.2,
-    "外景 · 华南草坪": 12.0, "外景 · 花坛草": 10.0, "外景 · 草坪底": 14.0,
-    "外景 · 周边山体平滑地形": 36.0,
+    "外景 · 华南草坪": 14.0, "外景 · 花坛草": 10.0, "外景 · 草坪底": 16.0, "外景 · 树池泥土": 1.6,
+    "外景 · 周边山体平滑地形": 78.0,
     "外景 · 低地绿": 32.0, "外景 · 远山浅色": 38.0, "外景 · 远山深色": 42.0, "外景 · 滨海水面": 25.0,
     "外景 · 球场绿": 12.0, "外景 · 场道红": 12.0, "外景 · 标线白": 4.0, "外景 · 标线黄": 4.0,
     "road": 6.0, "walk": 2.4, "stripe": 4.0, "shore": 2.8, "grass": 12.0,
@@ -2193,14 +2196,26 @@ paving_b.finish("全校建筑散水广场支路停车场与宿舍院落", ground
 # Realistic Instanced Alpha-Card South-China Vegetation (05 · 植被 & East Gate)
 # ==============================================================================
 def build_proto_royal_palm():
+    """Volumetric Royal Palm: gently curved ringed trunk + 16 multi-tier V-folded 3D arching fronds."""
     me = bpy.data.meshes.new("Proto_RoyalPalm")
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
-    n_seg = 8
-    z_levels = [(0.0, 0.22), (0.9, 0.19), (2.5, 0.17), (4.2, 0.15), (4.85, 0.13)]
+    n_seg = 7
+    # Subtle natural trunk curve (sway along +X/+Y) with characteristic royal palm bulge & slender neck
+    z_levels = [
+        (0.0, 0.25, 0.00, 0.00),
+        (0.9, 0.20, 0.04, 0.02),
+        (2.2, 0.19, 0.11, 0.05),
+        (3.5, 0.16, 0.16, 0.07),
+        (4.5, 0.14, 0.18, 0.08),
+        (5.15, 0.125, 0.19, 0.08),
+    ]
     rings = []
-    for zv, rv in z_levels:
-        ring = [bm.verts.new((rv * cos(i * 2 * pi / n_seg), rv * sin(i * 2 * pi / n_seg), zv)) for i in range(n_seg)]
+    for zv, rv, cx, cy in z_levels:
+        ring = [
+            bm.verts.new((cx + rv * cos(i * 2 * pi / n_seg), cy + rv * sin(i * 2 * pi / n_seg), zv))
+            for i in range(n_seg)
+        ]
         rings.append((zv, ring))
     for r_i in range(len(rings) - 1):
         z0, r0 = rings[r_i]
@@ -2213,29 +2228,41 @@ def build_proto_royal_palm():
             for lp, (u_c, v_c) in zip(f.loops, ((i / n_seg, z0 * 0.5), ((i + 1) / n_seg, z0 * 0.5), ((i + 1) / n_seg, z1 * 0.5), (i / n_seg, z1 * 0.5))):
                 lp[uv_layer].uv = (u_c, v_c)
 
-    crown_z = 4.80
-    for k in range(10):
-        ang = k * 2 * pi / 10 + (0.18 if k % 2 else -0.08)
-        pitch = 0.35 if k % 2 == 0 else -0.05
-        reach = 2.85 if k % 2 == 0 else 2.55
-        d_vec = Vector((cos(ang), sin(ang), 0))
-        s_vec = Vector((-sin(ang), cos(ang), 0))
-        half_w = 0.88
-        rows = []
-        for s_i in range(4):
-            t = s_i / 3.0
-            center_p = Vector((0, 0, crown_z)) + d_vec * (reach * t) + Vector((0, 0, (0.95 + pitch) * sin(pi * t * 0.72) - 0.78 * (t ** 1.7)))
-            droop_side = Vector((0, 0, -0.14 * sin(pi * t)))
-            v_l = bm.verts.new(center_p - s_vec * half_w + droop_side)
-            v_r = bm.verts.new(center_p + s_vec * half_w + droop_side)
-            rows.append((t, v_l, v_r))
-        for s_i in range(3):
-            t0, l0, r0 = rows[s_i]
-            t1, l1, r1 = rows[s_i + 1]
-            f = bm.faces.new((l0, r0, r1, l1))
-            f.material_index = 1
-            for lp, uv in zip(f.loops, ((0.0, t0), (1.0, t0), (1.0, t1), (0.0, t1))):
-                lp[uv_layer].uv = uv
+    # 13 multi-tier 3D V-folded fronds (4 lower drooping, 5 mid arching, 4 upper rising; 2 arched segments per frond for >=60 FPS)
+    crown_base = Vector((0.19, 0.08, 5.05))
+    tiers = [
+        (4, -0.18, 2.75, 0.12, 0.72, 1.05, 0.90),  # lower drooping skirt
+        (5,  0.34, 3.05, 0.45, 1.08, 0.86, 0.94),  # mid arching ring
+        (4,  0.92, 2.35, 0.82, 1.48, 0.58, 0.80),  # upper rising crown
+    ]
+    for tier_idx, (count_f, pitch, reach, ang_off, lift_h, droop_k, half_w) in enumerate(tiers):
+        for k in range(count_f):
+            ang = k * 2 * pi / count_f + ang_off + (0.14 if k % 2 else -0.09)
+            d_vec = Vector((cos(ang), sin(ang), 0))
+            s_vec = Vector((-sin(ang), cos(ang), 0))
+            base_z_off = (tier_idx - 1) * 0.16
+            rows = []
+            for s_i in range(3):
+                t = s_i / 2.0
+                z_curve = (lift_h + pitch * 0.4) * sin(pi * t * 0.74) - droop_k * (t ** 1.75)
+                spine_p = crown_base + Vector((0, 0, base_z_off)) + d_vec * (reach * t) + Vector((0, 0, z_curve))
+                w_t = half_w * (0.50 + 0.62 * sin(pi * min(1.0, t * 0.92 + 0.08)))
+                v_drop = Vector((0, 0, -0.20 * sin(pi * t * 0.9 + 0.1)))
+                v_l = bm.verts.new(spine_p - s_vec * w_t + v_drop)
+                v_c = bm.verts.new(spine_p + Vector((0, 0, 0.05 * (1.0 - t))))
+                v_r = bm.verts.new(spine_p + s_vec * w_t + v_drop)
+                rows.append((t, v_l, v_c, v_r))
+            for s_i in range(2):
+                t0, l0, c0, r0 = rows[s_i]
+                t1, l1, c1, r1 = rows[s_i + 1]
+                f1 = bm.faces.new((l0, c0, c1, l1))
+                f1.material_index = 1
+                for lp, uv in zip(f1.loops, ((0.0, t0), (0.5, t0), (0.5, t1), (0.0, t1))):
+                    lp[uv_layer].uv = uv
+                f2 = bm.faces.new((c0, r0, r1, c1))
+                f2.material_index = 1
+                for lp, uv in zip(f2.loops, ((0.5, t0), (1.0, t0), (1.0, t1), (0.5, t1))):
+                    lp[uv_layer].uv = uv
 
     bm.normal_update()
     bm.to_mesh(me)
@@ -2247,71 +2274,179 @@ def build_proto_royal_palm():
 
 
 def build_proto_banyan():
+    """Volumetric South-China Banyan: buttress curved trunk + 2-level 3D tubular limbs + 16 multi-angle cupped foliage clusters."""
     me = bpy.data.meshes.new("Proto_Banyan")
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
-    n_seg = 6
-    z_levels = [(0.0, 0.34), (1.2, 0.22), (2.4, 0.18)]
-    rings = [[bm.verts.new((rv * cos(i * 2 * pi / n_seg), rv * sin(i * 2 * pi / n_seg), zv)) for i in range(n_seg)] for zv, rv in z_levels]
-    for r_i in range(len(rings) - 1):
-        z0, _ = z_levels[r_i]
-        z1, _ = z_levels[r_i + 1]
-        for i in range(n_seg):
-            j = (i + 1) % n_seg
-            f = bm.faces.new((rings[r_i][i], rings[r_i][j], rings[r_i + 1][j], rings[r_i + 1][i]))
-            f.material_index = 0
-            f.smooth = True
-            for lp, uv in zip(f.loops, ((i / n_seg, z0), ((i + 1) / n_seg, z0), ((i + 1) / n_seg, z1), (i / n_seg, z1))):
-                lp[uv_layer].uv = uv
 
-    for b_i in range(3):
-        ba = b_i * 2 * pi / 3 + 0.3
+    def add_tube(pts_r, segs=5, mat_idx=0):
+        rings_t = []
+        for idx_p, (pt, rad) in enumerate(pts_r):
+            if idx_p == 0:
+                tang = (pts_r[1][0] - pt).normalized()
+            elif idx_p == len(pts_r) - 1:
+                tang = (pt - pts_r[-2][0]).normalized()
+            else:
+                tang = (pts_r[idx_p + 1][0] - pts_r[idx_p - 1][0]).normalized()
+            ref = Vector((1, 0, 0)) if abs(tang.z) > 0.92 else Vector((0, 0, 1))
+            u_ax = tang.cross(ref).normalized()
+            v_ax = tang.cross(u_ax).normalized()
+            ring = [
+                bm.verts.new(pt + (u_ax * cos(i * 2 * pi / segs) + v_ax * sin(i * 2 * pi / segs)) * rad)
+                for i in range(segs)
+            ]
+            rings_t.append((idx_p, ring))
+        for k_r in range(len(rings_t) - 1):
+            _, r0 = rings_t[k_r]
+            _, r1 = rings_t[k_r + 1]
+            v0, v1 = k_r * 0.65, (k_r + 1) * 0.65
+            for i in range(segs):
+                j = (i + 1) % segs
+                f = bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
+                f.material_index = mat_idx
+                f.smooth = True
+                for lp, uv in zip(f.loops, ((i / segs, v0), ((i + 1) / segs, v0), ((i + 1) / segs, v1), (i / segs, v1))):
+                    lp[uv_layer].uv = uv
+
+    # 1) Gently curving main trunk with flared banyan buttress root base
+    add_tube([
+        (Vector((0.00, 0.00, 0.00)), 0.40),
+        (Vector((0.04, 0.02, 1.15)), 0.25),
+        (Vector((0.06, 0.05, 2.45)), 0.20),
+    ], segs=5, mat_idx=0)
+
+    # 2) 4 curved 3D primary limbs + 4 secondary forks reaching into the crown
+    limb_tips = []
+    for b_i in range(4):
+        ba = b_i * 2 * pi / 4 + 0.38
         b_dir = Vector((cos(ba), sin(ba), 0))
         b_side = Vector((-sin(ba), cos(ba), 0))
-        p0 = Vector((0, 0, 2.0))
-        p1 = b_dir * 1.1 + Vector((0, 0, 3.4))
-        w0, w1 = 0.13, 0.08
-        for s_off in (-1, 1):
-            v0 = bm.verts.new(p0 + b_side * (s_off * w0))
-            v1 = bm.verts.new(p0 + Vector((0, 0, 0.18)))
-            v2 = bm.verts.new(p1 + Vector((0, 0, 0.12)))
-            v3 = bm.verts.new(p1 + b_side * (s_off * w1))
-            f = bm.faces.new((v0, v1, v2, v3) if s_off > 0 else (v1, v0, v3, v2))
-            f.material_index = 0
-            for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
-                lp[uv_layer].uv = uv
+        p0 = Vector((0.05, 0.05, 2.15 + (b_i % 2) * 0.18))
+        p1 = p0 + b_dir * 0.80 + b_side * (0.14 if b_i % 2 else -0.14) + Vector((0, 0, 0.78))
+        p2 = p1 + b_dir * 0.85 + Vector((0, 0, 0.72))
+        add_tube([(p0, 0.135), (p1, 0.095), (p2, 0.055)], segs=4, mat_idx=0)
+        limb_tips.append((p2, ba))
 
-    prng = random.Random(303)
-    card_specs = []
-    for i in range(8):
-        ang = i * 2 * pi / 8
-        card_specs.append((Vector((cos(ang) * 1.25, sin(ang) * 1.25, 3.45 + (i % 2) * 0.25)), ang, 0.42, 2.25))
-    for i in range(6):
-        ang = i * 2 * pi / 6 + 0.4
-        card_specs.append((Vector((cos(ang) * 0.65, sin(ang) * 0.65, 4.35)), ang, 0.85, 2.15))
-    card_specs.append((Vector((0, 0, 3.85)), 0.0, 0.15, 2.65))
-    card_specs.append((Vector((0, 0, 3.85)), pi / 2, 0.15, 2.65))
+        # Secondary upward-outward sub-branch
+        sa = ba + (0.58 if b_i % 2 == 0 else -0.58)
+        s_dir = Vector((cos(sa), sin(sa), 0))
+        sp2 = p1 + s_dir * 0.92 + Vector((0, 0, 1.05))
+        add_tube([(p1, 0.075), (sp2, 0.042)], segs=4, mat_idx=0)
+        limb_tips.append((sp2, sa))
 
-    for center_p, yaw, tilt, sz in card_specs:
-        rot = Matrix.Rotation(yaw, 3, "Z") @ Matrix.Rotation(tilt, 3, "X")
+    # 3) 14 multi-angle volumetric cupped foliage clusters (28 angled/bent leaf cards, zero crossed-paper look)
+    prng = random.Random(309)
+
+    def add_cupped_cluster(center_p, yaw, pitch, roll, sz):
+        rot = Matrix.Rotation(yaw, 3, "Z") @ Matrix.Rotation(pitch, 3, "X") @ Matrix.Rotation(roll, 3, "Y")
         hw = sz * 0.5 * prng.uniform(0.92, 1.08)
-        corners = [
-            center_p + rot @ Vector((-hw, 0, -hw)),
-            center_p + rot @ Vector((hw, 0, -hw)),
-            center_p + rot @ Vector((hw, 0, hw)),
-            center_p + rot @ Vector((-hw, 0, hw)),
-        ]
-        vs = [bm.verts.new(c) for c in corners]
-        f = bm.faces.new(vs)
-        f.material_index = 1
-        for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        hh = sz * 0.48 * prng.uniform(0.92, 1.08)
+        # Bent 2-panel cupped V-tuft so the cluster has volume from both eye-level and underside views
+        bend = hw * 0.28
+        v_tl = bm.verts.new(center_p + rot @ Vector((-hw, bend, hh)))
+        v_tc = bm.verts.new(center_p + rot @ Vector((0.0, -bend * 0.45, hh * 1.06)))
+        v_tr = bm.verts.new(center_p + rot @ Vector((hw, bend, hh)))
+        v_bl = bm.verts.new(center_p + rot @ Vector((-hw, bend, -hh)))
+        v_bc = bm.verts.new(center_p + rot @ Vector((0.0, -bend * 0.45, -hh * 0.96)))
+        v_br = bm.verts.new(center_p + rot @ Vector((hw, bend, -hh)))
+        f1 = bm.faces.new((v_bl, v_bc, v_tc, v_tl))
+        f1.material_index = 1
+        for lp, uv in zip(f1.loops, ((0.0, 0.0), (0.5, 0.0), (0.5, 1.0), (0.0, 1.0))):
             lp[uv_layer].uv = uv
+        f2 = bm.faces.new((v_bc, v_br, v_tr, v_tc))
+        f2.material_index = 1
+        for lp, uv in zip(f2.loops, ((0.5, 0.0), (1.0, 0.0), (1.0, 1.0), (0.5, 1.0))):
+            lp[uv_layer].uv = uv
+
+    # Outer lower-mid skirt (7 clusters framing the banyan umbrella silhouette)
+    for i in range(7):
+        ang = i * 2 * pi / 7 + prng.uniform(-0.14, 0.14)
+        rad = prng.uniform(1.42, 1.78)
+        cz = prng.uniform(3.25, 3.78)
+        add_cupped_cluster(
+            Vector((cos(ang) * rad, sin(ang) * rad, cz)),
+            ang + pi * 0.5 + prng.uniform(-0.25, 0.25),
+            prng.uniform(0.32, 0.62),
+            prng.uniform(-0.22, 0.22),
+            prng.uniform(2.15, 2.48),
+        )
+
+    # Mid-upper ring (5 clusters filling mid-canopy depth & underside fullness)
+    for i in range(5):
+        ang = i * 2 * pi / 5 + 0.35 + prng.uniform(-0.15, 0.15)
+        rad = prng.uniform(0.75, 1.12)
+        cz = prng.uniform(4.15, 4.62)
+        add_cupped_cluster(
+            Vector((cos(ang) * rad, sin(ang) * rad, cz)),
+            ang + pi * 0.5 + prng.uniform(-0.3, 0.3),
+            prng.uniform(0.72, 1.08),
+            prng.uniform(-0.25, 0.25),
+            prng.uniform(2.08, 2.40),
+        )
+
+    # Top dome crown (2 overlapping high-angle clusters)
+    for i in range(2):
+        ang = i * pi + 0.35
+        rad = prng.uniform(0.18, 0.36)
+        add_cupped_cluster(
+            Vector((cos(ang) * rad, sin(ang) * rad, prng.uniform(4.82, 5.10))),
+            ang,
+            prng.uniform(1.22, 1.42),
+            prng.uniform(-0.20, 0.20),
+            prng.uniform(2.25, 2.55),
+        )
 
     bm.normal_update()
     bm.to_mesh(me)
     bm.free()
     me.materials.append(FOLIAGE_MATS["banyan_bark"])
     me.materials.append(FOLIAGE_MATS["banyan_leaf"])
+    me.update()
+    return me
+
+
+def build_proto_treepit():
+    """Compact granite-curb + dark loam/gravel tree pit for roadside/hardscape avenue trees."""
+    me = bpy.data.meshes.new("Proto_TreePit")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+
+    def add_box(x0, x1, y0, y1, z0, z1, mat_idx, tile=1.6):
+        v0 = bm.verts.new((x0, y0, z0))
+        v1 = bm.verts.new((x1, y0, z0))
+        v2 = bm.verts.new((x1, y1, z0))
+        v3 = bm.verts.new((x0, y1, z0))
+        v4 = bm.verts.new((x0, y0, z1))
+        v5 = bm.verts.new((x1, y0, z1))
+        v6 = bm.verts.new((x1, y1, z1))
+        v7 = bm.verts.new((x0, y1, z1))
+        for vs in (
+            (v4, v5, v6, v7),
+            (v0, v1, v5, v4),
+            (v1, v2, v6, v5),
+            (v2, v3, v7, v6),
+            (v3, v0, v4, v7),
+        ):
+            f = bm.faces.new(vs)
+            f.material_index = mat_idx
+            for lp in f.loops:
+                co = lp.vert.co
+                lp[uv_layer].uv = (co.x / tile, co.y / tile)
+
+    # Granite curb border (1.50m x 1.50m outer, 1.24m inner, 0.09m tall)
+    o, i, h = 0.75, 0.62, 0.09
+    add_box(-o, o, -o, -i, 0.0, h, 0, tile=2.0)
+    add_box(-o, o, i, o, 0.0, h, 0, tile=2.0)
+    add_box(-o, -i, -i, i, 0.0, h, 0, tile=2.0)
+    add_box(i, o, -i, i, 0.0, h, 0, tile=2.0)
+    # Recessed dark soil & gravel bed inside curb
+    add_box(-i, i, -i, i, 0.0, 0.045, 1, tile=1.4)
+
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["水岸石"])
+    me.materials.append(M["树池泥土"])
     me.update()
     return me
 
@@ -2537,6 +2672,7 @@ def build_proto_sport_light():
 
 proto_palm = build_proto_royal_palm()
 proto_banyan = build_proto_banyan()
+proto_treepit = build_proto_treepit()
 proto_shrub = build_proto_shrub()
 proto_flower = build_proto_flower_shrub()
 proto_hedge = build_proto_hedge()
@@ -2566,8 +2702,10 @@ grp_cars = make_instance_group("设施实例 · 简约汽车", grounds)
 grp_ebikes = make_instance_group("设施实例 · 电动车", grounds)
 grp_benches = make_instance_group("设施实例 · 休息长椅", grounds)
 grp_lights = make_instance_group("设施实例 · 球场高杆灯", grounds)
+grp_treepits = make_instance_group("设施实例 · 行道树池", grounds)
 
 skipped_road_veg = 0
+treepit_count = 0
 
 
 def spawn_instance(name, proto, parent_empty, loc, scale_xyz, yaw, target_col):
@@ -2581,7 +2719,7 @@ def spawn_instance(name, proto, parent_empty, loc, scale_xyz, yaw, target_col):
 
 
 def spawn_tree(name, proto, parent_empty, loc, scale_xyz, yaw, check_road=True, margin=1.1, allow_hardscape=False):
-    global skipped_road_veg
+    global skipped_road_veg, treepit_count
     if check_road and clearance.is_veg_blocked(loc[0], loc[1], margin=margin, allow_hardscape=allow_hardscape):
         nudged = None
         for r_nudge in (2.2, 3.8):
@@ -2597,7 +2735,18 @@ def spawn_tree(name, proto, parent_empty, loc, scale_xyz, yaw, check_road=True, 
             skipped_road_veg += 1
             return None
         loc = nudged
-    return spawn_instance(name, proto, parent_empty, loc, scale_xyz, yaw, veg_col)
+    ob = spawn_instance(name, proto, parent_empty, loc, scale_xyz, yaw, veg_col)
+    # Add compact granite-curb soil/gravel tree pit for roadside/hardscape avenue trees (excluding frozen Library front zone)
+    if proto in (proto_palm, proto_banyan):
+        lx, ly = loc[0], loc[1]
+        in_frozen_lib = (155.0 <= lx <= 295.0 and -185.0 <= ly <= -45.0)
+        if not in_frozen_lib and treepit_count < 420:
+            near_hard = (not check_road) or clearance.is_veg_blocked(lx, ly, margin=5.2, allow_hardscape=False)
+            if near_hard:
+                pit_sc = max(0.88, min(1.22, float(scale_xyz[0]) * 0.95))
+                spawn_instance(f"行道树池_{treepit_count:03d}", proto_treepit, grp_treepits, (lx, ly, 0.01), (pit_sc, pit_sc, 1.0), yaw, grounds)
+                treepit_count += 1
+    return ob
 
 
 old_veg = list(veg_col.objects)
@@ -3150,14 +3299,14 @@ for _ in range(180):
 
 env_b.finish("湖岸驳岸观景平台小桥围网围墙与路边设施", grounds)
 
-# 6) Subdivide campus lawn & base ground and bake smooth multi-frequency Vertex Color (Col -> glTF COLOR_0)
-def apply_lawn_vertex_colors(ob, subdiv_cuts=2, base_tint=(0.82, 0.94, 0.68)):
+# 6) Subdivide campus lawn & base ground and bake smooth multi-scale natural Vertex Color (Col -> glTF COLOR_0)
+def apply_lawn_vertex_colors(ob, subdiv_cuts=2, base_tint=(0.90, 0.92, 0.82)):
     if ob is None or ob.type != "MESH":
         return
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     for _ in range(subdiv_cuts):
-        long_edges = [e for e in bm.edges if (e.verts[0].co - e.verts[1].co).length > 22.0]
+        long_edges = [e for e in bm.edges if (e.verts[0].co - e.verts[1].co).length > 20.0]
         if not long_edges:
             break
         bmesh.ops.subdivide_edges(bm, edges=long_edges, cuts=1, use_grid_fill=True)
@@ -3171,24 +3320,26 @@ def apply_lawn_vertex_colors(ob, subdiv_cuts=2, base_tint=(0.82, 0.94, 0.68)):
         for li in poly.loop_indices:
             vi = me.loops[li].vertex_index
             wp = mw @ me.vertices[vi].co
-            # Multi-frequency smooth organic variation in [0.65, 1.0]
-            n1 = sin(wp.x * 0.018 + wp.y * 0.013) * cos(wp.y * 0.021 - wp.x * 0.009)
-            n2 = sin(wp.x * 0.047 - wp.y * 0.039) * 0.5
-            f = 0.84 + 0.14 * (0.65 * n1 + 0.35 * n2)
-            r = max(0.45, min(1.0, base_tint[0] * f))
-            g = max(0.55, min(1.0, base_tint[1] * f * 1.03))
-            b = max(0.35, min(1.0, base_tint[2] * f * 0.96))
+            # Multi-scale organic macro patches: luminance + warm-dry / cool-shaded subtropical groundcover shift
+            n_macro = sin(wp.x * 0.0085 + wp.y * 0.0062) * cos(wp.y * 0.0105 - wp.x * 0.0053)
+            n_mid = sin(wp.x * 0.023 - wp.y * 0.019 + 1.2) * cos(wp.x * 0.017 + wp.y * 0.026)
+            n_fine = sin(wp.x * 0.058 + wp.y * 0.049) * 0.5
+            shade = 0.85 + 0.16 * (0.50 * n_macro + 0.35 * n_mid + 0.15 * n_fine)
+            warm_shift = 0.06 * (0.6 * n_mid - 0.4 * n_macro)
+            r = max(0.45, min(1.0, (base_tint[0] + warm_shift) * shade))
+            g = max(0.50, min(1.0, (base_tint[1] - warm_shift * 0.25) * shade))
+            b = max(0.38, min(1.0, (base_tint[2] - warm_shift * 0.65) * shade))
             col_attr.data[li].color = (r, g, b, 1.0)
     me.update()
 
 
 if bnd_ob:
-    apply_lawn_vertex_colors(bnd_ob, subdiv_cuts=4, base_tint=(0.84, 0.95, 0.68))
+    apply_lawn_vertex_colors(bnd_ob, subdiv_cuts=4, base_tint=(0.90, 0.92, 0.82))
 ground_base_ob = next((o for o in col_01.objects if o.type == "MESH" and o.name.startswith("场景底座")), None) if col_01 else None
 if ground_base_ob:
-    apply_lawn_vertex_colors(ground_base_ob, subdiv_cuts=3, base_tint=(0.82, 0.92, 0.66))
+    apply_lawn_vertex_colors(ground_base_ob, subdiv_cuts=3, base_tint=(0.88, 0.90, 0.80))
 
-print(f"[Phase3 Env] decks={deck_count}, bridges={bridge_count}, benches={bench_count}, sport_lights={light_count}, mounds={mound_count}")
+print(f"[Phase3 Env] decks={deck_count}, bridges={bridge_count}, benches={bench_count}, sport_lights={light_count}, mounds={mound_count}, treepits={treepit_count}")
 
 
 # ==============================================================================
@@ -3221,9 +3372,12 @@ if elevation_path.is_file():
     points = []
     vert_tints = []
     water_flags = []
-    c_low = Vector((0.72, 0.88, 0.54))
-    c_mid = Vector((0.60, 0.80, 0.46))
-    c_high = Vector((0.46, 0.66, 0.35))
+    # Natural subtropical Jinwan mountain tint palette (multiplied with forest+rock texture)
+    c_low = Vector((0.88, 0.92, 0.78))
+    c_mid = Vector((0.76, 0.84, 0.72))
+    c_high = Vector((0.64, 0.72, 0.62))
+    c_rock = Vector((0.84, 0.81, 0.75))
+    cell_step = max(1.0, (half * 2.0) / max(1, count - 1))
 
     for j, row in enumerate(smoothed):
         y = -half + j * half * 2 / (count - 1)
@@ -3236,11 +3390,23 @@ if elevation_path.is_file():
             z = -0.20 * (1.0 - mix_f) + max(-5.1, raw - 4.8) * mix_f
             points.append((x, y, z))
             h_eff = raw * mix_f
-            if h_eff <= 22.0:
-                t_col = c_low.lerp(c_mid, max(0.0, min(1.0, h_eff / 22.0)))
+            # Local slope estimate for exposed rock outcrops on steeper ridges
+            dz_x = (smoothed[j][min(count - 1, i + 1)] - smoothed[j][max(0, i - 1)]) / (2.0 * cell_step)
+            dz_y = (smoothed[min(count - 1, j + 1)][i] - smoothed[max(0, j - 1)][i]) / (2.0 * cell_step)
+            slope = hypot(dz_x, dz_y) * mix_f
+            if h_eff <= 24.0:
+                t_col = c_low.lerp(c_mid, max(0.0, min(1.0, h_eff / 24.0)))
             else:
-                t_col = c_mid.lerp(c_high, max(0.0, min(1.0, (h_eff - 22.0) / 48.0)))
-            vert_tints.append((t_col.x, t_col.y, t_col.z, 1.0))
+                t_col = c_mid.lerp(c_high, max(0.0, min(1.0, (h_eff - 24.0) / 52.0)))
+            rock_blend = max(0.0, min(0.62, (slope - 0.22) * 1.85))
+            t_col = t_col.lerp(c_rock, rock_blend)
+            ridge_var = 0.90 + 0.14 * sin(x * 0.0045 + y * 0.0038) * cos(x * 0.0031 - y * 0.0052)
+            vert_tints.append((
+                max(0.35, min(1.0, t_col.x * ridge_var)),
+                max(0.38, min(1.0, t_col.y * ridge_var)),
+                max(0.35, min(1.0, t_col.z * ridge_var)),
+                1.0,
+            ))
             water_flags.append(raw < -1.8 and mix_f > 0.92)
 
     verts = []

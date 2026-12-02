@@ -214,3 +214,74 @@
 
 ### 4. 停靠等待验收声明
 - Phase 6 已在分支 `feat/phase6-rag-assistant` 完成全部开发、测试与实机截图核验。**当前停靠等待用户验收并确认合并/推送分支，未擅自推进 Phase 3 或 Phase 7。**
+
+---
+
+## Step A：Three.js 电影级户外光影与后处理管线精修（2026-12-01）
+
+### 1. 本阶段修改与新增文件清单（分支：`feat/realism-overhaul-v2`，未修改 `refine_campus.py` 与 `.glb`）
+- **回滚备份**：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\_backup_stepA\`（`game.js`、`index.html`）
+- **本地化 Three.js `0.186.0` 后处理与着色器依赖（14 个文件，0 外链）**：
+  - `D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\vendor\jsm\postprocessing\`：`EffectComposer.js`、`RenderPass.js`、`GTAOPass.js`、`UnrealBloomPass.js`、`OutputPass.js`、`Pass.js`、`MaskPass.js`、`ShaderPass.js`
+  - `D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\vendor\jsm\shaders\`：`CopyShader.js`、`GTAOShader.js`、`LuminosityHighPassShader.js`、`OutputShader.js`、`PoissonDenoiseShader.js`
+  - `D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\vendor\jsm\math\SimplexNoise.js`
+- **渲染管线与光影升级**：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\game.js`
+  - 接入 `EffectComposer`（`RenderPass` → `GTAOPass` → `UnrealBloomPass` → `OutputPass`），仅在 `OutputPass` 执行一次 ACESFilmic ToneMapping；
+  - 高画质档开启 `GTAOPass` 接触阴影（复用主通道 `DepthTexture` 避免二次渲染全校网格，搭配泊松降噪与柔和接触暗部参数 `radius: 1.75`、`blendIntensity: 0.68`，消除建筑漂浮感且无树叶脏黑噪点）；
+  - 开启克制 `UnrealBloomPass`（并对 `Sky` 穹顶加线性 HDR 软限幅，彻底杜绝白天泛白溢散；上午 `threshold: 1.65 / strength: 0.20`、日落 `1.10 / 0.24`、夜景 `0.92 / 0.26`，夜景路灯与窗灯柔和泛光）；
+  - 流畅模式自动旁路 `EffectComposer`（`postProcessingEnabled: false`），并采用按需阴影刷新与小地图节流绘制；
+  - 遍历 `campus-exterior.glb` 建筑玻璃与金属材质强化 HDRI 天空反射与低粗糙度质感（`roughness <= 0.08`、`metalness >= 0.34`、`envMapIntensity = 1.9`）；
+  - 调优「晴朗上午」摄影级色温/曝光并将远景雾切换为蓝灰指数大气雾 `THREE.FogExp2`。
+
+### 2. Chrome 1920×1080 实机压测与验收指标
+- **测试环境**：Chrome ANGLE D3D11（`Intel(R) Arc(TM) 130T GPU`，`1920×1080`，`devicePixelRatio: 1`）
+- **高画质模式（GTAO + Bloom + PCF 2048 阴影 + FogExp2）**：**`65.9 FPS`**（达标 ≥ 60 FPS）
+- **流畅模式（自动旁路后处理）**：**`86.3 FPS`**（`postProcessingEnabled: false`、`gtaoEnabled: false`、`bloomEnabled: false`）
+- **运行健康度**：`Console 0 Error` / `0 Warning` / `0 Page Error` / `0 外部网络请求`、`node --check game.js` 通过。
+
+### 3. Step A 三机位对比截图路径（1920×1080，均已目视核验）
+1. 东门大道（接触阴影、蓝灰大气透视、零泛白）：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_stepA\01_east_gate_avenue.png`
+2. 图书馆与临湖广场（玻璃幕墙天空反射与柱脚/墙根接触暗部）：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_stepA\02_library_lakeside.png`
+3. 梅园宿舍林荫道（建筑散水底座接触暗部、洁净树叶无脏黑噪点）：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_stepA\03_dorm_shaded_avenue.png`
+
+### 4. 停靠等待验收声明
+- Step A 已在分支 `feat/realism-overhaul-v2` 全部完成并通过 1920×1080 实机压测与三机位目视核验，未改动 `refine_campus.py` 与任何 `.glb` 模型。**当前严格停靠等待用户视觉验收，确认通过后再进入 Step B。**
+
+---
+
+## Step B：地面去“假绿”、远山纹理化与立体树木升级（2026-12-01）
+
+### 1. 本阶段修改与新增文件清单（分支：`feat/realism-overhaul-v2`，未修改图书馆正前方冻结区域，未涉及 Phase 3 角色替换）
+- **回滚备份**：`D:\珠海科技学院\人工智能导论\珠科校园外景精建\_backup_stepB\`（`refine_campus.py`、`verify_and_export.py`）
+- **新增自然地貌与树池 PBR 贴图**：
+  - `D:\珠海科技学院\人工智能导论\珠科校园外景精建\textures\grass\campus_lawn_natural_diff.jpg`（1024×1024 无缝低饱和亚热带草坪贴图，融合真实草叶、微黄草茎与泥土基底斑块）
+  - `D:\珠海科技学院\人工智能导论\珠科校园外景精建\textures\terrain\mountain_forest_rock_diff.jpg`、`mountain_forest_rock_nor_gl.jpg`（1024×1024 多尺度华南林冠+花岗岩裸岩漫反射与法线贴图）
+  - `D:\珠海科技学院\人工智能导论\珠科校园外景精建\textures\terrain\treepit_soil_diff.jpg`（512×512 行道树池湿润泥土+碎石贴图）
+- **核心建模与材质升级**：`D:\珠海科技学院\人工智能导论\珠科校园外景精建\refine_campus.py`
+  - **草坪去荧光绿**：将 `华南草坪`、`花坛草`、`草坪底` 与基础 `grass` 材质切换为 `campus_lawn_natural_diff.jpg`（粗糙度 `0.94–0.95`、低镜面反射），升级 `apply_lawn_vertex_colors()` 多尺度宏观明暗+冷暖地被斑块；
+  - **远山 DEM 纹理化**：`平滑地形` 绑定 `mountain_forest_rock_diff.jpg` + `mountain_forest_rock_nor_gl.jpg`（法线强度 `0.72`，78m 山体尺度平铺），并为每个 DEM 顶点引入坡度裸岩混合与海拔森林渐变；
+  - **立体树木与行道树池（GPU Instancing 控体积）**：
+    - `Proto_Banyan`（榕树）：弯曲板根主干 + 4 根 3D 管状一级弯枝 + 4 根二级分叉 + 14 组多角度弯折兜形立体叶簇；
+    - `Proto_RoyalPalm`（大王椰）：自然微弯环纹树干 + 3 层 13 羽 V 形折面 3D 拱形羽叶；
+    - 新增实例化 `Proto_TreePit`（花岗岩路缘框 + 凹陷泥土碎石床），在非草地硬质路侧行道树底部自动生成 **420 处行道树池**（严格避开图书馆正前方冻结区域）。
+
+### 2. 导出体积、面数与 Chrome 1920×1080 实机压测数据
+- **GLB 导出与核验（`模型核验.json`）**：
+  - `campus-exterior.glb` 体积：**`7.07 MB`**（远低于 20 MB 红线与 12 MB 目标，仅比 Step A 前增加 `0.10 MB`）；
+  - GPU Instancing 组数：**`10`**，植被实例数：**`2,720`**，行道树池实例：**`420`**，实例化总面数：**`775,483` 三角面**，`bad_building_solids: []`、`no_uv_meshes: 0`、`blender_glb_reimport: "passed"`。
+- **Chrome 1920×1080 实机压测（叠加 Step A GTAO + Bloom + PCF 2048 阴影 + FogExp2）**：
+  - **高画质模式**：**`70.7 FPS`**（达标 ≥ 60 FPS）
+  - **流畅模式**：**`92.1 FPS`**
+  - **运行健康度**：`Console 0 Error` / `0 Warning` / `0 Page Error` / `0 外部网络请求`。
+
+### 3. Step B 验收图像路径（均已逐张目视核验）
+- **Blender 4.5.16 LTS 近景验收图（2 张，1440×960）**：
+  1. 立体树林近景（弯曲分叉榕树 + 多层 V 折大王椰 + 行道树池 + 远山森林纹理）：`D:\珠海科技学院\人工智能导论\珠科校园外景精建\renders_stepB\01_volumetric_trees_closeup.png`
+  2. 远山与草地过渡（低饱和亚热带草坪宏观明暗 + 金湾林地远山）：`D:\珠海科技学院\人工智能导论\珠科校园外景精建\renders_stepB\02_mountain_grass_transition.png`
+- **Chrome 1920×1080 实机对比截图（3 张，Console 0 Error）**：
+  1. 东门林荫大道与远山：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_stepB\01_east_gate_trees.png`
+  2. 图书馆与远山草地过渡：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_stepB\02_library_mountain.png`
+  3. 梅园宿舍区草地与行道树林：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_stepB\03_dorm_grass_treepits.png`
+
+### 4. 停靠等待验收声明
+- Step B 已在分支 `feat/realism-overhaul-v2` 全部完成并通过 Blender 与 Chrome 1920×1080 双端核验，未改动图书馆正前方冻结区域，未做 Phase 3 角色替换。**当前严格停靠等待用户视觉验收，确认通过后再进入 Step C（建筑微结构去积木感）。**
