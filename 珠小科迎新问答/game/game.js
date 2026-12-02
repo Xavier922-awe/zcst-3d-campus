@@ -1229,8 +1229,22 @@ function startGame(gl) {
     armGeo.dispose();
     cupGeo.dispose();
 
+    // Horizontal banner cross-bars for dual red welcome banners (图03, 08, 16)
+    addPart(new THREE.BoxGeometry(1.12, 0.032, 0.032), 0, 3.74, 0);
+    addPart(new THREE.BoxGeometry(1.12, 0.032, 0.032), 0, 2.46, 0);
+
     const poleMerged = mergeGeometries(poleParts, false);
     for (const p of poleParts) p.dispose();
+
+    // Dual crimson-red vertical welcome banners flanking the magnolia pole
+    const bannerParts = [];
+    for (const bx of [-0.34, 0.34]) {
+      const bg = new THREE.BoxGeometry(0.42, 1.24, 0.024).toNonIndexed();
+      bg.translate(bx, 3.10, 0);
+      bannerParts.push(bg);
+    }
+    const bannerMerged = mergeGeometries(bannerParts, false);
+    for (const bp of bannerParts) bp.dispose();
 
     // 5 creamy-white magnolia globes (1 center bud + 4 petal globes)
     const globeParts = [];
@@ -1254,7 +1268,35 @@ function startGame(gl) {
     const globeMerged = mergeGeometries(globeParts, false);
     for (const g of globeParts) g.dispose();
 
-    return { poleGeo: poleMerged, globeGeo: globeMerged };
+    return { poleGeo: poleMerged, globeGeo: globeMerged, bannerGeo: bannerMerged };
+  }
+
+  function createWelcomeBannerTexture() {
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 384;
+    const ctx = c.getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+    grad.addColorStop(0, "#c81d25");
+    grad.addColorStop(0.5, "#b3161e");
+    grad.addColorStop(1, "#961219");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = "#f2cf78";
+    ctx.lineWidth = 5;
+    ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
+    ctx.fillStyle = "#ffe596";
+    ctx.font = "bold 30px 'Microsoft YaHei','PingFang SC',sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const chars = ["珠", "海", "科", "技", "学", "院", "欢", "迎", "你"];
+    for (let i = 0; i < chars.length; i++) {
+      ctx.fillText(chars[i], c.width * 0.5, 42 + i * 37);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
   }
 
   function countRoadLampCollisions() {
@@ -1309,7 +1351,7 @@ function startGame(gl) {
     roadLampCollisions = countRoadLampCollisions();
     if (!lampPositions.length) return;
 
-    const { poleGeo, globeGeo } = createMagnoliaLampGeometries();
+    const { poleGeo, globeGeo, bannerGeo } = createMagnoliaLampGeometries();
     const poleMat = new THREE.MeshStandardMaterial({
       color: "#dfd8c8",
       metalness: 0.45,
@@ -1318,6 +1360,16 @@ function startGame(gl) {
     const poles = new THREE.InstancedMesh(poleGeo, poleMat, lampPositions.length);
     poles.castShadow = false;
     poles.receiveShadow = true;
+
+    const bannerTex = createWelcomeBannerTexture();
+    const bannerMat = new THREE.MeshStandardMaterial({
+      map: bannerTex,
+      roughness: 0.68,
+      metalness: 0.05
+    });
+    const banners = new THREE.InstancedMesh(bannerGeo, bannerMat, lampPositions.length);
+    banners.castShadow = false;
+    banners.receiveShadow = true;
 
     lampGlobeMat = new THREE.MeshStandardMaterial({
       color: "#f6f2e7",
@@ -1338,10 +1390,12 @@ function startGame(gl) {
       dummy.updateMatrix();
       poles.setMatrixAt(i, dummy.matrix);
       globes.setMatrixAt(i, dummy.matrix);
+      banners.setMatrixAt(i, dummy.matrix);
     }
     poles.instanceMatrix.needsUpdate = true;
     globes.instanceMatrix.needsUpdate = true;
-    lampGroup.add(poles, globes);
+    banners.instanceMatrix.needsUpdate = true;
+    lampGroup.add(poles, globes, banners);
     updateLampPointLights();
   }
 
@@ -2888,6 +2942,17 @@ function startGame(gl) {
     fullmapState.pinScreenPositions = [];
 
     ctx.font = "bold 12px 'Microsoft YaHei','PingFang SC',sans-serif";
+    const placedLabels = [];
+    const overlapsAny = (x, y, bw, bh) => {
+      for (let j = 0; j < placedLabels.length; j++) {
+        const b = placedLabels[j];
+        if (x < b.x + b.w + 4 && x + bw + 4 > b.x && y < b.y + b.h + 3 && y + bh + 3 > b.y) {
+          return true;
+        }
+      }
+      return false;
+    };
+
     for (let i = 0; i < CAMPUS_LOCATIONS.length; i++) {
       const loc = CAMPUS_LOCATIONS[i];
       const sx = toScreenX(loc.anchor.x);
@@ -2914,15 +2979,49 @@ function startGame(gl) {
       ctx.fill();
       ctx.stroke();
 
-      // Pin label
+      // Pin label with automatic de-collision (prevents 东门 / 迎新报到服务区 overlap)
       const tw = ctx.measureText(loc.name).width;
-      const lx = sx - tw * 0.5 - 6;
-      const ly = sy - 24;
+      const bw = tw + 12;
+      const bh = 18;
+      const candidates = loc.id === "welcome_zone"
+        ? [
+            [sx - bw * 0.5, sy + 11],
+            [sx - bw - 10, sy - 9],
+            [sx - bw * 0.5, sy - 26],
+            [sx + 10, sy - 9]
+          ]
+        : [
+            [sx - bw * 0.5, sy - 24],
+            [sx - bw * 0.5, sy + 11],
+            [sx + 10, sy - 9],
+            [sx - bw - 10, sy - 9],
+            [sx - bw * 0.5, sy - 44],
+            [sx - bw * 0.5, sy + 30]
+          ];
+      let lx = candidates[0][0];
+      let ly = candidates[0][1];
+      for (let cIdx = 0; cIdx < candidates.length; cIdx++) {
+        const [cx, cy] = candidates[cIdx];
+        if (!overlapsAny(cx, cy, bw, bh)) {
+          lx = cx;
+          ly = cy;
+          break;
+        }
+      }
+      placedLabels.push({ x: lx, y: ly, w: bw, h: bh });
+      if (Math.hypot(lx + bw * 0.5 - sx, ly + bh * 0.5 - sy) > 22) {
+        ctx.strokeStyle = "rgba(238, 248, 252, 0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(lx + bw * 0.5, ly + bh * 0.5);
+        ctx.stroke();
+      }
       ctx.fillStyle = isSelected ? "rgba(255, 207, 102, 0.94)" : "rgba(15, 42, 60, 0.84)";
-      drawRoundedRectPath(ctx, lx, ly, tw + 12, 18, 6);
+      drawRoundedRectPath(ctx, lx, ly, bw, bh, 6);
       ctx.fill();
       ctx.fillStyle = isSelected ? "#102838" : "#eef8fc";
-      ctx.fillText(loc.name, sx - tw * 0.5, ly + 13);
+      ctx.fillText(loc.name, lx + 6, ly + 13);
     }
 
     drawPlayerArrow(ctx, toScreenX(player.position.x), toScreenY(player.position.z), 8);
@@ -3695,8 +3794,18 @@ function startGame(gl) {
     loadingPct.hidden = true;
   });
 
+  let debugInspectPose = null;
+
   // Expose read-only diagnostic fields for inspection without mutating gameplay
   window.__campusApp = {
+    setInspectPose(cx, cy, cz, lx, ly, lz) {
+      debugInspectPose = { cx, cy, cz, lx, ly, lz };
+    },
+    clearInspectPose() {
+      debugInspectPose = null;
+    },
+    setQuality(mode) { applyQuality(mode); },
+    setTimeOfDay(tod) { applyTimeOfDay(tod); },
     get minimapReady() { return minimapState.ready; },
     get visibleLabelCount() { return visibleLabelCount; },
     get selectedCollege() { return selectedCollege ? selectedCollege.name : null; },
@@ -3772,7 +3881,12 @@ function startGame(gl) {
       if (rig?.mixer) rig.mixer.update(dt);
       refreshProximity();
       marker.userData.arrow.position.y = 1.52 + Math.sin(time * 4) * 0.19;
-      updateCamera(1 - Math.exp(-dt * 10));
+      if (debugInspectPose) {
+        camera.position.set(debugInspectPose.cx, debugInspectPose.cy, debugInspectPose.cz);
+        camera.lookAt(debugInspectPose.lx, debugInspectPose.ly, debugInspectPose.lz);
+      } else {
+        updateCamera(1 - Math.exp(-dt * 10));
+      }
       updateFloatingLabels();
       if ((minimapFrameTick++ & 3) === 0) drawMinimap();
     }

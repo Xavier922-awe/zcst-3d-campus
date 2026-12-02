@@ -654,25 +654,178 @@ def generate_signage_textures():
     d.ellipse((cx - 14, cy - 14, cx + 14, cy + 14), fill=(180, 140, 50), outline=(24, 32, 44), width=3)
     clk.save(sdir / "clock_face.png", format="PNG", optimize=True)
 
-    # 6. campus_wayfinding.png: Dark navy blue & white directional campus sign
-    w, h = 768, 512
-    wf = Image.new("RGB", (w, h), (16, 52, 104))
-    d = ImageDraw.Draw(wf)
-    d.rectangle((14, 14, w - 14, h - 14), outline=(245, 248, 255), width=6)
-    d.rectangle((14, 14, w - 14, 98), fill=(12, 38, 78))
-    _draw_centered_text(d, (14, 14, w - 14, 98), "珠海科技学院校园导视 · CAMPUS GUIDE", _font(30, True), (242, 206, 98))
-    entries = [
-        "↑  图书馆 · 博文楼 · 实验楼",
-        "←  明德楼 · 至善楼 · 莲花湖",
-        "→  国学院 · 梅园宿舍区",
-        "↓  东门广场 · 体育馆 · 兰园",
+    # 6. campus_wayfinding.png & real #0b4da2 traffic-blue bilingual campus road signs (图09, 20, 24)
+    def _draw_road_box(dr, x0, y0, x1, y1, text, f_box, fill=(14, 114, 72)):
+        dr.rounded_rectangle((x0, y0, x1, y1), radius=6, fill=fill, outline=(255, 255, 255), width=3)
+        _draw_centered_text(dr, (x0 + 4, y0 + 2, x1 - 4, y1 - 2), text, f_box, (255, 255, 255))
+
+    def _draw_traffic_sign_base(compass_label: str):
+        tw, th = 1024, 640
+        img = Image.new("RGB", (tw, th), (11, 77, 162))
+        dr = ImageDraw.Draw(img)
+        dr.rounded_rectangle((14, 14, tw - 14, th - 14), radius=24, outline=(255, 255, 255), width=10)
+        # Top-left compass badge (e.g. "西▲", "北▲", "南▲")
+        dr.text((54, 48), compass_label, font=_font(44, True), fill=(255, 255, 255))
+        dr.polygon([(118, 50), (104, 82), (132, 82)], fill=(255, 255, 255))
+        return img, dr
+
+    # 6a. road_sign_yefeng.png (图09: 西▲, T-junction 翠榕路 <- | -> 紫荆路, stem 椰风路)
+    img, dr = _draw_traffic_sign_base("西")
+    # T-junction thick white arrows
+    dr.rectangle((482, 238, 542, 600), fill=(255, 255, 255))  # vertical stem
+    dr.rectangle((110, 238, 914, 298), fill=(255, 255, 255))  # horizontal bar
+    dr.polygon([(52, 268), (126, 212), (126, 324)], fill=(255, 255, 255))   # left arrowhead
+    dr.polygon([(972, 268), (898, 212), (898, 324)], fill=(255, 255, 255))  # right arrowhead
+    # Road names
+    dr.text((160, 134), "翠榕路", font=_font(46, True), fill=(255, 255, 255))
+    dr.text((162, 190), "Cuirong Lu", font=_font(26, False), fill=(235, 245, 255))
+    dr.text((640, 134), "紫荆路", font=_font(46, True), fill=(255, 255, 255))
+    dr.text((642, 190), "Zijing Lu", font=_font(26, False), fill=(235, 245, 255))
+    dr.text((312, 504), "椰风路", font=_font(40, True), fill=(255, 255, 255))
+    dr.text((306, 554), "Yefeng Lu", font=_font(24, False), fill=(235, 245, 255))
+    # Building boxes
+    fb = _font(26, True)
+    _draw_road_box(dr, 54, 342, 434, 404, "明德楼（一教）", fb)
+    _draw_road_box(dr, 54, 418, 434, 480, "劳动教育实践基地", fb)
+    _draw_road_box(dr, 588, 322, 964, 374, "博文楼（二教）· 敏学楼（实验楼）", _font(22, True))
+    _draw_road_box(dr, 588, 386, 964, 438, "弘毅楼（六教）· 至善楼（三教）", _font(22, True))
+    _draw_road_box(dr, 588, 450, 964, 502, "图书馆  LIBRARY", fb)
+    img.save(sdir / "road_sign_yefeng.png", format="PNG", optimize=True)
+
+    # 6b. road_sign_dangui.png (图20: 北▲, Cross-junction 珠科大路 / 丹桂路 / 紫薇路)
+    img, dr = _draw_traffic_sign_base("北")
+    dr.rectangle((482, 114, 542, 600), fill=(255, 255, 255))  # vertical stem
+    dr.polygon([(512, 48), (458, 124), (566, 124)], fill=(255, 255, 255))   # top arrowhead
+    dr.rectangle((110, 348, 914, 404), fill=(255, 255, 255))  # horizontal bar
+    dr.polygon([(52, 376), (124, 326), (124, 426)], fill=(255, 255, 255))   # left arrowhead
+    dr.polygon([(972, 376), (900, 326), (900, 426)], fill=(255, 255, 255))  # right arrowhead
+    dr.text((570, 56), "珠科大路 Zhuke Dalu", font=_font(32, True), fill=(255, 255, 255))
+    dr.text((132, 266), "丹桂路", font=_font(40, True), fill=(255, 255, 255))
+    dr.text((132, 310), "Dangui Lu", font=_font(24, False), fill=(235, 245, 255))
+    dr.text((684, 266), "紫薇路", font=_font(40, True), fill=(255, 255, 255))
+    dr.text((684, 310), "Ziwei Lu", font=_font(24, False), fill=(235, 245, 255))
+    _draw_road_box(dr, 568, 108, 964, 162, "博文楼（二教）· 明德楼（一教）", _font(22, True))
+    _draw_road_box(dr, 568, 174, 964, 228, "至善楼（三教）· 图书馆", _font(24, True))
+    _draw_road_box(dr, 54, 434, 444, 492, "膳香园 · 梅园 · 桂园", _font(26, True))
+    _draw_road_box(dr, 578, 434, 964, 492, "正心楼（健康学院）", _font(24, True))
+    _draw_road_box(dr, 578, 504, 964, 562, "格物楼（国学院）", _font(24, True))
+    img.save(sdir / "road_sign_dangui.png", format="PNG", optimize=True)
+
+    # 6c. road_sign_cuirong.png (图24: 南▲, Cross-junction 珠科大路 / 翠榕路)
+    img, dr = _draw_traffic_sign_base("南")
+    dr.rectangle((482, 114, 542, 600), fill=(255, 255, 255))
+    dr.polygon([(512, 48), (458, 124), (566, 124)], fill=(255, 255, 255))
+    dr.rectangle((110, 348, 914, 404), fill=(255, 255, 255))
+    dr.polygon([(52, 376), (124, 326), (124, 426)], fill=(255, 255, 255))
+    dr.polygon([(972, 376), (900, 326), (900, 426)], fill=(255, 255, 255))
+    dr.text((570, 56), "珠科大路 Zhuke Dalu", font=_font(32, True), fill=(255, 255, 255))
+    dr.text((132, 266), "翠榕路", font=_font(40, True), fill=(255, 255, 255))
+    dr.text((132, 310), "Cuirong Lu", font=_font(24, False), fill=(235, 245, 255))
+    dr.text((666, 266), "翠榕路", font=_font(40, True), fill=(255, 255, 255))
+    dr.text((666, 310), "Cuirong Lu", font=_font(24, False), fill=(235, 245, 255))
+    _draw_road_box(dr, 568, 108, 964, 162, "教师公寓1-2栋 · 学术交流中心", _font(22, True))
+    _draw_road_box(dr, 568, 174, 964, 228, "松园 · 桂园", _font(26, True))
+    _draw_road_box(dr, 54, 434, 444, 492, "劳动教育实践基地 · 知味园", _font(22, True))
+    _draw_road_box(dr, 578, 434, 964, 492, "明德楼（一教）· 至善楼（三教）", _font(22, True))
+    img.save(sdir / "road_sign_cuirong.png", format="PNG", optimize=True)
+
+    # Also update campus_wayfinding.png to authentic #0b4da2 traffic-blue style
+    img.save(sdir / "campus_wayfinding.png", format="PNG", optimize=True)
+
+    # 6d. Academic building 1:1 facade wall signs (图10-15, 17-19, 23)
+    def _make_tile_bg(tw, th, base_rgb, mortar_rgb, step_x=64, step_y=32):
+        bg = Image.new("RGB", (tw, th), base_rgb)
+        dr = ImageDraw.Draw(bg)
+        for yy in range(0, th, step_y):
+            dr.line((0, yy, tw, yy), fill=mortar_rgb, width=1)
+        for row, yy in enumerate(range(0, th, step_y)):
+            off = (step_x // 2) if (row % 2 == 1) else 0
+            for xx in range(off, tw, step_x):
+                dr.line((xx, yy, xx, min(th, yy + step_y)), fill=mortar_rgb, width=1)
+        return bg, dr
+
+    # wall_sign_mingde.png (图17-19: Light cream ceramic tile end wall + 5-line crisp bold signage)
+    img, dr = _make_tile_bg(1024, 512, (232, 226, 214), (208, 200, 188), step_x=72, step_y=36)
+    lines_md = [
+        ("明德楼", 112, True, 96),
+        ("MINGDE BUILDING", 42, True, 198),
+        ("（第一教学楼）", 52, True, 268),
+        ("THE FIRST", 34, True, 340),
+        ("TEACHING BUILDING", 34, True, 388),
     ]
-    f_wf = _font(36, True)
-    for idx_e, text in enumerate(entries):
-        yy = 122 + idx_e * 92
-        d.line((36, yy - 6, w - 36, yy - 6), fill=(68, 114, 176), width=2)
-        d.text((54, yy + 38), text, font=f_wf, fill=(255, 255, 255), anchor="lm")
-    wf.save(sdir / "campus_wayfinding.png", format="PNG", optimize=True)
+    for txt, fsz, bld, yc in lines_md:
+        f = _font(fsz, bld)
+        _draw_centered_text(dr, (44, yc - fsz // 2 + 4, 984, yc + fsz // 2 + 12), txt, f, (92, 86, 78))
+        _draw_centered_text(dr, (40, yc - fsz // 2, 980, yc + fsz // 2 + 8), txt, f, (252, 250, 246), stroke_width=2, stroke_fill=(110, 102, 94))
+    img.save(sdir / "wall_sign_mingde.png", format="PNG", optimize=True)
+
+    # wall_sign_bowen.png (图13-15: Terracotta red brick tower top + 2-column crisp white signage)
+    img, dr = _make_tile_bg(1024, 384, (148, 68, 52), (124, 54, 42), step_x=64, step_y=28)
+    # Left column: 博文楼 / BOWEN BUILDING
+    for txt, fsz, yc in (("博文楼", 104, 134), ("BOWEN BUILDING", 36, 248)):
+        f = _font(fsz, True)
+        _draw_centered_text(dr, (28, yc - fsz // 2 + 4, 496, yc + fsz // 2 + 10), txt, f, (72, 28, 22))
+        _draw_centered_text(dr, (24, yc - fsz // 2, 492, yc + fsz // 2 + 6), txt, f, (255, 252, 246), stroke_width=2, stroke_fill=(88, 36, 28))
+    # Right column: (第二教学楼) / THE SECOND / TEACHING BUILDING
+    for txt, fsz, yc in (("（第二教学楼）", 56, 120), ("THE SECOND", 34, 210), ("TEACHING BUILDING", 34, 266)):
+        f = _font(fsz, True)
+        _draw_centered_text(dr, (504, yc - fsz // 2 + 4, 1004, yc + fsz // 2 + 10), txt, f, (72, 28, 22))
+        _draw_centered_text(dr, (500, yc - fsz // 2, 1000, yc + fsz // 2 + 6), txt, f, (255, 252, 246), stroke_width=2, stroke_fill=(88, 36, 28))
+    img.save(sdir / "wall_sign_bowen.png", format="PNG", optimize=True)
+
+    # wall_sign_zhishan.png (图10-12: Salmon-terracotta brick right stair wing + 5-line crisp white signage)
+    img, dr = _make_tile_bg(1024, 512, (162, 82, 64), (138, 66, 52), step_x=64, step_y=28)
+    lines_zs = [
+        ("至善楼", 112, True, 96),
+        ("ZHISHAN BUILDING", 40, True, 198),
+        ("（第三教学楼）", 52, True, 268),
+        ("THE THIRD", 34, True, 340),
+        ("TEACHING BUILDING", 34, True, 388),
+    ]
+    for txt, fsz, bld, yc in lines_zs:
+        f = _font(fsz, bld)
+        _draw_centered_text(dr, (44, yc - fsz // 2 + 4, 984, yc + fsz // 2 + 12), txt, f, (78, 32, 24))
+        _draw_centered_text(dr, (40, yc - fsz // 2, 980, yc + fsz // 2 + 8), txt, f, (255, 252, 246), stroke_width=2, stroke_fill=(96, 40, 30))
+    img.save(sdir / "wall_sign_zhishan.png", format="PNG", optimize=True)
+
+    # sign_foreign_lang.png (图10-11: Warm cream facade + burgundy-red 外国语学院)
+    img, dr = _make_tile_bg(768, 256, (234, 226, 212), (212, 204, 190), step_x=64, step_y=32)
+    _draw_centered_text(dr, (20, 26, 748, 152), "外国语学院", _font(88, True), (144, 26, 38), stroke_width=1, stroke_fill=(96, 16, 24))
+    _draw_centered_text(dr, (20, 154, 748, 224), "SCHOOL OF FOREIGN LANGUAGES", _font(32, True), (144, 26, 38))
+    img.save(sdir / "sign_foreign_lang.png", format="PNG", optimize=True)
+
+    # wall_sign_songyuan3.png (图23: Soft dusty-pink brick stair tower + 松园 3 栋)
+    img, dr = _make_tile_bg(512, 320, (186, 126, 118), (160, 104, 96), step_x=48, step_y=24)
+    _draw_centered_text(dr, (16, 38, 496, 198), "松园 3 栋", _font(84, True), (246, 250, 255), stroke_width=3, stroke_fill=(38, 62, 104))
+    _draw_centered_text(dr, (16, 200, 496, 274), "SONGYUAN RESIDENCE 3", _font(28, True), (244, 248, 255))
+    img.save(sdir / "wall_sign_songyuan3.png", format="PNG", optimize=True)
+
+    # campus_map_green.png (图01-02: Emerald-green campus map board at East Gate entrance)
+    mw, mh = 1024, 640
+    mp = Image.new("RGB", (mw, mh), (0, 146, 102))
+    dr = ImageDraw.Draw(mp)
+    dr.rectangle((14, 14, mw - 14, mh - 14), outline=(245, 252, 248), width=6)
+    dr.rectangle((14, 14, mw - 14, 96), fill=(0, 112, 78))
+    _draw_centered_text(dr, (20, 18, mw - 20, 92), "珠海科技学院校园导览图 · CAMPUS MAP", _font(38, True), (255, 255, 255))
+    # Stylized campus map roads, lake & landmark dots
+    dr.rounded_rectangle((46, 122, mw - 46, mh - 42), radius=14, fill=(232, 244, 236), outline=(255, 255, 255), width=4)
+    dr.ellipse((420, 260, 620, 410), fill=(88, 172, 224), outline=(56, 134, 188), width=3)  # lotus lake
+    dr.line((80, 480, 940, 480), fill=(242, 198, 72), width=16)   # Zhuke Avenue
+    dr.line((260, 150, 260, 560), fill=(255, 255, 255), width=12) # Cuirong Lu
+    dr.line((720, 150, 720, 560), fill=(255, 255, 255), width=12) # Zijing Lu
+    dr.line((120, 240, 880, 240), fill=(255, 255, 255), width=10) # Dangui Lu
+    for lx, ly, lb, col in (
+        (850, 480, "东门广场", (210, 44, 44)),
+        (520, 210, "图书馆", (196, 62, 42)),
+        (260, 390, "明德楼", (28, 92, 168)),
+        (430, 440, "博文楼", (28, 92, 168)),
+        (660, 390, "至善楼", (28, 92, 168)),
+        (190, 200, "梅园/松园", (0, 136, 92)),
+        (780, 200, "国学院", (142, 72, 34)),
+    ):
+        dr.ellipse((lx - 10, ly - 10, lx + 10, ly + 10), fill=col, outline=(255, 255, 255), width=3)
+        dr.text((lx + 14, ly - 14), lb, font=_font(22, True), fill=(24, 42, 38))
+    mp.save(sdir / "campus_map_green.png", format="PNG", optimize=True)
 
     # 7. welcome_banner.png: 珠海科技学院 · 2026 级新生报到服务区
     w, h = 1536, 256
