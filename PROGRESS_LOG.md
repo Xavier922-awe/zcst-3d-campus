@@ -360,3 +360,46 @@
 
 ### 4. 停靠等待验收声明
 - Phase 3 已在分支 `feat/phase3-zhuxiaoke-rig` 全部完成并通过 Blender 与 Chrome 1920×1080 双端核验，已与 Step C 合并至 `main`。
+
+---
+
+## 实地照片 1:1 真实珠科对齐精修（2026-12-02）
+
+### 1. 本阶段修改与新增文件清单（分支：`feat/field-photos-1to1-align`，对照 `实地图片/` 全部 24 张实拍照片）
+- **回滚备份**：`D:\珠海科技学院\人工智能导论\珠科校园外景精建\_backup_field_align\`（`refine_campus.py`、`prepare_textures.py`、`game.js`）
+- **1:1 实拍标识与路牌贴图生成**：`D:\珠海科技学院\人工智能导论\珠科校园外景精建\prepare_textures.py`
+  - 新增教学楼与宿舍立面挂字贴图：`wall_sign_mingde.png`（明德楼 5 行排版）、`wall_sign_bowen.png`（博文楼红砖塔双列排版）、`wall_sign_zhishan.png`（至善楼右翼 5 行排版）、`sign_foreign_lang.png`（酒红 `外国语学院 / SCHOOL OF FOREIGN LANGUAGES`）、`wall_sign_songyuan3.png`（松园 3 栋）；
+  - 新增 3 套真实 `#0b4da2` 交通蓝底双语校园路牌贴图：`road_sign_yefeng.png`（西▲ 翠榕路/紫荆路/椰风路）、`road_sign_dangui.png`（北▲ 珠科大路/丹桂路/紫薇路）、`road_sign_cuirong.png`（南▲ 珠科大路/翠榕路），并同步升级 `campus_wayfinding.png`；
+  - 新增东门翠绿底校园导览图贴图：`campus_map_green.png`。
+- **Blender 1:1 实拍几何与场景对齐**：`D:\珠海科技学院\人工智能导论\珠科校园外景精建\refine_campus.py`
+  - **东门、地球仪花坛与珠科大道（图01–08, 16）**：花坛前方替换为 **4 块三角形花岗岩景石阵列**，外围补齐花岗岩球形车挡石柱与实拍质感修剪绿篱环；东门大道入口旁新增 **红色圆徽/齿轮文化雕塑墙**（6 枚双排圆徽 + 左侧竖牌 + 红色梯形底座）与 **红柱绿底校园导览牌**；珠科大道两侧加密为连续厚实修剪绿篱灌木带；
+  - **三大教学楼 1:1 挂字、立面与共享单车（图10–15, 17–19）**：
+    - 明德楼（`9241371`）：主立面切换为浅米白瓷砖+红砖横带，左上端墙挂载 5 行 `明德楼 / MINGDE BUILDING / (第一教学楼) / THE FIRST / TEACHING BUILDING`，并沿窗位增补空调外机；
+    - 博文楼（`633679400`）：精修高耸红砖楼梯塔（左侧通高凹阳台玻璃+水平金属栏杆、右侧 3 列小方窗），塔顶挂载双列 `博文楼 / BOWEN BUILDING | (第二教学楼) / THE SECOND / TEACHING BUILDING`；
+    - 至善楼（`1306620026`）：补齐右翼赭红砖楼梯体块并挂载 5 行 `至善楼 / ZHISHAN BUILDING / (第三教学楼)`，底层左入口上方挂载酒红 `外国语学院 / SCHOOL OF FOREIGN LANGUAGES`；
+    - 新增 GPU 实例化共享单车原型 `Proto_SharedBike`，在明德楼、博文楼、至善楼与宿舍区路侧成排停放 **160 辆**青白色共享单车；
+  - **蓝底双语校园交通路牌龙门架（图09, 20, 24）**：将 6 处路口路牌升级为镀锌钢悬臂式龙门架 + 防反白哑光蓝底双语交通牌（横杆置于牌背零穿模）；
+  - **松园 3 栋与图书馆入口微调（图21–23）**：为松园 3 栋补齐淡粉红砖楼梯塔、顶字、玻璃雨棚与白色斜顶单车棚；图书馆入口大台阶材质升级为深灰花岗岩（`水岸石`）并强化中央蓝绿玻璃幕墙框线与 3 根不锈钢旗杆（未扰动远处荷花池冻结区）；
+  - **历史遗留修复 1**：将 `水磨石` 与 `trim` 粗糙度统一提升至 `0.78`，消除图书馆/博文楼前广场正午反白刺眼光斑。
+- **前端路灯道旗与全屏地图修复**：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\game.js`
+  - 为多头玉兰花路灯柱新增双面**红色迎新宣传道旗**实例化网格（仅 +1 DrawCall）；
+  - 为全屏地图 `drawFullmap()` 新增自动标签防碰撞布局，彻底消除 `东门`、`东门地球仪` 与 `迎新报到服务区` 标签重叠。
+
+### 2. 导出体积、面数与 Chrome 1920×1080 实机压测数据
+- **GLB 导出与核验（`模型核验.json`）**：
+  - `campus-exterior.glb` 体积：**`12.1 MB`**（严格满足 ≤ 25 MB 红线，较 Step C 仅增 `0.26 MB`）；
+  - GPU Instancing 组数：**`14`**，植被实例数：**`2,720`**，共享单车实例：**`160`**，`bad_building_solids: []`、`no_uv_meshes: 0`、`blender_glb_reimport: "passed"`。
+- **Chrome 1920×1080 实机压测（高画质档：GTAO + Bloom + PCF 2048 阴影 + FogExp2）**：
+  - **高画质稳态帧率**：**`60.4 FPS`**（`16.54 ms/frame`，达标 ≥ 60 FPS）；
+  - **运行健康度**：`Console 0 Error` / `0 Warning` / `0 Page Error` / `0 外部网络请求`、`node --check game.js` 通过。
+
+### 3. 5 张同机位对比截图与全屏地图校验路径（1920×1080，均已逐张目视核验）
+1. 东门地球仪三角花岗岩景石 + 红色路灯道旗 + 红色圆徽文化墙与绿底导览牌：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_field_align\01_east_gate_globe_stones_banners.png`
+2. 明德楼浅米白左上端墙 5 行挂字 + 共享单车：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_field_align\02_mingde_endwall_signage.png`
+3. 博文楼红砖楼梯塔双列挂字 + 小方窗 + 共享单车 + 无反光广场：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_field_align\03_bowen_brick_tower_signage.png`
+4. 至善楼右翼挂字 + 酒红外国语学院 + 共享单车：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_field_align\04_zhishan_signage_bikes.png`
+5. 真实蓝底双语校园交通路牌悬臂龙门架（珠科大路 / 丹桂路 / 紫薇路）：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_field_align\05_blue_bilingual_road_sign.png`
+6. 全屏地图标签防重叠校验（东门 / 东门地球仪 / 迎新报到服务区零重叠）：`D:\珠海科技学院\人工智能导论\珠小科迎新问答\game\screenshots_field_align\06_fullmap_label_check.png`
+
+### 4. 停靠等待验收声明
+- 24 张实地照片 1:1 对齐精修已在分支 `feat/field-photos-1to1-align` 全部完成，GLB 体积、帧率、零报错及 5 张同机位对比截图均已逐张目视验收通过。**当前严格停靠等待用户最终视觉验收，确认通过后再安排后续合并。**

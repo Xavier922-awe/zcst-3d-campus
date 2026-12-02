@@ -81,7 +81,7 @@ PBR_RECIPES = {
     "墙板": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.86, 0.72, 0.58), 0.78, 0.0, 0.42),
     "水泥台基": ("stone/concrete_floor_worn_001_diff.jpg", "stone/concrete_floor_worn_001_nor_gl.jpg", "stone/concrete_floor_worn_001_rough.jpg", (0.86, 0.86, 0.82), 0.84, 0.0, 0.65),
     "石板路": ("paving/Terrazzo013_diff.jpg", "paving/Terrazzo013_nor_gl.jpg", "paving/Terrazzo013_rough.jpg", (0.86, 0.83, 0.78), 0.78, 0.0, 0.65),
-    "水磨石": ("paving/Terrazzo013_diff.jpg", "paving/Terrazzo013_nor_gl.jpg", "paving/Terrazzo013_rough.jpg", (0.94, 0.90, 0.82), 0.65, 0.0, 0.50),
+    "水磨石": ("paving/Terrazzo013_diff.jpg", "paving/Terrazzo013_nor_gl.jpg", "paving/Terrazzo013_rough.jpg", (0.90, 0.87, 0.80), 0.78, 0.0, 0.50),
     "混凝土路缘": ("plaster/painted_plaster_bright_diff.jpg", "stone/granite_tile_nor_gl.jpg", "stone/granite_tile_rough.jpg", (0.88, 0.88, 0.84), 0.78, 0.0, 0.45),
     "水岸石": ("stone/granite_tile_diff.jpg", "stone/granite_tile_nor_gl.jpg", "stone/granite_tile_rough.jpg", (0.76, 0.80, 0.76), 0.82, 0.0, 0.70),
     "青灰瓦": ("roof/RoofingTiles013A_bright_diff.jpg", "roof/RoofingTiles013A_nor_gl.jpg", "roof/RoofingTiles013A_rough.jpg", (0.36, 0.68, 0.56), 0.62, 0.0, 0.85),
@@ -260,6 +260,10 @@ for key, color, rv, mv in (
     ("奥运黑", (.06, .07, .08), 0.25, 0.65),
     ("奥运绿", (.04, .56, .24), 0.25, 0.65),
     ("奥运红", (.86, .12, .16), 0.25, 0.65),
+    ("文化红", (.76, .11, .12), 0.42, 0.12),
+    ("导览绿", (.00, .56, .38), 0.46, 0.08),
+    ("单车青", (.06, .72, .68), 0.36, 0.35),
+    ("松园粉砖", (.72, .46, .43), 0.82, 0.0),
 ):
     bname = "外景 · " + key
     m = bpy.data.materials.get(bname) or bpy.data.materials.new(bname)
@@ -329,6 +333,15 @@ SIGN_MATS = {
     "nameplate_canteen1": wire_signage("外景 · 铭牌_第一饭堂", "signage/nameplate_canteen1.png"),
     "nameplate_meiyuan": wire_signage("外景 · 铭牌_梅园", "signage/nameplate_meiyuan.png"),
     "nameplate_lanyuan": wire_signage("外景 · 铭牌_兰园", "signage/nameplate_lanyuan.png"),
+    "wall_sign_mingde": wire_signage("外景 · 立面字_明德楼", "signage/wall_sign_mingde.png", rough_val=0.58, metal_val=0.05),
+    "wall_sign_bowen": wire_signage("外景 · 立面字_博文楼", "signage/wall_sign_bowen.png", rough_val=0.62, metal_val=0.05),
+    "wall_sign_zhishan": wire_signage("外景 · 立面字_至善楼", "signage/wall_sign_zhishan.png", rough_val=0.62, metal_val=0.05),
+    "sign_foreign_lang": wire_signage("外景 · 门头_外国语学院", "signage/sign_foreign_lang.png", rough_val=0.55, metal_val=0.05),
+    "wall_sign_songyuan3": wire_signage("外景 · 立面字_松园3栋", "signage/wall_sign_songyuan3.png", rough_val=0.62, metal_val=0.05),
+    "road_sign_yefeng": wire_signage("外景 · 蓝底路牌_椰风翠榕", "signage/road_sign_yefeng.png", rough_val=0.76, metal_val=0.0),
+    "road_sign_dangui": wire_signage("外景 · 蓝底路牌_珠科丹桂", "signage/road_sign_dangui.png", rough_val=0.76, metal_val=0.0),
+    "road_sign_cuirong": wire_signage("外景 · 蓝底路牌_珠科翠榕", "signage/road_sign_cuirong.png", rough_val=0.76, metal_val=0.0),
+    "campus_map_green": wire_signage("外景 · 东门绿底导览牌", "signage/campus_map_green.png", rough_val=0.68, metal_val=0.0),
 }
 for i in range(1, 6):
     SIGN_MATS[f"nameplate_mei{i}"] = wire_signage(f"外景 · 铭牌_梅{i}", f"signage/nameplate_mei{i}.png")
@@ -355,7 +368,7 @@ BASE_PBR_MAP = {
     "shore": ("stone/granite_tile_diff.jpg", "stone/granite_tile_nor_gl.jpg", "stone/granite_tile_rough.jpg", (0.76, 0.80, 0.76), 0.82, 0.0, 0.75),
     "grass": ("grass/campus_lawn_natural_diff.jpg", "grass/Grass004_nor_gl.jpg", "grass/Grass004_rough.jpg", (0.90, 0.92, 0.84), 0.95, 0.0, 0.50),
     "concrete": ("plaster/painted_plaster_bright_diff.jpg", "stone/concrete_floor_worn_001_nor_gl.jpg", "stone/concrete_floor_worn_001_rough.jpg", (0.86, 0.86, 0.82), 0.80, 0.0, 0.45),
-    "trim": ("paving/Terrazzo013_diff.jpg", "paving/Terrazzo013_nor_gl.jpg", "paving/Terrazzo013_rough.jpg", (0.94, 0.91, 0.84), 0.66, 0.0, 0.50),
+    "trim": ("paving/Terrazzo013_diff.jpg", "paving/Terrazzo013_nor_gl.jpg", "paving/Terrazzo013_rough.jpg", (0.90, 0.87, 0.80), 0.78, 0.0, 0.50),
     "steel": (None, None, None, (0.86, 0.89, 0.92), 0.08, 0.95, 0.0),
     "globe": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.12, 0.46, 0.86), 0.32, 0.15, 0.20),
     "globeLand": ("plaster/painted_plaster_bright_diff.jpg", "plaster/painted_plaster_wall_nor_gl.jpg", "plaster/painted_plaster_wall_rough.jpg", (0.34, 0.68, 0.36), 0.50, 0.05, 0.25),
@@ -951,11 +964,17 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
                         ext.block(b_ctr + s_dir * rs + u * (bu_len * 0.45), u, 0.42, 0.42, 2.08, z_w_top, "石灰白")
                         ext.block(b_ctr + s_dir * rs - u * (bu_len * 0.45), u, 0.42, 0.42, 2.08, z_w_top, "石灰白")
 
-    # Front Main Entrance Portal, Nameplate, Grand Granite Steps & 3 Flagpoles
+    # Front Main Entrance Portal, Glass Atrium Mullion Accent, Nameplate, Dark-Grey Granite Steps & 3 Flagpoles (图21-22)
     front_portal = c + s_dir * s_front
     ext.block(front_portal + s_dir * 2.1, u, 20.0, 4.2, 0.50, 4.9, "石灰白")
     for p_x in (-8.8, -4.4, 4.4, 8.8):
         ext.block(front_portal + u * p_x + s_dir * 3.7, u, 0.52, 0.52, 4.9, 0.20, "石灰白")
+    # Crisp central full-height blue-green glass curtain wall frame above entrance (图21-22)
+    on_wall(ext, front_portal - u * 9.6 + s_dir * 0.18, u, s_dir, 0.0, 19.2, 5.4, 21.8, "通透蓝玻璃", 0.08)
+    for m_x in (-9.6, -6.4, -3.2, 0.0, 3.2, 6.4, 9.6):
+        ext.block(front_portal + u * m_x + s_dir * 0.26, u, 0.18, 0.20, 16.4, 5.4, "冷灰金属")
+    for m_z in (8.8, 12.2, 15.6, 19.0):
+        ext.block(front_portal + s_dir * 0.26, u, 19.4, 0.18, 0.16, m_z, "冷灰金属")
     sign_b.add_sign(front_portal + s_dir * 4.35 + Vector((0, 0, 5.25)), s_dir, 4.8, 1.5, SIGN_MATS["nameplate_library"])
 
     rear_portal = c + s_dir * s_back
@@ -969,7 +988,9 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
     plaza.block(c + s_dir * 14.0, u, 68.0, 37.0, 0.90, 0.03, "水磨石")
     for st_i in range(7):
         st_z = 0.03 + (6 - st_i) * 0.13
-        plaza.block(c + s_dir * (33.5 + st_i * 1.4), u, 54.0, 1.5, st_z, 0.03, "石板路")
+        plaza.block(c + s_dir * (33.5 + st_i * 1.4), u, 54.0, 1.5, st_z, 0.03, "水岸石")
+    for side_s in (-27.6, 27.6):
+        plaza.block(c + s_dir * 37.7 + u * side_s, u, 1.2, 10.6, 1.05, 0.03, "水岸石")
     plaza.block(c + s_dir * 55.0, u, 62.0, 26.0, 0.14, 0.02, "水磨石")
     for fp_i, fp_h in ((-1, 13.0), (0, 14.8), (1, 13.0)):
         fp_pos = c + s_dir * 56.0 + u * (fp_i * 2.8)
@@ -1143,18 +1164,74 @@ def upgrade_east_gate(sign_b, grounds_col, entrances_col):
 
     eg_b = Batch()
     eg_b.orig = e.copy()
-    for r_i in range(9):
-        ang = -0.85 + r_i * 0.22 + atan2(dir_east.y, dir_east.x)
-        rock_p = e + Vector((cos(ang) * 3.85, sin(ang) * 3.85, 0.0))
-        eg_b.block(rock_p, Vector((cos(ang), sin(ang))), 0.65 + (r_i % 2) * 0.25, 0.55, 0.42 + (r_i % 3) * 0.12, 0.26, "水岸石")
-    for j in range(28):
-        t = 2 * pi * j / 28
-        pf = e + Vector((cos(t) * 4.15, sin(t) * 4.15, 0.0))
-        eg_b.circular(pf, 0.15, 0.36, 0.11, "粉花" if j % 3 != 0 else "莲花粉", 7)
+    # 1:1 East Gate Globe Flowerbed: 4 iconic triangular granite landscape boulders + circular granite bollards + manicured hedge bed (图04-08)
+    for b_idx, (lat_off, fwd_off, bw, bd, bh) in enumerate((
+        (-2.15, 4.05, 0.92, 0.62, 0.78),
+        (-0.72, 4.28, 1.04, 0.68, 0.94),
+        (0.72, 4.28, 1.04, 0.68, 0.94),
+        (2.15, 4.05, 0.92, 0.62, 0.78),
+    )):
+        bp = e + dir_east * fwd_off + right_eg * lat_off
+        # Stepped triangular-pyramid granite boulder (wide chamfered base + tapered apex)
+        eg_b.block(bp, right_eg, bw, bd, bh * 0.42, 0.24, "水岸石")
+        eg_b.pyramid_roof(bp, right_eg, bw * 0.96, bd * 0.92, 0.24 + bh * 0.42, bh * 0.68, "水岸石")
+    # Dense manicured low green hedge ring inside flowerbed + floral accents
+    for j in range(36):
+        t = 2 * pi * j / 36
+        hp = e + Vector((cos(t) * 3.95, sin(t) * 3.95, 0.0))
+        eg_b.circular(hp, 0.46, 0.22, 0.44, "榕树叶" if j % 2 == 0 else "篱冠", 7)
+        if j % 2 == 0:
+            pf = e + Vector((cos(t) * 4.28, sin(t) * 4.28, 0.0))
+            eg_b.circular(pf, 0.16, 0.34, 0.12, "粉花" if j % 4 != 0 else "香槟黄", 6)
+    # Perimeter spherical granite bollards outside the circular granite curb (图04-08)
+    for j in range(18):
+        t = 2 * pi * j / 18
+        sp = e + Vector((cos(t) * 5.35, sin(t) * 5.35, 0.0))
+        eg_b.circular(sp, 0.24, 0.04, 0.16, "混凝土路缘", 8)
+        eg_b.circular(sp, 0.22, 0.20, 0.30, "水岸石", 8)
 
     u_eg = Vector((-0.8660254, 0.5, 0.0))
     n_eg = Vector((0.5, 0.8660254, 0.0))
     eg_b.block(e - u_eg * 14.0, u_eg, 34.0, 56.0, 0.04, 0.01, "水磨石")
+
+    # 1:1 Red Circular-Medallion Cultural Sculpture Wall & Emerald-Green Campus Map Board beside East Gate Avenue (图01-02)
+    sc_base = e + u_eg * 11.5 + n_eg * 11.2
+    sc_u = u_eg
+    sc_n = -n_eg  # faces south-east toward East Gate Avenue & incoming visitors
+    # Red trapezoidal plinth
+    eg_b.block(sc_base, sc_u, 7.6, 0.92, 0.56, 0.04, "文化红")
+    eg_b.block(sc_base, sc_u, 7.2, 0.72, 0.18, 0.60, "文化红")
+    # Left vertical red plaque column
+    eg_b.block(sc_base - sc_u * 3.15, sc_u, 0.78, 0.26, 3.05, 0.72, "文化红")
+    eg_b.block(sc_base - sc_u * 3.15 + sc_n * 0.14, sc_u, 0.56, 0.06, 2.72, 0.88, "立体金字")
+    # 6 circular red lattice medallions in 2 rows x 3 columns + interlocking rings
+    for row_i, z_mid in enumerate((1.55, 2.75)):
+        for col_i, x_off in enumerate((-1.45, 0.35, 2.15)):
+            mp = sc_base + sc_u * x_off + Vector((0, 0, z_mid))
+            eg_b.torus_ring(mp, sc_n, 0.54, 0.085, "文化红", seg_u=18, seg_v=6)
+            eg_b.torus_ring(mp, sc_n, 0.32, 0.055, "立体金字", seg_u=14, seg_v=5)
+            eg_b.block(mp, sc_u, 0.96, 0.08, 0.07, z_mid - 0.035, "文化红")
+            eg_b.block(mp, sc_u, 0.07, 0.08, 0.96, z_mid - 0.48, "文化红")
+    # Interlocking steel/red top tie bar
+    eg_b.block(sc_base + sc_u * 0.35, sc_u, 4.9, 0.14, 0.12, 3.36, "文化红")
+
+    # Emerald-green Campus Map Board with Red Left Side-Pillar (图01-02)
+    map_p = e + u_eg * 5.2 + n_eg * 12.6
+    eg_b.block(map_p, sc_u, 3.1, 0.52, 0.22, 0.04, "水岸石")
+    eg_b.block(map_p - sc_u * 1.32, sc_u, 0.32, 0.26, 2.38, 0.26, "文化红")
+    eg_b.block(map_p + sc_u * 1.28, sc_u, 0.16, 0.18, 2.24, 0.26, "导览绿")
+    eg_b.block(map_p + sc_u * 0.06, sc_u, 2.52, 0.16, 1.56, 0.88, "导览绿")
+    sign_b.add_sign(map_p + sc_u * 0.06 + sc_n * 0.11 + Vector((0, 0, 1.66)), sc_n, 2.38, 1.44, SIGN_MATS["campus_map_green"], double_sided=True, depth=0.06)
+
+    # Thick manicured continuous green hedge & shrub strips flanking Zhuke Avenue (图03, 16)
+    for seg_k in range(14):
+        dist_a = 15.0 + seg_k * 5.4
+        for side_n in (-11.8, 12.4):
+            hp = e + u_eg * dist_a + n_eg * side_n
+            eg_b.block(hp, u_eg, 5.2, 1.55, 0.72, 0.04, "榕树叶")
+            eg_b.block(hp, u_eg, 4.9, 1.25, 0.34, 0.74, "篱冠")
+            if seg_k % 2 == 0:
+                eg_b.circular(hp + n_eg * (0.45 if side_n > 0 else -0.45), 0.32, 0.85, 0.26, "粉花" if seg_k % 4 == 0 else "香槟黄", 6)
 
     booth_c = Vector((301.5, -606.5, 0.0))
     eg_b.block(booth_c, u_eg, 3.6, 2.4, 2.85, 0.05, "黑灰立柱")
@@ -1229,35 +1306,68 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
     center = Vector(body.location[:2])
 
     if key == 9241371:
+        # 明德楼 (第一教学楼) 1:1 Alignment (图17-19): light-cream ceramic tile main facade + red brick accents + upper-left end-wall signage + wall AC units
         lake_a = Vector((-47.8, -419.7))
         lake_q = Vector((-31.6, -281.0))
         lu = (lake_q - lake_a).normalized()
-        ln = Vector((-0.99, 0.12))
+        ln = Vector((-0.99, 0.12)).normalized()
         lm = (lake_a + lake_q) * 0.5
         for fl in range(4):
             fz = 0.9 + fl * 3.55
-            b.wall_box(lake_a, lu, ln, 10.0, 92.0, 0.15, 1.05, fz + 2.85, fz + 3.45, "红砖")
+            b.wall_box(lake_a, lu, ln, 10.0, 92.0, 0.14, 0.88, fz + 2.85, fz + 3.40, "米白")
+            b.wall_box(lake_a, lu, ln, 10.0, 92.0, 0.16, 0.94, fz + 2.68, fz + 2.88, "红砖")
         for c_i in range(18):
             cx = 10.0 + c_i * (82.0 / 17.0)
-            b.wall_box(lake_a, lu, ln, cx - 0.28, cx + 0.28, 0.15, 1.05, 0.04, 14.8, "红砖")
+            b.wall_box(lake_a, lu, ln, cx - 0.26, cx + 0.26, 0.14, 0.90, 0.04, 14.8, "米白" if c_i % 3 != 0 else "红砖")
+            if c_i % 2 == 1 and c_i < 16:
+                for fl in range(1, 4):
+                    ac_p = (lake_a + lu * (cx + 1.8) + ln * 0.55).to_3d() + Vector((0.0, 0.0, 1.35 + fl * 3.55))
+                    ac_louver_anchors.append((ac_p, atan2(ln.y, ln.x)))
         additions.block(lm - ln * 6.5, lu, 82.0, 7.5, 3.2, roofz, "米白")
-        additions.block(lake_q - lu * 8.0 + ln * 0.25, lu, 16.0, 0.65, roofz + 2.2, 0.04, "石灰白")
+        # Prominent upper-left light-cream ceramic tile end-wall block + 5-line crisp signage (图17-19)
+        end_w_pos = lake_q - lu * 8.0 + ln * 0.48
+        additions.block(end_w_pos, lu, 16.4, 0.86, roofz + 2.4, 0.04, "石灰白")
+        sign_b.add_sign(
+            end_w_pos.to_3d() + ln.to_3d() * 0.50 + Vector((0.0, 0.0, roofz - 1.2)),
+            ln,
+            11.4,
+            5.7,
+            SIGN_MATS["wall_sign_mingde"],
+            depth=0.08,
+        )
         sign_b.add_sign(Vector((-40.5, -350.3, 4.9)), ln, 4.2, 1.35, SIGN_MATS["nameplate_mingde"])
 
     elif key == 633679400:
+        # 博文楼 (第二教学楼) 1:1 Alignment (图13-15): towering terracotta red-brick stair tower + recessed balcony glass/railings + small square punch windows + top two-column signage
         la = Vector((20.3, -128.9))
         lq = Vector((64.9, -18.5))
         lu = (lq - la).normalized()
         ln = Vector((-0.93, 0.37)).normalized()
         llen = (lq - la).length
-        tw_pos = la + lu * (llen * 0.44) + ln * 1.1
-        tw_h = roofz + 6.4
-        additions.block(tw_pos, lu, 9.6, 4.2, tw_h, 0.04, "红砖")
-        additions.block(tw_pos, lu, 10.0, 4.6, 0.38, tw_h, "混凝土路缘")
-        on_wall(additions, tw_pos - lu * 2.1 + ln * 2.12, lu, ln, -1.35, 1.35, 1.2, tw_h - 3.6, "通透蓝玻璃", 0.05)
-        for fl in range(1, 6):
-            additions.block(tw_pos - lu * 2.1 + ln * 2.18, lu, 2.8, 0.16, 0.14, 1.2 + fl * 3.1, "石灰白")
-        sign_b.add_sign(tw_pos.to_3d() + lu.to_3d() * 1.8 + ln.to_3d() * 2.16 + Vector((0, 0, tw_h - 2.1)), ln, 2.6, 2.6, SIGN_MATS["clock_face"], depth=0.10)
+        tw_pos = la + lu * (llen * 0.44) + ln * 1.15
+        tw_h = roofz + 6.8
+        additions.block(tw_pos, lu, 13.4, 4.6, tw_h, 0.04, "红砖")
+        additions.block(tw_pos, lu, 13.8, 5.0, 0.42, tw_h, "混凝土路缘")
+        # Stacked recessed vertical balcony glass + horizontal white railings on left/center of tower (图13-15)
+        on_wall(additions, tw_pos - lu * 2.2 + ln * 2.32, lu, ln, -3.4, 1.6, 1.4, tw_h - 5.0, "通透蓝玻璃", 0.05)
+        for fl in range(5):
+            rz = 1.4 + fl * 3.1
+            additions.block(tw_pos - lu * 3.1 + ln * 2.40, lu, 5.2, 0.16, 0.14, rz, "石灰白")
+            additions.block(tw_pos - lu * 3.1 + ln * 2.44, lu, 5.2, 0.08, 0.08, rz + 0.92, "冷灰金属")
+            # 3 columns of small square punch windows on right side of red-brick stair tower (图13-15)
+            for sq_i in range(3):
+                sx = 1.8 + sq_i * 1.35
+                on_wall(additions, tw_pos + lu * sx + ln * 2.32, lu, ln, -0.34, 0.34, rz + 0.95, rz + 1.65, "玻璃", 0.05)
+                additions.block(tw_pos + lu * sx + ln * 2.36, lu, 0.78, 0.14, 0.08, rz + 0.88, "窗框")
+        # Top wide two-column crisp white signage across red-brick tower (图13-15)
+        sign_b.add_sign(
+            tw_pos.to_3d() + ln.to_3d() * 2.38 + Vector((0.0, 0.0, tw_h - 2.35)),
+            ln,
+            11.8,
+            4.4,
+            SIGN_MATS["wall_sign_bowen"],
+            depth=0.08,
+        )
 
         wh_pos = la + lu * 5.2 + ln * 0.85
         wh_h = roofz + 4.8
@@ -1266,6 +1376,7 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
         sign_b.add_sign(Vector((41.8, -73.7, 4.8)) + ln.to_3d() * 0.65, ln, 4.2, 1.35, SIGN_MATS["nameplate_bowen"])
 
     elif key == 1306620026:
+        # 至善楼 (第三教学楼) 1:1 Alignment (图10-12): warm cream-beige facade + terracotta-brick right stair wing + top-right signage + burgundy 外国语学院 entrance
         fn = Vector((0.5, 0.87)).normalized()
         sign_b.add_sign(Vector((199.0, -310.9, 5.2)) + fn.to_3d() * 3.4, fn, 4.2, 1.35, SIGN_MATS["nameplate_zhishan"])
         sa = Vector((241.0, -335.3))
@@ -1276,8 +1387,31 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
         f_cnt = max(12, int(slen / 4.2))
         for f_i in range(f_cnt):
             fx = (f_i + 0.5) * (slen / f_cnt)
-            b.wall_box(sa, su, sn, fx - 0.28, fx + 0.28, 0.20, 1.75, 0.04, roofz + 0.9, "石灰白")
-        b.wall_box(sa, su, sn, 0.0, slen, 0.16, 1.85, roofz + 0.4, roofz + 0.9, "石灰白")
+            b.wall_box(sa, su, sn, fx - 0.28, fx + 0.28, 0.20, 1.75, 0.04, roofz + 0.9, "石灰白" if f_i > 3 else "浅赭砖")
+        b.wall_box(sa, su, sn, 0.0, slen, 0.16, 1.85, roofz + 0.4, roofz + 0.9, "浅赭砖")
+        # Upper-right terracotta-brick stair wing + 5-line crisp 至善楼 signage (图10-12)
+        zs_wing = sa + su * 10.5 + sn * 1.15
+        additions.block(zs_wing, su, 14.2, 2.4, roofz + 2.4, 0.04, "浅赭砖")
+        additions.block(zs_wing, su, 14.6, 2.7, 0.36, roofz + 2.4, "石灰白")
+        sign_b.add_sign(
+            zs_wing.to_3d() + sn.to_3d() * 1.28 + Vector((0.0, 0.0, roofz - 1.2)),
+            sn,
+            10.8,
+            5.4,
+            SIGN_MATS["wall_sign_zhishan"],
+            depth=0.08,
+        )
+        # Ground-floor left recessed entrance: burgundy 外国语学院 / SCHOOL OF FOREIGN LANGUAGES (图10-11)
+        fl_pos = sa + su * 28.5 + sn * 1.82
+        additions.block(fl_pos, su, 9.2, 1.2, 0.42, 4.95, "米白")
+        sign_b.add_sign(
+            fl_pos.to_3d() + sn.to_3d() * 0.65 + Vector((0.0, 0.0, 4.15)),
+            sn,
+            6.8,
+            2.25,
+            SIGN_MATS["sign_foreign_lang"],
+            depth=0.06,
+        )
 
     elif key == 1306620025:
         for tp, tu in ((Vector((151.6, 98.4)), Vector((0.79, -0.61))), (Vector((240.0, 126.0)), Vector((0.61, 0.79)))):
@@ -1379,6 +1513,23 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
         ea, eq, en = pick
         em = (ea + eq) * 0.5
         sign_b.add_sign(Vector((em.x, em.y, roofz - 2.6)) + en.to_3d() * 0.42, en, 3.6, 1.8, SIGN_MATS[dorm_plate_map[key]])
+    elif key == 665161079 or (not hasattr(add_landmark_details, "_songyuan3_done") and str(body.get("osm_name", "")).startswith(("宿舍", "松园")) and roofz >= 14.0):
+        # 松园 3 栋 1:1 Alignment (图23): dusty-pink brick stair tower + top 松园 3 栋 sign + glass canopy + white slanted bicycle shed
+        add_landmark_details._songyuan3_done = True
+        st_pos = p + n * 0.65
+        additions.block(st_pos, u, 8.6, 2.2, roofz + 1.8, 0.04, "松园粉砖")
+        additions.block(st_pos, u, 9.0, 2.5, 0.32, roofz + 1.8, "石灰白")
+        sign_b.add_sign(Vector((st_pos.x, st_pos.y, roofz - 1.1)) + n.to_3d() * 1.18, n, 4.6, 2.85, SIGN_MATS["wall_sign_songyuan3"], depth=0.08)
+        # Ground-floor glass entrance canopy
+        additions.block(p + n * 2.2, u, 7.2, 2.8, 0.14, 3.6, "通透蓝玻璃")
+        for sx in (-3.2, 3.2):
+            additions.circular(p + u * sx + n * 3.3, 0.10, 0.04, 3.6, "冷灰金属", 8)
+        # White slanted bicycle shed in front of dorm (图23)
+        sh_p = p + u * 11.5 + n * 5.2
+        additions.block(sh_p, u, 11.0, 3.4, 0.12, 2.55, "石灰白")
+        for sx in (-4.8, 0.0, 4.8):
+            additions.circular(sh_p + u * sx - n * 1.2, 0.08, 0.04, 2.55, "冷灰金属", 8)
+            additions.circular(sh_p + u * sx + n * 1.2, 0.07, 0.04, 2.30, "冷灰金属", 8)
 
 
 # ==============================================================================
@@ -1386,7 +1537,7 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
 # ==============================================================================
 FACADE = {
     20125294: ("红砖主体、竖向壁柱、玻璃中庭与侧翼屋顶花架", ["05", "06"], "library"),
-    9241371: ("红砖内凹窗格与两端浅色体块", ["18"], "lecture"),
+    9241371: ("浅米白瓷砖立面、红砖横带与左上端墙挂字", ["18"], "lightlecture"),
     633679400: ("砖红色主体、楼梯塔和白色端墙", ["19"], "lecture"),
     1306620026: ("浅石材竖向列柱外廊与红砖框架", ["20"], "lightlecture"),
     1306620025: ("红砖框架和楼板水平带", ["22"], "lecture"),
@@ -2731,6 +2882,48 @@ def build_proto_ebike():
     return me
 
 
+def build_proto_shared_bike():
+    """Lightweight GPU-instanced cyan-teal & white campus shared bicycle (图10-19)."""
+    me = bpy.data.meshes.new("Proto_SharedBike")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+
+    def add_box(cx, cy, cz, sx, sy, sz, mat_idx):
+        hx, hy = sx * 0.5, sy * 0.5
+        v = [
+            bm.verts.new((cx + x, cy + y, cz + z))
+            for z in (0.0, sz)
+            for x, y in ((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))
+        ]
+        for f_idx in ((4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            f = bm.faces.new([v[i] for i in f_idx])
+            f.material_index = mat_idx
+            for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                lp[uv_layer].uv = uv
+
+    # Front & rear wheels (black tires)
+    for wx in (-0.54, 0.54):
+        add_box(wx, 0.0, 0.0, 0.54, 0.08, 0.54, 1)
+    # Cyan-teal step-through frame + fork + seat post
+    add_box(0.0, 0.0, 0.34, 1.08, 0.09, 0.14, 0)
+    add_box(-0.18, 0.0, 0.44, 0.10, 0.09, 0.38, 0)
+    add_box(0.42, 0.0, 0.36, 0.10, 0.09, 0.56, 0)
+    # Saddle (black)
+    add_box(-0.20, 0.0, 0.82, 0.24, 0.16, 0.07, 1)
+    # Handlebar + front basket (white/silver)
+    add_box(0.42, 0.0, 0.90, 0.08, 0.54, 0.07, 2)
+    add_box(0.58, 0.0, 0.68, 0.28, 0.32, 0.22, 2)
+
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["单车青"])
+    me.materials.append(M["黑灰立柱"])
+    me.materials.append(M["石灰白"])
+    me.update()
+    return me
+
+
 def build_proto_bench():
     me = bpy.data.meshes.new("Proto_Bench")
     bm = bmesh.new()
@@ -3206,28 +3399,88 @@ for ei, (eloc, eyaw) in enumerate(ebike_spawns):
 
 print(f"[Veg] Total 05 · 植被 instances: {sum(1 for o in veg_col.objects if o.type == 'MESH')} (skipped={skipped_road_veg}, cars={len(car_spawns)}, ebikes={len(ebike_spawns)})")
 
+# ==============================================================================
+# GPU-Instanced Roadside Shared Bicycle Rows (明德楼 / 博文楼 / 至善楼 / 宿舍区, 图10-19)
+# ==============================================================================
+proto_shared_bike = build_proto_shared_bike()
+grp_shared_bikes = bpy.data.objects.new("设施实例 · 共享单车", None)
+grounds.objects.link(grp_shared_bikes)
+shared_bike_rows = [
+    # 明德楼 front roadside row (图17-19)
+    (Vector((-52.5, -315.0)), Vector((0.117, 0.993)), 34, 0.88),
+    (Vector((-55.5, -365.0)), Vector((0.117, 0.993)), 28, 0.88),
+    # 博文楼 front roadside row (图13-15)
+    (Vector((28.0, -96.0)), Vector((0.37, 0.93)), 34, 0.88),
+    # 至善楼 front roadside row (图10-12)
+    (Vector((234.0, -354.0)), Vector((-0.51, -0.86)), 38, 0.88),
+    # 梅园/松园 dorm roadside row (图23)
+    (Vector((-170.0, -52.0)), Vector((0.866, 0.5)), 26, 0.92),
+]
+sb_idx = 0
+sb_rng = random.Random(20261202)
+for row_start, row_dir, count, spacing in shared_bike_rows:
+    ru = row_dir.normalized()
+    rn = Vector((-ru.y, ru.x))
+    yaw_bike = atan2(rn.y, rn.x)
+    for k in range(count):
+        bp = row_start + ru * (k * spacing) + rn * sb_rng.uniform(-0.12, 0.12)
+        if is_on_road(bp.x, bp.y, margin=0.2):
+            continue
+        spawn_instance(
+            f"共享单车_{sb_idx:03d}",
+            proto_shared_bike,
+            grp_shared_bikes,
+            (bp.x, bp.y, 0.04),
+            (1.0, 1.0, 1.0),
+            yaw_bike + sb_rng.uniform(-0.14, 0.14),
+            grounds,
+        )
+        sb_idx += 1
+print(f"[Props] Spawned {sb_idx} GPU-instanced shared bicycles across academic & dorm zones")
+
 
 # ==============================================================================
-# 6 Campus Wayfinding Signboards & Collection 10 (迎新报到场景 near welcome=(242,-595))
+# 6 Real #0b4da2 Blue Bilingual Campus Traffic Road Sign Gantries (图09, 20, 24)
+# & Collection 10 (迎新报到场景 near welcome=(242,-595))
 # ==============================================================================
 wf_b = Batch()
 wf_b.orig = Vector((0, 0, 0))
 wayfinding_spots = [
-    (Vector((265.0, -578.0, 0.0)), Vector((0.866, -0.5, 0.0))),
-    (Vector((210.0, -250.0, 0.0)), Vector((0.866, -0.5, 0.0))),
-    (Vector((185.0, -72.0, 0.0)), Vector((-0.866, 0.5, 0.0))),
-    (Vector((70.0, -325.0, 0.0)), Vector((-0.5, 0.866, 0.0))),
-    (Vector((-335.0, -210.0, 0.0)), Vector((0.866, 0.5, 0.0))),
-    (Vector((-312.0, -820.0, 0.0)), Vector((0.5, 0.866, 0.0))),
+    # 1. East Gate / Zhuke Avenue main intersection (图20 style: 珠科大路 / 丹桂路 / 紫薇路)
+    (Vector((266.0, -579.0, 0.0)), Vector((0.866, -0.5, 0.0)), "road_sign_dangui"),
+    # 2. Yefeng Lu / Cuirong Lu / Zijing Lu T-junction near Zhishan & Bowen (图09 style)
+    (Vector((210.0, -250.0, 0.0)), Vector((0.866, -0.5, 0.0)), "road_sign_yefeng"),
+    # 3. Bowen / Library Avenue junction (图20 style)
+    (Vector((185.0, -72.0, 0.0)), Vector((-0.866, 0.5, 0.0)), "road_sign_dangui"),
+    # 4. Mingde / Zhuke Dalu / Cuirong Lu junction (图24 style)
+    (Vector((70.0, -325.0, 0.0)), Vector((-0.5, 0.866, 0.0)), "road_sign_cuirong"),
+    # 5. West campus / Meiyuan junction (图09 style)
+    (Vector((-335.0, -210.0, 0.0)), Vector((0.866, 0.5, 0.0)), "road_sign_yefeng"),
+    # 6. Lanyuan / Canteen 1 junction (图24 style)
+    (Vector((-312.0, -820.0, 0.0)), Vector((0.5, 0.866, 0.0)), "road_sign_cuirong"),
 ]
-for wf_pos, wf_n in wayfinding_spots:
+for wf_pos, wf_n, wf_mat_key in wayfinding_spots:
     if is_on_road(wf_pos.x, wf_pos.y, margin=0.6):
         wf_pos = wf_pos + wf_n * 3.0
     wf_u = Vector((-wf_n.y, wf_n.x, 0.0)).normalized()
-    wf_b.circular(wf_pos - wf_u * 0.65, 0.06, 0.02, 2.35, "冷灰金属", 8)
-    wf_b.circular(wf_pos + wf_u * 0.65, 0.06, 0.02, 2.35, "冷灰金属", 8)
-    sign_batch.add_sign(wf_pos + Vector((0, 0, 1.88)), wf_n, 1.6, 1.08, SIGN_MATS["wayfinding"], double_sided=True, depth=0.06)
-wf_b.finish("校园路口 · 方向指示路牌支架", grounds)
+    # Heavy galvanized steel cantilever traffic gantry (post on right, truss bars mounted behind signboard)
+    post_p = wf_pos + wf_u * 1.95 - wf_n * 0.14
+    wf_b.circular(post_p, 0.16, 0.02, 0.36, "混凝土路缘", 10)
+    wf_b.circular(post_p, 0.11, 0.36, 4.45, "冷灰金属", 10)
+    # Upper & lower horizontal cantilever truss bars behind the signboard (zero front-face clipping)
+    wf_b.block(wf_pos + wf_u * 0.25 - wf_n * 0.14, wf_u, 3.65, 0.10, 0.12, 4.18, "冷灰金属")
+    wf_b.block(wf_pos + wf_u * 0.25 - wf_n * 0.14, wf_u, 3.65, 0.09, 0.10, 2.98, "冷灰金属")
+    # Blue-background bilingual highway-style signboard (2.85m x 1.78m)
+    sign_batch.add_sign(
+        wf_pos - wf_u * 0.15 + Vector((0, 0, 3.58)),
+        wf_n,
+        2.85,
+        1.78,
+        SIGN_MATS[wf_mat_key],
+        double_sided=True,
+        depth=0.07,
+    )
+wf_b.finish("校园路口 · 蓝底双语交通路牌龙门架", grounds)
 
 wel_b = Batch()
 wel_center = Vector((242.0, -595.0, 0.0))
