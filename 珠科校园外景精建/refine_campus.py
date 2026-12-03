@@ -264,6 +264,9 @@ for key, color, rv, mv in (
     ("导览绿", (.00, .56, .38), 0.46, 0.08),
     ("单车青", (.06, .72, .68), 0.36, 0.35),
     ("松园粉砖", (.72, .46, .43), 0.82, 0.0),
+    ("暖木橙", (.82, .32, .08), 0.72, 0.0),
+    ("中式青瓦", (.10, .28, .20), 0.68, 0.0),
+    ("张拉膜白", (.94, .95, .97), 0.45, 0.0),
 ):
     bname = "外景 · " + key
     m = bpy.data.materials.get(bname) or bpy.data.materials.new(bname)
@@ -1546,10 +1549,13 @@ FACADE = {
     1306620026: ("浅石材竖向列柱外廊与红砖框架", ["20"], "lightlecture"),
     1306620025: ("红砖框架和楼板水平带", ["22"], "lecture"),
     20125290: ("红砖与浅石材外墙，保留测图内院", ["23"], "lightlecture"),
-    20125195: ("国学院沿水立面，砖体和传统坡檐", ["21"], "chinese"),
-    20125186: ("沿水砖红墙及屋顶坡檐", ["09"], "chinese"),
-    1469345056: ("七层叠出檐与环廊护栏景观阁", ["09", "21"], "pagoda"),
-    170277511: ("金属宽悬挑坡屋檐、暖色立面、红砖转角柱及高窗", ["28"], "sport"),
+    20125195: ("国学院教学楼（正心楼）沿水人字坡屋顶与红砖木廊", ["21", "07"], "chinese"),
+    20125186: ("学术交流中心与国学院中式合院（橙红木门楼+对称双山墙）", ["08", "09", "07"], "chinese"),
+    20125182: ("国学院片区中式青瓦坡顶教学楼", ["07"], "chinese"),
+    1469345086: ("国学院片区中式专家楼（青瓦坡顶+米黄红砖）", ["07"], "chinese"),
+    1469345087: ("国学院片区中式专家楼（青瓦坡顶+米黄红砖）", ["07"], "chinese"),
+    1469345056: ("五层翘角飞檐木构观景塔", ["09", "21"], "pagoda"),
+    170277511: ("大跨度弧形金属拱顶、暖黄橙红撞色立面与奥运五环", ["28", "17"], "sport"),
     170640776: ("大悬挑井字格雨棚与红砖底层立面", ["26"], "canteen"),
     1306711848: ("外挑屋盖和大面玻璃入口", ["27"], "canteen_glass"),
     1306711849: ("黄棕线脚和浅赭砖外墙", ["25"], "art"),
@@ -1900,16 +1906,36 @@ for body in build:
             cooling_tower_anchors.append(((ct_p.x, ct_p.y, roofz + 0.02), roof_yaw))
 
     if style == "sport":
+        # 1:1 弧形金属拱顶 + 两侧斜切橙红几何撞色立面 (28.jpg & 17.jpg)
         dir_u = (longest[1] - longest[0]).normalized()
-        span_w = max(size.x, size.y) * 1.06
-        span_d = min(size.x, size.y) * 1.08
-        additions.slope(center, dir_u, span_w, span_d, roofz - 0.15, 2.8, 1.1, "冷灰金属", "冷灰金属")
+        span_w = max(size.x, size.y) * 1.08
+        span_d = min(size.x, size.y) * 1.12
+        tang_v = Vector((-dir_u.y, dir_u.x))
+        # Build true curved arched roof in 10 segments across span_d
+        n_arc = 10
+        arc_rise = 4.2
+        for ai in range(n_arc):
+            t0 = (ai / n_arc - 0.5) * 2.0
+            t1 = ((ai + 1) / n_arc - 0.5) * 2.0
+            tm = 0.5 * (t0 + t1)
+            z0 = roofz + 0.65 + arc_rise * (1.0 - t0 * t0)
+            z1 = roofz + 0.65 + arc_rise * (1.0 - t1 * t1)
+            seg_c = center + tang_v * (tm * span_d * 0.5)
+            seg_d = span_d / n_arc + 0.35
+            additions.block(seg_c, dir_u, span_w, seg_d, 0.42, 0.5 * (z0 + z1), "冷灰金属")
+        # Deep fascia overhang trim along front & back eaves
+        for side_s in (-1, 1):
+            additions.block(center + tang_v * (side_s * span_d * 0.5), dir_u, span_w + 0.6, 0.9, 1.35, roofz - 0.35, "冷灰金属")
+        # Warm cream + orange-red corner accent walls & cyan trim blocks (28.jpg)
         for edge_a, edge_q, edge_n in long_edges:
             eu = (edge_q - edge_a).normalized()
             el = (edge_q - edge_a).length
             if el > 12:
-                additions.block(edge_a + eu * 1.6 + edge_n * 0.25, eu, 3.2, 0.65, height - 0.6, 0.04, "红砖")
-                additions.block(edge_q - eu * 1.6 + edge_n * 0.25, eu, 3.2, 0.65, height - 0.6, 0.04, "红砖")
+                additions.block((edge_a + edge_q) * 0.5 + edge_n * 0.14, eu, el - 14.0, 0.25, height - 1.2, 0.5, "米白")
+                additions.block(edge_a + eu * 3.8 + edge_n * 0.22, eu, 7.6, 0.45, height - 0.5, 0.04, "暖木橙")
+                additions.block(edge_q - eu * 3.8 + edge_n * 0.22, eu, 7.6, 0.45, height - 0.5, 0.04, "暖木橙")
+                additions.block(edge_a + eu * 3.8 + edge_n * 0.48, eu, 2.8, 0.14, 0.55, height * 0.62, "通透蓝玻璃")
+                additions.block(edge_q - eu * 3.8 + edge_n * 0.48, eu, 2.8, 0.14, 0.55, height * 0.62, "通透蓝玻璃")
 
     if style in {"canteen", "canteen_glass"}:
         for x1, x2, normal in long_edges:
@@ -1918,32 +1944,87 @@ for body in build:
             additions.block(pos_e, d, (x2 - x1).length + 0.8, 2.1, 0.52, roofz, "石灰白" if style != "canteen_glass" else "檐口")
 
     if style == "pagoda":
+        # Collapse raw OSM extruded box so the 5-tier stepped pagoda is not buried inside a brick cube
+        for v in body.data.vertices:
+            v.co.x = v.co.x * 0.05
+            v.co.y = v.co.y * 0.05
+            if v.co.z > 0.5:
+                v.co.z = 0.35
+        body.data.update()
+        # 5-tier classic upturned Chinese wooden viewing tower (09.jpg)
         direction = (longest[1] - longest[0]).normalized()
-        tiers = 7
-        tier_h = 2.75
-        base_span = max(size.x, size.y)
+        pts_2d = [ed[0] for ed in edges]
+        tang = Vector((-direction.y, direction.x))
+        us = [p.dot(direction) for p in pts_2d]
+        vs = [p.dot(tang) for p in pts_2d]
+        obb_c = direction * (0.5 * (min(us) + max(us))) + tang * (0.5 * (min(vs) + max(vs)))
+        tiers = 5
+        tier_h = 3.65
+        base_span = min(14.5, max(max(us) - min(us), max(vs) - min(vs)) * 0.78)
         for j in range(tiers):
-            sc = 1.15 - 0.065 * j
+            sc = 1.0 - 0.11 * j
             w_t = base_span * sc
             z_t = 0.40 + j * tier_h
-            core_w = w_t * 0.72
-            additions.block(center, direction, core_w, core_w, tier_h - 0.30, z_t, "红砖")
-            bal_w = w_t * 0.95
-            additions.block(center, direction, bal_w, bal_w, 0.20, z_t, "米白")
-            tang = Vector((-direction.y, direction.x))
+            core_w = w_t * 0.66
+            additions.block(obb_c, direction, core_w, core_w, tier_h - 0.30, z_t, "红砖")
+            bal_w = w_t * 0.92
+            additions.block(obb_c, direction, bal_w, bal_w, 0.24, z_t, "水岸石")
             for s_side in (-1, 1):
-                additions.block(center + tang * (s_side * bal_w * 0.48), direction, bal_w, 0.12, 0.75, z_t + 0.20, "檐口")
-                additions.block(center + direction * (s_side * bal_w * 0.48), tang, bal_w, 0.12, 0.75, z_t + 0.20, "檐口")
-            additions.slope(center, direction, w_t * 1.12, w_t * 1.12, z_t + tier_h - 0.42, 0.72 if j < tiers - 1 else 1.65, 0.24, "檐口", "青灰瓦")
+                additions.block(obb_c + tang * (s_side * bal_w * 0.47), direction, bal_w, 0.16, 0.85, z_t + 0.24, "暖木橙")
+                additions.block(obb_c + direction * (s_side * bal_w * 0.47), tang, bal_w, 0.16, 0.85, z_t + 0.24, "暖木橙")
+            additions.slope(obb_c, direction, w_t * 1.18, w_t * 1.18, z_t + tier_h - 0.35, 1.15 if j < tiers - 1 else 2.35, 0.32, "暖木橙", "中式青瓦")
 
     if style == "chinese":
+        # Full-span Chinese pitched green-tile gable roofs fitted to oriented footprint (07.jpg, 08.jpg, 21.jpg)
+        direction = (longest[1] - longest[0]).normalized()
+        tang = Vector((-direction.y, direction.x))
+        pts_2d = [ed[0] for ed in edges]
+        us = [p.dot(direction) for p in pts_2d]
+        vs = [p.dot(tang) for p in pts_2d]
+        obb_c = direction * (0.5 * (min(us) + max(us))) + tang * (0.5 * (min(vs) + max(vs)))
+        w_span = (max(us) - min(us)) * 0.98
+        d_span = min(26.0, (max(vs) - min(vs)) * 0.96)
+        ridge_h = min(3.8, max(2.2, d_span * 0.15))
+        additions.slope(obb_c, direction, w_span + 1.4, d_span + 1.2, roofz - 0.08, ridge_h, 0.35, "米白", "中式青瓦")
+        # Timber gable framing on both short ends
+        for s_side in (-1, 1):
+            g_pos = obb_c + direction * (s_side * w_span * 0.5)
+            additions.block(g_pos, tang, d_span * 0.92, 0.32, 0.28, roofz + 0.65, "檐口")
+            additions.block(g_pos, tang, 0.36, 0.34, ridge_h * 0.9, roofz, "檐口")
+        # Central ridge skylight monitor
+        additions.slope(obb_c, direction, min(11.0, w_span * 0.22), 3.6, roofz + ridge_h, 1.35, 1.25, "红砖", "中式青瓦")
+        # Additional perimeter eave canopies
         sections = sorted(long_edges, key=lambda ed: (ed[1] - ed[0]).length, reverse=True)
-        for j in range(min(10, sum((q - a).length > 11 for a, q, n in long_edges))):
+        for j in range(min(6, sum((q - a).length > 12 for a, q, n in long_edges))):
             a_e, q_e, n_e = sections[j]
-            direction = (q_e - a_e).normalized()
+            ed_dir = (q_e - a_e).normalized()
             length_e = (q_e - a_e).length
-            p_e = (a_e + q_e) / 2 - n_e * 1.26
-            additions.slope(p_e, direction, length_e * 0.98, 4.75, roofz - 0.07, min(1.68, length_e / 12), 0.37, "檐口", "青灰瓦")
+            p_e = (a_e + q_e) / 2 + n_e * 0.75
+            additions.slope(p_e, ed_dir, length_e * 0.96, 2.4, 3.85, 0.85, 0.22, "檐口", "中式青瓦")
+
+        # 1:1 学术交流中心中式大门楼与双对称翼山墙 (08.jpg, osm_id == 20125186)
+        if key == 20125186:
+            f_a, f_q, f_n = front
+            fu = (f_q - f_a).normalized()
+            fm = (f_a + f_q) * 0.5
+            # Central orange-timber gable portico extending toward plaza (08.jpg)
+            port_ctr = fm + f_n * 6.8
+            additions.block(port_ctr, fu, 16.5, 13.0, 0.45, 0.04, "水岸石")
+            for sx in (-6.6, 6.6):
+                additions.circular(fm + fu * sx + f_n * 10.6, 0.62, 0.45, 5.4, "米白", 14)
+                additions.block(fm + fu * sx + f_n * 10.6, fu, 1.55, 1.55, 1.05, 0.45, "水岸石")
+            additions.block(port_ctr + f_n * 2.0, fu, 16.2, 8.8, 0.95, 5.85, "暖木橙")
+            additions.slope(port_ctr + f_n * 2.0, f_n, 14.5, 17.6, 6.75, 3.8, 0.35, "暖木橙", "中式青瓦")
+            # Two flanking symmetrical gable wings with timber-framed cream panels (08.jpg)
+            for sx in (-16.5, 16.5):
+                wing_p = fm + fu * sx + f_n * 1.2
+                additions.block(wing_p, fu, 13.5, 3.6, 12.6, 0.04, "红砖")
+                additions.block(wing_p + f_n * 0.25, fu, 7.2, 3.3, 12.2, 0.04, "米白")
+                additions.slope(wing_p, f_n, 8.2, 14.8, 12.6, 3.6, 0.32, "米白", "中式青瓦")
+                additions.block(wing_p + f_n * 1.85, fu, 7.4, 0.28, 0.32, 10.8, "檐口")
+            # Broad granite entrance plaza with red brick strip (08.jpg)
+            additions.block(fm + f_n * 21.0, fu, 56.0, 26.0, 0.14, 0.02, "水磨石")
+            additions.block(fm + f_n * 24.0, fu, 56.0, 2.4, 0.16, 0.02, "红砖")
 
     if style == "generic" and height <= 5.5 and not name.startswith("有顶构筑物") and size.x * size.y < 650:
         direction = (longest[1] - longest[0]).normalized()
@@ -4070,6 +4151,43 @@ def trim_roads_inside_buildings():
             bm.free()
     print(f"[RoadTrim] Removed {trimmed_faces} road/curb faces overlapping building footprints")
 
+
+# ==============================================================================
+# 主田径场西侧看台白色弧形张拉膜大棚 (17.jpg & HQ-13.jpg)
+# ==============================================================================
+track_ctr = Vector((-768.5, -743.2, 0.0))
+track_u = Vector((0.35, 0.9367, 0.0)).normalized()
+track_n = Vector((track_u.y, -track_u.x, 0.0)).normalized()
+stadium_b = Batch()
+stadium_b.orig = track_ctr.copy()
+stand_len = 86.0
+stand_d = 14.5
+# Red & grey tiered spectator steps
+for tier_i in range(6):
+    tz = 0.04 + tier_i * 0.55
+    stadium_b.block(track_ctr - track_n * (4.5 - tier_i * 1.15), track_u, stand_len, 1.4, 0.55, tz, "水岸石" if tier_i % 2 == 0 else "红砖")
+# 6 bays of curved white tensile membrane canopy arches
+n_bays_t = 6
+for bi in range(n_bays_t + 1):
+    bu = (bi / n_bays_t - 0.5) * stand_len
+    col_p = track_ctr + track_u * bu - track_n * 5.2
+    stadium_b.circular(col_p, 0.34, 0.04, 8.8, "石灰白", 10)
+    # Forward cantilevered steel rib
+    stadium_b.block(col_p + track_n * 6.5, track_n, 13.5, 0.28, 0.34, 8.9, "石灰白")
+for seg_i in range(n_bays_t):
+    u0_t = (seg_i / n_bays_t - 0.5) * stand_len
+    u1_t = ((seg_i + 1) / n_bays_t - 0.5) * stand_len
+    um_t = 0.5 * (u0_t + u1_t)
+    seg_w = (u1_t - u0_t) + 0.4
+    # Arched membrane curve across depth (4 strips)
+    for ds_i in range(4):
+        dt_0 = ds_i / 4.0
+        dt_1 = (ds_i + 1) / 4.0
+        dtm = 0.5 * (dt_0 + dt_1)
+        arch_z = 8.95 + 2.4 * sin(pi * dtm)
+        mem_c = track_ctr + track_u * um_t + track_n * (-5.2 + dtm * stand_d)
+        stadium_b.block(mem_c, track_u, seg_w, stand_d / 4.0 + 0.3, 0.16, arch_z, "张拉膜白")
+stadium_b.finish("田径场看台 · 白色张拉膜大棚", entrances)
 
 trim_roads_inside_buildings()
 

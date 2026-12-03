@@ -15,9 +15,11 @@
     "name": "体育与健康学院教学楼",
     "height_m": 24.0,
     "height_basis": "OSM height",
-    "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "photos": [
+      "07"
+    ],
+    "feature": "国学院片区中式青瓦坡顶教学楼",
+    "type": "chinese"
   },
   {
     "osm_id": 20125186,
@@ -25,9 +27,11 @@
     "height_m": 23.98,
     "height_basis": "OSM height",
     "photos": [
-      "09"
+      "08",
+      "09",
+      "07"
     ],
-    "feature": "沿水砖红墙及屋顶坡檐",
+    "feature": "学术交流中心与国学院中式合院（橙红木门楼+对称双山墙）",
     "type": "chinese"
   },
   {
@@ -36,9 +40,10 @@
     "height_m": 24.0,
     "height_basis": "OSM height",
     "photos": [
-      "21"
+      "21",
+      "07"
     ],
-    "feature": "国学院沿水立面，砖体和传统坡檐",
+    "feature": "国学院教学楼（正心楼）沿水人字坡屋顶与红砖木廊",
     "type": "chinese"
   },
   {
@@ -122,9 +127,10 @@
     "height_m": 17.0,
     "height_basis": "estimated exterior envelope",
     "photos": [
-      "28"
+      "28",
+      "17"
     ],
-    "feature": "金属宽悬挑坡屋檐、暖色立面、红砖转角柱及高窗",
+    "feature": "大跨度弧形金属拱顶、暖黄橙红撞色立面与奥运五环",
     "type": "sport"
   },
   {
@@ -544,7 +550,7 @@
       "09",
       "21"
     ],
-    "feature": "七层叠出檐与环廊护栏景观阁",
+    "feature": "五层翘角飞檐木构观景塔",
     "type": "pagoda"
   },
   {
@@ -561,18 +567,22 @@
     "name": "校园楼栋",
     "height_m": 15.4,
     "height_basis": "type estimate",
-    "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "photos": [
+      "07"
+    ],
+    "feature": "国学院片区中式专家楼（青瓦坡顶+米黄红砖）",
+    "type": "chinese"
   },
   {
     "osm_id": 1469345087,
     "name": "校园楼栋",
     "height_m": 15.4,
     "height_basis": "type estimate",
-    "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "photos": [
+      "07"
+    ],
+    "feature": "国学院片区中式专家楼（青瓦坡顶+米黄红砖）",
+    "type": "chinese"
   },
   {
     "osm_id": 1469345088,
