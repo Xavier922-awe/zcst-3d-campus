@@ -847,29 +847,39 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
     u0, u1 = -42.0, 41.73
     s_back, s_front = -40.0, -4.55
     z_m_top = 31.04
-    for sa, sb, nn, w_len in (
-        (c + u * u0 + s_dir * s_front, c + u * u1 + s_dir * s_front, s_dir, u1 - u0),
-        (c + u * u1 + s_dir * s_back, c + u * u0 + s_dir * s_back, n_dir, u1 - u0),
+    for sa, sb, nn, w_len, is_front in (
+        (c + u * u0 + s_dir * s_front, c + u * u1 + s_dir * s_front, s_dir, u1 - u0, True),
+        (c + u * u1 + s_dir * s_back, c + u * u0 + s_dir * s_back, n_dir, u1 - u0, False),
     ):
         uu = (sb - sa).normalized()
         b.wall_box(sa, uu, nn, -0.25, w_len + 0.25, -0.02, 0.25, 0.04, 1.0, "水泥台基")
         b.wall_box(sa, uu, nn, -0.35, w_len + 0.35, -0.04, 0.45, z_m_top - 0.35, z_m_top + 0.85, "红砖")
         b.wall_box(sa, uu, nn, -0.40, w_len + 0.40, -0.06, 0.50, z_m_top + 0.85, z_m_top + 0.98, "石灰白")
 
-        c_mid = w_len * 0.5
-        atr_w = 22.0
-        a1, a2 = c_mid - atr_w * 0.5, c_mid + atr_w * 0.5
-        on_wall(b, sa, uu, nn, a1, a2, 1.05, z_m_top - 0.55, "通透蓝玻璃", 0.08)
-        b.wall_box(sa, uu, nn, a1 - 0.85, a1 + 0.15, -0.02, 0.65, 0.95, z_m_top, "红砖")
-        b.wall_box(sa, uu, nn, a2 - 0.15, a2 + 0.85, -0.02, 0.65, 0.95, z_m_top, "红砖")
-        for fl in range(1, 8):
-            fz = 1.0 + fl * 3.65
-            b.wall_box(sa, uu, nn, a1, a2, 0.08, 0.26, fz - 0.08, fz + 0.08, "冷灰金属")
-        for m_i in range(1, 7):
-            mx = a1 + (a2 - a1) * m_i / 7.0
-            b.wall_box(sa, uu, nn, mx - 0.07, mx + 0.07, 0.08, 0.24, 1.05, z_m_top - 0.55, "窗框")
+        if is_front:
+            c_mid = w_len * 0.5
+            atr_w = 22.0
+            a1, a2 = c_mid - atr_w * 0.5, c_mid + atr_w * 0.5
+            on_wall(b, sa, uu, nn, a1, a2, 1.05, z_m_top - 0.55, "通透蓝玻璃", 0.08)
+            b.wall_box(sa, uu, nn, a1 - 0.85, a1 + 0.15, -0.02, 0.65, 0.95, z_m_top, "红砖")
+            b.wall_box(sa, uu, nn, a2 - 0.15, a2 + 0.85, -0.02, 0.65, 0.95, z_m_top, "红砖")
+            for fl in range(1, 8):
+                fz = 1.0 + fl * 3.65
+                b.wall_box(sa, uu, nn, a1, a2, 0.08, 0.26, fz - 0.08, fz + 0.08, "冷灰金属")
+            for m_i in range(1, 7):
+                mx = a1 + (a2 - a1) * m_i / 7.0
+                b.wall_box(sa, uu, nn, mx - 0.07, mx + 0.07, 0.08, 0.24, 1.05, z_m_top - 0.55, "窗框")
+            spans = ((0.4, a1 - 0.85), (a2 + 0.85, w_len - 0.4))
+        else:
+            # Rear facade facing Bowen/2nd Teaching Bldg (03.jpg): continuous rhythmic red-brick piers & horizontal window bands, no glass atrium
+            c_mid = w_len * 0.5
+            b.wall_box(sa, uu, nn, c_mid - 5.2, c_mid + 5.2, -0.02, 0.52, 0.95, z_m_top, "红砖")
+            for fl in range(1, 7):
+                fz = 1.15 + fl * 3.52
+                on_wall(b, sa, uu, nn, c_mid - 2.2, c_mid + 2.2, fz, fz + 1.85, "玻璃", 0.54)
+            spans = ((0.4, c_mid - 5.2), (c_mid + 5.2, w_len - 0.4))
 
-        for side_x1, side_x2 in ((0.4, a1 - 0.85), (a2 + 0.85, w_len - 0.4)):
+        for side_x1, side_x2 in spans:
             span = side_x2 - side_x1
             n_piers = max(4, round(span / 3.4))
             for fl in range(7):
@@ -977,11 +987,11 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
         ext.block(front_portal + s_dir * 0.26, u, 19.4, 0.18, 0.16, m_z, "冷灰金属")
     sign_b.add_sign(front_portal + s_dir * 4.35 + Vector((0, 0, 5.25)), s_dir, 4.8, 1.5, SIGN_MATS["nameplate_library"])
 
+    # Subtle rear service canopy facing Bowen Building (no cloned front portal/sign)
     rear_portal = c + s_dir * s_back
-    ext.block(rear_portal + n_dir * 1.8, u, 18.0, 3.6, 0.45, 4.6, "石灰白")
-    for p_x in (-7.5, -3.5, 3.5, 7.5):
-        ext.block(rear_portal + u * p_x + n_dir * 3.1, u, 0.48, 0.48, 4.6, 0.20, "石灰白")
-    sign_b.add_sign(rear_portal + n_dir * 3.75 + Vector((0, 0, 4.95)), n_dir, 4.5, 1.4, SIGN_MATS["nameplate_library"])
+    ext.block(rear_portal + n_dir * 1.1, u, 8.2, 2.2, 0.28, 3.9, "冷灰金属")
+    for p_x in (-3.6, 3.6):
+        ext.block(rear_portal + u * p_x + n_dir * 1.9, u, 0.24, 0.24, 3.9, 0.20, "冷灰金属")
 
     plaza = Batch()
     plaza.orig = c.copy()

@@ -26,15 +26,15 @@
     "official 8 floors, estimated metres": 1,
     "estimated exterior envelope": 1
   },
-  "glb_bytes": 12693152,
-  "glb_mb": 12.11,
+  "glb_bytes": 12690960,
+  "glb_mb": 12.1,
   "glb_gpu_instance_groups": 14,
   "glb_vegetation_instances": 2720,
   "glb_nodes": 732,
   "glb_meshes": 732,
   "glb_materials": 102,
   "glb_images": 83,
-  "glb_triangles_unique": 727855,
-  "glb_triangles_with_instances": 1182507,
+  "glb_triangles_unique": 727707,
+  "glb_triangles_with_instances": 1182359,
   "blender_glb_reimport": "passed"
 }
