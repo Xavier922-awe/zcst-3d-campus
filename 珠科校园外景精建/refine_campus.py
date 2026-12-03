@@ -1445,13 +1445,7 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
                 additions.block(pp + bw_n * 1.25, bw_u, 0.22, 0.22, 1.15, 0.50, "水岸石")
                 if post_i % 2 == 0:
                     additions.circular(pp - bw_n * 0.9, 0.14, 0.04, 0.50, "黑灰立柱", 6)
-            b_rng = random.Random(20125195)
-            for bm_i in range(28):
-                bp = bw_a + bw_u * (bw_len * bm_i / 27.0) - bw_n * 2.2
-                for _ in range(3):
-                    sp = bp + Vector((b_rng.uniform(-0.8, 0.8), b_rng.uniform(-0.8, 0.8), 0.0))
-                    additions.circular(sp, 0.06, 0.04, b_rng.uniform(4.2, 6.2), "翠竹绿", 5)
-                    additions.circular(sp, 0.45, b_rng.uniform(3.6, 5.2), 1.4, "榕树叶", 6)
+            # Bamboo grove moved after CampusClearance to avoid overlapping roads
         for ge_a, ge_q, ge_n in facade_edges(body, min_len=8.0)[:4]:
             gu = (ge_q - ge_a).normalized()
             gl = (ge_q - ge_a).length
@@ -4015,6 +4009,69 @@ if elevation_path.is_file():
     apply_metric_tangent_uv(topo)
     scene["context_terrain"] = "公开高程3轮高斯平滑+连续顶点色调梯度；校园地面维持平地"
 
+
+def _point_in_poly_2d(px, py, poly):
+    inside = False
+    n = len(poly)
+    j = n - 1
+    for i in range(n):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if ((yi > py) != (yj > py)) and (px < (xj - xi) * (py - yi) / ((yj - yi) or 1e-12) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def trim_roads_inside_buildings():
+    b_polys = []
+    for ob in build:
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        mw = ob.matrix_world
+        polys_for_ob = []
+        for f in bm.faces:
+            if f.normal.z < -0.7 and all((mw @ v.co).z < 0.8 for v in f.verts):
+                pts = [((mw @ v.co).x, (mw @ v.co).y) for v in f.verts]
+                if len(pts) >= 3:
+                    xs = [p[0] for p in pts]
+                    ys = [p[1] for p in pts]
+                    polys_for_ob.append((min(xs), min(ys), max(xs), max(ys), pts))
+        bm.free()
+        b_polys.extend(polys_for_ob)
+
+    trimmed_faces = 0
+    for col_prefix in ("02 ·", "04 ·"):
+        col = next((c for c in campus.children if c.name.startswith(col_prefix)), None)
+        if not col:
+            continue
+        for ob in list(col.objects):
+            if ob.type != "MESH" or not ob.name.startswith(("道路 ·", "路肩 ·", "步道 ·")):
+                continue
+            bm = bmesh.new()
+            bm.from_mesh(ob.data)
+            mw = ob.matrix_world
+            to_del = []
+            for f in bm.faces:
+                ctr = mw @ f.calc_center_median()
+                cx, cy = ctr.x, ctr.y
+                hit = False
+                for x0, y0, x1, y1, pts in b_polys:
+                    if x0 <= cx <= x1 and y0 <= cy <= y1 and _point_in_poly_2d(cx, cy, pts):
+                        hit = True
+                        break
+                if hit:
+                    to_del.append(f)
+            if to_del:
+                bmesh.ops.delete(bm, geom=to_del, context="FACES")
+                bm.to_mesh(ob.data)
+                ob.data.update()
+                trimmed_faces += len(to_del)
+            bm.free()
+    print(f"[RoadTrim] Removed {trimmed_faces} road/curb faces overlapping building footprints")
+
+
+trim_roads_inside_buildings()
 
 # Apply metric tangent/ribbon UVs across all existing base meshes (01, 02, 03, 04, 06), preserving custom globe/ring UVs
 for col_prefix in ("01 ·", "02 ·", "03 ·", "04 ·", "06 ·"):
