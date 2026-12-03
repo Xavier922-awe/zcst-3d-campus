@@ -426,8 +426,8 @@
   {
     "osm_id": 1306711848,
     "name": "新饭",
-    "height_m": 15.4,
-    "height_basis": "type estimate",
+    "height_m": 6.8,
+    "height_basis": "field check (1 floor)",
     "photos": [
       "27"
     ],

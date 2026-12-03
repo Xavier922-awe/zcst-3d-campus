@@ -1633,6 +1633,14 @@ for body in build:
         key,
         ("未完成逐栋立面核对", [], "dorm" if (name.startswith(("宿舍", "兰园", "梅")) or "dormitory" in str(body.get("osm_name", ""))) else "generic"),
     )
+    if key == 1306711848:
+        # 新饭（膳香园）实景为单层高挑建筑，压缩顶部顶点至 6.8m 单层高度
+        for v in body.data.vertices:
+            if v.co.z > 1.0:
+                v.co.z = 6.84
+        body.data.update()
+        body["height_m"] = 6.8
+        body["height_basis"] = "field check (1 floor)"
     height = float(body["height_m"])
     body["exterior_reference"] = ",".join(pics) if pics else "图库航拍和同类建筑；逐栋待核"
     body["exterior_source"] = "https://www.zcst.edu.cn/xyfg_4603/list.htm"
@@ -1673,6 +1681,8 @@ for body in build:
     floor_count = max(1, round(height / (3.16 if style == "dorm" else 3.8)))
     if style == "sport":
         floor_count = 2
+    elif style == "canteen_glass":
+        floor_count = 1
     floor_step = (height - 0.95) / floor_count
     roofz = 0.04 + height
 
