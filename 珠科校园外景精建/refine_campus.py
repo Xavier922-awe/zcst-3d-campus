@@ -258,6 +258,7 @@ for key, color, rv, mv in (
     ("奥运蓝", (.02, .42, .76), 0.25, 0.65),
     ("奥运黄", (.94, .68, .05), 0.25, 0.65),
     ("奥运黑", (.06, .07, .08), 0.25, 0.65),
+    ("薄荷绿", (.38, .74, .55), 0.42, 0.08),
     ("奥运绿", (.04, .56, .24), 0.25, 0.65),
     ("奥运红", (.86, .12, .16), 0.25, 0.65),
     ("文化红", (.76, .11, .12), 0.42, 0.12),
@@ -1559,6 +1560,7 @@ FACADE = {
     170640776: ("大悬挑井字格雨棚与红砖底层立面", ["26"], "canteen"),
     1306711848: ("外挑屋盖和大面玻璃入口", ["27"], "canteen_glass"),
     1306711849: ("黄棕线脚和浅赭砖外墙", ["25"], "art"),
+    1314976476: ("怀德楼（机电工程实训楼）橙红砖主体、中央4层高塔楼与薄荷绿入口幕墙", ["24"], "huaide"),
 }
 
 bay_lookup = {
@@ -1573,6 +1575,7 @@ bay_lookup = {
     "canteen": ("红砖", "石灰白", 5.2),
     "canteen_glass": ("浅灰", "退台屋面", 4.9),
     "art": ("浅赭砖", "暖屋面", 4.1),
+    "huaide": ("红砖", "石灰白", 5.2),
 }
 
 build = [obj for obj in scene.objects if obj.get("osm_id")]
@@ -1722,7 +1725,11 @@ for body in build:
                 for p_i in range(1, n_pil):
                     px = length * p_i / n_pil
                     pil_xs.append(px)
-                    b.wall_box(a, u, n, px - 0.20, px + 0.20, -0.02, 0.46, 0.88, roofz, "红砖")
+                    b.wall_box(a, u, n, px - 0.22, px + 0.22, -0.02, 0.62, 0.88, roofz, "红砖")
+                # Ground-floor red-brick colonnade piers (10.jpg, 11.jpg)
+                for p_i in range(0, n_pil + 1, 2):
+                    px = length * p_i / n_pil
+                    b.wall_box(a, u, n, px - 0.28, px + 0.28, 0.0, 0.56, 0.04, 0.92, "红砖")
             elif style == "generic" and length > 10.0:
                 n_pil = max(3, round(length / 5.5))
                 for p_i in range(1, n_pil):
@@ -2035,6 +2042,51 @@ for body in build:
         for sx in (-0.42, 0.42):
             for sy in (-0.42, 0.42):
                 additions.block(center + direction * (sx * size.x) + tang * (sy * size.y), direction, 0.36, 0.36, height, 0.04, "红砖")
+
+    if style == "dorm" and height >= 14.0:
+        # Iconic ZCST dorm stairwell/elevator red-brick core tower + rooftop solar collector rows (10.jpg, 11.jpg, zcst_27.jpg)
+        dir_d = (longest[1] - longest[0]).normalized()
+        tang_d = Vector((-dir_d.y, dir_d.x))
+        pts_d = [ed[0] for ed in edges]
+        us_d = [p.dot(dir_d) for p in pts_d]
+        vs_d = [p.dot(tang_d) for p in pts_d]
+        u_len_d = max(us_d) - min(us_d)
+        v_len_d = max(vs_d) - min(vs_d)
+        obb_d = dir_d * (0.5 * (min(us_d) + max(us_d))) + tang_d * (0.5 * (min(vs_d) + max(vs_d)))
+        if u_len_d > 24.0:
+            # Tall protruding red-brick stairwell tower on the road-facing short end
+            end_sign = 1.0 if dir_d.dot(facing) >= 0 else -1.0
+            tw_c = obb_d + dir_d * (end_sign * (u_len_d * 0.5 - 2.4))
+            additions.block(tw_c, dir_d, 5.2, min(7.2, v_len_d * 0.48), height + 2.7, 0.04, "红砖")
+            additions.block(tw_c, dir_d, 5.35, min(7.35, v_len_d * 0.49), 0.22, height + 2.74, "石灰白")
+            additions.block(tw_c + dir_d * (end_sign * 2.65), tang_d, 2.2, 0.14, 1.55, height + 0.65, "通透蓝玻璃")
+            # Two rows of tilted rooftop solar collector arrays along long axis
+            for row_s in (-0.22, 0.22):
+                for s_i in range(max(3, int(u_len_d / 11.0))):
+                    su = -u_len_d * 0.36 + s_i * (u_len_d * 0.72 / max(1, int(u_len_d / 11.0) - 1))
+                    sp_c = obb_d + dir_d * su + tang_d * (row_s * v_len_d)
+                    additions.slope(sp_c, dir_d, 6.4, 2.2, roofz + 0.15, 0.65, 0.08, "冷灰金属", "通透蓝玻璃")
+
+    if style == "huaide":
+        # 1:1 怀德楼（机电工程实训楼）橙红砖主体 + 中央4层高塔楼 + 薄荷绿入口幕墙 (24.jpg)
+        f_a, f_q, f_n = front
+        fu = (f_q - f_a).normalized()
+        fm = (f_a + f_q) * 0.5
+        flen = (f_q - f_a).length
+        # White top coping trim along roof perimeter
+        for ea, eq, en in long_edges:
+            eu = (eq - ea).normalized()
+            additions.block((ea + eq) * 0.5 + en * 0.12, eu, (eq - ea).length + 0.4, 0.38, 0.36, roofz - 0.18, "石灰白")
+        # Central 4-story protruding red-brick stairwell tower (15.2m)
+        tw_pos = fm - fu * (flen * 0.12) + f_n * 0.9
+        additions.block(tw_pos, fu, 11.5, 5.8, 15.2, 0.04, "红砖")
+        additions.block(tw_pos, fu, 11.8, 6.1, 0.32, 15.24, "石灰白")
+        additions.block(tw_pos + f_n * 2.92, fu, 3.6, 0.14, 12.2, 1.2, "通透蓝玻璃")
+        # Mint-green 2-story entrance glass facade block beside central tower (24.jpg)
+        mint_pos = fm + fu * (flen * 0.06) + f_n * 1.15
+        additions.block(mint_pos, fu, 13.8, 4.2, height + 0.15, 0.04, "薄荷绿")
+        additions.block(mint_pos + f_n * 2.12, fu, 11.2, 0.12, height - 1.4, 0.85, "通透蓝玻璃")
+        additions.block(mint_pos + f_n * 2.2, fu, 14.0, 0.45, 0.28, height + 0.18, "石灰白")
 
     add_landmark_details(key, body, b, additions, sign_batch, front)
 
@@ -4188,6 +4240,41 @@ for seg_i in range(n_bays_t):
         mem_c = track_ctr + track_u * um_t + track_n * (-5.2 + dtm * stand_d)
         stadium_b.block(mem_c, track_u, seg_w, stand_d / 4.0 + 0.3, 0.16, arch_z, "张拉膜白")
 stadium_b.finish("田径场看台 · 白色张拉膜大棚", entrances)
+
+# ==============================================================================
+# 1:1 新建第六教学楼（弘毅楼）— 位于新饭（膳香园）对侧 (23.jpg)
+# ==============================================================================
+liujiao_b = Batch()
+lj_ctr = Vector((562.0, 468.0))
+lj_u = Vector((0.72, 0.694)).normalized()  # parallel to 吉林大路 in front of 新饭
+lj_n = Vector((lj_u.y, -lj_u.x))          # facing southeast/lawn & basketball court
+# Ground-floor granite plinth
+liujiao_b.block(lj_ctr, lj_u, 92.0, 44.0, 0.35, 0.02, "水岸石")
+# Rear main 5-story red-brick spine (19.2m)
+liujiao_b.block(lj_ctr - lj_n * 11.0, lj_u, 86.0, 17.5, 19.2, 0.35, "红砖")
+# Left & right forward 5-story classroom wings (forming U-courtyard toward front)
+for sx in (-31.5, 31.5):
+    wing_c = lj_ctr + lj_u * sx + lj_n * 4.5
+    liujiao_b.block(wing_c, lj_u, 23.0, 29.0, 19.2, 0.35, "红砖")
+    # Deep cream horizontal corridor slabs across front of each wing (23.jpg)
+    for fl in range(1, 5):
+        liujiao_b.block(wing_c + lj_n * 14.6, lj_u, 21.8, 0.65, 0.32, 0.35 + fl * 3.75, "米白")
+    liujiao_b.block(wing_c + lj_n * 14.55, lj_u, 20.4, 0.14, 15.8, 1.8, "玻璃")
+    # Rooftop white steel pergola frame (23.jpg)
+    for px in (-8.5, 0.0, 8.5):
+        liujiao_b.block(wing_c + lj_u * px, lj_n, 0.45, 22.0, 2.2, 19.55, "石灰白")
+    for py in (-9.0, 0.0, 9.0):
+        liujiao_b.block(wing_c + lj_n * py, lj_u, 20.0, 0.45, 0.35, 21.55, "石灰白")
+# Tall central 5-story glass atrium portal framed by thick red-brick piers (23.jpg)
+atr_c = lj_ctr + lj_n * 3.5
+liujiao_b.block(atr_c, lj_u, 26.0, 14.0, 20.4, 0.35, "红砖")
+liujiao_b.block(atr_c + lj_n * 7.05, lj_u, 17.5, 0.25, 16.5, 2.6, "通透蓝玻璃")
+liujiao_b.block(atr_c + lj_n * 7.15, lj_u, 18.2, 0.55, 0.35, 19.55, "石灰白")
+# Adjacent outdoor blue-and-green basketball courts (23.jpg)
+court_c = lj_ctr - lj_u * 62.0 + lj_n * 2.0
+liujiao_b.block(court_c, lj_u, 32.0, 18.0, 0.10, 0.03, "球场绿")
+liujiao_b.block(court_c, lj_u, 28.0, 15.0, 0.12, 0.04, "奥运蓝")
+liujiao_b.finish("弘毅楼（第六教学楼）· 新饭对侧精建", entrances)
 
 trim_roads_inside_buildings()
 

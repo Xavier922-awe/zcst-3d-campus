@@ -537,9 +537,11 @@
     "name": "校园建筑",
     "height_m": 8.5,
     "height_basis": "type estimate",
-    "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "photos": [
+      "24"
+    ],
+    "feature": "怀德楼（机电工程实训楼）橙红砖主体、中央4层高塔楼与薄荷绿入口幕墙",
+    "type": "huaide"
   },
   {
     "osm_id": 1469345056,
