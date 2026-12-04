@@ -999,11 +999,17 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
         ext.block(front_portal + u * na_x + s_dir * 0.36, u, 0.12, 0.10, 16.4, 5.4, "夜景暖光")
     sign_b.add_sign(front_portal + s_dir * 4.35 + Vector((0, 0, 5.25)), s_dir, 4.8, 1.5, SIGN_MATS["nameplate_library"])
 
-    # Subtle rear service canopy facing Bowen Building (no cloned front portal/sign)
+    # West entrance terrace, grand 7-step staircase & portico facing Bowen Building (二教)
     rear_portal = c + s_dir * s_back
-    ext.block(rear_portal + n_dir * 1.1, u, 8.2, 2.2, 0.28, 3.9, "冷灰金属")
-    for p_x in (-3.6, 3.6):
-        ext.block(rear_portal + u * p_x + n_dir * 1.9, u, 0.24, 0.24, 3.9, 0.20, "冷灰金属")
+    ext.block(rear_portal + n_dir * 2.1, u, 16.0, 4.2, 0.44, 4.9, "石灰白")
+    for p_x in (-6.8, -2.4, 2.4, 6.8):
+        ext.block(rear_portal + u * p_x + n_dir * 3.6, u, 0.46, 0.46, 4.0, 0.90, "石灰白")
+    ext.block(rear_portal + n_dir * 4.5, u, 34.0, 9.0, 0.90, 0.03, "水磨石")
+    for st_i in range(7):
+        st_z = 0.03 + (6 - st_i) * 0.13
+        ext.block(rear_portal + n_dir * (9.5 + st_i * 1.35), u, 26.0, 1.45, st_z, 0.03, "水岸石")
+    for side_s in (-13.6, 13.6):
+        ext.block(rear_portal + n_dir * 13.5 + u * side_s, u, 1.0, 9.5, 1.02, 0.03, "水岸石")
 
     plaza = Batch()
     plaza.orig = c.copy()
