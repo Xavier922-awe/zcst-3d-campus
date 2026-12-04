@@ -877,7 +877,8 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
                 b.wall_box(sa, uu, nn, a1, a2, 0.08, 0.26, fz - 0.08, fz + 0.08, "冷灰金属")
             for m_i in range(1, 7):
                 mx = a1 + (a2 - a1) * m_i / 7.0
-                b.wall_box(sa, uu, nn, mx - 0.07, mx + 0.07, 0.08, 0.24, 1.05, z_m_top - 0.55, "窗框")
+                b.wall_box(sa, uu, nn, mx - 0.07, mx + 0.07, 0.08, 0.34, 1.05, z_m_top - 0.55, "窗框")
+                b.wall_box(sa, uu, nn, mx - 0.04, mx + 0.04, 0.24, 0.42, 1.05, z_m_top - 0.55, "冷灰金属")
             spans = ((0.4, a1 - 0.85), (a2 + 0.85, w_len - 0.4))
         else:
             # Rear facade facing Bowen/2nd Teaching Bldg (03.jpg): continuous rhythmic red-brick piers & horizontal window bands, no glass atrium
@@ -899,7 +900,9 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
             on_wall(b, sa, uu, nn, side_x1, side_x2, 26.2, 30.3, "通透蓝玻璃", 0.07)
             for p_i in range(n_piers + 1):
                 px = side_x1 + span * p_i / n_piers
-                b.wall_box(sa, uu, nn, px - 0.28, px + 0.28, -0.02, 0.44, 0.95, z_m_top, "红砖")
+                # Stepped chamfered vertical red-brick pilaster (base pier + narrow outer rib)
+                b.wall_box(sa, uu, nn, px - 0.30, px + 0.30, -0.02, 0.34, 0.95, z_m_top, "红砖")
+                b.wall_box(sa, uu, nn, px - 0.20, px + 0.20, 0.32, 0.48, 0.95, z_m_top, "红砖")
 
     for sa, sb, nn in (
         (c + u * u0 + s_dir * s_back, c + u * u0 + s_dir * s_front, -u),
@@ -916,7 +919,8 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
         n_p = max(4, round(w_len / 4.2))
         for p_i in range(n_p + 1):
             px = w_len * p_i / n_p
-            b.wall_box(sa, uu, nn, px - 0.26, px + 0.26, -0.02, 0.40, 13.84, z_m_top, "红砖")
+            b.wall_box(sa, uu, nn, px - 0.28, px + 0.28, -0.02, 0.32, 13.84, z_m_top, "红砖")
+            b.wall_box(sa, uu, nn, px - 0.18, px + 0.18, 0.30, 0.44, 13.84, z_m_top, "红砖")
 
     # Left & Right 3-4 floor side wings (z=0.04..13.84) + rooftop concrete pergolas
     wing_outer_segments = [
@@ -974,6 +978,8 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
                     if r_i % 2 == 0:
                         ext.block(b_ctr + u * rx + s_dir * (bs_len * 0.44), u, 0.42, 0.42, 2.08, z_w_top, "石灰白")
                         ext.block(b_ctr + u * rx - s_dir * (bs_len * 0.44), u, 0.42, 0.42, 2.08, z_w_top, "石灰白")
+                        ext.block(b_ctr + u * rx + s_dir * (bs_len * 0.44), u, 0.58, 0.58, 0.42, z_w_top + 1.98, "水岸石")
+                        ext.block(b_ctr + u * rx - s_dir * (bs_len * 0.44), u, 0.58, 0.58, 0.42, z_w_top + 1.98, "水岸石")
             else:
                 n_ribs = max(4, int(bs_len / 4.2))
                 for r_i in range(n_ribs):
@@ -982,6 +988,8 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
                     if r_i % 2 == 0:
                         ext.block(b_ctr + s_dir * rs + u * (bu_len * 0.45), u, 0.42, 0.42, 2.08, z_w_top, "石灰白")
                         ext.block(b_ctr + s_dir * rs - u * (bu_len * 0.45), u, 0.42, 0.42, 2.08, z_w_top, "石灰白")
+                        ext.block(b_ctr + s_dir * rs + u * (bu_len * 0.45), u, 0.58, 0.58, 0.42, z_w_top + 1.98, "水岸石")
+                        ext.block(b_ctr + s_dir * rs - u * (bu_len * 0.45), u, 0.58, 0.58, 0.42, z_w_top + 1.98, "水岸石")
 
     # Front Main Entrance Portal, Glass Atrium Mullion Accent, Nameplate, Dark-Grey Granite Steps & 3 Flagpoles (图21-22)
     front_portal = c + s_dir * s_front
@@ -1733,10 +1741,10 @@ for body in build:
         b.wall_box(a, u, n, -0.32, 0.32, -0.02, 0.34, 0.88, roofz, corner_mat)
         b.wall_box(a, u, n, length - 0.32, length + 0.32, -0.02, 0.34, 0.88, roofz, corner_mat)
 
-        # Vertical rainwater downspouts (竖向雨水落水管) near facade corners on multi-story buildings
+        # Vertical rainwater downspouts (竖向雨水落水管) tucked cleanly into facade corner niche
         if height > 7.5 and length > 10.0 and style not in {"pagoda"}:
-            b.wall_box(a, u, n, 0.34, 0.46, 0.02, 0.16, 0.20, roofz - 0.12, "冷灰金属")
-            b.wall_box(a, u, n, length - 0.46, length - 0.34, 0.02, 0.16, 0.20, roofz - 0.12, "冷灰金属")
+            b.wall_box(a, u, n, 0.34, 0.44, 0.01, 0.11, 0.20, roofz - 0.12, "冷灰金属")
+            b.wall_box(a, u, n, length - 0.44, length - 0.34, 0.01, 0.11, 0.20, roofz - 0.12, "冷灰金属")
 
         if style in {"dorm", "generic"}:
             is_long_dorm = (style == "dorm" and length > 25.0)
@@ -1746,11 +1754,11 @@ for body in build:
                 for p_i in range(1, n_pil):
                     px = length * p_i / n_pil
                     pil_xs.append(px)
-                    b.wall_box(a, u, n, px - 0.22, px + 0.22, -0.02, 0.62, 0.88, roofz, "红砖")
+                    b.wall_box(a, u, n, px - 0.22, px + 0.22, -0.02, 0.66, 0.88, roofz, "红砖")
                 # Ground-floor red-brick colonnade piers (10.jpg, 11.jpg)
                 for p_i in range(0, n_pil + 1, 2):
                     px = length * p_i / n_pil
-                    b.wall_box(a, u, n, px - 0.28, px + 0.28, 0.0, 0.56, 0.04, 0.92, "红砖")
+                    b.wall_box(a, u, n, px - 0.28, px + 0.28, 0.0, 0.60, 0.04, 0.92, "红砖")
             elif style == "generic" and length > 10.0:
                 n_pil = max(3, round(length / 5.5))
                 for p_i in range(1, n_pil):
@@ -1759,9 +1767,8 @@ for body in build:
                     b.wall_box(a, u, n, px - 0.20, px + 0.20, -0.02, 0.26, 0.88, roofz, wall)
 
             edge_yaw = atan2(n.y, n.x)
-            # Continuous full-height vertical aluminum mullions per balcony bay (6x fewer tris, identical look!)
+            bay_bounds = [0.35] + pil_xs + [length - 0.35]
             if is_long_dorm:
-                bay_bounds = [0.35] + pil_xs + [length - 0.35]
                 for bi in range(len(bay_bounds) - 1):
                     bx0, bx1 = bay_bounds[bi], bay_bounds[bi + 1]
                     if bx1 - bx0 > 2.2:
@@ -1773,21 +1780,26 @@ for body in build:
                 if z + floor_step * 0.80 > height:
                     break
                 if is_long_dorm:
-                    # Balcony floor slab + solid low parapet + double stainless-steel horizontal railings
-                    b.wall_box(a, u, n, 0.0, length, 0.0, 0.56, z - 0.04, z + 0.14, "米白")
-                    b.wall_box(a, u, n, 0.15, length - 0.15, 0.44, 0.56, z + 0.14, z + 0.62, "米白")
-                    b.wall_box(a, u, n, 0.20, length - 0.20, 0.47, 0.54, z + 0.75, z + 0.80, "冷灰金属")
-                    b.wall_box(a, u, n, 0.20, length - 0.20, 0.47, 0.54, z + 0.92, z + 0.98, "冷灰金属")
+                    # Balcony concrete slab (0.66m) + 0.35m low parapet wall + 2 stainless handrails + 4 vertical pickets per bay
+                    b.wall_box(a, u, n, 0.0, length, 0.0, 0.66, z - 0.04, z + 0.14, "米白")
+                    b.wall_box(a, u, n, 0.15, length - 0.15, 0.52, 0.64, z + 0.14, z + 0.49, "米白")
+                    b.wall_box(a, u, n, 0.20, length - 0.20, 0.55, 0.61, z + 0.72, z + 0.77, "冷灰金属")
+                    b.wall_box(a, u, n, 0.20, length - 0.20, 0.55, 0.61, z + 0.96, z + 1.02, "冷灰金属")
+                    for bi in range(len(bay_bounds) - 1):
+                        bx0, bx1 = bay_bounds[bi], bay_bounds[bi + 1]
+                        if bx1 - bx0 > 1.8:
+                            for pk_i in range(1, 5):
+                                pkx = bx0 + (bx1 - bx0) * (pk_i / 5.0)
+                                b.wall_box(a, u, n, pkx - 0.02, pkx + 0.02, 0.56, 0.60, z + 0.49, z + 0.98, "冷灰金属")
                     wz0, wz1 = z + 0.16, z + floor_step * 0.78
-                    on_wall(b, a, u, n, 0.35, length - 0.35, wz0, wz1, "玻璃", 0.06)
+                    on_wall(b, a, u, n, 0.35, length - 0.35, wz0, wz1, "玻璃", 0.04)
                     b.wall_box(a, u, n, 0.32, length - 0.32, 0.04, 0.12, wz0 + (wz1 - wz0) * 0.68, wz0 + (wz1 - wz0) * 0.73, "窗框")
-                    # Instanced AC outdoor unit louver grille tucked beside pilaster on upper floors
+                    # Instanced AC outdoor unit louver grille tucked cleanly inside recessed niche
                     if j >= 1 and len(ac_louver_anchors) < 520:
-                        bay_bounds = [0.35] + pil_xs + [length - 0.35]
                         for bi in range(0, len(bay_bounds) - 1, 2):
                             bx0, bx1 = bay_bounds[bi], bay_bounds[bi + 1]
                             if (bx1 - bx0) > 2.6 and len(ac_louver_anchors) < 520:
-                                ac_xy = a + u * (bx0 + 0.72) + n * 0.34
+                                ac_xy = a + u * (bx0 + 0.68) + n * 0.22
                                 ac_louver_anchors.append(((ac_xy.x, ac_xy.y, z + 0.52), edge_yaw))
                 elif style == "dorm":
                     # Detailed dorm end-wall windows: protruding stone sill + drip brow + aluminum outer frame + center mullion + transom
@@ -1843,24 +1855,25 @@ for body in build:
                 additions.block(mid + n * 2.1, u, can_w + 0.4, 1.5, 0.26, 0.05, "水磨石")
             continue
 
-        band_mat = "米白" if style in {"lecture", "lightlecture", "art"} else "墙板" if style == "sport" else "灰屋面"
-        pil_mat = "红砖" if style in {"lecture", "chinese"} else "浅赭砖" if style == "art" else "石灰白" if style == "lightlecture" else "墙板" if style == "sport" else wall
+        band_mat = "米白" if style in {"lecture", "lightlecture", "art", "huaide"} else "墙板" if style == "sport" else "灰屋面"
+        pil_mat = "红砖" if style in {"lecture", "chinese", "huaide"} else "浅赭砖" if style == "art" else "石灰白" if style == "lightlecture" else "墙板" if style == "sport" else wall
         g_mat = "通透蓝玻璃" if (style in {"canteen_glass", "sport"} and is_front) else "玻璃"
-        rec_d = 0.42 if style == "lecture" else 0.32
+        is_deep_win = style in {"lecture", "lightlecture", "art", "huaide"}
+        rec_d = 0.38 if is_deep_win else 0.32
         n_bays = max(2, round(length / spacing))
         bay_xs = [0.35]
         for p_i in range(1, n_bays):
             px = length * p_i / n_bays
             bay_xs.append(px)
-            b.wall_box(a, u, n, px - 0.22, px + 0.22, -0.02, rec_d, 0.88, roofz, pil_mat)
+            b.wall_box(a, u, n, px - 0.24, px + 0.24, -0.02, rec_d, 0.88, roofz, pil_mat)
         bay_xs.append(length - 0.35)
-        # Continuous full-height vertical aluminum mullions per bay (6x fewer tris, crisp architectural verticality!)
+        # Continuous full-height vertical aluminum mullions per bay
         for bi in range(len(bay_xs) - 1):
             bx0, bx1 = bay_xs[bi], bay_xs[bi + 1]
             span_b = bx1 - bx0
-            if span_b > 2.2:
+            if span_b > 2.0:
                 mx = 0.5 * (bx0 + bx1)
-                b.wall_box(a, u, n, mx - 0.045, mx + 0.045, 0.05, 0.13, 0.90, roofz - 0.15, "窗框")
+                b.wall_box(a, u, n, mx - 0.045, mx + 0.045, 0.04, 0.14, 0.90, roofz - 0.15, "窗框")
         for j in range(floor_count):
             z = 0.89 + j * floor_step
             if z + floor_step * 0.80 > height:
@@ -1868,11 +1881,24 @@ for body in build:
             wz0, wz1 = z + 0.42, z + floor_step * 0.78
             # Protruding horizontal floor sunshade / cornice stringcourse (楼层外凸遮阳板)
             b.wall_box(a, u, n, -0.34, length + 0.34, -0.02, rec_d + 0.22, z + floor_step * 0.80, z + floor_step * 0.98, band_mat)
-            # Protruding stone/concrete window sill ledge (外凸窗台挑板)
-            b.wall_box(a, u, n, 0.28, length - 0.28, 0.0, rec_d * 0.45 + 0.12, wz0 - 0.11, wz0, "水岸石")
-            on_wall(b, a, u, n, 0.35, length - 0.35, wz0, wz1, g_mat, 0.07)
-            # Crisp aluminum upper transom bar across ribbon window
-            b.wall_box(a, u, n, 0.32, length - 0.32, 0.05, 0.13, wz0 + (wz1 - wz0) * 0.68, wz0 + (wz1 - wz0) * 0.74, "窗框")
+            # 0.35m deep recessed window casing: protruding 0.16m stone sill + upper drip brow + recessed glass + transom bar
+            sill_out = rec_d + 0.16 if is_deep_win else (rec_d * 0.45 + 0.12)
+            b.wall_box(a, u, n, 0.28, length - 0.28, 0.0, sill_out, wz0 - 0.12, wz0, "水岸石")
+            if is_deep_win:
+                b.wall_box(a, u, n, 0.28, length - 0.28, 0.0, rec_d + 0.10, wz1, wz1 + 0.10, band_mat)
+            on_wall(b, a, u, n, 0.35, length - 0.35, wz0, wz1, g_mat, 0.04 if is_deep_win else 0.07)
+            b.wall_box(a, u, n, 0.32, length - 0.32, 0.04, 0.14, wz0 + (wz1 - wz0) * 0.68, wz0 + (wz1 - wz0) * 0.74, "窗框")
+            # Open-corridor entity railings on front lecture facades (0.35m low parapet + 2 rails + 4 pickets/bay)
+            if style == "lecture" and is_front and j >= 1 and length > 24.0:
+                b.wall_box(a, u, n, 0.25, length - 0.25, rec_d + 0.04, rec_d + 0.16, z + 0.06, z + 0.41, "米白")
+                b.wall_box(a, u, n, 0.28, length - 0.28, rec_d + 0.06, rec_d + 0.13, z + 0.66, z + 0.71, "冷灰金属")
+                b.wall_box(a, u, n, 0.28, length - 0.28, rec_d + 0.06, rec_d + 0.13, z + 0.92, z + 0.98, "冷灰金属")
+                for bi in range(len(bay_xs) - 1):
+                    bx0, bx1 = bay_xs[bi], bay_xs[bi + 1]
+                    if bx1 - bx0 > 1.8:
+                        for pk_i in range(1, 5):
+                            pkx = bx0 + (bx1 - bx0) * (pk_i / 5.0)
+                            b.wall_box(a, u, n, pkx - 0.02, pkx + 0.02, rec_d + 0.07, rec_d + 0.11, z + 0.41, z + 0.94, "冷灰金属")
 
         if style == "lightlecture" and is_front and length > 28:
             fin_count = max(8, int(length / 4.2))
@@ -2162,25 +2188,50 @@ for body in build:
                     additions.slope(sp_c, dir_d, 6.4, 2.2, roofz + 0.15, 0.65, 0.08, "冷灰金属", "通透蓝玻璃")
 
     if style == "huaide":
-        # 1:1 怀德楼（机电工程实训楼）橙红砖主体 + 中央4层高塔楼 + 薄荷绿入口幕墙 (24.jpg)
+        # 1:1 怀德楼（机电工程实训楼）橙红砖主体 + 中央4层高塔楼（圆窗孔+楼梯间通窗分隔）+ 薄荷绿入口幕墙（细密分格+双级台阶雨棚）(24.jpg)
         f_a, f_q, f_n = front
         fu = (f_q - f_a).normalized()
         fm = (f_a + f_q) * 0.5
         flen = (f_q - f_a).length
-        # White top coping trim along roof perimeter
+        # Stepped chamfered white top coping trim along roof perimeter
         for ea, eq, en in long_edges:
             eu = (eq - ea).normalized()
-            additions.block((ea + eq) * 0.5 + en * 0.12, eu, (eq - ea).length + 0.4, 0.38, 0.36, roofz - 0.18, "石灰白")
-        # Central 4-story protruding red-brick stairwell tower (15.2m)
+            additions.block((ea + eq) * 0.5 + en * 0.12, eu, (eq - ea).length + 0.4, 0.38, 0.24, roofz - 0.12, "石灰白")
+            additions.block((ea + eq) * 0.5 + en * 0.16, eu, (eq - ea).length + 0.5, 0.46, 0.14, roofz + 0.12, "水岸石")
+        # Central 4-story protruding red-brick stairwell tower (15.2m) with chamfered coping
         tw_pos = fm - fu * (flen * 0.12) + f_n * 0.9
         additions.block(tw_pos, fu, 11.5, 5.8, 15.2, 0.04, "红砖")
-        additions.block(tw_pos, fu, 11.8, 6.1, 0.32, 15.24, "石灰白")
-        additions.block(tw_pos + f_n * 2.92, fu, 3.6, 0.14, 12.2, 1.2, "通透蓝玻璃")
-        # Mint-green 2-story entrance glass facade block beside central tower (24.jpg)
+        additions.block(tw_pos, fu, 11.8, 6.1, 0.24, 15.24, "石灰白")
+        additions.block(tw_pos, fu, 12.1, 6.4, 0.14, 15.48, "水岸石")
+        # Left stairwell vertical curtain glass + horizontal floor dividers + vertical aluminum mullions
+        st_x = -2.4
+        additions.block(tw_pos + fu * st_x + f_n * 2.92, fu, 3.8, 0.12, 12.6, 1.1, "通透蓝玻璃")
+        for m_dx in (-1.9, -0.65, 0.65, 1.9):
+            additions.block(tw_pos + fu * (st_x + m_dx) + f_n * 2.98, fu, 0.09, 0.12, 12.6, 1.1, "窗框")
+        for fl_z in (1.1, 4.2, 7.3, 10.4, 13.7):
+            additions.block(tw_pos + fu * st_x + f_n * 2.98, fu, 3.9, 0.14, 0.18, fl_z, "石灰白")
+        # Right tower facade: 2 columns x 4 floors of circular porthole windows (圆窗孔)
+        for col_dx in (1.5, 3.6):
+            for fl_z in (2.6, 5.7, 8.8, 11.9):
+                port_p = (tw_pos + fu * col_dx + f_n * 2.94).to_3d() + Vector((0.0, 0.0, fl_z))
+                additions.torus_ring(port_p, f_n.to_3d(), 0.42, 0.065, "石灰白", seg_u=12, seg_v=5)
+                additions.block(tw_pos + fu * col_dx + f_n * 2.91, fu, 0.72, 0.06, 0.72, fl_z - 0.36, "通透蓝玻璃")
+        # Mint-green entrance glass curtain wall block with dense 4x3 aluminum grid, double steps & canopy (24.jpg)
         mint_pos = fm + fu * (flen * 0.06) + f_n * 1.15
         additions.block(mint_pos, fu, 13.8, 4.2, height + 0.15, 0.04, "薄荷绿")
-        additions.block(mint_pos + f_n * 2.12, fu, 11.2, 0.12, height - 1.4, 0.85, "通透蓝玻璃")
+        additions.block(mint_pos + f_n * 2.12, fu, 11.4, 0.12, height - 1.3, 0.75, "通透蓝玻璃")
+        for gx in (-5.7, -3.8, -1.9, 0.0, 1.9, 3.8, 5.7):
+            additions.block(mint_pos + fu * gx + f_n * 2.18, fu, 0.08, 0.12, height - 1.3, 0.75, "窗框")
+        for gz in (0.75, 2.35, 3.95, 5.55, 7.15, 8.75, 10.35):
+            if gz < height - 0.5:
+                additions.block(mint_pos + f_n * 2.18, fu, 11.5, 0.12, 0.08, gz, "窗框")
         additions.block(mint_pos + f_n * 2.2, fu, 14.0, 0.45, 0.28, height + 0.18, "石灰白")
+        # Entrance canopy + 2 steel columns + double granite steps
+        additions.block(mint_pos + f_n * 3.15, fu, 6.8, 2.1, 0.24, 3.75, "石灰白")
+        for cx in (-2.9, 2.9):
+            additions.circular(mint_pos + fu * cx + f_n * 3.95, 0.12, 0.30, 3.45, "冷灰金属", 8)
+        for st_i in range(2):
+            additions.block(mint_pos + f_n * (2.8 + st_i * 0.55), fu, 7.4, 1.3 - st_i * 0.5, 0.16, 0.04 + (1 - st_i) * 0.16, "水岸石")
 
     add_landmark_details(key, body, b, additions, sign_batch, front)
 
@@ -4356,28 +4407,49 @@ liujiao_b = Batch()
 lj_ctr = Vector((562.0, 468.0))
 lj_u = Vector((0.72, 0.694)).normalized()  # parallel to 吉林大路 in front of 新饭
 lj_n = Vector((lj_u.y, -lj_u.x))          # facing southeast/lawn & basketball court
-# Ground-floor granite plinth
-liujiao_b.block(lj_ctr, lj_u, 92.0, 44.0, 0.35, 0.02, "水岸石")
+# Ground-floor granite plinth + front 3-step entrance grand stairs
+liujiao_b.block(lj_ctr, lj_u, 94.0, 46.0, 0.35, 0.02, "水岸石")
+for st_i in range(3):
+    liujiao_b.block(lj_ctr + lj_n * (22.0 + st_i * 0.65), lj_u, 28.0, 1.8 - st_i * 0.5, 0.12, 0.02 + (2 - st_i) * 0.12, "水岸石")
 # Rear main 5-story red-brick spine (19.2m)
-liujiao_b.block(lj_ctr - lj_n * 11.0, lj_u, 86.0, 17.5, 19.2, 0.35, "红砖")
-# Left & right forward 5-story classroom wings (forming U-courtyard toward front)
+liujiao_b.block(lj_ctr - lj_n * 11.5, lj_u, 86.0, 16.5, 19.2, 0.35, "红砖")
+# Left & right forward 5-story classroom wings with 1.2m recessed open corridors, piers, glass railings & double pergola (23.jpg)
 for sx in (-31.5, 31.5):
-    wing_c = lj_ctr + lj_u * sx + lj_n * 4.5
-    liujiao_b.block(wing_c, lj_u, 23.0, 29.0, 19.2, 0.35, "红砖")
-    # Deep cream horizontal corridor slabs across front of each wing (23.jpg)
+    wing_c = lj_ctr + lj_u * sx + lj_n * 4.2
+    # Main classroom core recessed 1.2m behind front colonnade piers
+    liujiao_b.block(wing_c - lj_n * 0.6, lj_u, 23.0, 27.6, 19.2, 0.35, "红砖")
+    liujiao_b.block(wing_c, lj_u, 23.2, 29.0, 0.32, 19.2, "石灰白")
+    # Front protruding colonnade piers framing 1.2m recessed open-air corridor
+    for cx in (-10.6, -5.3, 0.0, 5.3, 10.6):
+        liujiao_b.block(wing_c + lj_u * cx + lj_n * 14.1, lj_u, 0.72, 0.72, 19.2, 0.35, "红砖")
+    # Recessed cream corridor slabs + transparent glass railings + aluminum handrails + recessed gridded windows
     for fl in range(1, 5):
-        liujiao_b.block(wing_c + lj_n * 14.6, lj_u, 21.8, 0.65, 0.32, 0.35 + fl * 3.75, "米白")
-    liujiao_b.block(wing_c + lj_n * 14.55, lj_u, 20.4, 0.14, 15.8, 1.8, "玻璃")
-    # Rooftop white steel pergola frame (23.jpg)
-    for px in (-8.5, 0.0, 8.5):
-        liujiao_b.block(wing_c + lj_u * px, lj_n, 0.45, 22.0, 2.2, 19.55, "石灰白")
-    for py in (-9.0, 0.0, 9.0):
-        liujiao_b.block(wing_c + lj_n * py, lj_u, 20.0, 0.45, 0.35, 21.55, "石灰白")
-# Tall central 5-story glass atrium portal framed by thick red-brick piers (23.jpg)
+        fz = 0.35 + fl * 3.75
+        liujiao_b.block(wing_c + lj_n * 13.9, lj_u, 22.2, 1.45, 0.28, fz, "米白")
+        liujiao_b.block(wing_c + lj_n * 14.42, lj_u, 21.4, 0.06, 0.92, fz + 0.28, "通透蓝玻璃")
+        liujiao_b.block(wing_c + lj_n * 14.42, lj_u, 21.6, 0.10, 0.08, fz + 1.20, "冷灰金属")
+        liujiao_b.block(wing_c + lj_n * 13.24, lj_u, 20.6, 0.08, 2.45, fz + 0.32, "玻璃")
+        for mx in (-8.0, -2.6, 2.6, 8.0):
+            liujiao_b.block(wing_c + lj_u * mx + lj_n * 13.28, lj_u, 0.09, 0.12, 2.45, fz + 0.32, "窗框")
+        liujiao_b.block(wing_c + lj_n * 13.28, lj_u, 20.6, 0.12, 0.08, fz + 2.05, "窗框")
+    # Double-layer white steel rooftop pergola frame (23.jpg)
+    for px in (-9.2, -3.1, 3.1, 9.2):
+        liujiao_b.block(wing_c + lj_u * px, lj_n, 0.40, 23.0, 2.1, 19.52, "石灰白")
+    for py in (-10.0, -3.3, 3.3, 10.0):
+        liujiao_b.block(wing_c + lj_n * py, lj_u, 20.8, 0.38, 0.34, 21.62, "石灰白")
+# Central 5-story recessed glass atrium portal + flanking slit punch windows & double-layer corridor bays (23.jpg)
 atr_c = lj_ctr + lj_n * 3.5
-liujiao_b.block(atr_c, lj_u, 26.0, 14.0, 20.4, 0.35, "红砖")
-liujiao_b.block(atr_c + lj_n * 7.05, lj_u, 17.5, 0.25, 16.5, 2.6, "通透蓝玻璃")
-liujiao_b.block(atr_c + lj_n * 7.15, lj_u, 18.2, 0.55, 0.35, 19.55, "石灰白")
+liujiao_b.block(atr_c - lj_n * 1.4, lj_u, 26.0, 12.2, 20.4, 0.35, "红砖")
+for side_x in (-11.6, 11.6):
+    liujiao_b.block(atr_c + lj_u * side_x + lj_n * 5.8, lj_u, 2.8, 2.4, 20.4, 0.35, "红砖")
+    for fl_z in (4.5, 8.2, 11.9, 15.6):
+        liujiao_b.block(atr_c + lj_u * side_x + lj_n * 7.02, lj_u, 0.55, 0.08, 2.1, fl_z, "玻璃")
+liujiao_b.block(atr_c + lj_n * 5.8, lj_u, 26.0, 2.4, 1.4, 19.0, "红砖")
+liujiao_b.block(atr_c + lj_n * 4.85, lj_u, 19.6, 0.16, 14.8, 4.1, "通透蓝玻璃")
+for ax in (-7.2, -3.6, 0.0, 3.6, 7.2):
+    liujiao_b.block(atr_c + lj_u * ax + lj_n * 4.95, lj_u, 0.16, 0.24, 14.8, 4.1, "石灰白")
+for az in (7.8, 11.5, 15.2):
+    liujiao_b.block(atr_c + lj_n * 4.95, lj_u, 19.6, 0.22, 0.20, az, "石灰白")
 # Adjacent outdoor blue-and-green basketball courts (23.jpg)
 court_c = lj_ctr - lj_u * 62.0 + lj_n * 2.0
 liujiao_b.block(court_c, lj_u, 32.0, 18.0, 0.10, 0.03, "球场绿")
