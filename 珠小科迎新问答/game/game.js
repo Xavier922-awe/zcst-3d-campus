@@ -540,6 +540,7 @@ const TOD_PRESETS = {
     water: { skyZenith: "#2f78c4", skyHorizon: "#b8d4ea", shallow: "#258484", deep: "#0b374d", sun: "#fff4d9" },
     windowGlow: 0,
     lampGlow: 0,
+    accentGlow: 0,
     pointIntensity: 0
   },
   sunset: {
@@ -564,6 +565,7 @@ const TOD_PRESETS = {
     water: { skyZenith: "#5a6ea8", skyHorizon: "#efaa78", shallow: "#266e72", deep: "#102e42", sun: "#ffb06a" },
     windowGlow: 0.35,
     lampGlow: 0.95,
+    accentGlow: 0.6,
     pointIntensity: 6
   },
   night: {
@@ -588,6 +590,7 @@ const TOD_PRESETS = {
     water: { skyZenith: "#0c1c36", skyHorizon: "#1c3356", shallow: "#113745", deep: "#061624", sun: "#9cbfff" },
     windowGlow: 1.45,
     lampGlow: 2.5,
+    accentGlow: 2.2,
     pointIntensity: 22
   }
 };
@@ -721,6 +724,7 @@ function startGame(gl) {
   const waterMaterials = [];
   const windowMaterials = [];
   const lampMaterials = [];
+  const nightAccentMaterials = [];
   const envMaps = { morning: null, sunset: null };
   let floor, rig;
   let waveUntil = 0;
@@ -1548,6 +1552,16 @@ function startGame(gl) {
       if (preset.lampGlow > 0) {
         entry.mat.emissive.set("#ffc678");
         entry.mat.emissiveIntensity = preset.lampGlow;
+      } else {
+        entry.mat.emissive.copy(entry.origEmissive);
+        entry.mat.emissiveIntensity = entry.origIntensity;
+      }
+    }
+
+    for (const entry of nightAccentMaterials) {
+      if (preset.accentGlow > 0) {
+        entry.mat.emissive.set("#ffcf87");
+        entry.mat.emissiveIntensity = preset.accentGlow;
       } else {
         entry.mat.emissive.copy(entry.origEmissive);
         entry.mat.emissiveIntensity = entry.origIntensity;
@@ -3687,6 +3701,7 @@ function startGame(gl) {
   const roadPattern = /(道路|标线|斑马线)/;
   const windowPattern = /(窗|玻璃|glass|window|emissive_window)/i;
   const lampPattern = /(路灯|streetlamp|emissive_streetlamp)/i;
+  const nightAccentPattern = /emissive_night/i;
 
   Promise.all([
     loader.loadAsync("assets/campus-exterior.glb", trackProgress("campus")).then(r => { markAssetDone("campus"); return r; }),
@@ -3710,6 +3725,7 @@ function startGame(gl) {
 
     const seenWindowMats = new Set();
     const seenLampMats = new Set();
+    const seenAccentMats = new Set();
 
     campus.scene.traverse(node => {
       if (!node.isMesh && !node.userData.osm_id) return;
@@ -3759,6 +3775,13 @@ function startGame(gl) {
           } else if (mat.name && lampPattern.test(mat.name) && !seenLampMats.has(mat) && "emissive" in mat) {
             seenLampMats.add(mat);
             lampMaterials.push({
+              mat,
+              origEmissive: mat.emissive.clone(),
+              origIntensity: mat.emissiveIntensity ?? 1
+            });
+          } else if (mat.name && nightAccentPattern.test(mat.name) && !seenAccentMats.has(mat) && "emissive" in mat) {
+            seenAccentMats.add(mat);
+            nightAccentMaterials.push({
               mat,
               origEmissive: mat.emissive.clone(),
               origIntensity: mat.emissiveIntensity ?? 1

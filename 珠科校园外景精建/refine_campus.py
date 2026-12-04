@@ -279,6 +279,11 @@ for key, color, rv, mv in (
         wire_pbr(m, None, tint=color, rough_val=rv, metal_val=mv, norm_strength=0.0)
     M[key] = m
 
+night_mat = bpy.data.materials.get("外景 · 夜景暖光灯带_Emissive_Night") or bpy.data.materials.new("外景 · 夜景暖光灯带_Emissive_Night")
+night_mat.diffuse_color = (0.93, 0.82, 0.62, 1.0)
+wire_pbr(night_mat, None, tint=(0.93, 0.82, 0.62), rough_val=0.5, metal_val=0.0, norm_strength=0.0)
+M["夜景暖光"] = night_mat
+
 # Smooth vertex-colored terrain material (multi-scale forest + rock PBR texture with TerrainTint slope/altitude modulation)
 terrain_mat = bpy.data.materials.get("外景 · 周边山体平滑地形") or bpy.data.materials.new("外景 · 周边山体平滑地形")
 terrain_mat.use_nodes = True
@@ -989,6 +994,9 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
         ext.block(front_portal + u * m_x + s_dir * 0.26, u, 0.18, 0.20, 16.4, 5.4, "冷灰金属")
     for m_z in (8.8, 12.2, 15.6, 19.0):
         ext.block(front_portal + s_dir * 0.26, u, 19.4, 0.18, 0.16, m_z, "冷灰金属")
+    ext.block(front_portal + s_dir * 0.36, u, 19.6, 0.10, 0.14, 5.30, "夜景暖光")
+    for na_x in (-9.75, 9.75):
+        ext.block(front_portal + u * na_x + s_dir * 0.36, u, 0.12, 0.10, 16.4, 5.4, "夜景暖光")
     sign_b.add_sign(front_portal + s_dir * 4.35 + Vector((0, 0, 5.25)), s_dir, 4.8, 1.5, SIGN_MATS["nameplate_library"])
 
     # Subtle rear service canopy facing Bowen Building (no cloned front portal/sign)
@@ -1561,6 +1569,12 @@ FACADE = {
     1306711848: ("外挑屋盖和大面玻璃入口", ["27"], "canteen_glass"),
     1306711849: ("黄棕线脚和浅赭砖外墙", ["25"], "art"),
     1314976476: ("怀德楼（机电工程实训楼）橙红砖主体、中央4层高塔楼与薄荷绿入口幕墙", ["24"], "huaide"),
+    1306711852: ("观海亭：石质基座+暖木橙立柱+石栏木凳+双层翘角青瓦攒尖顶", [], "pavilion"),
+    1306711853: ("观海亭：石质基座+暖木橙立柱+石栏木凳+双层翘角青瓦攒尖顶", [], "pavilion"),
+    1306711839: ("实验楼红砖立面、水平挑檐与底层柱廊", [], "lecture"),
+    20125196: ("浅色石材立面、水平遮阳挑檐与底层柱廊", [], "lightlecture"),
+    1469350840: ("浅色石材立面、水平遮阳挑檐与底层柱廊", [], "lightlecture"),
+    1469350841: ("浅色石材立面、水平遮阳挑檐与底层柱廊", [], "lightlecture"),
 }
 
 bay_lookup = {
@@ -1571,6 +1585,7 @@ bay_lookup = {
     "lightlecture": ("石灰白", "暖屋面", 3.95),
     "chinese": ("红砖", "青灰瓦", 4.25),
     "pagoda": ("红砖", "青灰瓦", 3.45),
+    "pavilion": ("暖木橙", "中式青瓦", 4.0),
     "sport": ("墙板", "冷灰金属", 6.1),
     "canteen": ("红砖", "石灰白", 5.2),
     "canteen_glass": ("浅灰", "退台屋面", 4.9),
@@ -1695,7 +1710,7 @@ for body in build:
         mid = (a + q) / 2
         is_front = (a, q, n) == front
 
-        if height > 5.5:
+        if height > 5.5 and style != "pavilion":
             b.wall_box(a, u, n, -0.18, length + 0.18, -0.02, 0.18, 0.04, 0.90, "水泥台基")
             eave_mat = "石灰白" if style in {"lightlecture", "canteen"} else "米白" if style in {"dorm", "lecture", "generic", "art"} else "冷灰金属" if style == "sport" else "檐口"
             if style not in {"chinese", "pagoda"}:
@@ -1705,7 +1720,7 @@ for body in build:
                 # Parapet stone coping cap (女儿墙压顶石材线条)
                 b.wall_box(a, u, n, -0.34, length + 0.34, -0.06, 0.36, roofz + 0.80, roofz + 0.95, "水岸石")
 
-        if not (length > 3.1 and height > 6.0) or style == "pagoda":
+        if not (length > 3.1 and height > 6.0) or style in {"pagoda", "pavilion"}:
             continue
 
         corner_mat = "米白" if style == "dorm" and length <= 25 else "红砖" if style in {"lecture", "chinese", "sport"} else "石灰白" if style == "lightlecture" else wall
@@ -1888,6 +1903,10 @@ for body in build:
         for i in range(3):
             step = p + n * (depth + 1.15 - i * 0.34)
             additions.block(step, u, width + 0.65, 1.7 - i * 0.16, 0.16 + i * 0.14, 0.09, "水磨石")
+    if key in (170277511, 170640776, 1306711848):
+        additions.block(p + n * 0.62, u, L * 0.6, 0.14, 0.12, 4.4, "夜景暖光")
+        if key == 170277511:
+            additions.block(p + n * 0.62, u, L * 0.9, 0.14, 0.12, roofz - 0.45, "夜景暖光")
 
     # Rooftop mechanical equipment penthouses + instanced HVAC & cooling tower anchors (屋顶设备机房/空调/冷却塔)
     if style in {"lecture", "lightlecture", "art", "dorm", "canteen", "canteen_glass", "generic"} and height >= 9.0 and size.x * size.y >= 240:
@@ -1979,7 +1998,74 @@ for body in build:
             for s_side in (-1, 1):
                 additions.block(obb_c + tang * (s_side * bal_w * 0.47), direction, bal_w, 0.16, 0.85, z_t + 0.24, "暖木橙")
                 additions.block(obb_c + direction * (s_side * bal_w * 0.47), tang, bal_w, 0.16, 0.85, z_t + 0.24, "暖木橙")
+                additions.block(obb_c + tang * (s_side * w_t * 0.56), direction, w_t * 1.12, 0.12, 0.10, z_t + tier_h - 0.45, "夜景暖光")
+                additions.block(obb_c + direction * (s_side * w_t * 0.56), tang, w_t * 1.12, 0.12, 0.10, z_t + tier_h - 0.45, "夜景暖光")
             additions.slope(obb_c, direction, w_t * 1.18, w_t * 1.18, z_t + tier_h - 0.35, 1.15 if j < tiers - 1 else 2.35, 0.32, "暖木橙", "中式青瓦")
+
+    if style == "pavilion":
+        # Collapse raw OSM extruded box so the double-tier Chinese viewing pavilion stands cleanly on stone plinth
+        for v in body.data.vertices:
+            v.co.x = v.co.x * 0.05
+            v.co.y = v.co.y * 0.05
+            if v.co.z > 0.5:
+                v.co.z = 0.35
+        body.data.update()
+        direction = (longest[1] - longest[0]).normalized()
+        pts_2d = [ed[0] for ed in edges]
+        tang = Vector((-direction.y, direction.x))
+        us = [pt.dot(direction) for pt in pts_2d]
+        vs = [pt.dot(tang) for pt in pts_2d]
+        obb_c = direction * (0.5 * (min(us) + max(us))) + tang * (0.5 * (min(vs) + max(vs)))
+        span = min(9.5, max(max(us) - min(us), max(vs) - min(vs)) * 0.55)
+        half = span * 0.5
+        # 3-step stone plinth & entrance steps on ±direction sides
+        additions.block(obb_c, direction, span + 1.6, span + 1.6, 0.18, 0.02, "水岸石")
+        additions.block(obb_c, direction, span + 0.8, span + 0.8, 0.22, 0.20, "水岸石")
+        additions.block(obb_c, direction, span, span, 0.18, 0.42, "水磨石")
+        floor_z = 0.60
+        for s_dir in (-1.0, 1.0):
+            additions.block(obb_c + direction * (s_dir * (half + 0.55)), tang, 2.6, 1.1, 0.30, 0.02, "水岸石")
+        # 8 octagonal columns (stone drum base + warm orange timber shaft)
+        r_c = span * 0.40
+        cols = []
+        for k in range(8):
+            ang = k * pi / 4.0 + pi / 8.0
+            cp = obb_c + direction * (cos(ang) * r_c) + tang * (sin(ang) * r_c)
+            cols.append(cp)
+            additions.circular(cp, 0.30, floor_z, 0.22, "水岸石", 10)
+            additions.circular(cp, 0.20, floor_z + 0.22, 3.4, "暖木橙", 12)
+        # Balustrades, benches & full lintel ring
+        for k in range(8):
+            cp0 = cols[k]
+            cp1 = cols[(k + 1) % 8]
+            mid_s = (cp0 + cp1) * 0.5
+            seg_u = (cp1 - cp0).normalized()
+            seg_len = (cp1 - cp0).length
+            radial = (mid_s - obb_c).normalized()
+            additions.block(mid_s, seg_u, seg_len + 0.3, 0.28, 0.36, floor_z + 3.62, "暖木橙")
+            if k in (3, 7):
+                continue
+            additions.block(mid_s, seg_u, seg_len - 0.5, 0.22, 0.62, floor_z, "水岸石")
+            additions.block(mid_s, seg_u, seg_len - 0.4, 0.32, 0.08, floor_z + 0.62, "石灰白")
+            bench_c = mid_s - radial * 0.45
+            additions.block(bench_c, seg_u, seg_len - 0.7, 0.42, 0.08, floor_z + 0.42, "木栈道")
+            for s_leg in (-1.0, 1.0):
+                additions.block(bench_c + seg_u * (s_leg * max(0.3, (seg_len - 1.0) * 0.5)), seg_u, 0.10, 0.36, 0.42, floor_z, "木栈道")
+        # Double-tier upturned green-tile pyramid roof + golden finial
+        z1 = floor_z + 3.98
+        additions.block(obb_c, direction, span * 1.22, span * 1.22, 0.28, z1, "暖木橙")
+        additions.pyramid_roof(obb_c, direction, span * 1.30, span * 1.30, z1 + 0.28, 1.6, "中式青瓦")
+        additions.block(obb_c, direction, span * 0.58, span * 0.58, 1.1, z1 + 1.05, "暖木橙")
+        z2 = z1 + 2.15
+        additions.block(obb_c, direction, span * 0.80, span * 0.80, 0.26, z2, "暖木橙")
+        additions.pyramid_roof(obb_c, direction, span * 0.88, span * 0.88, z2 + 0.26, 1.9, "中式青瓦")
+        additions.circular(obb_c, 0.16, z2 + 0.26 + 1.75, 0.9, "立体金字", 10)
+        for zt, h_t in ((z1, span * 0.65), (z2, span * 0.44)):
+            for sx in (-1.0, 1.0):
+                for sy in (-1.0, 1.0):
+                    c0 = obb_c + direction * (sx * h_t) + tang * (sy * h_t)
+                    c1 = obb_c + direction * (sx * h_t * 1.14) + tang * (sy * h_t * 1.14)
+                    additions.slanted_column((c0.x, c0.y, zt + 0.28), (c1.x, c1.y, zt + 0.28 + 0.55), c1 - c0, 0.22, 0.22, "中式青瓦")
 
     if style == "chinese":
         # Full-span Chinese pitched green-tile gable roofs fitted to oriented footprint (07.jpg, 08.jpg, 21.jpg)
@@ -2008,6 +2094,8 @@ for body in build:
             length_e = (q_e - a_e).length
             p_e = (a_e + q_e) / 2 + n_e * 0.75
             additions.slope(p_e, ed_dir, length_e * 0.96, 2.4, 3.85, 0.85, 0.22, "檐口", "中式青瓦")
+            if key in (20125195, 20125186):
+                additions.block(p_e + n_e * 1.15, ed_dir, length_e * 0.94, 0.10, 0.10, 3.72, "夜景暖光")
 
         # 1:1 学术交流中心中式大门楼与双对称翼山墙 (08.jpg, osm_id == 20125186)
         if key == 20125186:
@@ -3684,6 +3772,7 @@ water_objs = [o for o in col_01.objects if o.type == "MESH" and o.name.startswit
 deck_count = 0
 bridge_count = 0
 bench_count = 0
+stone_bench_count = 0
 
 for w_ob in water_objs:
     bm_w = bmesh.new()
@@ -3738,6 +3827,8 @@ for w_ob in water_objs:
                 rp = rail_p + u * (-3.6 + r_i * 1.8)
                 env_b.circular(rp, 0.045, 0.44, 0.95, "铁艺深灰", 6)
             env_b.block(rail_p, u, 7.4, 0.08, 0.06, 1.38, "木栈道")
+            for end_s in (-1.0, 1.0):
+                env_b.circular(rail_p + u * (end_s * 3.75), 0.14, 0.40, 1.10, "水岸石", 8)
             # Place a bench on deck
             spawn_instance(f"亲水平台长椅_{bench_count:02d}", proto_bench, grp_benches, (deck_c.x + n.x * 1.4, deck_c.y + n.y * 1.4, 0.46), (1.0, 1.0, 1.0), atan2(u.y, u.x), grounds)
             bench_count += 1
@@ -3757,6 +3848,17 @@ for w_ob in water_objs:
         if not clearance.is_veg_blocked(bp.x, bp.y, margin=0.8):
             spawn_instance(f"湖岸长椅_{bench_count:02d}", proto_bench, grp_benches, (bp.x, bp.y, 0.02), (1.0, 1.0, 1.0), atan2(u.y, u.x), grounds)
             bench_count += 1
+        if stone_bench_count < 18 and idx_e % 6 == 3 and any(k in w_ob.name for k in ("天鹅湖", "水滴湖", "莲花湖")):
+            sp = mid + n * 2.0
+            if (
+                not clearance.roads.contains(sp.x, sp.y, margin=1.5)
+                and not clearance.buildings.contains(sp.x, sp.y, margin=1.5)
+                and not clearance.is_veg_blocked(sp.x, sp.y, margin=0.8)
+            ):
+                env_b.block(sp - u * 0.7, u, 0.28, 0.42, 0.40, 0.02, "水岸石")
+                env_b.block(sp + u * 0.7, u, 0.28, 0.42, 0.40, 0.02, "水岸石")
+                env_b.block(sp, u, 1.8, 0.48, 0.10, 0.42, "水岸石")
+                stone_bench_count += 1
 
     # Arched footbridges across narrow necks of 天鹅湖, 莲花湖, 水滴湖
     if bridge_count < 3 and any(k in w_ob.name for k in ("天鹅湖", "莲花湖", "水滴湖")):

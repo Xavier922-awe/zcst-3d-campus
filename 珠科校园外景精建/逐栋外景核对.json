@@ -52,8 +52,8 @@
     "height_m": 23.2,
     "height_basis": "OSM height",
     "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "feature": "浅色石材立面、水平遮阳挑檐与底层柱廊",
+    "type": "lightlecture"
   },
   {
     "osm_id": 20125282,
@@ -426,8 +426,8 @@
     "height_m": 15.4,
     "height_basis": "type estimate",
     "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "feature": "实验楼红砖立面、水平挑檐与底层柱廊",
+    "type": "lecture"
   },
   {
     "osm_id": 1306711848,
@@ -457,8 +457,8 @@
     "height_m": 8.5,
     "height_basis": "type estimate",
     "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "feature": "观海亭：石质基座+暖木橙立柱+石栏木凳+双层翘角青瓦攒尖顶",
+    "type": "pavilion"
   },
   {
     "osm_id": 1306711853,
@@ -466,8 +466,8 @@
     "height_m": 8.5,
     "height_basis": "type estimate",
     "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "feature": "观海亭：石质基座+暖木橙立柱+石栏木凳+双层翘角青瓦攒尖顶",
+    "type": "pavilion"
   },
   {
     "osm_id": 1314976404,
@@ -664,8 +664,8 @@
     "height_m": 15.4,
     "height_basis": "type estimate",
     "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "feature": "浅色石材立面、水平遮阳挑檐与底层柱廊",
+    "type": "lightlecture"
   },
   {
     "osm_id": 1469350841,
@@ -673,8 +673,8 @@
     "height_m": 15.4,
     "height_basis": "type estimate",
     "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "feature": "浅色石材立面、水平遮阳挑檐与底层柱廊",
+    "type": "lightlecture"
   },
   {
     "osm_id": 1469350844,
