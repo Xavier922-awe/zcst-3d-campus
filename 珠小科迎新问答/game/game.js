@@ -839,22 +839,77 @@ function startGame(gl) {
   function createRideBikeGroup() {
     const grp = new THREE.Group();
     const tealMat = new THREE.MeshStandardMaterial({ color: "#0fa89e", roughness: 0.36, metalness: 0.35 });
-    const darkMat = new THREE.MeshStandardMaterial({ color: "#22262b", roughness: 0.55, metalness: 0.25 });
-    const basketMat = new THREE.MeshStandardMaterial({ color: "#eef2f4", roughness: 0.65, metalness: 0.1 });
-    const addBox = (sx, sy, sz, x, y, z, mat) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
-      m.position.set(x, y, z);
+    const darkMat = new THREE.MeshStandardMaterial({ color: "#1e2226", roughness: 0.58, metalness: 0.20 });
+    const metalMat = new THREE.MeshStandardMaterial({ color: "#cfd6dc", roughness: 0.30, metalness: 0.72 });
+    const _vA = new THREE.Vector3();
+    const _vB = new THREE.Vector3();
+    const _dir = new THREE.Vector3();
+    const _up = new THREE.Vector3(0, 1, 0);
+    const addTube = (p0, p1, r, mat) => {
+      _vA.set(p0[0], p0[1], p0[2]);
+      _vB.set(p1[0], p1[1], p1[2]);
+      _dir.subVectors(_vB, _vA);
+      const len = _dir.length();
+      if (len < 1e-4) return;
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), mat);
+      m.position.copy(_vA).addScaledVector(_dir, 0.5);
+      m.quaternion.setFromUnitVectors(_up, _dir.normalize());
       m.castShadow = true;
       grp.add(m);
     };
-    addBox(0.08, 0.54, 0.54, 0, 0.27, 0.54, darkMat);
-    addBox(0.08, 0.54, 0.54, 0, 0.27, -0.54, darkMat);
-    addBox(0.09, 0.14, 1.08, 0, 0.41, 0, tealMat);
-    addBox(0.09, 0.38, 0.10, 0, 0.63, -0.18, tealMat);
-    addBox(0.09, 0.56, 0.10, 0, 0.64, 0.42, tealMat);
-    addBox(0.16, 0.07, 0.24, 0, 0.85, -0.20, darkMat);
-    addBox(0.54, 0.07, 0.08, 0, 0.94, 0.42, basketMat);
-    addBox(0.32, 0.22, 0.28, 0, 0.79, 0.58, basketMat);
+    const wR = 0.285;
+    for (const wz of [-0.53, 0.53]) {
+      const tire = new THREE.Mesh(new THREE.TorusGeometry(wR - 0.032, 0.032, 8, 20), darkMat);
+      tire.rotation.y = Math.PI * 0.5;
+      tire.position.set(0, wR, wz);
+      tire.castShadow = true;
+      grp.add(tire);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(wR - 0.062, 0.014, 6, 16), metalMat);
+      rim.rotation.y = Math.PI * 0.5;
+      rim.position.set(0, wR, wz);
+      grp.add(rim);
+      addTube([-0.055, wR, wz], [0.055, wR, wz], 0.026, metalMat);
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        addTube([0, wR, wz], [0, wR + Math.sin(a) * (wR - 0.065), wz + Math.cos(a) * (wR - 0.065)], 0.007, metalMat);
+      }
+    }
+    const mud = new THREE.Mesh(new THREE.TorusGeometry(wR + 0.022, 0.016, 5, 10, Math.PI * 0.95), tealMat);
+    mud.rotation.y = Math.PI * 0.5;
+    mud.rotation.z = -Math.PI * 0.85;
+    mud.position.set(0, wR, -0.53);
+    grp.add(mud);
+    addTube([0, 0.27, -0.10], [0, 0.71, -0.22], 0.024, tealMat);
+    addTube([0, 0.27, -0.10], [0, 0.62, 0.37], 0.026, tealMat);
+    addTube([0, 0.56, -0.18], [0, 0.80, 0.32], 0.020, tealMat);
+    addTube([0, 0.62, 0.37], [0, 0.80, 0.32], 0.024, tealMat);
+    for (const sx of [-0.045, 0.045]) {
+      addTube([sx, 0.62, 0.37], [sx, wR, 0.53], 0.015, tealMat);
+      addTube([sx * 0.5, 0.27, -0.10], [sx, wR, -0.53], 0.014, tealMat);
+      addTube([sx * 0.5, 0.64, -0.20], [sx, wR, -0.53], 0.013, tealMat);
+    }
+    addTube([0, 0.71, -0.22], [0, 0.82, -0.25], 0.016, metalMat);
+    const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.055, 0.25), darkMat);
+    saddle.position.set(0, 0.84, -0.26);
+    saddle.rotation.x = 0.08;
+    grp.add(saddle);
+    addTube([0, 0.80, 0.32], [0, 0.93, 0.30], 0.018, metalMat);
+    addTube([-0.22, 0.93, 0.30], [0.22, 0.93, 0.30], 0.015, metalMat);
+    addTube([-0.22, 0.93, 0.30], [-0.27, 0.92, 0.24], 0.018, darkMat);
+    addTube([0.22, 0.93, 0.30], [0.27, 0.92, 0.24], 0.018, darkMat);
+    addTube([0, 0.62, 0.37], [0, 0.68, 0.50], 0.012, metalMat);
+    const basketBase = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.015, 0.23), metalMat);
+    basketBase.position.set(0, 0.69, 0.52);
+    grp.add(basketBase);
+    for (const bz of [0.68, 0.87]) {
+      addTube([-0.15, bz, 0.40], [0.15, bz, 0.40], 0.008, metalMat);
+      addTube([0.15, bz, 0.40], [0.15, bz, 0.64], 0.008, metalMat);
+      addTube([0.15, bz, 0.64], [-0.15, bz, 0.64], 0.008, metalMat);
+      addTube([-0.15, bz, 0.64], [-0.15, bz, 0.40], 0.008, metalMat);
+    }
+    for (const [bx, bzz] of [[-0.15, 0.40], [0.15, 0.40], [0.15, 0.64], [-0.15, 0.64]]) {
+      addTube([bx, 0.68, bzz], [bx, 0.87, bzz], 0.008, metalMat);
+    }
     grp.visible = false;
     return grp;
   }
@@ -882,7 +937,10 @@ function startGame(gl) {
     if (isRidingBike) {
       isRidingBike = false;
       rideBikeGroup.visible = false;
-      if (rig?.mesh) rig.mesh.position.y = 0;
+      if (rig?.mesh) {
+        rig.mesh.position.set(0, 0, 0);
+        rig.mesh.rotation.x = 0;
+      }
       showNavNotice("已停放青桔单车（校内请规范停放在停车区）。");
       refreshProximity();
       return true;
@@ -891,7 +949,10 @@ function startGame(gl) {
     if (!nearBike) return false;
     isRidingBike = true;
     rideBikeGroup.visible = true;
-    if (rig?.mesh) rig.mesh.position.y = 0.28;
+    if (rig?.mesh) {
+      rig.mesh.position.set(0, 0.34, -0.22);
+      rig.mesh.rotation.x = 0.14;
+    }
     showNavNotice("已骑上青桔共享单车（2.2× 移动速度），再次按 F 下车。");
     refreshProximity();
     return true;
@@ -3615,9 +3676,11 @@ function startGame(gl) {
     if (rig?.mixer && rig.actions?.size) {
       if (isRidingBike) {
         playHeroAnim("Idle", 0.16);
-        rig.mesh.position.y = 0.28 + (moving ? Math.abs(Math.sin(walkPhase)) * 0.025 : 0);
+        rig.mesh.position.set(0, 0.34 + (moving ? Math.abs(Math.sin(walkPhase)) * 0.02 : 0), -0.22);
+        rig.mesh.rotation.x = 0.14;
       } else {
-        rig.mesh.position.y = 0;
+        rig.mesh.position.set(0, 0, 0);
+        rig.mesh.rotation.x = 0;
         if (moving) playHeroAnim(running ? "Run" : "Walk", 0.16);
         else if (time < waveUntil && rig.actions.has("Wave")) playHeroAnim("Wave", 0.20);
         else playHeroAnim("Idle", 0.24);

@@ -2761,19 +2761,19 @@ paving_b.finish("全校建筑散水广场支路停车场与宿舍院落", ground
 # Realistic Instanced Alpha-Card South-China Vegetation (05 · 植被 & East Gate)
 # ==============================================================================
 def build_proto_royal_palm():
-    """Volumetric Royal Palm: gently curved ringed trunk + 16 multi-tier V-folded 3D arching fronds."""
+    """Volumetric Royal Palm: smooth 12-seg curved ringed trunk + 15 multi-tier 3-segment V-folded 3D arching fronds."""
     me = bpy.data.meshes.new("Proto_RoyalPalm")
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
-    n_seg = 7
-    # Subtle natural trunk curve (sway along +X/+Y) with characteristic royal palm bulge & slender neck
+    n_seg = 12
+    # Subtle natural trunk curve (sway along +X/+Y) with characteristic royal palm bulge & slender crownshaft neck
     z_levels = [
-        (0.0, 0.25, 0.00, 0.00),
-        (0.9, 0.20, 0.04, 0.02),
-        (2.2, 0.19, 0.11, 0.05),
-        (3.5, 0.16, 0.16, 0.07),
-        (4.5, 0.14, 0.18, 0.08),
-        (5.15, 0.125, 0.19, 0.08),
+        (0.0, 0.27, 0.00, 0.00),
+        (0.9, 0.21, 0.04, 0.02),
+        (2.2, 0.195, 0.11, 0.05),
+        (3.5, 0.165, 0.16, 0.07),
+        (4.5, 0.145, 0.18, 0.08),
+        (5.15, 0.13, 0.19, 0.08),
     ]
     rings = []
     for zv, rv, cx, cy in z_levels:
@@ -2793,12 +2793,12 @@ def build_proto_royal_palm():
             for lp, (u_c, v_c) in zip(f.loops, ((i / n_seg, z0 * 0.5), ((i + 1) / n_seg, z0 * 0.5), ((i + 1) / n_seg, z1 * 0.5), (i / n_seg, z1 * 0.5))):
                 lp[uv_layer].uv = (u_c, v_c)
 
-    # 13 multi-tier 3D V-folded fronds (4 lower drooping, 5 mid arching, 4 upper rising; 2 arched segments per frond for >=60 FPS)
+    # 15 multi-tier 3D V-folded fronds (5 lower drooping, 6 mid arching, 4 upper rising; 3 arched segments per frond)
     crown_base = Vector((0.19, 0.08, 5.05))
     tiers = [
-        (4, -0.18, 2.75, 0.12, 0.72, 1.05, 0.90),  # lower drooping skirt
-        (5,  0.34, 3.05, 0.45, 1.08, 0.86, 0.94),  # mid arching ring
-        (4,  0.92, 2.35, 0.82, 1.48, 0.58, 0.80),  # upper rising crown
+        (5, -0.18, 2.85, 0.12, 0.74, 1.08, 0.92),  # lower drooping skirt
+        (6,  0.34, 3.15, 0.45, 1.10, 0.88, 0.96),  # mid arching ring
+        (4,  0.94, 2.40, 0.82, 1.50, 0.58, 0.82),  # upper rising crown
     ]
     for tier_idx, (count_f, pitch, reach, ang_off, lift_h, droop_k, half_w) in enumerate(tiers):
         for k in range(count_f):
@@ -2807,25 +2807,27 @@ def build_proto_royal_palm():
             s_vec = Vector((-sin(ang), cos(ang), 0))
             base_z_off = (tier_idx - 1) * 0.16
             rows = []
-            for s_i in range(3):
-                t = s_i / 2.0
+            for s_i in range(4):
+                t = s_i / 3.0
                 z_curve = (lift_h + pitch * 0.4) * sin(pi * t * 0.74) - droop_k * (t ** 1.75)
                 spine_p = crown_base + Vector((0, 0, base_z_off)) + d_vec * (reach * t) + Vector((0, 0, z_curve))
-                w_t = half_w * (0.50 + 0.62 * sin(pi * min(1.0, t * 0.92 + 0.08)))
-                v_drop = Vector((0, 0, -0.20 * sin(pi * t * 0.9 + 0.1)))
+                w_t = half_w * (0.48 + 0.64 * sin(pi * min(1.0, t * 0.92 + 0.08)))
+                v_drop = Vector((0, 0, -0.22 * sin(pi * t * 0.9 + 0.1)))
                 v_l = bm.verts.new(spine_p - s_vec * w_t + v_drop)
                 v_c = bm.verts.new(spine_p + Vector((0, 0, 0.05 * (1.0 - t))))
                 v_r = bm.verts.new(spine_p + s_vec * w_t + v_drop)
                 rows.append((t, v_l, v_c, v_r))
-            for s_i in range(2):
+            for s_i in range(3):
                 t0, l0, c0, r0 = rows[s_i]
                 t1, l1, c1, r1 = rows[s_i + 1]
                 f1 = bm.faces.new((l0, c0, c1, l1))
                 f1.material_index = 1
+                f1.smooth = True
                 for lp, uv in zip(f1.loops, ((0.0, t0), (0.5, t0), (0.5, t1), (0.0, t1))):
                     lp[uv_layer].uv = uv
                 f2 = bm.faces.new((c0, r0, r1, c1))
                 f2.material_index = 1
+                f2.smooth = True
                 for lp, uv in zip(f2.loops, ((0.5, t0), (1.0, t0), (1.0, t1), (0.5, t1))):
                     lp[uv_layer].uv = uv
 
@@ -2839,12 +2841,12 @@ def build_proto_royal_palm():
 
 
 def build_proto_banyan():
-    """Volumetric South-China Banyan: buttress curved trunk + 2-level 3D tubular limbs + 16 multi-angle cupped foliage clusters."""
+    """Volumetric South-China Banyan: smooth buttress trunk + 2-level forked limbs + 22 multi-layer smooth-shaded dome leaf clusters."""
     me = bpy.data.meshes.new("Proto_Banyan")
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
 
-    def add_tube(pts_r, segs=5, mat_idx=0):
+    def add_tube(pts_r, segs=8, mat_idx=0):
         rings_t = []
         for idx_p, (pt, rad) in enumerate(pts_r):
             if idx_p == 0:
@@ -2875,90 +2877,90 @@ def build_proto_banyan():
 
     # 1) Gently curving main trunk with flared banyan buttress root base
     add_tube([
-        (Vector((0.00, 0.00, 0.00)), 0.40),
-        (Vector((0.04, 0.02, 1.15)), 0.25),
-        (Vector((0.06, 0.05, 2.45)), 0.20),
-    ], segs=5, mat_idx=0)
+        (Vector((0.00, 0.00, 0.00)), 0.44),
+        (Vector((0.03, 0.01, 0.48)), 0.30),
+        (Vector((0.05, 0.03, 1.35)), 0.24),
+        (Vector((0.06, 0.05, 2.45)), 0.19),
+    ], segs=8, mat_idx=0)
 
-    # 2) 4 curved 3D primary limbs + 4 secondary forks reaching into the crown
-    limb_tips = []
-    for b_i in range(4):
-        ba = b_i * 2 * pi / 4 + 0.38
+    # 2) 5 curved 3D primary limbs + 5 secondary forks reaching into the crown
+    for b_i in range(5):
+        ba = b_i * 2 * pi / 5 + 0.32
         b_dir = Vector((cos(ba), sin(ba), 0))
         b_side = Vector((-sin(ba), cos(ba), 0))
         p0 = Vector((0.05, 0.05, 2.15 + (b_i % 2) * 0.18))
-        p1 = p0 + b_dir * 0.80 + b_side * (0.14 if b_i % 2 else -0.14) + Vector((0, 0, 0.78))
-        p2 = p1 + b_dir * 0.85 + Vector((0, 0, 0.72))
-        add_tube([(p0, 0.135), (p1, 0.095), (p2, 0.055)], segs=4, mat_idx=0)
-        limb_tips.append((p2, ba))
+        p1 = p0 + b_dir * 0.85 + b_side * (0.16 if b_i % 2 else -0.16) + Vector((0, 0, 0.78))
+        p2 = p1 + b_dir * 0.90 + Vector((0, 0, 0.72))
+        add_tube([(p0, 0.135), (p1, 0.095), (p2, 0.052)], segs=6, mat_idx=0)
 
-        # Secondary upward-outward sub-branch
-        sa = ba + (0.58 if b_i % 2 == 0 else -0.58)
+        sa = ba + (0.56 if b_i % 2 == 0 else -0.56)
         s_dir = Vector((cos(sa), sin(sa), 0))
-        sp2 = p1 + s_dir * 0.92 + Vector((0, 0, 1.05))
-        add_tube([(p1, 0.075), (sp2, 0.042)], segs=4, mat_idx=0)
-        limb_tips.append((sp2, sa))
+        sp2 = p1 + s_dir * 0.96 + Vector((0, 0, 1.08))
+        add_tube([(p1, 0.075), (sp2, 0.040)], segs=5, mat_idx=0)
 
-    # 3) 14 multi-angle volumetric cupped foliage clusters (28 angled/bent leaf cards, zero crossed-paper look)
+    # 3) 22 multi-layer staggered cupped foliage clusters (3-panel dome-curved leaf tufts with smooth normals)
     prng = random.Random(309)
 
     def add_cupped_cluster(center_p, yaw, pitch, roll, sz):
         rot = Matrix.Rotation(yaw, 3, "Z") @ Matrix.Rotation(pitch, 3, "X") @ Matrix.Rotation(roll, 3, "Y")
-        hw = sz * 0.5 * prng.uniform(0.92, 1.08)
-        hh = sz * 0.48 * prng.uniform(0.92, 1.08)
-        # Bent 2-panel cupped V-tuft so the cluster has volume from both eye-level and underside views
-        bend = hw * 0.28
-        v_tl = bm.verts.new(center_p + rot @ Vector((-hw, bend, hh)))
-        v_tc = bm.verts.new(center_p + rot @ Vector((0.0, -bend * 0.45, hh * 1.06)))
-        v_tr = bm.verts.new(center_p + rot @ Vector((hw, bend, hh)))
-        v_bl = bm.verts.new(center_p + rot @ Vector((-hw, bend, -hh)))
-        v_bc = bm.verts.new(center_p + rot @ Vector((0.0, -bend * 0.45, -hh * 0.96)))
-        v_br = bm.verts.new(center_p + rot @ Vector((hw, bend, -hh)))
-        f1 = bm.faces.new((v_bl, v_bc, v_tc, v_tl))
-        f1.material_index = 1
-        for lp, uv in zip(f1.loops, ((0.0, 0.0), (0.5, 0.0), (0.5, 1.0), (0.0, 1.0))):
-            lp[uv_layer].uv = uv
-        f2 = bm.faces.new((v_bc, v_br, v_tr, v_tc))
-        f2.material_index = 1
-        for lp, uv in zip(f2.loops, ((0.5, 0.0), (1.0, 0.0), (1.0, 1.0), (0.5, 1.0))):
-            lp[uv_layer].uv = uv
+        hw = sz * 0.52 * prng.uniform(0.90, 1.10)
+        hh = sz * 0.46 * prng.uniform(0.90, 1.10)
+        bend = hw * 0.32
+        jit = lambda: prng.uniform(-0.08, 0.08) * sz
+        pts_l = [
+            Vector((-hw, bend + jit(), hh * 0.92)),
+            Vector((-hw * 0.35, -bend * 0.35, hh * 1.06)),
+            Vector((hw * 0.35, -bend * 0.35, hh * 1.06)),
+            Vector((hw, bend + jit(), hh * 0.92)),
+            Vector((-hw * 0.95, bend + jit(), -hh * 0.88)),
+            Vector((-hw * 0.35, -bend * 0.35, -hh)),
+            Vector((hw * 0.35, -bend * 0.35, -hh)),
+            Vector((hw * 0.95, bend + jit(), -hh * 0.88)),
+        ]
+        vs = [bm.verts.new(center_p + rot @ pt) for pt in pts_l]
+        for q_idx, u0, u1 in ((0, 0.0, 0.33), (1, 0.33, 0.67), (2, 0.67, 1.0)):
+            f = bm.faces.new((vs[4 + q_idx], vs[5 + q_idx], vs[1 + q_idx], vs[q_idx]))
+            f.material_index = 1
+            f.smooth = True
+            for lp, uv in zip(f.loops, ((u0, 0.0), (u1, 0.0), (u1, 1.0), (u0, 1.0))):
+                lp[uv_layer].uv = uv
 
-    # Outer lower-mid skirt (7 clusters framing the banyan umbrella silhouette)
-    for i in range(7):
-        ang = i * 2 * pi / 7 + prng.uniform(-0.14, 0.14)
-        rad = prng.uniform(1.42, 1.78)
-        cz = prng.uniform(3.25, 3.78)
+    # Outer lower-mid skirt (10 staggered clusters)
+    for i in range(10):
+        ang = i * 2 * pi / 10 + prng.uniform(-0.14, 0.14)
+        rad = prng.uniform(1.42, 1.88)
+        cz = prng.uniform(3.15, 3.85)
         add_cupped_cluster(
             Vector((cos(ang) * rad, sin(ang) * rad, cz)),
             ang + pi * 0.5 + prng.uniform(-0.25, 0.25),
-            prng.uniform(0.32, 0.62),
-            prng.uniform(-0.22, 0.22),
-            prng.uniform(2.15, 2.48),
+            prng.uniform(0.32, 0.65),
+            prng.uniform(-0.24, 0.24),
+            prng.uniform(1.95, 2.38),
         )
 
-    # Mid-upper ring (5 clusters filling mid-canopy depth & underside fullness)
-    for i in range(5):
-        ang = i * 2 * pi / 5 + 0.35 + prng.uniform(-0.15, 0.15)
-        rad = prng.uniform(0.75, 1.12)
-        cz = prng.uniform(4.15, 4.62)
+    # Mid-upper ring (8 clusters)
+    for i in range(8):
+        ang = i * 2 * pi / 8 + 0.28 + prng.uniform(-0.15, 0.15)
+        rad = prng.uniform(0.72, 1.18)
+        cz = prng.uniform(4.05, 4.65)
         add_cupped_cluster(
             Vector((cos(ang) * rad, sin(ang) * rad, cz)),
             ang + pi * 0.5 + prng.uniform(-0.3, 0.3),
-            prng.uniform(0.72, 1.08),
+            prng.uniform(0.72, 1.10),
             prng.uniform(-0.25, 0.25),
-            prng.uniform(2.08, 2.40),
+            prng.uniform(1.88, 2.30),
         )
 
-    # Top dome crown (2 overlapping high-angle clusters)
-    for i in range(2):
-        ang = i * pi + 0.35
-        rad = prng.uniform(0.18, 0.36)
+    # Top dome crown (4 overlapping high-angle clusters)
+    for i in range(4):
+        ang = i * pi * 0.5 + 0.35
+        rad = prng.uniform(0.18, 0.42)
         add_cupped_cluster(
-            Vector((cos(ang) * rad, sin(ang) * rad, prng.uniform(4.82, 5.10))),
+            Vector((cos(ang) * rad, sin(ang) * rad, prng.uniform(4.78, 5.18))),
             ang,
-            prng.uniform(1.22, 1.42),
-            prng.uniform(-0.20, 0.20),
-            prng.uniform(2.25, 2.55),
+            prng.uniform(1.18, 1.42),
+            prng.uniform(-0.18, 0.18),
+            prng.uniform(2.05, 2.45),
         )
 
     bm.normal_update()
@@ -2971,7 +2973,7 @@ def build_proto_banyan():
 
 
 def build_proto_treepit():
-    """Compact granite-curb + dark loam/gravel tree pit for roadside/hardscape avenue trees."""
+    """Granite-curb + loam/gravel tree pit with rounded river pebbles & corner shrub tufts."""
     me = bpy.data.meshes.new("Proto_TreePit")
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
@@ -3006,35 +3008,59 @@ def build_proto_treepit():
     add_box(i, o, -i, i, 0.0, h, 0, tile=2.0)
     # Recessed dark soil & gravel bed inside curb
     add_box(-i, i, -i, i, 0.0, 0.045, 1, tile=1.4)
+    # Decorative river pebbles & low corner groundcover shrub tufts inside the tree pit
+    for px, py, pr in ((-0.40, -0.38, 0.08), (0.42, -0.34, 0.07), (-0.36, 0.41, 0.075), (0.39, 0.39, 0.085), (0.04, -0.46, 0.065), (-0.45, 0.05, 0.06)):
+        ring_b = [bm.verts.new((px + pr * cos(k * pi / 3), py + pr * sin(k * pi / 3), 0.045)) for k in range(6)]
+        v_top = bm.verts.new((px, py, 0.045 + pr * 0.65))
+        for k in range(6):
+            f = bm.faces.new((ring_b[k], ring_b[(k + 1) % 6], v_top))
+            f.material_index = 0
+            f.smooth = True
+            for lp in f.loops:
+                lp[uv_layer].uv = (0.5, 0.5)
+    for sx, sy, ang in ((-0.42, 0.42, 0.4), (0.42, -0.42, 1.9)):
+        rot = Matrix.Rotation(ang, 3, "Z") @ Matrix.Rotation(0.35, 3, "X")
+        c = Vector((sx, sy, 0.14))
+        vs = [bm.verts.new(c + rot @ Vector((x, 0, z))) for x, z in ((-0.18, -0.14), (0.18, -0.14), (0.18, 0.14), (-0.18, 0.14))]
+        f = bm.faces.new(vs)
+        f.material_index = 2
+        for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            lp[uv_layer].uv = uv
 
     bm.normal_update()
     bm.to_mesh(me)
     bm.free()
     me.materials.append(M["水岸石"])
     me.materials.append(M["树池泥土"])
+    me.materials.append(FOLIAGE_MATS["shrub_leaf"])
     me.update()
     return me
 
 
 def build_proto_shrub():
+    """Multi-layer 10-panel organic shrub tuft with smooth normals."""
     me = bpy.data.meshes.new("Proto_Shrub")
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
-    for i in range(6):
-        ang = i * pi / 3
-        rot = Matrix.Rotation(ang, 3, "Z") @ Matrix.Rotation(0.32 if i % 2 else -0.25, 3, "X")
-        hw = 0.56
-        c = Vector((0, 0, 0.48))
-        vs = [bm.verts.new(c + rot @ Vector((x, 0, z))) for x, z in ((-hw, -hw), (hw, -hw), (hw, hw), (-hw, hw))]
+    s_rng = random.Random(417)
+    for i in range(8):
+        ang = i * pi / 4 + s_rng.uniform(-0.12, 0.12)
+        rot = Matrix.Rotation(ang, 3, "Z") @ Matrix.Rotation(0.38 if i % 2 else -0.28, 3, "X")
+        hw = 0.56 * s_rng.uniform(0.88, 1.08)
+        c = Vector((cos(ang) * 0.12, sin(ang) * 0.12, 0.46 + (i % 2) * 0.08))
+        vs = [bm.verts.new(c + rot @ Vector((x, 0, z))) for x, z in ((-hw, -hw * 0.85), (hw, -hw * 0.85), (hw, hw * 0.85), (-hw, hw * 0.85))]
         f = bm.faces.new(vs)
         f.material_index = 0
+        f.smooth = True
         for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
             lp[uv_layer].uv = uv
-    vs = [bm.verts.new(Vector((x, y, 0.58))) for x, y in ((-0.52, -0.52), (0.52, -0.52), (0.52, 0.52), (-0.52, 0.52))]
-    f = bm.faces.new(vs)
-    f.material_index = 0
-    for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
-        lp[uv_layer].uv = uv
+    for z_top, hw in ((0.60, 0.50), (0.74, 0.36)):
+        vs = [bm.verts.new(Vector((x, y, z_top))) for x, y in ((-hw, -hw), (hw, -hw), (hw, hw), (-hw, hw))]
+        f = bm.faces.new(vs)
+        f.material_index = 0
+        f.smooth = True
+        for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            lp[uv_layer].uv = uv
 
     bm.normal_update()
     bm.to_mesh(me)
@@ -3045,28 +3071,31 @@ def build_proto_shrub():
 
 
 def build_proto_flower_shrub():
+    """Multi-layer flowering bougainvillea shrub with rounded blossom clusters."""
     me = bpy.data.meshes.new("Proto_FlowerShrub")
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
-    for i in range(6):
-        ang = i * pi / 3
-        rot = Matrix.Rotation(ang, 3, "Z") @ Matrix.Rotation(0.30 if i % 2 else -0.24, 3, "X")
+    for i in range(8):
+        ang = i * pi / 4
+        rot = Matrix.Rotation(ang, 3, "Z") @ Matrix.Rotation(0.34 if i % 2 else -0.26, 3, "X")
         hw = 0.54
-        c = Vector((0, 0, 0.44))
-        vs = [bm.verts.new(c + rot @ Vector((x, 0, z))) for x, z in ((-hw, -hw), (hw, -hw), (hw, hw), (-hw, hw))]
+        c = Vector((cos(ang) * 0.10, sin(ang) * 0.10, 0.44 + (i % 2) * 0.06))
+        vs = [bm.verts.new(c + rot @ Vector((x, 0, z))) for x, z in ((-hw, -hw * 0.85), (hw, -hw * 0.85), (hw, hw * 0.85), (-hw, hw * 0.85))]
         f = bm.faces.new(vs)
         f.material_index = 0
+        f.smooth = True
         for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
             lp[uv_layer].uv = uv
     # Pink bougainvillea blossom clusters on top and sides
-    for k in range(4):
-        ang = k * pi * 0.5 + 0.35
-        fc = Vector((cos(ang) * 0.24, sin(ang) * 0.24, 0.66 + (k % 2) * 0.08))
-        rot = Matrix.Rotation(ang, 3, "Z") @ Matrix.Rotation(0.45, 3, "X")
-        hw = 0.24
+    for k in range(6):
+        ang = k * pi / 3 + 0.35
+        fc = Vector((cos(ang) * 0.28, sin(ang) * 0.28, 0.64 + (k % 2) * 0.10))
+        rot = Matrix.Rotation(ang, 3, "Z") @ Matrix.Rotation(0.42, 3, "X")
+        hw = 0.22
         vs = [bm.verts.new(fc + rot @ Vector((x, y, 0))) for x, y in ((-hw, -hw), (hw, -hw), (hw, hw), (-hw, hw))]
         f = bm.faces.new(vs)
         f.material_index = 1
+        f.smooth = True
         for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
             lp[uv_layer].uv = uv
     bm.normal_update()
@@ -3175,48 +3204,137 @@ def build_proto_ebike():
 
 
 def build_proto_shared_bike():
-    """Lightweight GPU-instanced cyan-teal & white campus shared bicycle (图10-19)."""
+    """High-detail GPU-instanced Qingju cyan-teal shared bicycle (torus tires, rims, triangular tubular frame, swept handlebar, basket, saddle, pedals, mudguard)."""
     me = bpy.data.meshes.new("Proto_SharedBike")
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
 
-    def add_box(cx, cy, cz, sx, sy, sz, mat_idx):
-        hx, hy = sx * 0.5, sy * 0.5
+    def add_tube(p0, p1, r, segs, mat_idx):
+        a, b = Vector(p0), Vector(p1)
+        d = b - a
+        if d.length < 1e-5:
+            return
+        ax = d.normalized()
+        ref = Vector((0, 0, 1)) if abs(ax.z) < 0.92 else Vector((1, 0, 0))
+        u = ax.cross(ref).normalized()
+        v = ax.cross(u).normalized()
+        ring0 = [bm.verts.new(a + (u * cos(i * 2 * pi / segs) + v * sin(i * 2 * pi / segs)) * r) for i in range(segs)]
+        ring1 = [bm.verts.new(b + (u * cos(i * 2 * pi / segs) + v * sin(i * 2 * pi / segs)) * r) for i in range(segs)]
+        for i in range(segs):
+            j = (i + 1) % segs
+            f = bm.faces.new((ring0[i], ring0[j], ring1[j], ring1[i]))
+            f.material_index = mat_idx
+            f.smooth = True
+            for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                lp[uv_layer].uv = uv
+
+    def add_torus(center, major_r, minor_r, seg_u, seg_v, mat_idx, arc=2 * pi, start_ang=0.0):
+        c = Vector(center)
+        rings = []
+        steps = seg_u if arc >= 2 * pi - 1e-3 else seg_u + 1
+        for i in range(steps):
+            phi = start_ang + arc * (i / seg_u)
+            rc = Vector((cos(phi), 0.0, sin(phi)))
+            ring = []
+            for j in range(seg_v):
+                th = j * 2 * pi / seg_v
+                pt = c + rc * (major_r + minor_r * cos(th)) + Vector((0.0, minor_r * sin(th), 0.0))
+                ring.append(bm.verts.new(pt))
+            rings.append(ring)
+        lim = seg_u if arc >= 2 * pi - 1e-3 else seg_u
+        for i in range(lim):
+            ni = (i + 1) % len(rings)
+            for j in range(seg_v):
+                nj = (j + 1) % seg_v
+                f = bm.faces.new((rings[i][j], rings[ni][j], rings[ni][nj], rings[i][nj]))
+                f.material_index = mat_idx
+                f.smooth = True
+                for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                    lp[uv_layer].uv = uv
+
+    def add_box(cx, cy, cz, sx, sy, sz, mat_idx, tilt_y=0.0):
+        hx, hy, hz = sx * 0.5, sy * 0.5, sz * 0.5
+        rot = Matrix.Rotation(tilt_y, 3, "Y")
+        c = Vector((cx, cy, cz))
         v = [
-            bm.verts.new((cx + x, cy + y, cz + z))
-            for z in (0.0, sz)
+            bm.verts.new(c + rot @ Vector((x, y, z)))
+            for z in (-hz, hz)
             for x, y in ((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))
         ]
-        for f_idx in ((4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+        for f_idx in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
             f = bm.faces.new([v[i] for i in f_idx])
             f.material_index = mat_idx
             for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
                 lp[uv_layer].uv = uv
 
-    # Front & rear wheels (black tires)
-    for wx in (-0.54, 0.54):
-        add_box(wx, 0.0, 0.0, 0.54, 0.08, 0.54, 1)
-    # Cyan-teal step-through frame + fork + seat post
-    add_box(0.0, 0.0, 0.34, 1.08, 0.09, 0.14, 0)
-    add_box(-0.18, 0.0, 0.44, 0.10, 0.09, 0.38, 0)
-    add_box(0.42, 0.0, 0.36, 0.10, 0.09, 0.56, 0)
-    # Saddle (black)
-    add_box(-0.20, 0.0, 0.82, 0.24, 0.16, 0.07, 1)
-    # Handlebar + front basket (white/silver)
-    add_box(0.42, 0.0, 0.90, 0.08, 0.54, 0.07, 2)
-    add_box(0.58, 0.0, 0.68, 0.28, 0.32, 0.22, 2)
+    # 1) Front & rear Torus tires (mat 1: rubber) + metallic wheel rims & spoke hubs (mat 2: silver/metal)
+    w_r = 0.285
+    for wx in (-0.53, 0.53):
+        add_torus((wx, 0.0, w_r), w_r - 0.032, 0.032, 18, 6, 1)
+        add_torus((wx, 0.0, w_r), w_r - 0.062, 0.014, 16, 4, 2)
+        add_tube((wx, -0.055, w_r), (wx, 0.055, w_r), 0.028, 8, 2)
+        for sp_i in range(6):
+            sa = sp_i * pi / 3.0
+            add_tube((wx, 0.0, w_r), (wx + cos(sa) * (w_r - 0.065), 0.0, w_r + sin(sa) * (w_r - 0.065)), 0.007, 4, 2)
+
+    # 2) Rear mudguard arc (mat 0: cyan-teal)
+    add_torus((-0.53, 0.0, w_r), w_r + 0.022, 0.016, 8, 4, 0, arc=pi * 0.95, start_ang=pi * 0.15)
+
+    # 3) Slanted front fork, triangular/step-through cyan-teal tubular frame & rear stays (mat 0)
+    bb = (-0.10, 0.0, 0.27)
+    seat_top = (-0.22, 0.0, 0.71)
+    head_bot = (0.37, 0.0, 0.62)
+    head_top = (0.32, 0.0, 0.80)
+    add_tube(bb, seat_top, 0.024, 6, 0)         # seat tube
+    add_tube(bb, head_bot, 0.026, 6, 0)         # down tube
+    add_tube((-0.18, 0.0, 0.56), head_top, 0.020, 6, 0)  # step-through upper brace
+    add_tube(head_bot, head_top, 0.024, 6, 0)   # head tube
+    for sy in (-0.045, 0.045):
+        add_tube((0.37, sy, 0.62), (0.53, sy, w_r), 0.015, 5, 0)   # front fork blades
+        add_tube(bb, (-0.53, sy, w_r), 0.014, 5, 0)                # chainstays
+        add_tube((-0.20, sy * 0.5, 0.64), (-0.53, sy, w_r), 0.013, 5, 0)  # seatstays
+
+    # 4) Seatpost + ergonomic black saddle (mat 2 & mat 1)
+    add_tube(seat_top, (-0.25, 0.0, 0.82), 0.016, 6, 2)
+    add_box(-0.26, 0.0, 0.84, 0.25, 0.15, 0.055, 1, tilt_y=-0.08)
+
+    # 5) Stem + swept handlebar + black rubber grips (mat 2 & mat 1)
+    add_tube(head_top, (0.30, 0.0, 0.93), 0.018, 6, 2)
+    add_tube((0.30, -0.22, 0.93), (0.30, 0.22, 0.93), 0.015, 6, 2)
+    add_tube((0.30, -0.22, 0.93), (0.24, -0.27, 0.92), 0.018, 6, 1)
+    add_tube((0.30, 0.22, 0.93), (0.24, 0.27, 0.92), 0.018, 6, 1)
+
+    # 6) Wireframe front basket + support strut (mat 2)
+    add_tube((0.37, 0.0, 0.62), (0.50, 0.0, 0.68), 0.012, 4, 2)
+    bx0, bx1, by0, by1, bz0, bz1 = 0.40, 0.64, -0.15, 0.15, 0.68, 0.87
+    for z_ring in (bz0, bz1):
+        add_tube((bx0, by0, z_ring), (bx1, by0, z_ring), 0.008, 4, 2)
+        add_tube((bx1, by0, z_ring), (bx1, by1, z_ring), 0.008, 4, 2)
+        add_tube((bx1, by1, z_ring), (bx0, by1, z_ring), 0.008, 4, 2)
+        add_tube((bx0, by1, z_ring), (bx0, by0, z_ring), 0.008, 4, 2)
+    for px, py in ((bx0, by0), (bx1, by0), (bx1, by1), (bx0, by1)):
+        add_tube((px, py, bz0), (px, py, bz1), 0.008, 4, 2)
+    add_box(0.52, 0.0, bz0 + 0.01, 0.23, 0.29, 0.015, 2)
+
+    # 7) Crankset & pedals (mat 2 & mat 1)
+    add_tube((-0.10, -0.10, 0.27), (-0.10, 0.10, 0.27), 0.014, 5, 2)
+    add_tube((-0.10, -0.10, 0.27), (-0.10, -0.10, 0.14), 0.011, 4, 2)
+    add_tube((-0.10, 0.10, 0.27), (-0.10, 0.10, 0.40), 0.011, 4, 2)
+    add_box(-0.10, -0.14, 0.14, 0.09, 0.08, 0.025, 1)
+    add_box(-0.10, 0.14, 0.40, 0.09, 0.08, 0.025, 1)
 
     bm.normal_update()
     bm.to_mesh(me)
     bm.free()
     me.materials.append(M["单车青"])
     me.materials.append(M["黑灰立柱"])
-    me.materials.append(M["石灰白"])
+    me.materials.append(M["冷灰金属"])
     me.update()
     return me
 
 
 def build_proto_bench():
+    """Slatted hardwood campus bench with cast-iron armrests and legs."""
     me = bpy.data.meshes.new("Proto_Bench")
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
@@ -3234,15 +3352,58 @@ def build_proto_bench():
             for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
                 lp[uv_layer].uv = uv
 
-    add_box(0.0, 0.0, 0.40, 1.85, 0.52, 0.07, 0)
-    add_box(0.0, -0.22, 0.47, 1.85, 0.06, 0.42, 0)
-    for lx in (-0.75, 0.75):
-        add_box(lx, 0.0, 0.0, 0.08, 0.48, 0.40, 1)
+    # 3 slatted wooden seat planks + 3 backrest planks
+    for sy in (-0.16, 0.0, 0.16):
+        add_box(0.0, sy, 0.40, 1.85, 0.12, 0.055, 0)
+    for bz in (0.52, 0.66, 0.80):
+        add_box(0.0, -0.22, bz, 1.85, 0.055, 0.10, 0)
+    # Cast-iron side frames, legs & armrests
+    for lx in (-0.78, 0.78):
+        add_box(lx, 0.0, 0.0, 0.07, 0.48, 0.40, 1)
+        add_box(lx, -0.22, 0.40, 0.06, 0.06, 0.46, 1)
+        add_box(lx, -0.02, 0.56, 0.06, 0.44, 0.05, 1)
+        add_box(lx, 0.19, 0.40, 0.05, 0.05, 0.18, 1)
     bm.normal_update()
     bm.to_mesh(me)
     bm.free()
     me.materials.append(M["木栈道"])
     me.materials.append(M["铁艺深灰"])
+    me.update()
+    return me
+
+
+def build_proto_trash_bin():
+    """Dual-compartment campus recycling & trash sorting station with canopy roof."""
+    me = bpy.data.meshes.new("Proto_TrashBin")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+
+    def add_box(cx, cy, cz, sx, sy, sz, mat_idx):
+        hx, hy = sx * 0.5, sy * 0.5
+        v = [
+            bm.verts.new((cx + x, cy + y, cz + z))
+            for z in (0.0, sz)
+            for x, y in ((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))
+        ]
+        for f_idx in ((4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            f = bm.faces.new([v[i] for i in f_idx])
+            f.material_index = mat_idx
+            for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                lp[uv_layer].uv = uv
+
+    # Base plinth + two sorting bins (blue recyclable + green other) + upright posts + canopy
+    add_box(0.0, 0.0, 0.0, 1.15, 0.48, 0.06, 0)
+    add_box(-0.26, 0.0, 0.06, 0.44, 0.38, 0.78, 1)
+    add_box(0.26, 0.0, 0.06, 0.44, 0.38, 0.78, 2)
+    for px in (-0.52, 0.52):
+        add_box(px, 0.0, 0.06, 0.06, 0.06, 1.32, 0)
+    add_box(0.0, 0.0, 1.36, 1.24, 0.56, 0.08, 0)
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["冷灰金属"])
+    me.materials.append(M["迎新棚蓝"])
+    me.materials.append(M["导览绿"])
     me.update()
     return me
 
@@ -3729,6 +3890,49 @@ for row_start, row_dir, count, spacing in shared_bike_rows:
         )
         sb_idx += 1
 print(f"[Props] Spawned {sb_idx} GPU-instanced shared bicycles across academic & dorm zones")
+
+# Roadside benches, dual-compartment trash/recycling stations & upright campus guide totems
+# (Library Plaza, East Gate Avenue, Guoxueyuan & Dormitory roadsides)
+proto_trash_bin = build_proto_trash_bin()
+grp_trash_bins = make_instance_group("设施实例 · 垃圾分类亭", grounds)
+roadside_bench_spots = [
+    # Library Plaza
+    (Vector((265.0, -145.0)), 0.52),
+    (Vector((285.0, -110.0)), 0.52),
+    # East Gate Avenue
+    (Vector((270.0, -585.0)), 2.62),
+    (Vector((222.0, -565.0)), 2.62),
+    # Guoxueyuan lakeside/plaza
+    (Vector((-455.0, -285.0)), 1.15),
+    (Vector((-505.0, -405.0)), 0.40),
+    # Dormitory zones (Meiyuan & Lanyuan)
+    (Vector((-138.0, 14.0)), 0.85),
+    (Vector((-322.0, -842.0)), 0.40),
+]
+for rb_i, (rb_xy, rb_yaw) in enumerate(roadside_bench_spots):
+    if not is_on_road(rb_xy.x, rb_xy.y, margin=0.6):
+        spawn_instance(f"路侧长椅_{rb_i:02d}", proto_bench, grp_benches, (rb_xy.x, rb_xy.y, 0.03), (1.0, 1.0, 1.0), rb_yaw, grounds)
+        tb_xy = rb_xy + Vector((cos(rb_yaw) * 1.65, sin(rb_yaw) * 1.65))
+        if not is_on_road(tb_xy.x, tb_xy.y, margin=0.5):
+            spawn_instance(f"垃圾分类亭_{rb_i:02d}", proto_trash_bin, grp_trash_bins, (tb_xy.x, tb_xy.y, 0.03), (1.0, 1.0, 1.0), rb_yaw, grounds)
+
+totem_b = Batch()
+totem_b.orig = Vector((0, 0, 0))
+guide_totems = [
+    (Vector((285.0, -155.0, 0.0)), Vector((0.866, -0.5, 0.0))),   # Library Plaza
+    (Vector((254.0, -608.0, 0.0)), Vector((0.866, -0.5, 0.0))),   # East Gate Avenue
+    (Vector((-445.0, -278.0, 0.0)), Vector((0.866, 0.5, 0.0))),   # Guoxueyuan
+    (Vector((-158.0, 22.0, 0.0)), Vector((0.78, 0.62, 0.0))),     # Meiyuan Dorms
+]
+for gt_pos, gt_n in guide_totems:
+    if is_on_road(gt_pos.x, gt_pos.y, margin=0.6):
+        gt_pos = gt_pos + gt_n * 2.5
+    gt_u = Vector((-gt_n.y, gt_n.x, 0.0)).normalized()
+    totem_b.block(gt_pos, gt_u, 1.55, 0.36, 0.14, 0.02, "水岸石")
+    totem_b.block(gt_pos - gt_u * 0.62, gt_u, 0.12, 0.16, 2.25, 0.16, "文化红")
+    totem_b.block(gt_pos + gt_u * 0.62, gt_u, 0.10, 0.16, 2.25, 0.16, "导览绿")
+    sign_batch.add_sign(gt_pos + Vector((0, 0, 1.56)), gt_n, 1.15, 1.38, SIGN_MATS["campus_map_green"], double_sided=True, depth=0.06)
+totem_b.finish("校园道路 · 导视立牌", grounds)
 
 
 # ==============================================================================
