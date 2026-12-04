@@ -314,6 +314,97 @@ const CAMPUS_LOCATIONS = [
     keywords: ["六教", "第六教学楼", "弘毅楼", "新饭", "榕园"],
     summary: "位于膳香园（新饭）对侧、紧邻榕园片区的新建现代红砖教学楼，配备挑高玻璃中庭、双翼外廊与邻近室外篮球场。",
     note: "具体教室编号及上课安排请以教务系统课表为准。"
+  },
+  {
+    id: "track-grandstand",
+    name: "田径场看台",
+    category: "餐饮运动",
+    position: new THREE.Vector3(-745.0, 0.27, 752.0),
+    facing: { x: -768.5, z: 743.2 },
+    anchor: { x: -768.5, z: 743.2 },
+    labelHeight: 14.0,
+    priority: 4,
+    keywords: ["田径场看台", "田径场", "操场", "跑道", "体测"],
+    summary: "主田径场及西侧白色弧形张拉膜大棚看台，位于西南运动区，紧邻五环体育馆，用于晨跑、体测与校运会。",
+    note: "早晚锻炼与体育体测安排请以体育科学学院及课表为准。"
+  },
+  {
+    id: "academic-exchange",
+    name: "学术交流中心",
+    category: "核心地标",
+    position: new THREE.Vector3(-440.0, 0.27, 280.0),
+    facing: { x: -460.0, z: 265.8 },
+    anchor: { x: -460.0, z: 265.8 },
+    labelHeight: 20.0,
+    priority: 4,
+    keywords: ["学术交流中心", "科技大师讲座", "会议中心", "国学院"],
+    summary: "位于西侧国学院园区，采用中式橙红木门楼与对称双山墙合院格局，常承办学术会议与「科技大师系列讲座」。",
+    note: "具体讲座预约与会议开放安排以学校官网及学院通知为准。"
+  },
+  {
+    id: "zhuyuan-dorm",
+    name: "竹园",
+    category: "宿舍生活",
+    position: new THREE.Vector3(630.0, 0.27, -780.0),
+    facing: { x: 656.3, z: -780.0 },
+    anchor: { x: 656.3, z: -780.0 },
+    labelHeight: 18.0,
+    priority: 4,
+    keywords: ["竹园", "宿舍", "宽带服务点", "竹4", "竹6"],
+    summary: "竹园宿舍区靠近南门小吃街与综合楼，竹园 4 栋架空层设宿舍宽带服务点，竹 6 一楼可购桶装水票。",
+    note: "宿舍均为空调四人间，门禁参考 23:00–06:00，热水 18:00–23:00。"
+  },
+  {
+    id: "rongyuan-dorm",
+    name: "榕园",
+    category: "宿舍生活",
+    position: new THREE.Vector3(525.0, 0.27, -700.0),
+    facing: { x: 564.0, z: -760.0 },
+    anchor: { x: 564.0, z: -760.0 },
+    labelHeight: 18.0,
+    priority: 4,
+    keywords: ["榕园", "宿舍", "新饭", "膳香园", "榕14"],
+    summary: "榕园宿舍区紧邻膳香园（新饭）与弘毅楼（六教），环境安静、榕树成荫；榕园 14 栋架空层设自助快递柜。",
+    note: "宿舍均为空调四人间，具体楼栋分配以学校及学院通知为准。"
+  },
+  {
+    id: "songyuan-dorm",
+    name: "松园",
+    category: "宿舍生活",
+    position: new THREE.Vector3(-65.0, 0.27, -75.0),
+    facing: { x: -45.0, z: -90.0 },
+    anchor: { x: -61.5, z: -70.3 },
+    labelHeight: 18.0,
+    priority: 4,
+    keywords: ["松园", "宿舍", "松园3栋", "松1"],
+    summary: "松园宿舍区靠近运动区与梅园，松园 1 栋架空层设自助快递柜，松桂社区设团体辅导与心理咨询室。",
+    note: "宿舍均为空调四人间，具体楼栋分配以学校及学院通知为准。"
+  },
+  {
+    id: "guiyuan-dorm",
+    name: "桂园",
+    category: "宿舍生活",
+    position: new THREE.Vector3(-353.0, 0.27, 544.0),
+    facing: { x: -390.0, z: 520.0 },
+    anchor: { x: -375.0, z: 535.0 },
+    labelHeight: 18.0,
+    priority: 4,
+    keywords: ["桂园", "宿舍", "卫生服务中心", "桂园7栋", "知味园"],
+    summary: "桂园宿舍区靠近知味园（旧饭）与国学院；桂园 7 栋一楼设校内卫生服务中心（门诊 7626120）与 24 小时建行 ATM。",
+    note: "桂园 1 栋设自行车修理点，就医与生活服务请以现场公示为准。"
+  },
+  {
+    id: "kangyuan-dorm",
+    name: "康园",
+    category: "宿舍生活",
+    position: new THREE.Vector3(-525.0, 0.27, 1055.0),
+    facing: { x: -552.7, z: 1074.5 },
+    anchor: { x: -552.7, z: 1074.5 },
+    labelHeight: 18.0,
+    priority: 4,
+    keywords: ["康园", "宿舍", "五环体育馆", "田径场"],
+    summary: "康园宿舍区位于西南运动片区，靠近五环体育馆、田径场与知味园（旧饭），校巴环线经康园 2 栋站。",
+    note: "宿舍均为空调四人间，具体楼栋分配以学校及学院通知为准。"
   }
 ];
 
@@ -725,9 +816,73 @@ function startGame(gl) {
   const windowMaterials = [];
   const lampMaterials = [];
   const nightAccentMaterials = [];
+  const bikeAnchors = [];
   const envMaps = { morning: null, sunset: null };
   let floor, rig;
   let waveUntil = 0;
+  let isRidingBike = false;
+  const BIKE_MOUNT_RADIUS = 3.2;
+
+  function createRideBikeGroup() {
+    const grp = new THREE.Group();
+    const tealMat = new THREE.MeshStandardMaterial({ color: "#0fa89e", roughness: 0.36, metalness: 0.35 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: "#22262b", roughness: 0.55, metalness: 0.25 });
+    const basketMat = new THREE.MeshStandardMaterial({ color: "#eef2f4", roughness: 0.65, metalness: 0.1 });
+    const addBox = (sx, sy, sz, x, y, z, mat) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      grp.add(m);
+    };
+    addBox(0.08, 0.54, 0.54, 0, 0.27, 0.54, darkMat);
+    addBox(0.08, 0.54, 0.54, 0, 0.27, -0.54, darkMat);
+    addBox(0.09, 0.14, 1.08, 0, 0.41, 0, tealMat);
+    addBox(0.09, 0.38, 0.10, 0, 0.63, -0.18, tealMat);
+    addBox(0.09, 0.56, 0.10, 0, 0.64, 0.42, tealMat);
+    addBox(0.16, 0.07, 0.24, 0, 0.85, -0.20, darkMat);
+    addBox(0.54, 0.07, 0.08, 0, 0.94, 0.42, basketMat);
+    addBox(0.32, 0.22, 0.28, 0, 0.79, 0.58, basketMat);
+    grp.visible = false;
+    return grp;
+  }
+  const rideBikeGroup = createRideBikeGroup();
+  player.add(rideBikeGroup);
+
+  function findNearestBike(maxDist = BIKE_MOUNT_RADIUS) {
+    let best = null;
+    let bestSq = maxDist * maxDist;
+    const px = player.position.x;
+    const pz = player.position.z;
+    for (let i = 0; i < bikeAnchors.length; i++) {
+      const b = bikeAnchors[i];
+      const dSq = (b.x - px) ** 2 + (b.z - pz) ** 2;
+      if (dSq <= bestSq) {
+        bestSq = dSq;
+        best = b;
+      }
+    }
+    return best;
+  }
+
+  function toggleBikeRide() {
+    if (!loaded || dialog.open || locationsDialog.open || collegeDialog.open || cardDialog.open) return false;
+    if (isRidingBike) {
+      isRidingBike = false;
+      rideBikeGroup.visible = false;
+      if (rig?.mesh) rig.mesh.position.y = 0;
+      showNavNotice("已停放青桔单车（校内请规范停放在停车区）。");
+      refreshProximity();
+      return true;
+    }
+    const nearBike = findNearestBike();
+    if (!nearBike) return false;
+    isRidingBike = true;
+    rideBikeGroup.visible = true;
+    if (rig?.mesh) rig.mesh.position.y = 0.28;
+    showNavNotice("已骑上青桔共享单车（2.2× 移动速度），再次按 F 下车。");
+    refreshProximity();
+    return true;
+  }
 
   function playHeroAnim(name, fadeSec = 0.22) {
     if (!rig?.actions || !rig.actions.has(name)) return;
@@ -2242,6 +2397,16 @@ function startGame(gl) {
       $("interact").textContent = "E · " + spec.interaction;
       $("touch-interact").textContent = spec.interaction;
     }
+    const bikePrompt = $("bike-prompt");
+    if (bikePrompt) {
+      const nearBike = !isRidingBike && Boolean(findNearestBike());
+      bikePrompt.hidden = !isRidingBike && !nearBike;
+      if (isRidingBike) {
+        bikePrompt.textContent = "骑行青桔单车中（2.2× 速度）· 按 F 下车";
+      } else if (nearBike) {
+        bikePrompt.textContent = "按 F 骑行青桔单车";
+      }
+    }
     let distance = spec.target ? Math.round(player.position.distanceTo(spec.target)) : 0;
     if (spec.altTarget) {
       distance = Math.min(distance, Math.round(player.position.distanceTo(spec.altTarget)));
@@ -3411,7 +3576,8 @@ function startGame(gl) {
     const vertical = Number(keys.has("KeyW") || keys.has("ArrowUp")) - Number(keys.has("KeyS") || keys.has("ArrowDown"));
     const lateral = Number(keys.has("KeyD") || keys.has("ArrowRight")) - Number(keys.has("KeyA") || keys.has("ArrowLeft"));
     const running = keys.has("ShiftLeft") || keys.has("ShiftRight");
-    const amount = dt * (running ? 10.2 : 6.1);
+    const baseSpeed = running ? 10.2 : 6.1;
+    const amount = dt * (isRidingBike ? 6.1 * 2.2 : baseSpeed);
     desired.set(Math.sin(yaw) * vertical - Math.cos(yaw) * lateral, 0, Math.cos(yaw) * vertical + Math.sin(yaw) * lateral).normalize().multiplyScalar(amount);
     const p = player.position;
     previous.copy(p);
@@ -3430,13 +3596,19 @@ function startGame(gl) {
       const angle = heading(previous, p);
       const difference = Math.atan2(Math.sin(angle - player.rotation.y), Math.cos(angle - player.rotation.y));
       player.rotation.y += difference * Math.min(1, dt * 14);
-      walkPhase += dt * (running ? 15 : 10.5);
+      walkPhase += dt * (isRidingBike ? 16 : (running ? 15 : 10.5));
       waveUntil = 0;
     }
     if (rig?.mixer && rig.actions?.size) {
-      if (moving) playHeroAnim(running ? "Run" : "Walk", 0.16);
-      else if (time < waveUntil && rig.actions.has("Wave")) playHeroAnim("Wave", 0.20);
-      else playHeroAnim("Idle", 0.24);
+      if (isRidingBike) {
+        playHeroAnim("Idle", 0.16);
+        rig.mesh.position.y = 0.28 + (moving ? Math.abs(Math.sin(walkPhase)) * 0.025 : 0);
+      } else {
+        rig.mesh.position.y = 0;
+        if (moving) playHeroAnim(running ? "Run" : "Walk", 0.16);
+        else if (time < waveUntil && rig.actions.has("Wave")) playHeroAnim("Wave", 0.20);
+        else playHeroAnim("Idle", 0.24);
+      }
     } else if (rig?.limbs?.size === 4) {
       const swing = moving ? Math.sin(walkPhase) * 0.57 : 0;
       const smooth = Math.min(1, dt * 13);
@@ -3509,6 +3681,7 @@ function startGame(gl) {
     if (permitted.has(event.code)) { event.preventDefault(); keys.add(event.code); }
     if (event.repeat) return;
     if (event.code === "KeyE") interact();
+    if (event.code === "KeyF") toggleBikeRide();
     if (event.code === "KeyQ") openKnowledge();
     if (event.code === "KeyM") openLocations();
     if (event.code === "KeyN") setLabelsEnabled(!labelsEnabled);
@@ -3726,8 +3899,30 @@ function startGame(gl) {
     const seenWindowMats = new Set();
     const seenLampMats = new Set();
     const seenAccentMats = new Set();
+    const _bikeMat4 = new THREE.Matrix4();
+    const _bikeWorldMat = new THREE.Matrix4();
+    const _bikePos = new THREE.Vector3();
+    const pushBikeAnchor = (x, z) => {
+      for (let i = 0; i < bikeAnchors.length; i++) {
+        if ((bikeAnchors[i].x - x) ** 2 + (bikeAnchors[i].z - z) ** 2 < 0.25) return;
+      }
+      bikeAnchors.push({ x, z });
+    };
 
     campus.scene.traverse(node => {
+      if (node.name?.includes("共享单车") || node.parent?.name?.includes("共享单车")) {
+        if (node.isInstancedMesh) {
+          for (let i = 0; i < node.count; i++) {
+            node.getMatrixAt(i, _bikeMat4);
+            _bikeWorldMat.multiplyMatrices(node.matrixWorld, _bikeMat4);
+            _bikePos.setFromMatrixPosition(_bikeWorldMat);
+            pushBikeAnchor(_bikePos.x, _bikePos.z);
+          }
+        } else if (node.isMesh) {
+          node.getWorldPosition(_bikePos);
+          pushBikeAnchor(_bikePos.x, _bikePos.z);
+        }
+      }
       if (!node.isMesh && !node.userData.osm_id) return;
       if (node.name.includes("场景底座")) floor = node;
       if (node.isMesh && roadPattern.test(node.name)) {
@@ -3886,6 +4081,9 @@ function startGame(gl) {
         windowMatCount: windowMaterials.length,
         lampCount: lampPositions.length,
         roadLampCollisions,
+        bikeCount: bikeAnchors.length,
+        isRidingBike,
+        nearBike: Boolean(findNearestBike()),
         hasNavGraph: Boolean(navGraph),
         navActive: navState.active,
         navTarget: navState.name,

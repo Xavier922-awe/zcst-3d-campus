@@ -27,10 +27,12 @@
     const actions = [];
     for (const rawName of names) {
       const loc = locationByName.get(rawName);
-      if (!loc || seen.has(loc.name)) continue;
-      seen.add(loc.name);
-      actions.push({ type: "navigate", targetId: loc.name, label: `地面导航去${loc.name}` });
-      actions.push({ type: "teleport", targetId: loc.name, label: `一键传送到${loc.name}` });
+      if (!loc) continue;
+      const navTarget = loc.relatedLocationId || loc.name;
+      if (seen.has(navTarget)) continue;
+      seen.add(navTarget);
+      actions.push({ type: "navigate", targetId: navTarget, label: `地面导航去${navTarget}` });
+      actions.push({ type: "teleport", targetId: navTarget, label: `一键传送到${navTarget}` });
       if (actions.length >= 4) break;
     }
     return actions;
@@ -156,8 +158,9 @@
 
     // Prefer explicit campus location queries when location name match is strong or navigation is requested
     const navIntent = includes(input, ["怎么走", "在哪里", "在哪", "怎么去", "带我去", "导航", "传送", "位置", "几层", "是什么"]);
+    const foodIntent = includes(input, ["有什么吃的", "有什么好吃的", "好吃的", "档口", "美食", "吃什么", "麦当劳", "塔斯汀", "奶茶", "宵夜", "早餐"]);
     const topLoc = mentionedLocs[0];
-    if (topLoc && (navIntent || !top.score || topLoc.name.length * 4 >= top.score)) {
+    if (topLoc && !(foodIntent && top.score && top.entry.id === "dining") && (navIntent || !top.score || topLoc.name.length * 4 >= top.score)) {
       return result(
         topLoc.id,
         "answer",
@@ -165,15 +168,22 @@
         topLoc.summary,
         topLoc.details || [],
         topLoc.sources || [],
-        topLoc.name,
-        mentionedNames.slice(1)
+        topLoc.relatedLocationId || topLoc.name,
+        mentionedLocs.slice(1).map(l => l.relatedLocationId || l.name)
       );
     }
 
     if (top.score && !(top.entry.id === "motto" && input.includes("校风") && !input.includes("校训"))) {
-      const extra = [...mentionedNames];
-      if (top.entry.id === "dining" && !extra.includes("膳香园（新饭）")) extra.push("膳香园（新饭）");
+      const extra = mentionedLocs.map(l => l.relatedLocationId || l.name);
+      if (top.entry.id === "dining") {
+        if (input.includes("新饭") || input.includes("膳香园")) {
+          const diningTargets = ["膳香园（新饭）", "第一饭堂"];
+          return brief(top.entry, { relatedLocationId: "膳香园（新饭）" }, diningTargets);
+        }
+        if (!extra.includes("膳香园（新饭）")) extra.push("膳香园（新饭）");
+      }
       if (top.entry.id === "dorm" && input.includes("兰园")) extra.unshift("兰园宿舍区");
+      if (top.entry.id === "campus-bus" && !extra.includes("明德楼")) extra.push("明德楼");
       return brief(top.entry, {}, extra);
     }
 
