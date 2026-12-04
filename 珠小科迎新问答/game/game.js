@@ -762,13 +762,13 @@ function startGame(gl) {
   // Reuse main RenderPass depthTexture so GTAOPass skips a second full-scene G-buffer render
   gtaoPass.setGBuffer(composerTarget.depthTexture);
   gtaoPass.output = GTAOPass.OUTPUT.Default;
-  gtaoPass.blendIntensity = 0.68;
+  gtaoPass.blendIntensity = 0.78;
   gtaoPass.updateGtaoMaterial({
-    radius: 1.75,
-    distanceExponent: 1.65,
-    thickness: 1.4,
+    radius: 1.65,
+    distanceExponent: 1.70,
+    thickness: 1.35,
     distanceFallOff: 0.88,
-    scale: 1.05,
+    scale: 1.15,
     samples: 4,
     screenSpaceRadius: false
   });
@@ -801,8 +801,8 @@ function startGame(gl) {
   sun.castShadow = true;
   sun.shadow.camera.near = 10;
   sun.shadow.camera.far = 650;
-  sun.shadow.bias = -0.0005;
-  sun.shadow.normalBias = 0.04;
+  sun.shadow.bias = -0.00035;
+  sun.shadow.normalBias = 0.032;
   sun.shadow.mapSize.set(2048, 2048);
   const hemi = new THREE.HemisphereLight(TOD_PRESETS.morning.hemiSky, TOD_PRESETS.morning.hemiGround, TOD_PRESETS.morning.hemiIntensity);
   scene.add(sun, sun.target, hemi);
@@ -3951,6 +3951,79 @@ function startGame(gl) {
   const windowPattern = /(窗|玻璃|glass|window|emissive_window)/i;
   const lampPattern = /(路灯|streetlamp|emissive_streetlamp)/i;
   const nightAccentPattern = /emissive_night/i;
+  const grassMacroPattern = /(华南草坪|花坛草|草坪底|grass|低地绿|远山)/i;
+  const roadMacroPattern = /(道路|road|asphalt)/i;
+  const masonryMacroPattern = /(红砖|深砖|浅赭砖|松园粉砖|石板路|水磨石|混凝土路缘|水泥台基|水岸石|walk|shore|trim)/i;
+
+  function injectMacroVariation(mat, kind) {
+    if (!mat || mat.userData?._macroInjected) return;
+    mat.userData._macroInjected = kind;
+    mat.customProgramCacheKey = () => `macro_${kind}`;
+    mat.onBeforeCompile = shader => {
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          "#include <common>",
+          "#include <common>\nvarying vec3 vMacroWorldPos;"
+        )
+        .replace(
+          "#include <project_vertex>",
+          `#include <project_vertex>
+vec4 macroWp = vec4(transformed, 1.0);
+#ifdef USE_INSTANCING
+  macroWp = instanceMatrix * macroWp;
+#endif
+macroWp = modelMatrix * macroWp;
+vMacroWorldPos = macroWp.xyz;`
+        );
+      let macroLogic = "";
+      if (kind === "grass") {
+        macroLogic = `
+float m1 = macroFbm(vMacroWorldPos.xz * 0.038);
+float m2 = macroFbm(vMacroWorldPos.xz * 0.145 + vec2(17.3, -9.1));
+float mComb = (m1 * 0.65 + m2 * 0.35) - 0.5;
+vec3 warmGrass = vec3(1.0 + mComb * 0.18, 1.0 + mComb * 0.12, 1.0 - mComb * 0.08);
+diffuseColor.rgb *= warmGrass;`;
+      } else if (kind === "road") {
+        macroLogic = `
+float m1 = macroFbm(vMacroWorldPos.xz * 0.075);
+float m2 = macroFbm(vMacroWorldPos.xz * 0.28 + vec2(-11.4, 23.7));
+float mComb = (m1 * 0.6 + m2 * 0.4) - 0.5;
+diffuseColor.rgb *= (1.0 + mComb * 0.16);`;
+      } else {
+        macroLogic = `
+float m1 = macroFbm(vMacroWorldPos.xz * 0.16 + vec2(vMacroWorldPos.y * 0.25, 0.0));
+float mComb = m1 - 0.5;
+diffuseColor.rgb *= vec3(1.0 + mComb * 0.12, 1.0 + mComb * 0.10, 1.0 + mComb * 0.08);`;
+      }
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          "#include <common>",
+          `#include <common>
+varying vec3 vMacroWorldPos;
+float macroHash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+float macroNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(macroHash(i), macroHash(i + vec2(1.0, 0.0)), u.x),
+    mix(macroHash(i + vec2(0.0, 1.0)), macroHash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+float macroFbm(vec2 p) {
+  return 0.65 * macroNoise(p) + 0.35 * macroNoise(p * 2.17 + 5.2);
+}`
+        )
+        .replace(
+          "#include <map_fragment>",
+          `#include <map_fragment>${macroLogic}`
+        );
+    };
+    mat.needsUpdate = true;
+  }
 
   Promise.all([
     loader.loadAsync("assets/campus-exterior.glb", trackProgress("campus")).then(r => { markAssetDone("campus"); return r; }),
@@ -4031,9 +4104,9 @@ function startGame(gl) {
           }
           if (mat.name && windowPattern.test(mat.name) && !seenWindowMats.has(mat) && "emissive" in mat) {
             seenWindowMats.add(mat);
-            if ("roughness" in mat) mat.roughness = Math.min(mat.roughness ?? 0.14, 0.08);
-            if ("metalness" in mat) mat.metalness = Math.max(mat.metalness ?? 0.18, 0.34);
-            if ("envMapIntensity" in mat) mat.envMapIntensity = 1.9;
+            if ("roughness" in mat) mat.roughness = 0.08;
+            if ("metalness" in mat) mat.metalness = 0.18;
+            if ("envMapIntensity" in mat) mat.envMapIntensity = 1.65;
             mat.needsUpdate = true;
             windowMaterials.push({
               mat,
@@ -4057,6 +4130,11 @@ function startGame(gl) {
               origEmissive: mat.emissive.clone(),
               origIntensity: mat.emissiveIntensity ?? 1
             });
+          }
+          if (mat.name) {
+            if (grassMacroPattern.test(mat.name)) injectMacroVariation(mat, "grass");
+            else if (roadMacroPattern.test(mat.name)) injectMacroVariation(mat, "road");
+            else if (masonryMacroPattern.test(mat.name)) injectMacroVariation(mat, "masonry");
           }
         }
       }
