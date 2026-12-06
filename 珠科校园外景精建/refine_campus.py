@@ -5035,37 +5035,38 @@ def trim_roads_inside_buildings():
 # ==============================================================================
 # 主田径场西侧看台白色弧形张拉膜大棚 (17.jpg & HQ-13.jpg)
 # ==============================================================================
-track_ctr = Vector((-768.5, -743.2, 0.0))
-track_u = Vector((0.35, 0.9367, 0.0)).normalized()
-track_n = Vector((track_u.y, -track_u.x, 0.0)).normalized()
+track_ctr = Vector((-772.0, -745.0, 0.0))
+track_u = Vector((0.0, 1.0, 0.0))
+track_n = Vector((1.0, 0.0, 0.0))
 stadium_b = Batch()
 stadium_b.orig = track_ctr.copy()
-stand_len = 86.0
-stand_d = 14.5
-# Red & grey tiered spectator steps
+stand_len = 136.0
+stand_d = 14.2
+# Red & grey tiered spectator steps facing east toward the track (lowest at east x=-766.4, highest at west x=-769.9)
 for tier_i in range(6):
-    tz = 0.04 + tier_i * 0.55
-    stadium_b.block(track_ctr - track_n * (4.5 - tier_i * 1.15), track_u, stand_len, 1.4, 0.55, tz, "水岸石" if tier_i % 2 == 0 else "红砖")
-# 6 bays of curved white tensile membrane canopy arches
-n_bays_t = 6
+    tz = 0.04 + tier_i * 0.45
+    tx_off = 5.6 - tier_i * 0.72
+    stadium_b.block(track_ctr + track_n * tx_off, track_u, stand_len, 0.78, 0.45, tz, "水岸石" if tier_i % 2 == 0 else "红砖")
+# 8 bays of curved white tensile membrane canopy arches clearing the 8.5m center press box & 6.5m wings
+n_bays_t = 8
 for bi in range(n_bays_t + 1):
     bu = (bi / n_bays_t - 0.5) * stand_len
-    col_p = track_ctr + track_u * bu - track_n * 5.2
-    stadium_b.circular(col_p, 0.34, 0.04, 8.8, "石灰白", 10)
-    # Forward cantilevered steel rib
-    stadium_b.block(col_p + track_n * 6.5, track_n, 13.5, 0.28, 0.34, 8.9, "石灰白")
+    col_p = track_ctr + track_u * bu - track_n * 7.6
+    stadium_b.circular(col_p, 0.36, 0.04, 10.6, "石灰白", 10)
+    # Forward cantilevered steel rib spanning from x=-779.6 to x=-765.8
+    stadium_b.block(col_p + track_n * 7.0, track_n, 14.0, 0.30, 0.36, 10.65, "石灰白")
 for seg_i in range(n_bays_t):
     u0_t = (seg_i / n_bays_t - 0.5) * stand_len
     u1_t = ((seg_i + 1) / n_bays_t - 0.5) * stand_len
     um_t = 0.5 * (u0_t + u1_t)
     seg_w = (u1_t - u0_t) + 0.4
-    # Arched membrane curve across depth (4 strips)
+    # Arched membrane curve across depth (4 strips) clearing 8.5m center press box
     for ds_i in range(4):
         dt_0 = ds_i / 4.0
         dt_1 = (ds_i + 1) / 4.0
         dtm = 0.5 * (dt_0 + dt_1)
-        arch_z = 8.95 + 2.4 * sin(pi * dtm)
-        mem_c = track_ctr + track_u * um_t + track_n * (-5.2 + dtm * stand_d)
+        arch_z = 10.75 + 2.2 * sin(pi * dtm)
+        mem_c = track_ctr + track_u * um_t + track_n * (-7.6 + dtm * stand_d)
         stadium_b.block(mem_c, track_u, seg_w, stand_d / 4.0 + 0.3, 0.16, arch_z, "张拉膜白")
 stadium_b.finish("田径场看台 · 白色张拉膜大棚", entrances)
 

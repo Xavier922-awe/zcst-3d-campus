@@ -27,7 +27,7 @@
     "estimated exterior envelope": 1,
     "field check (1 floor)": 1
   },
-  "glb_bytes": 17313184,
+  "glb_bytes": 17311712,
   "glb_mb": 16.51,
   "glb_gpu_instance_groups": 18,
   "glb_vegetation_instances": 2720,
@@ -35,7 +35,7 @@
   "glb_meshes": 754,
   "glb_materials": 114,
   "glb_images": 91,
-  "glb_triangles_unique": 1256955,
-  "glb_triangles_with_instances": 2313785,
+  "glb_triangles_unique": 1257147,
+  "glb_triangles_with_instances": 2313977,
   "blender_glb_reimport": "passed"
 }
