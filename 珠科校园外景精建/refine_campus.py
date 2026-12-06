@@ -1604,15 +1604,15 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
                 additions.block(ac_p, -cn, 1.45, 0.72, 0.12, 1.1 + row_k * 3.1, "黑灰立柱")
 
     elif key == 1306711848:
-        # 1:1 膳香园 / 新饭 (26.jpg): 1层高挑红砖主体 + 规整竖向黑框高窗 + 12根米白色斜方柱支撑大悬挑平屋檐 + 4级深灰花岗岩台阶 + 右侧坡道
+        # 1:1 膳香园 / 新饭 (26.jpg): 1层高挑红砖主体 + 规整竖向黑框高窗 + 12根米白色斜方柱支撑大悬挑平屋檐 + 4级深灰花岗岩台阶 + 右侧坡道（面向六教）
         wa = Vector((360.9, 480.0))
-        wq = Vector((292.5, 518.9))
+        wq = Vector((415.7, 572.5))
         wu = (wq - wa).normalized()
-        wn = Vector((-0.49, -0.87)).normalized()
+        wn = Vector((0.860, -0.510)).normalized()
         wl = (wq - wa).length
         wm = (wa + wq) * 0.5
         # Red-brick facade + regular tall vertical black-framed windows (26.jpg)
-        n_win = 18
+        n_win = 24
         for w_i in range(n_win):
             wx = 2.6 + w_i * ((wl - 5.2) / n_win)
             on_wall(b, wa, wu, wn, wx, wx + 1.85, 1.15, roofz - 1.15, "通透蓝玻璃", 0.08)
@@ -1635,7 +1635,7 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
         additions.block(wm + wn * 4.7, wu, wl + 3.2, 9.6, 0.48, 0.04, "水磨石")
         for st_i in range(4):
             additions.block(wm + wn * (9.55 + st_i * 0.42), wu, wl + 3.2, 0.46, 0.44 - st_i * 0.10, 0.04, "水岸石")
-        ramp_p = wq + wu * 0.4 + wn * 7.8
+        ramp_p = wq - wu * 2.6 + wn * 7.8
         additions.block(ramp_p, wu, 5.2, 1.55, 0.36, 0.04, "水磨石")
         for r_s in (-0.70, 0.70):
             for pk in range(4):
@@ -1790,7 +1790,7 @@ lakes = {
     "lightlecture": Vector((-83, -133)),
     "chinese": Vector((-414, -187)),
     "canteen": Vector((-318, -749)),
-    "canteen_glass": Vector((294, 504)),
+    "canteen_glass": Vector((562, 468)),
     "sport": Vector((-183, -943)),
 }
 
@@ -3845,6 +3845,13 @@ def spawn_tree(name, proto, parent_empty, loc, scale_xyz, yaw, check_road=True, 
     if -456.0 <= loc[0] <= -426.0 and -830.0 <= loc[1] <= -758.0:
         skipped_road_veg += 1
         return None
+    # Keep 膳香园 (1306711848) east-southeast entrance colonnade & plaza facing 六教 clear of blocking trees
+    sx_rel = Vector((loc[0] - 388.3, loc[1] - 526.25))
+    sx_u = Vector((0.510, 0.860))
+    sx_n = Vector((0.860, -0.510))
+    if abs(sx_rel.dot(sx_u)) <= 56.0 and -2.0 <= sx_rel.dot(sx_n) <= 18.0:
+        skipped_road_veg += 1
+        return None
     if check_road and clearance.is_veg_blocked(loc[0], loc[1], margin=margin, allow_hardscape=allow_hardscape):
         nudged = None
         for r_nudge in (2.2, 3.8):
@@ -4726,18 +4733,18 @@ proto_dining_umbrella = build_proto_dining_umbrella()
 proto_food_locker = build_proto_food_locker()
 grp_canteen_props = make_instance_group("设施实例 · 食堂外摆与外卖柜", grounds)
 
-# 膳香园 (1306711848) outdoor umbrella tables & insulated food-delivery lockers
+# 膳香园 (1306711848) outdoor umbrella tables & insulated food-delivery lockers (facing 六教)
 wa_sx = Vector((360.9, 480.0))
-wq_sx = Vector((292.5, 518.9))
+wq_sx = Vector((415.7, 572.5))
 wu_sx = (wq_sx - wa_sx).normalized()
-wn_sx = Vector((-0.49, -0.87)).normalized()
+wn_sx = Vector((0.860, -0.510)).normalized()
 wm_sx = (wa_sx + wq_sx) * 0.5
 yaw_sx = atan2(wu_sx.y, wu_sx.x)
-for ti, off_u in enumerate((-24.0, -18.0, -12.0, 12.0, 18.0, 24.0)):
-    tp = wm_sx + wu_sx * off_u + wn_sx * 13.8
+for ti, off_u in enumerate((-36.0, -28.0, -20.0, 20.0, 28.0, 36.0)):
+    tp = wm_sx + wu_sx * off_u + wn_sx * 12.6
     spawn_instance(f"膳香园外摆桌椅_{ti:02d}", proto_dining_umbrella, grp_canteen_props, (tp.x, tp.y, 0.04), (1.0, 1.0, 1.0), yaw_sx, grounds)
-for li, off_u in enumerate((-31.0, -28.2)):
-    lp = wm_sx + wu_sx * off_u + wn_sx * 12.2
+for li, off_u in enumerate((-44.0, -41.0)):
+    lp = wm_sx + wu_sx * off_u + wn_sx * 11.4
     spawn_instance(f"膳香园保温外卖柜_{li:02d}", proto_food_locker, grp_canteen_props, (lp.x, lp.y, 0.04), (1.0, 1.0, 1.0), yaw_sx, grounds)
 
 # 知味园 (170640776) outdoor umbrella tables & insulated food-delivery lockers
