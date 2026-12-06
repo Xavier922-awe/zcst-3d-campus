@@ -16,7 +16,7 @@
     "外观照片已匹配": 25
   },
   "blender": "4.5.16 LTS",
-  "mesh_objects": 4947,
+  "mesh_objects": 4962,
   "no_uv_meshes": 0,
   "bad_building_solids": [],
   "height_bases": {
@@ -27,15 +27,15 @@
     "estimated exterior envelope": 1,
     "field check (1 floor)": 1
   },
-  "glb_bytes": 17175972,
-  "glb_mb": 16.38,
-  "glb_gpu_instance_groups": 16,
+  "glb_bytes": 17308744,
+  "glb_mb": 16.51,
+  "glb_gpu_instance_groups": 18,
   "glb_vegetation_instances": 2720,
-  "glb_nodes": 752,
-  "glb_meshes": 752,
-  "glb_materials": 107,
-  "glb_images": 84,
-  "glb_triangles_unique": 1252661,
-  "glb_triangles_with_instances": 2304351,
+  "glb_nodes": 755,
+  "glb_meshes": 754,
+  "glb_materials": 114,
+  "glb_images": 91,
+  "glb_triangles_unique": 1256583,
+  "glb_triangles_with_instances": 2311581,
   "blender_glb_reimport": "passed"
 }

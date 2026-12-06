@@ -219,9 +219,19 @@ def wire_pbr(mat, diff_rel, nor_rel=None, rough_rel=None, tint=(1.0, 1.0, 1.0), 
         nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
 
 
-def wire_signage(bname: str, rel_path: str, rough_val: float = 0.35, metal_val: float = 0.05):
-    mat = bpy.data.materials.get(bname) or bpy.data.materials.new(bname)
+def wire_signage(bname: str, rel_path: str, rough_val: float = 0.35, metal_val: float = 0.05, emissive_night: bool = False):
+    mat_name = f"{bname} emissive_night" if (emissive_night and "emissive_night" not in bname) else bname
+    mat = bpy.data.materials.get(mat_name) or bpy.data.materials.new(mat_name)
     wire_pbr(mat, rel_path, rough_val=rough_val, metal_val=metal_val, norm_strength=0.0)
+    if emissive_night and mat.use_nodes:
+        nt = mat.node_tree
+        bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        tex_node = next((n for n in nt.nodes if n.type == "TEX_IMAGE"), None)
+        if bsdf and tex_node:
+            if "Emission Color" in bsdf.inputs:
+                nt.links.new(tex_node.outputs["Color"], bsdf.inputs["Emission Color"])
+            if "Emission Strength" in bsdf.inputs:
+                bsdf.inputs["Emission Strength"].default_value = 0.22
     return mat
 
 
@@ -352,6 +362,14 @@ SIGN_MATS = {
     "road_sign_cuirong": wire_signage("外景 · 蓝底路牌_珠科翠榕", "signage/road_sign_cuirong.png", rough_val=0.76, metal_val=0.0),
     "campus_map_green": wire_signage("外景 · 东门绿底导览牌", "signage/campus_map_green.png", rough_val=0.68, metal_val=0.0),
     "bus_stop_board": wire_signage("外景 · 智慧校园巴士站点牌", "signage/bus_stop_board.png", rough_val=0.38, metal_val=0.05),
+    "canteen_shanxiangyuan": wire_signage("外景 · 门头_膳香园", "signage/canteen_shanxiangyuan.png", rough_val=0.38, metal_val=0.08, emissive_night=True),
+    "canteen_zhiweiyuan": wire_signage("外景 · 门头_知味园", "signage/canteen_zhiweiyuan.png", rough_val=0.38, metal_val=0.08, emissive_night=True),
+    "shop_yibaijia": wire_signage("外景 · 商铺_益百家超市", "signage/shop_yibaijia.png", rough_val=0.35, metal_val=0.05, emissive_night=True),
+    "shop_baozhe": wire_signage("外景 · 商铺_爆蔗甘蔗茶", "signage/shop_baozhe.png", rough_val=0.35, metal_val=0.05, emissive_night=True),
+    "shop_mcdonalds": wire_signage("外景 · 商铺_麦当劳", "signage/shop_mcdonalds.png", rough_val=0.30, metal_val=0.10, emissive_night=True),
+    "shop_tastien": wire_signage("外景 · 商铺_塔斯汀", "signage/shop_tastien.png", rough_val=0.35, metal_val=0.05, emissive_night=True),
+    "shop_alittle": wire_signage("外景 · 商铺_一点点", "signage/shop_alittle.png", rough_val=0.35, metal_val=0.05, emissive_night=True),
+    "shop_shengke": wire_signage("外景 · 商铺_盛客超市", "signage/shop_shengke.png", rough_val=0.35, metal_val=0.05, emissive_night=True),
 }
 for i in range(1, 6):
     SIGN_MATS[f"nameplate_mei{i}"] = wire_signage(f"外景 · 铭牌_梅{i}", f"signage/nameplate_mei{i}.png")
@@ -1494,39 +1512,141 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
         add_olympic_rings(additions, Vector((fg_mid.x, fg_mid.y, 9.7)) + fg_n.to_3d() * 0.65, fg_n, scale=1.18)
 
     elif key == 170640776:
-        for ca, cq in ((Vector((-450.1, -764.4)), Vector((-445.2, -821.4))), (Vector((-459.0, -684.5)), Vector((-453.5, -740.4)))):
+        # 1:1 知味园 / 第一饭堂 (27.jpg): 暖褐色井字格梁大悬挑屋盖 + 7根通高棕色圆柱 + 通透蓝玻璃幕墙 + 麦当劳/塔斯汀/一点点/盛客底商 + 坡道 + 侧面空调外机排架
+        cn = Vector((0.996, 0.09)).normalized()
+        wings = [
+            (Vector((-450.1, -764.4)), Vector((-445.2, -821.4)), True),   # South/right wing (McDonald's on right)
+            (Vector((-459.0, -684.5)), Vector((-453.5, -740.4)), False),  # North/left wing (Tastien/1点点/盛客)
+        ]
+        for ca, cq, is_south_wing in wings:
             cu = (cq - ca).normalized()
-            cn = Vector((0.996, 0.09)).normalized()
             cl = (cq - ca).length
             cm = (ca + cq) * 0.5
-            depth_c = 7.4
-            can_h = 5.6
-            additions.block(cm + cn * (depth_c * 0.5), cu, cl + 1.5, depth_c, 0.58, can_h, "石灰白")
-            n_cols = max(5, int(cl / 7.5))
+            roof_d = 8.4
+            roof_h = roofz - 0.15
+            # 2-3 story translucent blue glass curtain wall + light aluminum spandrel bands + black mullions
+            on_wall(b, ca, cu, cn, 0.6, cl - 0.6, 3.6, roof_h - 0.4, "通透蓝玻璃", 0.10)
+            for sp_z in (3.55, 6.25, 8.95, roof_h - 0.45):
+                if sp_z < roof_h - 0.15:
+                    additions.block(cm + cn * 0.16, cu, cl - 0.4, 0.24, 0.28, sp_z, "冷灰金属")
+            n_mul = max(10, int(cl / 2.8))
+            for m_i in range(n_mul + 1):
+                mx = (m_i / n_mul - 0.5) * (cl - 1.2)
+                additions.block(cm + cu * mx + cn * 0.15, cu, 0.09, 0.14, roof_h - 3.8, 3.6, "黑灰立柱")
+
+            # Massive cantilevered warm-brown waffle/coffered grid roof + 7 full-height brown cylindrical columns (27.jpg)
+            rc_p = cm + cn * (roof_d * 0.52)
+            # Top roof slab + perimeter fascia
+            additions.block(rc_p, cu, cl + 2.4, roof_d + 0.6, 0.36, roof_h + 0.48, "暖木橙")
+            # Coffered waffle grid beams underneath
+            for gx in range(11):
+                bx = (gx / 10.0 - 0.5) * (cl + 1.4)
+                additions.block(rc_p + cu * bx, cu, 0.32, roof_d + 0.2, 0.52, roof_h - 0.04, "暖木橙")
+            for gy in (-0.34, 0.0, 0.34, 0.48):
+                additions.block(rc_p + cn * (gy * roof_d), cu, cl + 2.2, 0.34, 0.52, roof_h - 0.04, "暖木橙")
+            # 7 full-height warm-brown cylindrical columns supporting front overhang
+            n_cols = 7
             for k in range(n_cols):
                 cx = (k / (n_cols - 1) - 0.5) * (cl - 2.4)
-                p_bot = (cm + cu * cx + cn * (depth_c * 0.72)).to_3d() + Vector((0, 0, 0.14))
-                p_top = (cm + cu * cx + cn * (depth_c * 0.86)).to_3d() + Vector((0, 0, can_h))
-                additions.slanted_column(p_bot, p_top, cu, 0.56, 0.56, "石灰白")
-            additions.block(cm + cn * (depth_c * 0.52), cu, cl + 1.5, depth_c + 0.8, 0.25, 0.04, "水磨石")
-        sign_b.add_sign(Vector((-447.6, -792.9, 6.1)) + Vector((0.996, 0.09, 0.0)) * 7.6, Vector((0.996, 0.09, 0.0)), 4.6, 1.45, SIGN_MATS["nameplate_canteen1"])
+                col_p = cm + cu * cx + cn * (roof_d * 0.86)
+                additions.circular(col_p, 0.38, 0.22, roof_h - 0.22, "暖木橙", 14)
+                additions.circular(col_p, 0.48, 0.04, 0.22, "水岸石", 12)
+
+            # Granite base terrace + 3 steps + stainless-handrail accessibility ramp
+            additions.block(cm + cn * (roof_d * 0.55), cu, cl + 2.4, roof_d + 1.6, 0.26, 0.04, "水磨石")
+            for st_i in range(3):
+                additions.block(cm + cn * (roof_d + 0.85 + st_i * 0.36), cu, cl + 2.4, 0.40, 0.24 - st_i * 0.06, 0.04, "水岸石")
+            ramp_c = cm + cu * (cl * 0.28 if is_south_wing else -cl * 0.28) + cn * (roof_d + 1.4)
+            additions.block(ramp_c, cu, 6.2, 1.45, 0.22, 0.04, "水磨石")
+            for r_s in (-0.65, 0.65):
+                for p_k in range(4):
+                    rp = ramp_c + cu * (-2.6 + p_k * 1.7) + cn * r_s
+                    additions.circular(rp, 0.03, 0.26, 0.88, "冷灰金属", 6)
+                additions.block(ramp_c + cn * r_s, cu, 6.0, 0.05, 0.05, 1.12, "冷灰金属")
+
+            # Ground-floor commercial storefronts (0.28m - 3.55m)
+            if is_south_wing:
+                # Right bay: Black-fascia McDonald's campus store (27.jpg)
+                mc_w = 15.5
+                mc_c = cm + cu * (cl * 0.5 - mc_w * 0.5 - 1.2)
+                additions.block(mc_c + cn * 0.32, cu, mc_w, 0.45, 1.05, 2.55, "黑灰立柱")
+                on_wall(b, mc_c - cu * (mc_w * 0.5), cu, cn, 0.4, mc_w - 0.4, 0.28, 2.52, "通透蓝玻璃", 0.16)
+                for mx_i in range(6):
+                    additions.block(mc_c + cu * (-mc_w * 0.46 + mx_i * (mc_w * 0.92 / 5.0)) + cn * 0.20, cu, 0.08, 0.12, 2.26, 0.28, "黑灰立柱")
+                # 3D yellow golden arch M accent in front window + PIL black McDonald's fascia lightbox
+                for dx_m in (-0.32, 0.32):
+                    additions.block(mc_c + cu * (mc_w * 0.18 + dx_m) + cn * 0.30, cu, 0.14, 0.08, 1.45, 0.45, "标线黄")
+                additions.block(mc_c + cu * (mc_w * 0.18) + cn * 0.30, cu, 0.80, 0.08, 0.16, 1.85, "标线黄")
+                mc_sp = mc_c + cn * 0.60
+                sign_b.add_sign(Vector((mc_sp.x, mc_sp.y, 3.08)), cn, 9.2, 0.96, SIGN_MATS["shop_mcdonalds"], double_sided=False, depth=0.10)
+            else:
+                # Left wing: Red-header campus shops (塔斯汀 / 一点点 / 盛客超市)
+                shop_specs = [
+                    (-cl * 0.30, "shop_tastien"),
+                    (0.0, "shop_alittle"),
+                    (cl * 0.30, "shop_shengke"),
+                ]
+                for sx_off, s_mat_key in shop_specs:
+                    sc_p = cm + cu * sx_off
+                    additions.block(sc_p + cn * 0.32, cu, 11.5, 0.42, 0.98, 2.55, "文化红")
+                    on_wall(b, sc_p - cu * 5.6, cu, cn, 0.3, 10.9, 0.28, 2.52, "通透蓝玻璃", 0.16)
+                    sp_p = sc_p + cn * 0.58
+                    sign_b.add_sign(Vector((sp_p.x, sp_p.y, 3.04)), cn, 7.6, 0.88, SIGN_MATS[s_mat_key], double_sided=False, depth=0.10)
+
+        # Main 知味园 · 第一饭堂 sign + dense AC outdoor unit racks on side white wall (27.jpg)
+        zw_sp = Vector((-447.6, -792.9)) + cn * 7.8
+        sign_b.add_sign(Vector((zw_sp.x, zw_sp.y, roofz - 0.1)), cn, 6.2, 1.45, SIGN_MATS["canteen_zhiweiyuan"], double_sided=True, depth=0.12)
+        side_ac_base = Vector((-445.2, -821.4)) - cn * 6.0
+        for row_k in range(2):
+            for col_k in range(5):
+                ac_p = side_ac_base - cn * (col_k * 2.6)
+                additions.block(ac_p, -cn, 1.35, 0.65, 0.95, 1.2 + row_k * 3.1, "冷灰金属")
+                additions.block(ac_p, -cn, 1.45, 0.72, 0.12, 1.1 + row_k * 3.1, "黑灰立柱")
 
     elif key == 1306711848:
+        # 1:1 膳香园 / 新饭 (26.jpg): 1层高挑红砖主体 + 规整竖向黑框高窗 + 12根米白色斜方柱支撑大悬挑平屋檐 + 4级深灰花岗岩台阶 + 右侧坡道
         wa = Vector((360.9, 480.0))
         wq = Vector((292.5, 518.9))
         wu = (wq - wa).normalized()
         wn = Vector((-0.49, -0.87)).normalized()
         wl = (wq - wa).length
         wm = (wa + wq) * 0.5
-        on_wall(b, wa, wu, wn, 2.0, wl - 2.0, 1.2, roofz - 0.8, "通透蓝玻璃", 0.09)
-        additions.block(wm + wn * 3.8, wu, wl + 2.0, 7.6, 0.65, roofz - 0.2, "墙板")
-        for b_i in range(10):
-            bx = (b_i / 9.0 - 0.5) * (wl - 2.0)
-            additions.block(wm + wu * bx + wn * 3.8, wu, 0.35, 7.2, 0.45, roofz - 0.6, "暖屋面")
-        n_c = 8
-        for j in range(n_c):
-            cx = (j / (n_c - 1) - 0.5) * (wl - 3.0)
-            additions.circular(wm + wu * cx + wn * 6.8, 0.28, 0.14, roofz - 0.6, "墙板", 10)
+        # Red-brick facade + regular tall vertical black-framed windows (26.jpg)
+        n_win = 18
+        for w_i in range(n_win):
+            wx = 2.6 + w_i * ((wl - 5.2) / n_win)
+            on_wall(b, wa, wu, wn, wx, wx + 1.85, 1.15, roofz - 1.15, "通透蓝玻璃", 0.08)
+            b.wall_box(wa, wu, wn, wx - 0.08, wx + 0.04, 0.04, 0.16, 1.15, roofz - 1.15, "黑灰立柱")
+            b.wall_box(wa, wu, wn, wx + 1.81, wx + 1.93, 0.04, 0.16, 1.15, roofz - 1.15, "黑灰立柱")
+            b.wall_box(wa, wu, wn, wx - 0.08, wx + 1.93, 0.04, 0.16, 2.85, 2.95, "黑灰立柱")
+            b.wall_box(wa, wu, wn, wx - 0.08, wx + 1.93, 0.04, 0.16, 4.35, 4.45, "黑灰立柱")
+            b.wall_box(wa, wu, wn, wx - 0.10, wx + 1.95, 0.0, 0.22, 1.03, 1.15, "水岸石")
+        # Massive forward-cantilevered thick cream-white flat roof eave (米白, 1.15m thick, 9.2m deep)
+        eave_c = wm + wn * 4.55
+        additions.block(eave_c, wu, wl + 3.2, 9.2, 1.15, roofz - 0.62, "米白")
+        additions.block(eave_c + wn * 4.56, wu, wl + 3.25, 0.12, 0.16, roofz + 0.50, "冷灰金属")
+        # 12 outward-slanted cream-white square columns (26.jpg)
+        for k in range(12):
+            cx = (k / 11.0 - 0.5) * (wl - 2.8)
+            p_bot = (wm + wu * cx + wn * 6.35).to_3d() + Vector((0, 0, 0.52))
+            p_top = (wm + wu * cx + wn * 8.15).to_3d() + Vector((0, 0, roofz - 0.60))
+            additions.slanted_column(p_bot, p_top, wu, 0.58, 0.58, "米白")
+        # 4 full-width dark-grey granite steps + right-side accessibility ramp with stainless handrails (26.jpg)
+        additions.block(wm + wn * 4.7, wu, wl + 3.2, 9.6, 0.48, 0.04, "水磨石")
+        for st_i in range(4):
+            additions.block(wm + wn * (9.55 + st_i * 0.42), wu, wl + 3.2, 0.46, 0.44 - st_i * 0.10, 0.04, "水岸石")
+        ramp_p = wq + wu * 0.4 + wn * 7.8
+        additions.block(ramp_p, wu, 5.2, 1.55, 0.36, 0.04, "水磨石")
+        for r_s in (-0.70, 0.70):
+            for pk in range(4):
+                additions.circular(ramp_p + wu * (-2.1 + pk * 1.4) + wn * r_s, 0.03, 0.40, 0.88, "冷灰金属", 6)
+            additions.block(ramp_p + wn * r_s, wu, 4.6, 0.05, 0.05, 1.24, "冷灰金属")
+        # PIL high-res signage: 「膳香园」header + 「益百家超市」 & 「爆蔗甘蔗茶」shop lightboxes
+        sx_top = wm + wn * 9.22
+        sign_b.add_sign(Vector((sx_top.x, sx_top.y, roofz + 0.05)), wn, 7.2, 1.35, SIGN_MATS["canteen_shanxiangyuan"], double_sided=False, depth=0.12)
+        for sh_off, sh_key in ((-wl * 0.28, "shop_yibaijia"), (wl * 0.28, "shop_baozhe")):
+            sh_p = wm + wu * sh_off + wn * 0.32
+            sign_b.add_sign(Vector((sh_p.x, sh_p.y, 4.95)), wn, 5.4, 0.96, SIGN_MATS[sh_key], double_sided=False, depth=0.10)
 
     dorm_plate_map = {
         665161078: "nameplate_mei1",
@@ -1583,8 +1703,8 @@ FACADE = {
     1469345087: ("国学院片区中式专家楼（青瓦坡顶+米黄红砖）", ["07"], "chinese"),
     1469345056: ("五层翘角飞檐木构观景塔", ["09", "21"], "pagoda"),
     170277511: ("大跨度弧形金属拱顶、暖黄橙红撞色立面与奥运五环", ["28", "17"], "sport"),
-    170640776: ("大悬挑井字格雨棚与红砖底层立面", ["26"], "canteen"),
-    1306711848: ("外挑屋盖和大面玻璃入口", ["27"], "canteen_glass"),
+    170640776: ("知味园（第一饭堂）：暖褐色井字格梁大悬挑屋盖、7根通高棕色圆柱、蓝玻璃幕墙与麦当劳/塔斯汀/一点点/盛客底商", ["27"], "canteen"),
+    1306711848: ("膳香园（新饭）：1层高挑红砖主体、12根米白色斜方柱支撑大悬挑平屋檐、4级花岗岩台阶与益百家/爆蔗商铺", ["26"], "canteen_glass"),
     1306711849: ("黄棕线脚和浅赭砖外墙", ["25"], "art"),
     1314976476: ("怀德楼（机电工程实训楼）橙红砖主体、中央4层高塔楼与薄荷绿入口幕墙", ["24"], "huaide"),
     1306711852: ("观海亭：石质基座+暖木橙立柱+石栏木凳+双层翘角青瓦攒尖顶", [], "pavilion"),
@@ -1624,8 +1744,8 @@ bay_lookup = {
     "sport": ("墙板", "冷灰金属", 6.1),
     "sport_annex": ("红砖", "冷灰金属", 4.0),
     "campus_aux": ("红砖", "暖屋面", 4.0),
-    "canteen": ("红砖", "石灰白", 5.2),
-    "canteen_glass": ("浅灰", "退台屋面", 4.9),
+    "canteen": ("米白", "暖木橙", 4.9),
+    "canteen_glass": ("红砖", "米白", 4.6),
     "art": ("浅赭砖", "暖屋面", 4.1),
     "huaide": ("红砖", "石灰白", 5.2),
 }
@@ -1939,7 +2059,7 @@ for body in build:
     u = (q - a).normalized()
     L = (q - a).length
     p = (a + q) / 2
-    if style in {"lecture", "lightlecture", "art", "canteen_glass", "sport", "chinese", "sport_annex", "campus_aux"}:
+    if style in {"lecture", "lightlecture", "art", "sport", "chinese", "sport_annex", "campus_aux"}:
         width = min(L * 0.58, 9.5 if style in {"sport_annex", "campus_aux"} else 36)
         depth = 3.2 if style == "canteen_glass" else 2.2
         canopy_h = min(3.6, max(2.85, height - 0.85))
@@ -2020,7 +2140,7 @@ for body in build:
                 additions.block(edge_a + eu * 3.8 + edge_n * 0.48, eu, 2.8, 0.14, 0.55, height * 0.62, "通透蓝玻璃")
                 additions.block(edge_q - eu * 3.8 + edge_n * 0.48, eu, 2.8, 0.14, 0.55, height * 0.62, "通透蓝玻璃")
 
-    if style in {"canteen", "canteen_glass"}:
+    if style in {"canteen", "canteen_glass"} and key not in (170640776, 1306711848):
         for x1, x2, normal in long_edges:
             d = (x2 - x1).normalized()
             pos_e = (x1 + x2) / 2 + normal * 0.85
@@ -4535,6 +4655,97 @@ for ct in crossing_targets:
     sb_pt = s_pt + u_r * 5.8
     if clearance.roads.contains(sb_pt.x, sb_pt.y, margin=0.0) and not clearance.buildings.contains(sb_pt.x, sb_pt.y, margin=1.5):
         spawn_instance(f"黄黑减速带_{len(placed_crossings):02d}", proto_speedbump, grp_markings, (sb_pt.x, sb_pt.y, 0.045), (1.0, 1.0, 1.0), yaw_r, grounds)
+
+# GPU-Instanced Outdoor Canteen Umbrella Tables (外摆遮阳伞餐桌椅) & Smart Insulated Food Lockers (智能保温外卖柜)
+def build_proto_dining_umbrella():
+    me = bpy.data.meshes.new("Proto_DiningUmbrella")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+
+    def add_cyl(cx, cy, r, z0, z1, segs, mat_idx):
+        res = bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=segs, radius1=r, radius2=r, depth=z1 - z0, matrix=Matrix.Translation((cx, cy, 0.5 * (z0 + z1))))
+        for v in res["verts"]:
+            for f in v.link_faces:
+                f.material_index = mat_idx
+                f.smooth = segs >= 8
+                for lp in f.loops:
+                    lp[uv_layer].uv = (0.5 + lp.vert.co.x, 0.5 + lp.vert.co.y)
+
+    # Table top + pedestal + 4 stools + pole + octagonal umbrella canopy
+    add_cyl(0.0, 0.0, 0.05, 0.0, 0.74, 8, 0)
+    add_cyl(0.0, 0.0, 0.56, 0.72, 0.78, 12, 1)
+    for ang in (0.0, pi * 0.5, pi, 1.5 * pi):
+        sx, sy = cos(ang) * 0.82, sin(ang) * 0.82
+        add_cyl(sx, sy, 0.04, 0.0, 0.44, 6, 0)
+        add_cyl(sx, sy, 0.22, 0.44, 0.48, 8, 1)
+    add_cyl(0.0, 0.0, 0.032, 0.78, 2.35, 8, 0)
+    res_u = bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=8, radius1=1.35, radius2=0.06, depth=0.48, matrix=Matrix.Translation((0.0, 0.0, 2.38)))
+    for v in res_u["verts"]:
+        for f in v.link_faces:
+            f.material_index = 2
+            for lp in f.loops:
+                lp[uv_layer].uv = (0.5 + lp.vert.co.x * 0.3, 0.5 + lp.vert.co.y * 0.3)
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["黑灰立柱"])
+    me.materials.append(M["木栈道"])
+    me.materials.append(M["暖木橙"])
+    return me
+
+def build_proto_food_locker():
+    me = bpy.data.meshes.new("Proto_FoodLocker")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+
+    def add_box(x0, x1, y0, y1, z0, z1, mat_idx):
+        res = bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0.5 * (x0 + x1), 0.5 * (y0 + y1), 0.5 * (z0 + z1))) @ Matrix.Diagonal((x1 - x0, y1 - y0, z1 - z0, 1.0)))
+        for v in res["verts"]:
+            for f in v.link_faces:
+                f.material_index = mat_idx
+                for lp in f.loops:
+                    lp[uv_layer].uv = (lp.vert.co.x, lp.vert.co.z)
+
+    # Cabinet body + blue insulated doors + canopy header
+    add_box(-1.2, 1.2, -0.32, 0.32, 0.0, 1.85, 0)
+    add_box(-1.12, 1.12, 0.30, 0.35, 0.16, 1.56, 1)
+    add_box(-1.24, 1.24, -0.36, 0.48, 1.85, 2.02, 2)
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["黑灰立柱"])
+    me.materials.append(M["迎新棚蓝"])
+    me.materials.append(M["标线白"])
+    return me
+
+proto_dining_umbrella = build_proto_dining_umbrella()
+proto_food_locker = build_proto_food_locker()
+grp_canteen_props = make_instance_group("设施实例 · 食堂外摆与外卖柜", grounds)
+
+# 膳香园 (1306711848) outdoor umbrella tables & insulated food-delivery lockers
+wa_sx = Vector((360.9, 480.0))
+wq_sx = Vector((292.5, 518.9))
+wu_sx = (wq_sx - wa_sx).normalized()
+wn_sx = Vector((-0.49, -0.87)).normalized()
+wm_sx = (wa_sx + wq_sx) * 0.5
+yaw_sx = atan2(wu_sx.y, wu_sx.x)
+for ti, off_u in enumerate((-24.0, -18.0, -12.0, 12.0, 18.0, 24.0)):
+    tp = wm_sx + wu_sx * off_u + wn_sx * 13.8
+    spawn_instance(f"膳香园外摆桌椅_{ti:02d}", proto_dining_umbrella, grp_canteen_props, (tp.x, tp.y, 0.04), (1.0, 1.0, 1.0), yaw_sx, grounds)
+for li, off_u in enumerate((-31.0, -28.2)):
+    lp = wm_sx + wu_sx * off_u + wn_sx * 12.2
+    spawn_instance(f"膳香园保温外卖柜_{li:02d}", proto_food_locker, grp_canteen_props, (lp.x, lp.y, 0.04), (1.0, 1.0, 1.0), yaw_sx, grounds)
+
+# 知味园 (170640776) outdoor umbrella tables & insulated food-delivery lockers
+cn_zw = Vector((0.996, 0.09)).normalized()
+cu_zw = Vector((-0.09, 0.996)).normalized()
+yaw_zw = atan2(cu_zw.y, cu_zw.x)
+for ti, zy in enumerate((-705.0, -714.0, -723.0, -775.0, -784.0)):
+    tp = Vector((-446.0, zy)) + cn_zw * 14.5
+    spawn_instance(f"知味园外摆桌椅_{ti:02d}", proto_dining_umbrella, grp_canteen_props, (tp.x, tp.y, 0.04), (1.0, 1.0, 1.0), yaw_zw, grounds)
+for li, zy in enumerate((-755.0, -758.0)):
+    lp = Vector((-449.5, zy)) + cn_zw * 12.0
+    spawn_instance(f"知味园保温外卖柜_{li:02d}", proto_food_locker, grp_canteen_props, (lp.x, lp.y, 0.04), (1.0, 1.0, 1.0), yaw_zw, grounds)
 
 # 5) Gentle grass mound micro-islands (绿地微岛) on open lawns
 mound_count = 0

@@ -898,6 +898,36 @@ def generate_signage_textures():
     _draw_centered_text(d, (48, 554, w - 48, 598), "运营时间 07:20 – 22:10  |  招手即停 / 站点候车", _font(24, False), (206, 232, 255))
     bs.save(sdir / "bus_stop_board.png", format="PNG", optimize=True)
 
+    # 10. Canteen & Campus Shop Lightbox Signage (26.jpg 膳香园 & 27.jpg 知味园)
+    # 10a. 膳香园 (新饭 1306711848)
+    _make_nameplate(sdir / "canteen_shanxiangyuan.png", "膳 香 园", "SHANXIANGYUAN · 珠海科技学院", bg=(156, 48, 36), border=(244, 224, 186), fg=(255, 250, 240), size=(1024, 320))
+    # 10b. 知味园 · 第一饭堂 (170640776)
+    _make_nameplate(sdir / "canteen_zhiweiyuan.png", "知 味 园 · 第一饭堂", "ZHIWEIYUAN CANTEEN 1", bg=(118, 66, 42), border=(238, 212, 168), fg=(255, 248, 236), size=(1024, 320))
+    # 10c. 益百家超市 & 爆蔗甘蔗茶 (膳香园外侧商铺)
+    _make_nameplate(sdir / "shop_yibaijia.png", "益百家超市", "YIBAIJIA SUPERMARKET", bg=(24, 96, 168), border=(255, 255, 255), fg=(255, 255, 255), size=(768, 256))
+    _make_nameplate(sdir / "shop_baozhe.png", "爆蔗 · 甘蔗茶", "FRESH SUGARCANE TEA", bg=(28, 128, 72), border=(248, 226, 118), fg=(255, 252, 238), size=(768, 256))
+    # 10d. 塔斯汀 / 一点点 / 盛客超市 (知味园左侧红底门头商铺, 27.jpg)
+    _make_nameplate(sdir / "shop_tastien.png", "塔斯汀 · 中国汉堡", "TASTIEN CHINESE BURGER", bg=(192, 32, 36), border=(248, 220, 140), fg=(255, 255, 255), size=(768, 256))
+    _make_nameplate(sdir / "shop_alittle.png", "一 点 点  alittle tea", "鲜奶 · 奶茶 · 果茶", bg=(196, 36, 40), border=(255, 255, 255), fg=(255, 255, 255), size=(768, 256))
+    _make_nameplate(sdir / "shop_shengke.png", "盛 客 超 市", "SHENGKE CAMPUS MART", bg=(186, 28, 34), border=(250, 216, 120), fg=(255, 255, 255), size=(768, 256))
+
+    # 10e. McDonald's 麦当劳校园店 (27.jpg: 黑底白字 + 右侧黄色大 M 拱门)
+    mw, mh = 1024, 320
+    mc = Image.new("RGB", (mw, mh), (22, 24, 28))
+    md = ImageDraw.Draw(mc)
+    md.rectangle((0, mh - 12, mw, mh), fill=(255, 198, 28))
+    # White "McDonald's" text on left-center
+    _draw_centered_text(md, (40, 56, 700, 228), "McDonald's", _font(96, True), (255, 255, 255))
+    _draw_centered_text(md, (40, 218, 700, 286), "McCafé  ·  麦当劳校园店", _font(32, True), (236, 236, 236))
+    # Classic Yellow Golden Arches "M" on the right
+    arch_x, arch_y = 830, 165
+    for dx in (-44, 44):
+        md.arc((arch_x + dx - 44, arch_y - 96, arch_x + dx + 44, arch_y + 110), start=180, end=360, fill=(255, 200, 22), width=20)
+    md.rectangle((arch_x - 88, arch_y + 6, arch_x - 68, arch_y + 72), fill=(255, 200, 22))
+    md.rectangle((arch_x - 10, arch_y + 6, arch_x + 10, arch_y + 72), fill=(255, 200, 22))
+    md.rectangle((arch_x + 68, arch_y + 6, arch_x + 88, arch_y + 72), fill=(255, 200, 22))
+    mc.save(sdir / "shop_mcdonalds.png", format="PNG", optimize=True)
+
 
 if __name__ == "__main__":
     main()
