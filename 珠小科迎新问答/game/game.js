@@ -654,7 +654,7 @@ const TOD_PRESETS = {
     sunAzim: 245,
     sky: { turbidity: 8.5, rayleigh: 3.1, mieCoefficient: 0.008, mieDirectionalG: 0.86, cloudCoverage: 0.42, cloudDensity: 0.46, showSunDisc: 1 },
     sunColor: "#ff9e58",
-    sunIntensity: 2.45,
+    sunIntensity: 2.15,
     hemiSky: "#ffd3a8",
     hemiGround: "#594f47",
     hemiIntensity: 0.98,
@@ -664,8 +664,8 @@ const TOD_PRESETS = {
     exposure: 0.94,
     envKey: "sunset",
     envIntensity: 0.68,
-    bloomStrength: 0.16,
-    bloomThreshold: 1.45,
+    bloomStrength: 0.10,
+    bloomThreshold: 1.85,
     water: { skyZenith: "#5a6ea8", skyHorizon: "#efaa78", shallow: "#266e72", deep: "#102e42", sun: "#ffb06a" },
     windowGlow: 0.35,
     lampGlow: 0.95,
@@ -4133,7 +4133,13 @@ float macroFbm(vec2 p) {
           }
           if (mat.name) {
             if (/(水磨石|水岸石|石灰白)/i.test(mat.name) && "roughness" in mat) {
-              mat.roughness = Math.max(mat.roughness ?? 0.85, 0.82);
+              mat.roughness = 0.96;
+              if ("metalness" in mat) mat.metalness = 0.0;
+              if ("envMapIntensity" in mat) mat.envMapIntensity = 0.22;
+              if ("roughnessMap" in mat && mat.roughnessMap) {
+                mat.roughnessMap = null;
+                mat.needsUpdate = true;
+              }
             }
             if (grassMacroPattern.test(mat.name)) injectMacroVariation(mat, "grass");
             else if (roadMacroPattern.test(mat.name)) injectMacroVariation(mat, "road");

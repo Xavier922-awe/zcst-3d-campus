@@ -3841,6 +3841,10 @@ for idx_ct, (loc_ct, yaw_ct) in enumerate(cooling_tower_anchors):
 
 def spawn_tree(name, proto, parent_empty, loc, scale_xyz, yaw, check_road=True, margin=1.1, allow_hardscape=False):
     global skipped_road_veg, treepit_count
+    # Keep 知味园 (170640776) McDonald's & east storefront plaza clear of blocking trees
+    if -456.0 <= loc[0] <= -426.0 and -830.0 <= loc[1] <= -758.0:
+        skipped_road_veg += 1
+        return None
     if check_road and clearance.is_veg_blocked(loc[0], loc[1], margin=margin, allow_hardscape=allow_hardscape):
         nudged = None
         for r_nudge in (2.2, 3.8):
