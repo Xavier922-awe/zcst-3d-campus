@@ -871,6 +871,33 @@ def generate_signage_textures():
     _draw_centered_text(d, (40, 892, w - 40, 968), "爱国 · 勤奋 · 和谐 · 创新", _font(48, True), (255, 255, 255))
     bd.save(sdir / "welcome_board.png", format="PNG", optimize=True)
 
+    # 9. bus_stop_board.png: 珠科智慧校园巴士站点牌
+    w, h = 1024, 640
+    bs = Image.new("RGB", (w, h), (244, 248, 253))
+    d = ImageDraw.Draw(bs)
+    d.rectangle((0, 0, w, 136), fill=(18, 56, 112))
+    d.rectangle((0, 136, w, 148), fill=(16, 168, 132))
+    _draw_centered_text(d, (0, 14, w, 82), "珠科智慧校园巴士 · 校内环线站", _font(48, True), (255, 255, 255))
+    _draw_centered_text(d, (0, 82, w, 128), "ZCST SMART CAMPUS SHUTTLE  ·  1 元扫码乘车", _font(24, False), (186, 236, 224))
+
+    d.rounded_rectangle((36, 174, w - 36, 474), radius=18, fill=(255, 255, 255), outline=(196, 212, 232), width=3)
+    _draw_centered_text(d, (52, 186, w - 52, 234), "主环线停靠站点（双向循环 · 约 8–12 分钟/班）", _font(28, True), (22, 62, 118))
+    # Route line + 6 station nodes
+    line_y = 320
+    d.line((96, line_y, w - 96, line_y), fill=(16, 168, 132), width=10)
+    stops = ["东门广场", "明德/博文楼", "图书馆", "知味园(一饭)", "膳香园(新饭)", "五环体育馆"]
+    for idx_st, st_name in enumerate(stops):
+        sx = int(112 + idx_st * ((w - 224) / 5.0))
+        d.ellipse((sx - 18, line_y - 18, sx + 18, line_y + 18), fill=(255, 255, 255), outline=(18, 86, 168), width=6)
+        d.ellipse((sx - 7, line_y - 7, sx + 7, line_y + 7), fill=(16, 168, 132))
+        _draw_centered_text(d, (sx - 76, line_y + 30, sx + 76, line_y + 92), st_name, _font(24, True), (32, 44, 64))
+        _draw_centered_text(d, (sx - 30, line_y - 54, sx + 30, line_y - 24), f"0{idx_st + 1}", _font(22, True), (18, 86, 168))
+
+    d.rounded_rectangle((36, 498, w - 36, 606), radius=14, fill=(22, 62, 118))
+    _draw_centered_text(d, (48, 508, w - 48, 554), "微信搜索关注「同路行」公众号  ·  实时查看校巴位置", _font(28, True), (255, 255, 255))
+    _draw_centered_text(d, (48, 554, w - 48, 598), "运营时间 07:20 – 22:10  |  招手即停 / 站点候车", _font(24, False), (206, 232, 255))
+    bs.save(sdir / "bus_stop_board.png", format="PNG", optimize=True)
+
 
 if __name__ == "__main__":
     main()

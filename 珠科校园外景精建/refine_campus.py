@@ -351,6 +351,7 @@ SIGN_MATS = {
     "road_sign_dangui": wire_signage("外景 · 蓝底路牌_珠科丹桂", "signage/road_sign_dangui.png", rough_val=0.76, metal_val=0.0),
     "road_sign_cuirong": wire_signage("外景 · 蓝底路牌_珠科翠榕", "signage/road_sign_cuirong.png", rough_val=0.76, metal_val=0.0),
     "campus_map_green": wire_signage("外景 · 东门绿底导览牌", "signage/campus_map_green.png", rough_val=0.68, metal_val=0.0),
+    "bus_stop_board": wire_signage("外景 · 智慧校园巴士站点牌", "signage/bus_stop_board.png", rough_val=0.38, metal_val=0.05),
 }
 for i in range(1, 6):
     SIGN_MATS[f"nameplate_mei{i}"] = wire_signage(f"外景 · 铭牌_梅{i}", f"signage/nameplate_mei{i}.png")
@@ -1100,19 +1101,22 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
             plaza.strip(ictr, p_end, 1.35, 0.165, "标线黄")
 
     pond_rng = random.Random(20125294)
-    for cl_i in range(95):
+    for cl_i in range(230):
         ang = pond_rng.uniform(0, 2 * pi)
-        rad = pond_rng.uniform(0.15, 0.90)
+        rad = pond_rng.uniform(0.12, 0.92)
         pu = 92.0 * rad * sin(ang)
         ps = 127.0 + 42.0 * rad * cos(ang)
         if any(((pu - iu) / (rx * 1.05)) ** 2 + ((ps - is_pos) / (ry * 1.05)) ** 2 < 1.0 for iu, is_pos, rx, ry, _ in island_specs):
             continue
         lp = c + s_dir * ps + u * pu
-        for pad_i in range(3):
-            pp = lp + Vector((pond_rng.uniform(-1.6, 1.6), pond_rng.uniform(-1.6, 1.6), 0.0))
-            plaza.circular(pp, pond_rng.uniform(0.55, 0.95), 0.10, 0.025, "荷叶绿", 8)
-            if cl_i % 2 == 0 and pad_i == 0:
-                plaza.circular(pp, 0.24, 0.14, 0.22, "莲花粉", 6)
+        for pad_i in range(5):
+            pp = lp + Vector((pond_rng.uniform(-1.9, 1.9), pond_rng.uniform(-1.9, 1.9), 0.0))
+            leaf_z = pond_rng.uniform(0.09, 0.18)
+            plaza.circular(pp, pond_rng.uniform(0.42, 0.88), leaf_z, 0.025, "荷叶绿", 10)
+            if (cl_i + pad_i) % 2 == 0 and pad_i < 2:
+                stem_h = pond_rng.uniform(0.18, 0.34)
+                plaza.circular(pp, 0.028, leaf_z, stem_h, "荷叶绿", 5)
+                plaza.circular(pp, pond_rng.uniform(0.16, 0.26), leaf_z + stem_h, pond_rng.uniform(0.16, 0.24), "莲花粉", 7)
 
     plaza.finish("图书馆 · 实拍参考门前广场与荷花岛", grounds_col)
     b.finish("珠海科技学院图书馆 · 窗框与层间线 20125294", facades)
@@ -3105,14 +3109,18 @@ def build_proto_treepit():
             f.smooth = True
             for lp in f.loops:
                 lp[uv_layer].uv = (0.5, 0.5)
-    for sx, sy, ang in ((-0.42, 0.42, 0.4), (0.42, -0.42, 1.9)):
-        rot = Matrix.Rotation(ang, 3, "Z") @ Matrix.Rotation(0.35, 3, "X")
-        c = Vector((sx, sy, 0.14))
-        vs = [bm.verts.new(c + rot @ Vector((x, 0, z))) for x, z in ((-0.18, -0.14), (0.18, -0.14), (0.18, 0.14), (-0.18, 0.14))]
-        f = bm.faces.new(vs)
-        f.material_index = 2
-        for lp, uv in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
-            lp[uv_layer].uv = uv
+    # Low corner shrub balls & warm-colored flowerbed clusters inside the tree pit
+    for sx, sy, sr, m_idx in (
+        (-0.42, 0.42, 0.16, 2), (0.42, -0.42, 0.16, 2), (-0.42, -0.42, 0.14, 2), (0.42, 0.42, 0.14, 2),
+        (-0.28, 0.44, 0.085, 3), (0.28, -0.44, 0.085, 4), (0.44, 0.26, 0.08, 3), (-0.44, -0.26, 0.08, 4),
+    ):
+        res_s = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=sr, matrix=Matrix.Translation((sx, sy, 0.06 + sr * 0.72)) @ Matrix.Scale(0.75, 4, (0, 0, 1)))
+        for v in res_s["verts"]:
+            for f in v.link_faces:
+                f.material_index = m_idx
+                f.smooth = True
+                for lp in f.loops:
+                    lp[uv_layer].uv = (0.5 + lp.vert.co.x, 0.5 + lp.vert.co.y)
 
     bm.normal_update()
     bm.to_mesh(me)
@@ -3120,6 +3128,8 @@ def build_proto_treepit():
     me.materials.append(M["水岸石"])
     me.materials.append(M["树池泥土"])
     me.materials.append(FOLIAGE_MATS["shrub_leaf"])
+    me.materials.append(M["粉花"])
+    me.materials.append(M["香槟黄"])
     me.update()
     return me
 
@@ -3795,16 +3805,22 @@ for idx_s, (u0, v0) in enumerate(((-18, 25), (-32, 34), (-47, 43), (-18, -26), (
 east_detail.finish("东门地球仪 · 花坛与绿篱", entrances)
 
 for i in range(1, 17):
+    centerline = e + Vector((-0.866, 0.5)) * (18 + i * 11)
+    # Central median trimmed hedges + spherical shrubs along East Gate Boulevard (16.jpg)
+    if not clearance.roads.contains(centerline.x, centerline.y, margin=0.25) and not clearance.buildings.contains(centerline.x, centerline.y, margin=1.0):
+        if i % 3 == 0:
+            spawn_instance(f"东门大道_中分带球灌木_{i:02d}", proto_flower, grp_flower, (centerline.x, centerline.y, 0.04), (0.95, 0.95, 0.82), veg_rng.uniform(0, 2 * pi), veg_col)
+        else:
+            spawn_instance(f"东门大道_中分带绿篱_{i:02d}", proto_hedge, grp_hedge, (centerline.x, centerline.y, 0.02), (1.35, 1.15, 0.92), atan2(0.5, -0.866), veg_col)
     for side in (-1, 1):
-        centerline = e + Vector((-0.866, 0.5)) * (18 + i * 11)
         p_p = centerline + Vector((0.5, 0.866)) * (side * 15.2)
         h_sc = (5.7 + rng.uniform(-0.55, 0.65)) / 5.0
         spawn_tree(f"东门大道_大王椰_{i:02d}_{side}", proto_palm, grp_palm, (p_p.x, p_p.y, 0.08), (1.0, 1.0, h_sc), rng.uniform(0, 2 * pi), margin=0.95)
         small = centerline + Vector((0.5, 0.866)) * (side * 13.0)
+        spawn_tree(f"东门大道_绿篱_{i:02d}_{side}", proto_hedge, grp_hedge, (small.x, small.y, 0.02), (1.25, 1.0, 0.95), atan2(0.5, -0.866), margin=0.85)
         if i % 2 == 0:
-            spawn_tree(f"东门大道_花灌木_{i:02d}_{side}", proto_flower, grp_flower, (small.x, small.y, 0.05), (0.90, 0.90, 0.78), rng.uniform(0, 2 * pi), margin=0.85)
-        else:
-            spawn_tree(f"东门大道_绿篱_{i:02d}_{side}", proto_hedge, grp_hedge, (small.x, small.y, 0.02), (1.15, 1.0, 0.95), atan2(0.5, -0.866), margin=0.85)
+            outer_sh = centerline + Vector((0.5, 0.866)) * (side * 14.3)
+            spawn_tree(f"东门大道_花灌木_{i:02d}_{side}", proto_flower, grp_flower, (outer_sh.x, outer_sh.y, 0.05), (0.88, 0.88, 0.76), rng.uniform(0, 2 * pi), margin=0.85)
 
 # Phase 3-2A: Building/Courtyard Planter Flower Shrubs
 for p_i, (pl_pos, is_fl) in enumerate(plaza_planters):
@@ -4148,6 +4164,18 @@ for w_ob in water_objs:
         if clearance.water.contains(test_out.x, test_out.y, margin=0.0):
             n = -n
         env_b.block(mid + n * 0.25, u, seg_l + 0.35, 0.55, 0.42, 0.02, "水岸石")
+        # Red-brick permeable lakeside sidewalk + raised light-grey curbs along clean shore corridors (11.jpg, 31.jpg)
+        if seg_l >= 3.5 and any(k in w_ob.name for k in ("天鹅湖", "莲花湖", "水滴湖", "165468928")):
+            sw_c = mid + n * 2.25
+            if (
+                not clearance.water.contains(sw_c.x, sw_c.y, margin=1.15)
+                and not clearance.roads.contains(sw_c.x, sw_c.y, margin=0.95)
+                and not clearance.buildings.contains(sw_c.x, sw_c.y, margin=1.2)
+                and not clearance.sports.contains(sw_c.x, sw_c.y, margin=1.0)
+            ):
+                env_b.block(sw_c, u, seg_l + 0.45, 2.2, 0.04, 0.02, "红砖")
+                env_b.block(mid + n * 1.12, u, seg_l + 0.45, 0.16, 0.075, 0.02, "混凝土路缘")
+                env_b.block(mid + n * 3.38, u, seg_l + 0.45, 0.16, 0.075, 0.02, "混凝土路缘")
 
     # Waterfront viewing decks (5 total across main lakes)
     if any(k in w_ob.name for k in ("天鹅湖", "莲花湖", "水滴湖", "165468928")):
@@ -4352,7 +4380,7 @@ for s_pt, s_n in clearance.road_edge_samples[::12]:
         if all((cand - prev[0]).length > 55.0 for prev in road_prop_spots):
             road_prop_spots.append((cand, s_n))
 
-for idx_p, (p_loc, p_n) in enumerate(road_prop_spots[:19]):
+for idx_p, (p_loc, p_n) in enumerate(road_prop_spots[:15]):
     u_p = Vector((-p_n.y, p_n.x)).normalized()
     if idx_p < 6:
         # Campus notice board / showcase (宣传栏)
@@ -4361,15 +4389,6 @@ for idx_p, (p_loc, p_n) in enumerate(road_prop_spots[:19]):
         env_b.circular(p_loc + u_p * 1.5, 0.06, 0.14, 2.25, "冷灰金属", 8)
         env_b.block(p_loc, u_p, 2.9, 0.18, 1.35, 0.90, "玻璃")
         env_b.hip_roof(p_loc, u_p, 3.8, 0.85, 2.35, 0.42, 0.10, "冷灰金属", "迎新棚蓝")
-    elif idx_p < 11:
-        # Campus shuttle bus shelter (候车亭)
-        env_b.block(p_loc, u_p, 4.6, 2.0, 0.06, 0.02, "水磨石")
-        for sx in (-2.0, 2.0):
-            env_b.circular(p_loc + u_p * sx - p_n * 0.65, 0.07, 0.08, 2.45, "冷灰金属", 8)
-        env_b.block(p_loc - p_n * 0.72, u_p, 4.1, 0.08, 2.1, 0.25, "玻璃")
-        env_b.slope(p_loc, u_p, 4.8, 2.1, 2.48, 0.35, 0.10, "冷灰金属", "迎新棚蓝")
-        spawn_instance(f"候车亭长椅_{bench_count:02d}", proto_bench, grp_benches, (p_loc.x, p_loc.y, 0.08), (1.0, 1.0, 1.0), atan2(u_p.y, u_p.x), grounds)
-        bench_count += 1
     else:
         # Waste sorting pavilion (垃圾分类亭)
         env_b.block(p_loc, u_p, 3.4, 1.5, 0.06, 0.02, "水泥台基")
@@ -4379,6 +4398,143 @@ for idx_p, (p_loc, p_n) in enumerate(road_prop_spots[:19]):
         env_b.hip_roof(p_loc, u_p, 3.6, 1.7, 2.22, 0.45, 0.10, "冷灰金属", "绿篱青")
         for bi, bmat in enumerate(("迎新棚蓝", "绿篱青", "红砖", "黑灰立柱")):
             env_b.block(p_loc + u_p * (-1.05 + bi * 0.70), u_p, 0.55, 0.52, 0.85, 0.08, bmat)
+
+# 6 Smart Campus Shuttle Bus Shelters (珠科智慧校园巴士候车亭) at core landmarks
+bus_stop_targets = [
+    ("东门站", Vector((245.0, -582.0))),
+    ("明德博文站", Vector((-42.0, -295.0))),
+    ("图书馆站", Vector((-108.0, -195.0))),
+    ("知味园一饭站", Vector((-318.0, -720.0))),
+    ("膳香园新饭站", Vector((285.0, 480.0))),
+    ("五环体育馆站", Vector((-205.0, -915.0))),
+]
+bus_sign_batch = SignBatch()
+placed_bs_pts = []
+for bs_name, bs_target in bus_stop_targets:
+    near_samples = sorted(clearance.road_edge_samples, key=lambda sn: (sn[0] - bs_target).length)[:60]
+    placed_bs = None
+    for s_pt, s_n in near_samples:
+        for dist_off in (8.5, 10.5, 12.5, -8.5, -10.5, -12.5, 15.0, -15.0):
+            cand = s_pt + s_n * dist_off
+            if (
+                clearance.is_inside_campus(cand.x, cand.y)
+                and not clearance.roads.contains(cand.x, cand.y, margin=0.85)
+                and not clearance.buildings.contains(cand.x, cand.y, margin=1.5)
+                and not clearance.water.contains(cand.x, cand.y, margin=1.2)
+                and not clearance.sports.contains(cand.x, cand.y, margin=1.0)
+                and all((cand - prev).length > 35.0 for prev in placed_bs_pts)
+            ):
+                placed_bs = (cand, s_n if dist_off > 0 else -s_n)
+                break
+        if placed_bs is not None:
+            break
+    if placed_bs is None:
+        continue
+    placed_bs_pts.append(placed_bs[0])
+    bs_pos, bs_n = placed_bs
+    bs_u = Vector((-bs_n.y, bs_n.x)).normalized()
+    # Base plinth + dark-grey metal columns & cantilevered canopy + transparent glass back/sides + bench + PIL route board
+    env_b.block(bs_pos, bs_u, 5.0, 2.1, 0.08, 0.02, "水磨石")
+    for sx in (-2.2, 0.0, 2.2):
+        env_b.block(bs_pos + bs_u * sx - bs_n * 0.78, bs_u, 0.14, 0.14, 2.55, 0.10, "黑灰立柱")
+    env_b.block(bs_pos - bs_n * 0.80, bs_u, 4.3, 0.06, 2.15, 0.28, "通透蓝玻璃")
+    for sx in (-2.25, 2.25):
+        env_b.block(bs_pos + bs_u * sx - bs_n * 0.15, bs_u, 0.06, 1.25, 2.15, 0.28, "通透蓝玻璃")
+    env_b.block(bs_pos + bs_n * 0.05, bs_u, 5.2, 2.25, 0.14, 2.62, "黑灰立柱")
+    env_b.block(bs_pos + bs_n * 0.05, bs_u, 4.9, 1.95, 0.06, 2.74, "冷灰金属")
+    spawn_instance(f"智慧校巴候车长椅_{bs_name}", proto_bench, grp_benches, (bs_pos.x, bs_pos.y, 0.10), (1.0, 1.0, 1.0), atan2(bs_u.y, bs_u.x), grounds)
+    # High-res《珠科智慧校园巴士站点牌》lightbox on shelter side
+    sign_xy = bs_pos + bs_u * 1.95 - bs_n * 0.15
+    sign_p = Vector((sign_xy.x, sign_xy.y, 1.48))
+    env_b.block(sign_xy, bs_u, 1.28, 0.14, 1.95, 0.10, "黑灰立柱")
+    bus_sign_batch.add_sign(sign_p, bs_u, 1.18, 0.74, SIGN_MATS["bus_stop_board"], double_sided=True, depth=0.16)
+bus_sign_batch.finish("智慧校园巴士站点牌 · 精建贴图", grounds)
+
+# GPU-Instanced 3D Crosswalks (立体斑马线) & Yellow-Black Speed Bumps (黄黑相间减速带)
+def build_proto_crosswalk():
+    me = bpy.data.meshes.new("Proto_Crosswalk")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    for si in range(6):
+        sy = (si - 2.5) * 0.92
+        v0 = bm.verts.new((-1.6, sy - 0.22, 0.0))
+        v1 = bm.verts.new((1.6, sy - 0.22, 0.0))
+        v2 = bm.verts.new((1.6, sy + 0.22, 0.0))
+        v3 = bm.verts.new((-1.6, sy + 0.22, 0.0))
+        v4 = bm.verts.new((-1.6, sy - 0.22, 0.025))
+        v5 = bm.verts.new((1.6, sy - 0.22, 0.025))
+        v6 = bm.verts.new((1.6, sy + 0.22, 0.025))
+        v7 = bm.verts.new((-1.6, sy + 0.22, 0.025))
+        for vs in ((v4, v5, v6, v7), (v0, v1, v5, v4), (v1, v2, v6, v5), (v2, v3, v7, v6), (v3, v0, v4, v7)):
+            f = bm.faces.new(vs)
+            f.material_index = 0
+            for lp in f.loops:
+                lp[uv_layer].uv = (lp.vert.co.x * 0.5, lp.vert.co.y * 0.5)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["标线白"])
+    return me
+
+def build_proto_speedbump():
+    me = bpy.data.meshes.new("Proto_SpeedBump")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    n_seg = 12
+    seg_w = 6.6 / n_seg
+    for i in range(n_seg):
+        x0 = -3.3 + i * seg_w
+        x1 = x0 + seg_w
+        mat_idx = i % 2
+        v0 = bm.verts.new((x0, -0.20, 0.0))
+        v1 = bm.verts.new((x1, -0.20, 0.0))
+        v2 = bm.verts.new((x1, 0.20, 0.0))
+        v3 = bm.verts.new((x0, 0.20, 0.0))
+        v4 = bm.verts.new((x0, -0.14, 0.048))
+        v5 = bm.verts.new((x1, -0.14, 0.048))
+        v6 = bm.verts.new((x1, 0.14, 0.048))
+        v7 = bm.verts.new((x0, 0.14, 0.048))
+        for vs in ((v4, v5, v6, v7), (v0, v1, v5, v4), (v1, v2, v6, v5), (v2, v3, v7, v6), (v3, v0, v4, v7)):
+            f = bm.faces.new(vs)
+            f.material_index = mat_idx
+            for lp in f.loops:
+                lp[uv_layer].uv = (lp.vert.co.x, lp.vert.co.y)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["标线黄"])
+    me.materials.append(M["黑灰立柱"])
+    return me
+
+proto_crosswalk = build_proto_crosswalk()
+proto_speedbump = build_proto_speedbump()
+grp_markings = make_instance_group("设施实例 · 斑马线与减速带", grounds)
+crossing_targets = [
+    Vector((242.0, -575.0)),   # 东门大道 (16.jpg)
+    Vector((190.0, -545.0)),   # 东门大道中段
+    Vector((-45.0, -295.0)),   # 明德/博文楼前
+    Vector((-84.0, -210.0)),   # 图书馆路口
+    Vector((-318.0, -710.0)),  # 知味园(一饭)路口
+    Vector((285.0, 470.0)),    # 膳香园(新饭)路口
+    Vector((-205.0, -895.0)),  # 五环体育馆路口
+    Vector((-420.0, -450.0)),  # 宿舍区主干道
+    Vector((-140.0, -450.0)),  # 至善楼/教学区路口
+    Vector((110.0, 120.0)),    # 校园北段路口
+]
+placed_crossings = []
+for ct in crossing_targets:
+    s_pt, s_n = min(clearance.road_edge_samples, key=lambda sn: (sn[0] - ct).length)
+    if not clearance.roads.contains(s_pt.x, s_pt.y, margin=0.0):
+        continue
+    if clearance.buildings.contains(s_pt.x, s_pt.y, margin=2.0) or clearance.water.contains(s_pt.x, s_pt.y, margin=1.5):
+        continue
+    if any((s_pt - prev).length < 22.0 for prev in placed_crossings):
+        continue
+    placed_crossings.append(s_pt)
+    u_r = Vector((-s_n.y, s_n.x)).normalized()
+    yaw_r = atan2(u_r.y, u_r.x)
+    spawn_instance(f"立体斑马线_{len(placed_crossings):02d}", proto_crosswalk, grp_markings, (s_pt.x, s_pt.y, 0.045), (1.0, 1.0, 1.0), yaw_r, grounds)
+    sb_pt = s_pt + u_r * 5.8
+    if clearance.roads.contains(sb_pt.x, sb_pt.y, margin=0.0) and not clearance.buildings.contains(sb_pt.x, sb_pt.y, margin=1.5):
+        spawn_instance(f"黄黑减速带_{len(placed_crossings):02d}", proto_speedbump, grp_markings, (sb_pt.x, sb_pt.y, 0.045), (1.0, 1.0, 1.0), yaw_r, grounds)
 
 # 5) Gentle grass mound micro-islands (绿地微岛) on open lawns
 mound_count = 0
