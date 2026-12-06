@@ -664,8 +664,8 @@ const TOD_PRESETS = {
     exposure: 0.94,
     envKey: "sunset",
     envIntensity: 0.68,
-    bloomStrength: 0.24,
-    bloomThreshold: 1.10,
+    bloomStrength: 0.16,
+    bloomThreshold: 1.45,
     water: { skyZenith: "#5a6ea8", skyHorizon: "#efaa78", shallow: "#266e72", deep: "#102e42", sun: "#ffb06a" },
     windowGlow: 0.35,
     lampGlow: 0.95,
@@ -950,8 +950,8 @@ function startGame(gl) {
     isRidingBike = true;
     rideBikeGroup.visible = true;
     if (rig?.mesh) {
-      rig.mesh.position.set(0, 0.34, -0.22);
-      rig.mesh.rotation.x = 0.14;
+      rig.mesh.position.set(0, 0.44, -0.34);
+      rig.mesh.rotation.x = 0.10;
     }
     showNavNotice("已骑上青桔共享单车（2.2× 移动速度），再次按 F 下车。");
     refreshProximity();
@@ -4132,6 +4132,9 @@ float macroFbm(vec2 p) {
             });
           }
           if (mat.name) {
+            if (/(水磨石|水岸石|石灰白)/i.test(mat.name) && "roughness" in mat) {
+              mat.roughness = Math.max(mat.roughness ?? 0.85, 0.82);
+            }
             if (grassMacroPattern.test(mat.name)) injectMacroVariation(mat, "grass");
             else if (roadMacroPattern.test(mat.name)) injectMacroVariation(mat, "road");
             else if (masonryMacroPattern.test(mat.name)) injectMacroVariation(mat, "masonry");

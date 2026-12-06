@@ -149,18 +149,22 @@
     "name": "校园建筑",
     "height_m": 8.5,
     "height_basis": "type estimate",
-    "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "photos": [
+      "24"
+    ],
+    "feature": "西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）",
+    "type": "campus_aux"
   },
   {
     "osm_id": 226145685,
     "name": "校园建筑",
     "height_m": 8.5,
     "height_basis": "type estimate",
-    "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "photos": [
+      "24"
+    ],
+    "feature": "西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）",
+    "type": "campus_aux"
   },
   {
     "osm_id": 633679400,
@@ -560,9 +564,11 @@
     "name": "校园建筑",
     "height_m": 8.5,
     "height_basis": "type estimate",
-    "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "photos": [
+      "07"
+    ],
+    "feature": "国学院片区附属小楼（红砖墙+中式青瓦坡顶）",
+    "type": "chinese"
   },
   {
     "osm_id": 1469345086,
@@ -591,9 +597,11 @@
     "name": "校园建筑",
     "height_m": 8.5,
     "height_basis": "type estimate",
-    "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "photos": [
+      "07"
+    ],
+    "feature": "国学院片区附属小楼（红砖墙+中式青瓦坡顶）",
+    "type": "chinese"
   },
   {
     "osm_id": 1469345089,
@@ -619,8 +627,8 @@
     "height_m": 4.35,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "feature": "校园有顶风雨连廊/小亭（通透立柱+顶棚+长凳）",
+    "type": "shelter"
   },
   {
     "osm_id": 1469345100,
@@ -628,8 +636,8 @@
     "height_m": 4.35,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "feature": "校园有顶风雨连廊/小亭（通透立柱+顶棚+长凳）",
+    "type": "shelter"
   },
   {
     "osm_id": 1469345101,
@@ -682,8 +690,8 @@
     "height_m": 4.35,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "feature": "校园有顶风雨连廊/小亭（通透立柱+顶棚+长凳）",
+    "type": "shelter"
   },
   {
     "osm_id": 1469350845,
@@ -699,45 +707,55 @@
     "name": "校园建筑",
     "height_m": 8.5,
     "height_basis": "type estimate",
-    "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "photos": [
+      "17"
+    ],
+    "feature": "田径场西侧看台配套功能房（红砖+浅灰金属檐口）",
+    "type": "sport_annex"
   },
   {
     "osm_id": 1469350847,
     "name": "校园建筑",
     "height_m": 6.49,
     "height_basis": "OSM height",
-    "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "photos": [
+      "17"
+    ],
+    "feature": "田径场西侧看台配套功能房（红砖+浅灰金属檐口）",
+    "type": "sport_annex"
   },
   {
     "osm_id": 1469350848,
     "name": "校园建筑",
     "height_m": 6.49,
     "height_basis": "OSM height",
-    "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "photos": [
+      "17"
+    ],
+    "feature": "田径场西侧看台配套功能房（红砖+浅灰金属檐口）",
+    "type": "sport_annex"
   },
   {
     "osm_id": 1469350849,
     "name": "校园楼栋",
     "height_m": 8.6,
     "height_basis": "OSM height",
-    "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "photos": [
+      "24"
+    ],
+    "feature": "西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）",
+    "type": "campus_aux"
   },
   {
     "osm_id": 1469350850,
     "name": "校园建筑",
     "height_m": 4.35,
     "height_basis": "OSM levels, estimated metres",
-    "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "photos": [
+      "24"
+    ],
+    "feature": "西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）",
+    "type": "campus_aux"
   },
   {
     "osm_id": 1469350851,
@@ -835,8 +853,8 @@
     "height_m": 4.35,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "feature": "广场四角歇山小亭/风雨连廊（通透立柱+顶棚+长凳）",
+    "type": "shelter"
   },
   {
     "osm_id": 1469350889,
@@ -844,8 +862,8 @@
     "height_m": 4.35,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "feature": "广场四角歇山小亭/风雨连廊（通透立柱+顶棚+长凳）",
+    "type": "shelter"
   },
   {
     "osm_id": 1469350890,
@@ -853,8 +871,8 @@
     "height_m": 4.35,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "feature": "广场四角歇山小亭/风雨连廊（通透立柱+顶棚+长凳）",
+    "type": "shelter"
   },
   {
     "osm_id": 1469350891,
@@ -862,7 +880,7 @@
     "height_m": 4.35,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
-    "feature": "未完成逐栋立面核对",
-    "type": "generic"
+    "feature": "广场四角歇山小亭/风雨连廊（通透立柱+顶棚+长凳）",
+    "type": "shelter"
   }
 ]

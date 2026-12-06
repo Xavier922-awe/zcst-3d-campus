@@ -13,10 +13,10 @@
   "trees": 1033,
   "exterior": {
     "建筑外墙施工": 92,
-    "外观照片已匹配": 16
+    "外观照片已匹配": 25
   },
   "blender": "4.5.16 LTS",
-  "mesh_objects": 4918,
+  "mesh_objects": 4930,
   "no_uv_meshes": 0,
   "bad_building_solids": [],
   "height_bases": {
@@ -27,15 +27,15 @@
     "estimated exterior envelope": 1,
     "field check (1 floor)": 1
   },
-  "glb_bytes": 16698652,
-  "glb_mb": 15.93,
+  "glb_bytes": 16989084,
+  "glb_mb": 16.2,
   "glb_gpu_instance_groups": 15,
   "glb_vegetation_instances": 2720,
-  "glb_nodes": 737,
-  "glb_meshes": 737,
+  "glb_nodes": 749,
+  "glb_meshes": 749,
   "glb_materials": 106,
   "glb_images": 83,
-  "glb_triangles_unique": 1216183,
-  "glb_triangles_with_instances": 2209569,
+  "glb_triangles_unique": 1234329,
+  "glb_triangles_with_instances": 2227715,
   "blender_glb_reimport": "passed"
 }

@@ -1589,6 +1589,22 @@ FACADE = {
     20125196: ("浅色石材立面、水平遮阳挑檐与底层柱廊", [], "lightlecture"),
     1469350840: ("浅色石材立面、水平遮阳挑檐与底层柱廊", [], "lightlecture"),
     1469350841: ("浅色石材立面、水平遮阳挑檐与底层柱廊", [], "lightlecture"),
+    1469350846: ("田径场西侧看台配套功能房（红砖+浅灰金属檐口）", ["17"], "sport_annex"),
+    1469350847: ("田径场西侧看台配套功能房（红砖+浅灰金属檐口）", ["17"], "sport_annex"),
+    1469350848: ("田径场西侧看台配套功能房（红砖+浅灰金属檐口）", ["17"], "sport_annex"),
+    1469345085: ("国学院片区附属小楼（红砖墙+中式青瓦坡顶）", ["07"], "chinese"),
+    1469345088: ("国学院片区附属小楼（红砖墙+中式青瓦坡顶）", ["07"], "chinese"),
+    226145683: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", ["24"], "campus_aux"),
+    226145685: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", ["24"], "campus_aux"),
+    1469350849: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", ["24"], "campus_aux"),
+    1469350850: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", ["24"], "campus_aux"),
+    1469345099: ("校园有顶风雨连廊/小亭（通透立柱+顶棚+长凳）", [], "shelter"),
+    1469345100: ("校园有顶风雨连廊/小亭（通透立柱+顶棚+长凳）", [], "shelter"),
+    1469350844: ("校园有顶风雨连廊/小亭（通透立柱+顶棚+长凳）", [], "shelter"),
+    1469350888: ("广场四角歇山小亭/风雨连廊（通透立柱+顶棚+长凳）", [], "shelter"),
+    1469350889: ("广场四角歇山小亭/风雨连廊（通透立柱+顶棚+长凳）", [], "shelter"),
+    1469350890: ("广场四角歇山小亭/风雨连廊（通透立柱+顶棚+长凳）", [], "shelter"),
+    1469350891: ("广场四角歇山小亭/风雨连廊（通透立柱+顶棚+长凳）", [], "shelter"),
 }
 
 bay_lookup = {
@@ -1600,7 +1616,10 @@ bay_lookup = {
     "chinese": ("红砖", "青灰瓦", 4.25),
     "pagoda": ("红砖", "青灰瓦", 3.45),
     "pavilion": ("暖木橙", "中式青瓦", 4.0),
+    "shelter": ("暖木橙", "中式青瓦", 3.6),
     "sport": ("墙板", "冷灰金属", 6.1),
+    "sport_annex": ("红砖", "冷灰金属", 4.0),
+    "campus_aux": ("红砖", "暖屋面", 4.0),
     "canteen": ("红砖", "石灰白", 5.2),
     "canteen_glass": ("浅灰", "退台屋面", 4.9),
     "art": ("浅赭砖", "暖屋面", 4.1),
@@ -1724,20 +1743,21 @@ for body in build:
         mid = (a + q) / 2
         is_front = (a, q, n) == front
 
-        if height > 5.5 and style != "pavilion":
+        if (height > 5.5 or style in {"campus_aux", "sport_annex"}) and style not in {"pavilion", "shelter"}:
             b.wall_box(a, u, n, -0.18, length + 0.18, -0.02, 0.18, 0.04, 0.90, "水泥台基")
-            eave_mat = "石灰白" if style in {"lightlecture", "canteen"} else "米白" if style in {"dorm", "lecture", "generic", "art"} else "冷灰金属" if style == "sport" else "檐口"
+            eave_mat = "石灰白" if style in {"lightlecture", "canteen"} else "米白" if style in {"dorm", "lecture", "generic", "art", "campus_aux"} else "冷灰金属" if style in {"sport", "sport_annex"} else "檐口"
             if style not in {"chinese", "pagoda"}:
-                b.wall_box(a, u, n, -0.42, length + 0.42, -0.05, 0.48, roofz - 0.28, roofz + 0.05, eave_mat)
-                parapet_mat = "红砖" if style in {"lecture"} else "米白" if style in {"dorm", "generic", "art"} else "石灰白" if style == "lightlecture" else wall
+                eave_out = 0.72 if style == "sport_annex" else 0.48
+                b.wall_box(a, u, n, -0.42, length + 0.42, -0.05, eave_out, roofz - 0.28, roofz + 0.05, eave_mat)
+                parapet_mat = "红砖" if style in {"lecture", "sport_annex", "campus_aux"} else "米白" if style in {"dorm", "generic", "art"} else "石灰白" if style == "lightlecture" else wall
                 b.wall_box(a, u, n, -0.26, length + 0.26, -0.02, 0.26, roofz + 0.05, roofz + 0.80, parapet_mat)
                 # Parapet stone coping cap (女儿墙压顶石材线条)
                 b.wall_box(a, u, n, -0.34, length + 0.34, -0.06, 0.36, roofz + 0.80, roofz + 0.95, "水岸石")
 
-        if not (length > 3.1 and height > 6.0) or style in {"pagoda", "pavilion"}:
+        if (not (length > 3.1 and (height > 6.0 or style in {"campus_aux", "sport_annex"}))) or style in {"pagoda", "pavilion", "shelter"}:
             continue
 
-        corner_mat = "米白" if style == "dorm" and length <= 25 else "红砖" if style in {"lecture", "chinese", "sport"} else "石灰白" if style == "lightlecture" else wall
+        corner_mat = "米白" if style == "dorm" and length <= 25 else "红砖" if style in {"lecture", "chinese", "sport", "sport_annex", "campus_aux"} else "石灰白" if style == "lightlecture" else wall
         b.wall_box(a, u, n, -0.32, 0.32, -0.02, 0.34, 0.88, roofz, corner_mat)
         b.wall_box(a, u, n, length - 0.32, length + 0.32, -0.02, 0.34, 0.88, roofz, corner_mat)
 
@@ -1855,10 +1875,10 @@ for body in build:
                 additions.block(mid + n * 2.1, u, can_w + 0.4, 1.5, 0.26, 0.05, "水磨石")
             continue
 
-        band_mat = "米白" if style in {"lecture", "lightlecture", "art", "huaide"} else "墙板" if style == "sport" else "灰屋面"
-        pil_mat = "红砖" if style in {"lecture", "chinese", "huaide"} else "浅赭砖" if style == "art" else "石灰白" if style == "lightlecture" else "墙板" if style == "sport" else wall
+        band_mat = "冷灰金属" if style == "sport_annex" else "米白" if style in {"lecture", "lightlecture", "art", "huaide", "campus_aux"} else "墙板" if style == "sport" else "灰屋面"
+        pil_mat = "红砖" if style in {"lecture", "chinese", "huaide", "sport_annex", "campus_aux"} else "浅赭砖" if style == "art" else "石灰白" if style == "lightlecture" else "墙板" if style == "sport" else wall
         g_mat = "通透蓝玻璃" if (style in {"canteen_glass", "sport"} and is_front) else "玻璃"
-        is_deep_win = style in {"lecture", "lightlecture", "art", "huaide"}
+        is_deep_win = style in {"lecture", "lightlecture", "art", "huaide", "sport_annex", "campus_aux"}
         rec_d = 0.38 if is_deep_win else 0.32
         n_bays = max(2, round(length / spacing))
         bay_xs = [0.35]
@@ -1915,16 +1935,17 @@ for body in build:
     u = (q - a).normalized()
     L = (q - a).length
     p = (a + q) / 2
-    if style in {"lecture", "lightlecture", "art", "canteen_glass", "sport", "chinese"}:
-        width = min(L * 0.65, 36)
+    if style in {"lecture", "lightlecture", "art", "canteen_glass", "sport", "chinese", "sport_annex", "campus_aux"}:
+        width = min(L * 0.58, 9.5 if style in {"sport_annex", "campus_aux"} else 36)
         depth = 3.2 if style == "canteen_glass" else 2.2
-        canopy_h = 3.6
+        canopy_h = min(3.6, max(2.85, height - 0.85))
         can_pos = p + n * depth * 0.49
-        additions.block(can_pos, u, width, depth, 0.38, canopy_h, "石灰白" if style != "canteen_glass" else "暖屋面")
+        can_mat = "冷灰金属" if style == "sport_annex" else "暖屋面" if style == "canteen_glass" else "石灰白"
+        additions.block(can_pos, u, width, depth, 0.36, canopy_h, can_mat)
         # Fascia metallic edge trim on entrance canopy
-        additions.block(can_pos + n * (depth * 0.49), u, width + 0.12, 0.10, 0.14, canopy_h + 0.26, "冷灰金属")
-        cnt = max(3, int(width / 4.0))
-        col_mat = "黑灰立柱" if style == "canteen_glass" else "石灰白"
+        additions.block(can_pos + n * (depth * 0.49), u, width + 0.12, 0.10, 0.14, canopy_h + 0.24, "冷灰金属")
+        cnt = max(2, int(width / 4.0))
+        col_mat = "黑灰立柱" if style in {"canteen_glass", "sport_annex"} else "石灰白"
         for j in range(cnt):
             s = can_pos + u * ((j / (cnt - 1) - 0.5) * (width - 0.9)) + n * (depth * 0.35)
             # Column shaft + stepped granite plinth base + flared column capital (柱基与柱头细节)
@@ -2098,6 +2119,72 @@ for body in build:
                     c0 = obb_c + direction * (sx * h_t) + tang * (sy * h_t)
                     c1 = obb_c + direction * (sx * h_t * 1.14) + tang * (sy * h_t * 1.14)
                     additions.slanted_column((c0.x, c0.y, zt + 0.28), (c1.x, c1.y, zt + 0.28 + 0.55), c1 - c0, 0.22, 0.22, "中式青瓦")
+
+    if style == "shelter":
+        # Collapse solid OSM prism for covered walkways & plaza pavilions -> open columns + canopy + benches
+        for v in body.data.vertices:
+            v.co.x = v.co.x * 0.05
+            v.co.y = v.co.y * 0.05
+            if v.co.z > 0.4:
+                v.co.z = 0.16
+        body.data.update()
+        direction = (longest[1] - longest[0]).normalized()
+        tang = Vector((-direction.y, direction.x))
+        pts_2d = [ed[0] for ed in edges]
+        us = [pt.dot(direction) for pt in pts_2d]
+        vs = [pt.dot(tang) for pt in pts_2d]
+        obb_c = direction * (0.5 * (min(us) + max(us))) + tang * (0.5 * (min(vs) + max(vs)))
+        u_span = max(3.6, max(us) - min(us))
+        v_span = max(2.6, max(vs) - min(vs))
+        additions.block(obb_c, direction, u_span + 0.6, v_span + 0.6, 0.18, 0.02, "水磨石")
+        floor_z = 0.20
+        col_h = min(3.45, max(2.9, height - 0.85))
+        if u_span / max(1.0, v_span) > 1.55:
+            # Covered walkway / 风雨连廊: paired columns + longitudinal/cross beams + wooden benches + hip roof
+            n_bays = max(2, round(u_span / 3.8))
+            col_u = u_span * 0.44
+            col_v = v_span * 0.40
+            for i in range(n_bays + 1):
+                ux = -col_u + (2.0 * col_u) * (i / n_bays)
+                for sv in (-1.0, 1.0):
+                    cp = obb_c + direction * ux + tang * (sv * col_v)
+                    additions.block(cp, direction, 0.34, 0.34, 0.24, floor_z, "水岸石")
+                    additions.circular(cp, 0.14, floor_z + 0.24, col_h - 0.24, "暖木橙", 10)
+                additions.block(obb_c + direction * ux, tang, v_span * 0.86, 0.22, 0.26, floor_z + col_h, "暖木橙")
+            for sv in (-1.0, 1.0):
+                additions.block(obb_c + tang * (sv * col_v), direction, u_span * 0.94, 0.24, 0.28, floor_z + col_h, "暖木橙")
+            # Rest benches inside alternate bays
+            for i in range(0, n_bays, 2):
+                bx = -col_u + (2.0 * col_u) * ((i + 0.5) / n_bays)
+                bp = obb_c + direction * bx - tang * (col_v * 0.55)
+                additions.block(bp, direction, min(2.4, (2.0 * col_u) / n_bays * 0.68), 0.48, 0.08, floor_z + 0.42, "木栈道")
+                for sl in (-0.8, 0.8):
+                    additions.block(bp + direction * sl, direction, 0.10, 0.40, 0.42, floor_z, "黑灰立柱")
+            additions.hip_roof(obb_c, direction, u_span + 1.2, v_span + 1.2, floor_z + col_h + 0.26, min(1.45, v_span * 0.26), 0.24, "暖木橙", "中式青瓦")
+        else:
+            # Square/compact plaza pavilion / 四角歇山小亭: 4 corner columns + lintel + benches + double hip/xieshan roof
+            span_u = min(7.2, u_span)
+            span_v = min(7.2, v_span)
+            cu, cv = span_u * 0.40, span_v * 0.40
+            for su in (-1.0, 1.0):
+                for sv in (-1.0, 1.0):
+                    cp = obb_c + direction * (su * cu) + tang * (sv * cv)
+                    additions.block(cp, direction, 0.38, 0.38, 0.26, floor_z, "水岸石")
+                    additions.circular(cp, 0.16, floor_z + 0.26, col_h - 0.26, "暖木橙", 10)
+            for su in (-1.0, 1.0):
+                additions.block(obb_c + direction * (su * cu), tang, span_v * 0.86, 0.24, 0.28, floor_z + col_h, "暖木橙")
+            for sv in (-1.0, 1.0):
+                additions.block(obb_c + tang * (sv * cv), direction, span_u * 0.86, 0.24, 0.28, floor_z + col_h, "暖木橙")
+            # Perimeter wooden benches on 2 opposite sides
+            for sv in (-1.0, 1.0):
+                bp = obb_c + tang * (sv * (cv * 0.72))
+                additions.block(bp, direction, span_u * 0.56, 0.46, 0.08, floor_z + 0.42, "木栈道")
+                for sl in (-span_u * 0.22, span_u * 0.22):
+                    additions.block(bp + direction * sl, direction, 0.10, 0.38, 0.42, floor_z, "黑灰立柱")
+            rz = floor_z + col_h + 0.28
+            additions.hip_roof(obb_c, direction, span_u * 1.24, span_v * 1.24, rz, 1.25, 0.24, "暖木橙", "中式青瓦")
+            additions.hip_roof(obb_c, direction, span_u * 0.72, span_v * 0.72, rz + 0.95, 1.15, 0.20, "暖木橙", "中式青瓦")
+            additions.circular(obb_c, 0.12, rz + 2.15, 0.55, "立体金字", 8)
 
     if style == "chinese":
         # Full-span Chinese pitched green-tile gable roofs fitted to oriented footprint (07.jpg, 08.jpg, 21.jpg)
