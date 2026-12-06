@@ -12,18 +12,18 @@
   },
   {
     "osm_id": 20125182,
-    "name": "体育与健康学院教学楼",
+    "name": "健康学院",
     "height_m": 24.0,
     "height_basis": "OSM height",
     "photos": [
       "07"
     ],
-    "feature": "国学院片区中式青瓦坡顶教学楼",
+    "feature": "健康学院中式青瓦坡顶教学楼",
     "type": "chinese"
   },
   {
     "osm_id": 20125186,
-    "name": "国学院教师办公楼",
+    "name": "国际交流中心（学术交流中心）",
     "height_m": 23.98,
     "height_basis": "OSM height",
     "photos": [
@@ -31,7 +31,7 @@
       "09",
       "07"
     ],
-    "feature": "学术交流中心与国学院中式合院（橙红木门楼+对称双山墙）",
+    "feature": "国际交流中心（学术交流中心）中式合院（橙红木门楼+对称双山墙）",
     "type": "chinese"
   },
   {
@@ -57,7 +57,7 @@
   },
   {
     "osm_id": 20125282,
-    "name": "宿舍楼",
+    "name": "榕园10栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -66,7 +66,7 @@
   },
   {
     "osm_id": 20125283,
-    "name": "宿舍楼",
+    "name": "榕园9栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -75,7 +75,7 @@
   },
   {
     "osm_id": 20125284,
-    "name": "宿舍楼",
+    "name": "榕园8栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -84,7 +84,7 @@
   },
   {
     "osm_id": 20125285,
-    "name": "宿舍楼",
+    "name": "榕园7栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -93,7 +93,7 @@
   },
   {
     "osm_id": 20125286,
-    "name": "宿舍楼",
+    "name": "榕园6栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -102,7 +102,7 @@
   },
   {
     "osm_id": 20125287,
-    "name": "宿舍楼",
+    "name": "榕园5栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -149,9 +149,7 @@
     "name": "校园建筑",
     "height_m": 8.5,
     "height_basis": "type estimate",
-    "photos": [
-      "24"
-    ],
+    "photos": [],
     "feature": "西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）",
     "type": "campus_aux"
   },
@@ -160,9 +158,7 @@
     "name": "校园建筑",
     "height_m": 8.5,
     "height_basis": "type estimate",
-    "photos": [
-      "24"
-    ],
+    "photos": [],
     "feature": "西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）",
     "type": "campus_aux"
   },
@@ -179,7 +175,7 @@
   },
   {
     "osm_id": 635574388,
-    "name": "宿舍楼",
+    "name": "桂园5栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -188,7 +184,7 @@
   },
   {
     "osm_id": 665161065,
-    "name": "宿舍楼",
+    "name": "桂园4栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -197,7 +193,7 @@
   },
   {
     "osm_id": 665161066,
-    "name": "宿舍楼",
+    "name": "桂园3栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -206,7 +202,7 @@
   },
   {
     "osm_id": 665161068,
-    "name": "宿舍楼",
+    "name": "桂园6栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -215,7 +211,7 @@
   },
   {
     "osm_id": 665161069,
-    "name": "宿舍楼",
+    "name": "桂园7栋（含卫生服务中心）",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -224,7 +220,7 @@
   },
   {
     "osm_id": 665161071,
-    "name": "宿舍楼",
+    "name": "桂园2栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -233,7 +229,7 @@
   },
   {
     "osm_id": 665161072,
-    "name": "宿舍楼",
+    "name": "桂园1栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -242,7 +238,7 @@
   },
   {
     "osm_id": 665161073,
-    "name": "宿舍楼",
+    "name": "梅园6栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -251,7 +247,7 @@
   },
   {
     "osm_id": 665161074,
-    "name": "梅五",
+    "name": "梅园5栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -260,7 +256,7 @@
   },
   {
     "osm_id": 665161075,
-    "name": "梅四",
+    "name": "梅园4栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -269,7 +265,7 @@
   },
   {
     "osm_id": 665161076,
-    "name": "梅三",
+    "name": "梅园3栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -278,7 +274,7 @@
   },
   {
     "osm_id": 665161077,
-    "name": "梅二",
+    "name": "梅园2栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -287,7 +283,7 @@
   },
   {
     "osm_id": 665161078,
-    "name": "梅一",
+    "name": "梅园1栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -296,7 +292,7 @@
   },
   {
     "osm_id": 665161079,
-    "name": "宿舍楼",
+    "name": "榕园1栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -305,7 +301,7 @@
   },
   {
     "osm_id": 665161080,
-    "name": "宿舍楼",
+    "name": "榕园2栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -314,7 +310,7 @@
   },
   {
     "osm_id": 665161081,
-    "name": "宿舍楼",
+    "name": "榕园3栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -323,7 +319,7 @@
   },
   {
     "osm_id": 665161082,
-    "name": "宿舍楼",
+    "name": "榕园4栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -332,7 +328,7 @@
   },
   {
     "osm_id": 665161086,
-    "name": "宿舍楼",
+    "name": "榕园13栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -341,7 +337,7 @@
   },
   {
     "osm_id": 665161087,
-    "name": "宿舍楼",
+    "name": "榕园12栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -350,7 +346,7 @@
   },
   {
     "osm_id": 665161088,
-    "name": "宿舍楼",
+    "name": "榕园11栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -359,7 +355,7 @@
   },
   {
     "osm_id": 665161089,
-    "name": "宿舍楼",
+    "name": "榕园14栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -368,7 +364,7 @@
   },
   {
     "osm_id": 1015267948,
-    "name": "兰园1栋",
+    "name": "康园1栋",
     "height_m": 16.3,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -377,7 +373,7 @@
   },
   {
     "osm_id": 1015267949,
-    "name": "兰园2栋",
+    "name": "康园2栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -386,7 +382,7 @@
   },
   {
     "osm_id": 1015267950,
-    "name": "兰园3栋",
+    "name": "竹园1栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -395,7 +391,7 @@
   },
   {
     "osm_id": 1015267951,
-    "name": "兰园4栋",
+    "name": "竹园2栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -446,13 +442,13 @@
   },
   {
     "osm_id": 1306711849,
-    "name": "艺术楼",
+    "name": "雅韵楼（音乐舞蹈学院）",
     "height_m": 15.4,
     "height_basis": "type estimate",
     "photos": [
       "25"
     ],
-    "feature": "黄棕线脚和浅赭砖外墙",
+    "feature": "雅韵楼（音乐舞蹈学院）：黄棕线脚和浅赭砖外墙",
     "type": "art"
   },
   {
@@ -475,7 +471,7 @@
   },
   {
     "osm_id": 1314976404,
-    "name": "宿舍楼",
+    "name": "竹园8栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -484,7 +480,7 @@
   },
   {
     "osm_id": 1314976405,
-    "name": "宿舍楼",
+    "name": "竹园7栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -493,7 +489,7 @@
   },
   {
     "osm_id": 1314976406,
-    "name": "宿舍楼",
+    "name": "竹园6栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -502,7 +498,7 @@
   },
   {
     "osm_id": 1314976407,
-    "name": "宿舍楼",
+    "name": "竹园5栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -511,7 +507,7 @@
   },
   {
     "osm_id": 1314976408,
-    "name": "宿舍楼",
+    "name": "竹园4栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -520,7 +516,7 @@
   },
   {
     "osm_id": 1314976409,
-    "name": "宿舍楼",
+    "name": "竹园9栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -529,7 +525,7 @@
   },
   {
     "osm_id": 1314976410,
-    "name": "宿舍楼",
+    "name": "竹园10栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -538,14 +534,12 @@
   },
   {
     "osm_id": 1314976476,
-    "name": "校园建筑",
+    "name": "西南角配套楼（待核实）",
     "height_m": 8.5,
     "height_basis": "type estimate",
-    "photos": [
-      "24"
-    ],
-    "feature": "怀德楼（机电工程实训楼）橙红砖主体、中央4层高塔楼与薄荷绿入口幕墙",
-    "type": "huaide"
+    "photos": [],
+    "feature": "西南角安基东路旁校园配套楼（浅色石材立面+凹窗套）",
+    "type": "lightlecture"
   },
   {
     "osm_id": 1469345056,
@@ -561,51 +555,51 @@
   },
   {
     "osm_id": 1469345085,
-    "name": "校园建筑",
+    "name": "教工宿舍（A/B区）",
     "height_m": 8.5,
     "height_basis": "type estimate",
     "photos": [
       "07"
     ],
-    "feature": "国学院片区附属小楼（红砖墙+中式青瓦坡顶）",
+    "feature": "教工宿舍（A/B区）红砖墙与中式青瓦坡顶",
     "type": "chinese"
   },
   {
     "osm_id": 1469345086,
-    "name": "校园楼栋",
+    "name": "教工宿舍（A/B区）",
     "height_m": 15.4,
     "height_basis": "type estimate",
     "photos": [
       "07"
     ],
-    "feature": "国学院片区中式专家楼（青瓦坡顶+米黄红砖）",
+    "feature": "教工宿舍（A/B区）红砖青瓦坡顶小楼",
     "type": "chinese"
   },
   {
     "osm_id": 1469345087,
-    "name": "校园楼栋",
+    "name": "教工宿舍（A/B区）",
     "height_m": 15.4,
     "height_basis": "type estimate",
     "photos": [
       "07"
     ],
-    "feature": "国学院片区中式专家楼（青瓦坡顶+米黄红砖）",
+    "feature": "教工宿舍（A/B区）红砖青瓦坡顶小楼",
     "type": "chinese"
   },
   {
     "osm_id": 1469345088,
-    "name": "校园建筑",
+    "name": "教工宿舍（A/B区）",
     "height_m": 8.5,
     "height_basis": "type estimate",
     "photos": [
       "07"
     ],
-    "feature": "国学院片区附属小楼（红砖墙+中式青瓦坡顶）",
+    "feature": "教工宿舍（A/B区）红砖墙与中式青瓦坡顶",
     "type": "chinese"
   },
   {
     "osm_id": 1469345089,
-    "name": "宿舍楼",
+    "name": "教师公寓（教②）",
     "height_m": 21.3,
     "height_basis": "OSM height",
     "photos": [],
@@ -614,7 +608,7 @@
   },
   {
     "osm_id": 1469345090,
-    "name": "宿舍楼",
+    "name": "教师公寓（教①）",
     "height_m": 21.3,
     "height_basis": "OSM height",
     "photos": [],
@@ -641,7 +635,7 @@
   },
   {
     "osm_id": 1469345101,
-    "name": "宿舍楼",
+    "name": "松园3栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -650,7 +644,7 @@
   },
   {
     "osm_id": 1469345102,
-    "name": "宿舍楼",
+    "name": "松园2栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -659,7 +653,7 @@
   },
   {
     "osm_id": 1469345103,
-    "name": "宿舍楼",
+    "name": "松园1栋",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -668,21 +662,27 @@
   },
   {
     "osm_id": 1469350840,
-    "name": "校园楼栋",
+    "name": "怀德楼（机电工程实训楼，西段）",
     "height_m": 15.4,
     "height_basis": "type estimate",
-    "photos": [],
-    "feature": "浅色石材立面、水平遮阳挑檐与底层柱廊",
-    "type": "lightlecture"
+    "photos": [
+      "24",
+      "sup_aerial_30"
+    ],
+    "feature": "怀德楼（机电工程实训楼，西段）橙红砖主体与凹窗立面",
+    "type": "huaide"
   },
   {
     "osm_id": 1469350841,
-    "name": "校园楼栋",
+    "name": "怀德楼（机电工程实训楼，东翼）",
     "height_m": 15.4,
     "height_basis": "type estimate",
-    "photos": [],
-    "feature": "浅色石材立面、水平遮阳挑檐与底层柱廊",
-    "type": "lightlecture"
+    "photos": [
+      "24",
+      "sup_aerial_30"
+    ],
+    "feature": "怀德楼（机电工程实训楼，东翼）橙红砖主体、中央4层高塔楼与薄荷绿入口幕墙",
+    "type": "huaide"
   },
   {
     "osm_id": 1469350844,
@@ -695,7 +695,7 @@
   },
   {
     "osm_id": 1469350845,
-    "name": "兰园5栋",
+    "name": "竹园3栋",
     "height_m": 17.5,
     "height_basis": "type estimate",
     "photos": [],
@@ -740,9 +740,7 @@
     "name": "校园楼栋",
     "height_m": 8.6,
     "height_basis": "OSM height",
-    "photos": [
-      "24"
-    ],
+    "photos": [],
     "feature": "西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）",
     "type": "campus_aux"
   },
@@ -751,15 +749,13 @@
     "name": "校园建筑",
     "height_m": 4.35,
     "height_basis": "OSM levels, estimated metres",
-    "photos": [
-      "24"
-    ],
+    "photos": [],
     "feature": "西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）",
     "type": "campus_aux"
   },
   {
     "osm_id": 1469350851,
-    "name": "宿舍楼",
+    "name": "教师公寓（东北片区 教③–教⑫组团）",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -768,7 +764,7 @@
   },
   {
     "osm_id": 1469350852,
-    "name": "宿舍楼",
+    "name": "教师公寓（东北片区 教③–教⑫组团）",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -777,7 +773,7 @@
   },
   {
     "osm_id": 1469350853,
-    "name": "宿舍楼",
+    "name": "教师公寓（东北片区 教③–教⑫组团）",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -786,7 +782,7 @@
   },
   {
     "osm_id": 1469350854,
-    "name": "宿舍楼",
+    "name": "教师公寓（东北片区 教③–教⑫组团）",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -795,7 +791,7 @@
   },
   {
     "osm_id": 1469350855,
-    "name": "宿舍楼",
+    "name": "教师公寓（东北片区 教③–教⑫组团）",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -804,7 +800,7 @@
   },
   {
     "osm_id": 1469350856,
-    "name": "宿舍楼",
+    "name": "教师公寓（东北片区 教③–教⑫组团）",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -813,7 +809,7 @@
   },
   {
     "osm_id": 1469350857,
-    "name": "宿舍楼",
+    "name": "教师公寓（东北片区 教③–教⑫组团）",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -822,7 +818,7 @@
   },
   {
     "osm_id": 1469350858,
-    "name": "宿舍楼",
+    "name": "教师公寓（东北片区 教③–教⑫组团）",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -831,7 +827,7 @@
   },
   {
     "osm_id": 1469350859,
-    "name": "宿舍楼",
+    "name": "教师公寓（东北片区 教③–教⑫组团）",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],
@@ -840,7 +836,7 @@
   },
   {
     "osm_id": 1469350860,
-    "name": "宿舍楼",
+    "name": "教师公寓（东北片区 教③–教⑫组团）",
     "height_m": 19.45,
     "height_basis": "OSM levels, estimated metres",
     "photos": [],

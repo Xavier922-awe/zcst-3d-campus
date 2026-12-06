@@ -1654,20 +1654,15 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
         665161076: "nameplate_mei3",
         665161075: "nameplate_mei4",
         665161074: "nameplate_mei5",
-        1015267948: "nameplate_lan1",
-        1015267949: "nameplate_lan2",
-        1015267950: "nameplate_lan3",
-        1015267951: "nameplate_lan4",
-        1469350845: "nameplate_lan5",
     }
     if key in dorm_plate_map:
         end_edges = [ed for ed in facade_edges(body, min_len=8.0) if 12.0 <= (ed[1] - ed[0]).length <= 24.0]
-        target_pt = Vector((-147.6, 31.0)) if key < 700000000 else Vector((-302.6, -836.8))
+        target_pt = Vector((-147.6, 31.0))
         pick = max(end_edges, key=lambda ed: ed[2].dot((target_pt - (ed[0] + ed[1]) * 0.5).normalized())) if end_edges else front_edge
         ea, eq, en = pick
         em = (ea + eq) * 0.5
         sign_b.add_sign(Vector((em.x, em.y, roofz - 2.6)) + en.to_3d() * 0.42, en, 3.6, 1.8, SIGN_MATS[dorm_plate_map[key]])
-    elif key == 665161079 or (not hasattr(add_landmark_details, "_songyuan3_done") and str(body.get("osm_name", "")).startswith(("宿舍", "松园")) and roofz >= 14.0):
+    elif key == 1469345101:
         # 松园 3 栋 1:1 Alignment (图23): dusty-pink brick stair tower + top 松园 3 栋 sign + glass canopy + white slanted bicycle shed
         add_landmark_details._songyuan3_done = True
         st_pos = p + n * 0.65
@@ -1689,6 +1684,35 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
 # ==============================================================================
 # Build All 92 OSM Buildings (Lean Modular Facades + 8 Landmarks)
 # ==============================================================================
+OFFICIAL_NAME_MAP = {
+    20125186: "国际交流中心（学术交流中心）",
+    20125182: "健康学院",
+    1469345085: "教工宿舍（A/B区）",
+    1469345086: "教工宿舍（A/B区）",
+    1469345087: "教工宿舍（A/B区）",
+    1469345088: "教工宿舍（A/B区）",
+    1469345089: "教师公寓（教②）",
+    1469345090: "教师公寓（教①）",
+    1306711849: "雅韵楼（音乐舞蹈学院）",
+    1314976476: "西南角配套楼（待核实）",
+    1469350840: "怀德楼（机电工程实训楼，西段）",
+    1469350841: "怀德楼（机电工程实训楼，东翼）",
+    665161078: "梅园1栋", 665161077: "梅园2栋", 665161076: "梅园3栋",
+    665161075: "梅园4栋", 665161074: "梅园5栋", 665161073: "梅园6栋",
+    665161079: "榕园1栋", 665161080: "榕园2栋", 665161081: "榕园3栋", 665161082: "榕园4栋",
+    20125287: "榕园5栋", 20125286: "榕园6栋", 20125285: "榕园7栋",
+    20125284: "榕园8栋", 20125283: "榕园9栋", 20125282: "榕园10栋",
+    665161088: "榕园11栋", 665161087: "榕园12栋", 665161086: "榕园13栋", 665161089: "榕园14栋",
+    665161072: "桂园1栋", 665161071: "桂园2栋", 665161066: "桂园3栋", 665161065: "桂园4栋",
+    635574388: "桂园5栋", 665161068: "桂园6栋", 665161069: "桂园7栋（含卫生服务中心）",
+    1469345103: "松园1栋", 1469345102: "松园2栋", 1469345101: "松园3栋",
+    1015267948: "康园1栋", 1015267949: "康园2栋",
+    1015267950: "竹园1栋", 1015267951: "竹园2栋", 1469350845: "竹园3栋",
+    1314976408: "竹园4栋", 1314976407: "竹园5栋", 1314976406: "竹园6栋",
+    1314976405: "竹园7栋", 1314976404: "竹园8栋", 1314976409: "竹园9栋", 1314976410: "竹园10栋",
+    **{tid: "教师公寓（东北片区 教③–教⑫组团）" for tid in range(1469350851, 1469350861)},
+}
+
 FACADE = {
     20125294: ("红砖主体、竖向壁柱、玻璃中庭与侧翼屋顶花架", ["05", "06"], "library"),
     9241371: ("浅米白瓷砖立面、红砖横带与左上端墙挂字", ["18"], "lightlecture"),
@@ -1697,31 +1721,31 @@ FACADE = {
     1306620025: ("红砖框架和楼板水平带", ["22"], "lecture"),
     20125290: ("红砖与浅石材外墙，保留测图内院", ["23"], "lightlecture"),
     20125195: ("国学院教学楼（正心楼）沿水人字坡屋顶与红砖木廊", ["21", "07"], "chinese"),
-    20125186: ("学术交流中心与国学院中式合院（橙红木门楼+对称双山墙）", ["08", "09", "07"], "chinese"),
-    20125182: ("国学院片区中式青瓦坡顶教学楼", ["07"], "chinese"),
-    1469345086: ("国学院片区中式专家楼（青瓦坡顶+米黄红砖）", ["07"], "chinese"),
-    1469345087: ("国学院片区中式专家楼（青瓦坡顶+米黄红砖）", ["07"], "chinese"),
+    20125186: ("国际交流中心（学术交流中心）中式合院（橙红木门楼+对称双山墙）", ["08", "09", "07"], "chinese"),
+    20125182: ("健康学院中式青瓦坡顶教学楼", ["07"], "chinese"),
+    1469345086: ("教工宿舍（A/B区）红砖青瓦坡顶小楼", ["07"], "chinese"),
+    1469345087: ("教工宿舍（A/B区）红砖青瓦坡顶小楼", ["07"], "chinese"),
     1469345056: ("五层翘角飞檐木构观景塔", ["09", "21"], "pagoda"),
     170277511: ("大跨度弧形金属拱顶、暖黄橙红撞色立面与奥运五环", ["28", "17"], "sport"),
     170640776: ("知味园（第一饭堂）：暖褐色井字格梁大悬挑屋盖、7根通高棕色圆柱、蓝玻璃幕墙与麦当劳/塔斯汀/一点点/盛客底商", ["27"], "canteen"),
     1306711848: ("膳香园（新饭）：1层高挑红砖主体、12根米白色斜方柱支撑大悬挑平屋檐、4级花岗岩台阶与益百家/爆蔗商铺", ["26"], "canteen_glass"),
-    1306711849: ("黄棕线脚和浅赭砖外墙", ["25"], "art"),
-    1314976476: ("怀德楼（机电工程实训楼）橙红砖主体、中央4层高塔楼与薄荷绿入口幕墙", ["24"], "huaide"),
+    1306711849: ("雅韵楼（音乐舞蹈学院）：黄棕线脚和浅赭砖外墙", ["25"], "art"),
+    1314976476: ("西南角安基东路旁校园配套楼（浅色石材立面+凹窗套）", [], "lightlecture"),
     1306711852: ("观海亭：石质基座+暖木橙立柱+石栏木凳+双层翘角青瓦攒尖顶", [], "pavilion"),
     1306711853: ("观海亭：石质基座+暖木橙立柱+石栏木凳+双层翘角青瓦攒尖顶", [], "pavilion"),
     1306711839: ("实验楼红砖立面、水平挑檐与底层柱廊", [], "lecture"),
     20125196: ("浅色石材立面、水平遮阳挑檐与底层柱廊", [], "lightlecture"),
-    1469350840: ("浅色石材立面、水平遮阳挑檐与底层柱廊", [], "lightlecture"),
-    1469350841: ("浅色石材立面、水平遮阳挑檐与底层柱廊", [], "lightlecture"),
+    1469350840: ("怀德楼（机电工程实训楼，西段）橙红砖主体与凹窗立面", ["24", "sup_aerial_30"], "huaide"),
+    1469350841: ("怀德楼（机电工程实训楼，东翼）橙红砖主体、中央4层高塔楼与薄荷绿入口幕墙", ["24", "sup_aerial_30"], "huaide"),
     1469350846: ("田径场西侧看台配套功能房（红砖+浅灰金属檐口）", ["17"], "sport_annex"),
     1469350847: ("田径场西侧看台配套功能房（红砖+浅灰金属檐口）", ["17"], "sport_annex"),
     1469350848: ("田径场西侧看台配套功能房（红砖+浅灰金属檐口）", ["17"], "sport_annex"),
-    1469345085: ("国学院片区附属小楼（红砖墙+中式青瓦坡顶）", ["07"], "chinese"),
-    1469345088: ("国学院片区附属小楼（红砖墙+中式青瓦坡顶）", ["07"], "chinese"),
-    226145683: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", ["24"], "campus_aux"),
-    226145685: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", ["24"], "campus_aux"),
-    1469350849: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", ["24"], "campus_aux"),
-    1469350850: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", ["24"], "campus_aux"),
+    1469345085: ("教工宿舍（A/B区）红砖墙与中式青瓦坡顶", ["07"], "chinese"),
+    1469345088: ("教工宿舍（A/B区）红砖墙与中式青瓦坡顶", ["07"], "chinese"),
+    226145683: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", [], "campus_aux"),
+    226145685: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", [], "campus_aux"),
+    1469350849: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", [], "campus_aux"),
+    1469350850: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", [], "campus_aux"),
     1469345099: ("校园有顶风雨连廊/小亭（通透立柱+顶棚+长凳）", [], "shelter"),
     1469345100: ("校园有顶风雨连廊/小亭（通透立柱+顶棚+长凳）", [], "shelter"),
     1469350844: ("校园有顶风雨连廊/小亭（通透立柱+顶棚+长凳）", [], "shelter"),
@@ -1803,10 +1827,10 @@ cooling_tower_anchors = []  # (world_pos_3d, yaw_rad) for instanced rooftop cool
 
 for body in build:
     key = int(body["osm_id"])
-    name = body.name.split(" · ")[0]
+    name = OFFICIAL_NAME_MAP.get(key, body.name.split(" · ")[0])
     note, pics, style = FACADE.get(
         key,
-        ("未完成逐栋立面核对", [], "dorm" if (name.startswith(("宿舍", "兰园", "梅")) or "dormitory" in str(body.get("osm_name", ""))) else "generic"),
+        ("未完成逐栋立面核对", [], "dorm" if (name.startswith(("宿舍", "兰园", "梅", "榕园", "桂园", "松园", "竹园", "康园", "教师公寓")) or "dormitory" in str(body.get("osm_name", ""))) else "generic"),
     )
     if key == 1306711848:
         # 新饭（膳香园）实景为单层高挑建筑，压缩顶部顶点至 6.8m 单层高度
@@ -2409,40 +2433,41 @@ for body in build:
             eu = (eq - ea).normalized()
             additions.block((ea + eq) * 0.5 + en * 0.12, eu, (eq - ea).length + 0.4, 0.38, 0.24, roofz - 0.12, "石灰白")
             additions.block((ea + eq) * 0.5 + en * 0.16, eu, (eq - ea).length + 0.5, 0.46, 0.14, roofz + 0.12, "水岸石")
-        # Central 4-story protruding red-brick stairwell tower (15.2m) with chamfered coping
-        tw_pos = fm - fu * (flen * 0.12) + f_n * 0.9
-        additions.block(tw_pos, fu, 11.5, 5.8, 15.2, 0.04, "红砖")
-        additions.block(tw_pos, fu, 11.8, 6.1, 0.24, 15.24, "石灰白")
-        additions.block(tw_pos, fu, 12.1, 6.4, 0.14, 15.48, "水岸石")
-        # Left stairwell vertical curtain glass + horizontal floor dividers + vertical aluminum mullions
-        st_x = -2.4
-        additions.block(tw_pos + fu * st_x + f_n * 2.92, fu, 3.8, 0.12, 12.6, 1.1, "通透蓝玻璃")
-        for m_dx in (-1.9, -0.65, 0.65, 1.9):
-            additions.block(tw_pos + fu * (st_x + m_dx) + f_n * 2.98, fu, 0.09, 0.12, 12.6, 1.1, "窗框")
-        for fl_z in (1.1, 4.2, 7.3, 10.4, 13.7):
-            additions.block(tw_pos + fu * st_x + f_n * 2.98, fu, 3.9, 0.14, 0.18, fl_z, "石灰白")
-        # Right tower facade: 2 columns x 4 floors of circular porthole windows (圆窗孔)
-        for col_dx in (1.5, 3.6):
-            for fl_z in (2.6, 5.7, 8.8, 11.9):
-                port_p = (tw_pos + fu * col_dx + f_n * 2.94).to_3d() + Vector((0.0, 0.0, fl_z))
-                additions.torus_ring(port_p, f_n.to_3d(), 0.42, 0.065, "石灰白", seg_u=12, seg_v=5)
-                additions.block(tw_pos + fu * col_dx + f_n * 2.91, fu, 0.72, 0.06, 0.72, fl_z - 0.36, "通透蓝玻璃")
-        # Mint-green entrance glass curtain wall block with dense 4x3 aluminum grid, double steps & canopy (24.jpg)
-        mint_pos = fm + fu * (flen * 0.06) + f_n * 1.15
-        additions.block(mint_pos, fu, 13.8, 4.2, height + 0.15, 0.04, "薄荷绿")
-        additions.block(mint_pos + f_n * 2.12, fu, 11.4, 0.12, height - 1.3, 0.75, "通透蓝玻璃")
-        for gx in (-5.7, -3.8, -1.9, 0.0, 1.9, 3.8, 5.7):
-            additions.block(mint_pos + fu * gx + f_n * 2.18, fu, 0.08, 0.12, height - 1.3, 0.75, "窗框")
-        for gz in (0.75, 2.35, 3.95, 5.55, 7.15, 8.75, 10.35):
-            if gz < height - 0.5:
-                additions.block(mint_pos + f_n * 2.18, fu, 11.5, 0.12, 0.08, gz, "窗框")
-        additions.block(mint_pos + f_n * 2.2, fu, 14.0, 0.45, 0.28, height + 0.18, "石灰白")
-        # Entrance canopy + 2 steel columns + double granite steps
-        additions.block(mint_pos + f_n * 3.15, fu, 6.8, 2.1, 0.24, 3.75, "石灰白")
-        for cx in (-2.9, 2.9):
-            additions.circular(mint_pos + fu * cx + f_n * 3.95, 0.12, 0.30, 3.45, "冷灰金属", 8)
-        for st_i in range(2):
-            additions.block(mint_pos + f_n * (2.8 + st_i * 0.55), fu, 7.4, 1.3 - st_i * 0.5, 0.16, 0.04 + (1 - st_i) * 0.16, "水岸石")
+        # Central 4-story protruding red-brick stairwell tower + mint-green entrance on main wing (1469350841)
+        if key == 1469350841:
+            tw_pos = fm - fu * (flen * 0.12) + f_n * 0.9
+            additions.block(tw_pos, fu, 11.5, 5.8, 15.2, 0.04, "红砖")
+            additions.block(tw_pos, fu, 11.8, 6.1, 0.24, 15.24, "石灰白")
+            additions.block(tw_pos, fu, 12.1, 6.4, 0.14, 15.48, "水岸石")
+            # Left stairwell vertical curtain glass + horizontal floor dividers + vertical aluminum mullions
+            st_x = -2.4
+            additions.block(tw_pos + fu * st_x + f_n * 2.92, fu, 3.8, 0.12, 12.6, 1.1, "通透蓝玻璃")
+            for m_dx in (-1.9, -0.65, 0.65, 1.9):
+                additions.block(tw_pos + fu * (st_x + m_dx) + f_n * 2.98, fu, 0.09, 0.12, 12.6, 1.1, "窗框")
+            for fl_z in (1.1, 4.2, 7.3, 10.4, 13.7):
+                additions.block(tw_pos + fu * st_x + f_n * 2.98, fu, 3.9, 0.14, 0.18, fl_z, "石灰白")
+            # Right tower facade: 2 columns x 4 floors of circular porthole windows (圆窗孔)
+            for col_dx in (1.5, 3.6):
+                for fl_z in (2.6, 5.7, 8.8, 11.9):
+                    port_p = (tw_pos + fu * col_dx + f_n * 2.94).to_3d() + Vector((0.0, 0.0, fl_z))
+                    additions.torus_ring(port_p, f_n.to_3d(), 0.42, 0.065, "石灰白", seg_u=12, seg_v=5)
+                    additions.block(tw_pos + fu * col_dx + f_n * 2.91, fu, 0.72, 0.06, 0.72, fl_z - 0.36, "通透蓝玻璃")
+            # Mint-green entrance glass curtain wall block with dense 4x3 aluminum grid, double steps & canopy (24.jpg)
+            mint_pos = fm + fu * (flen * 0.06) + f_n * 1.15
+            additions.block(mint_pos, fu, 13.8, 4.2, height + 0.15, 0.04, "薄荷绿")
+            additions.block(mint_pos + f_n * 2.12, fu, 11.4, 0.12, height - 1.3, 0.75, "通透蓝玻璃")
+            for gx in (-5.7, -3.8, -1.9, 0.0, 1.9, 3.8, 5.7):
+                additions.block(mint_pos + fu * gx + f_n * 2.18, fu, 0.08, 0.12, height - 1.3, 0.75, "窗框")
+            for gz in (0.75, 2.35, 3.95, 5.55, 7.15, 8.75, 10.35):
+                if gz < height - 0.5:
+                    additions.block(mint_pos + f_n * 2.18, fu, 11.5, 0.12, 0.08, gz, "窗框")
+            additions.block(mint_pos + f_n * 2.2, fu, 14.0, 0.45, 0.28, height + 0.18, "石灰白")
+            # Entrance canopy + 2 steel columns + double granite steps
+            additions.block(mint_pos + f_n * 3.15, fu, 6.8, 2.1, 0.24, 3.75, "石灰白")
+            for cx in (-2.9, 2.9):
+                additions.circular(mint_pos + fu * cx + f_n * 3.95, 0.12, 0.30, 3.45, "冷灰金属", 8)
+            for st_i in range(2):
+                additions.block(mint_pos + f_n * (2.8 + st_i * 0.55), fu, 7.4, 1.3 - st_i * 0.5, 0.16, 0.04 + (1 - st_i) * 0.16, "水岸石")
 
     add_landmark_details(key, body, b, additions, sign_batch, front)
 
@@ -2458,7 +2483,7 @@ for body in build:
         "photos": pics, "feature": note, "type": style,
     })
 
-# 梅园 & 兰园 Dormitory Zone Entry Gateways (门头)
+# 梅园 Dormitory Zone Entry Gateway (门头，移除原误标兰园门头)
 dorm_gates = Batch()
 dorm_gates.orig = Vector((0, 0, 0))
 mg_pos = Vector((-136.0, 21.0, 0.0))
@@ -2468,15 +2493,7 @@ dorm_gates.block(mg_pos - mg_u * 2.8, mg_u, 1.1, 1.1, 4.1, 0.04, "红砖")
 dorm_gates.block(mg_pos + mg_u * 2.8, mg_u, 1.1, 1.1, 4.1, 0.04, "红砖")
 dorm_gates.block(mg_pos, mg_u, 7.2, 1.3, 0.95, 3.85, "米白")
 sign_batch.add_sign(mg_pos + mg_n * 0.68 + Vector((0, 0, 4.3)), mg_n, 3.8, 1.25, SIGN_MATS["nameplate_meiyuan"], double_sided=True)
-
-lg_pos = Vector((-314.0, -844.5, 0.0))
-lg_n = Vector((-302.6 + 314.0, -836.8 + 844.5, 0.0)).normalized()
-lg_u = Vector((-lg_n.y, lg_n.x, 0.0)).normalized()
-dorm_gates.block(lg_pos - lg_u * 2.8, lg_u, 1.1, 1.1, 4.1, 0.04, "石灰白")
-dorm_gates.block(lg_pos + lg_u * 2.8, lg_u, 1.1, 1.1, 4.1, 0.04, "石灰白")
-dorm_gates.block(lg_pos, lg_u, 7.2, 1.3, 0.95, 3.85, "冷灰金属")
-sign_batch.add_sign(lg_pos + lg_n * 0.68 + Vector((0, 0, 4.3)), lg_n, 3.8, 1.25, SIGN_MATS["nameplate_lanyuan"], double_sided=True)
-dorm_gates.finish("梅园兰园 · 宿舍区门头", entrances)
+dorm_gates.finish("梅园 · 宿舍区门头", entrances)
 
 for ob in campus.all_objects:
     if ob.type != "MESH" or not ob.data.materials:
@@ -5033,28 +5050,28 @@ def trim_roads_inside_buildings():
 
 
 # ==============================================================================
-# 主田径场西侧看台白色弧形张拉膜大棚 (17.jpg & HQ-13.jpg)
+# 主田径场西侧看台白色弧形张拉膜大棚 (17.jpg & HQ-13.jpg) — 对齐 1469350846/47/48
 # ==============================================================================
-track_ctr = Vector((-772.0, -745.0, 0.0))
-track_u = Vector((0.0, 1.0, 0.0))
-track_n = Vector((1.0, 0.0, 0.0))
+track_ctr = Vector((-772.4, -744.75, 0.0))
+track_u = Vector((0.003, 1.0, 0.0)).normalized()
+track_n = Vector((track_u.y, -track_u.x, 0.0)).normalized()
 stadium_b = Batch()
 stadium_b.orig = track_ctr.copy()
-stand_len = 136.0
-stand_d = 14.2
-# Red & grey tiered spectator steps facing east toward the track (lowest at east x=-766.4, highest at west x=-769.9)
+stand_len = 158.6
+stand_d = 14.8
+# Red & grey tiered spectator steps facing east toward the track
 for tier_i in range(6):
     tz = 0.04 + tier_i * 0.45
     tx_off = 5.6 - tier_i * 0.72
     stadium_b.block(track_ctr + track_n * tx_off, track_u, stand_len, 0.78, 0.45, tz, "水岸石" if tier_i % 2 == 0 else "红砖")
-# 8 bays of curved white tensile membrane canopy arches clearing the 8.5m center press box & 6.5m wings
-n_bays_t = 8
+# 9 bays of curved white tensile membrane canopy arches covering 1469350847/48 roofs & press box
+n_bays_t = 9
 for bi in range(n_bays_t + 1):
     bu = (bi / n_bays_t - 0.5) * stand_len
-    col_p = track_ctr + track_u * bu - track_n * 7.6
+    col_p = track_ctr + track_u * bu - track_n * 8.0
     stadium_b.circular(col_p, 0.36, 0.04, 10.6, "石灰白", 10)
-    # Forward cantilevered steel rib spanning from x=-779.6 to x=-765.8
-    stadium_b.block(col_p + track_n * 7.0, track_n, 14.0, 0.30, 0.36, 10.65, "石灰白")
+    # Forward cantilevered steel rib spanning from x=-780.4 to x=-765.6
+    stadium_b.block(col_p + track_n * 7.4, track_n, 14.8, 0.30, 0.36, 10.65, "石灰白")
 for seg_i in range(n_bays_t):
     u0_t = (seg_i / n_bays_t - 0.5) * stand_len
     u1_t = ((seg_i + 1) / n_bays_t - 0.5) * stand_len
@@ -5066,7 +5083,7 @@ for seg_i in range(n_bays_t):
         dt_1 = (ds_i + 1) / 4.0
         dtm = 0.5 * (dt_0 + dt_1)
         arch_z = 10.75 + 2.2 * sin(pi * dtm)
-        mem_c = track_ctr + track_u * um_t + track_n * (-7.6 + dtm * stand_d)
+        mem_c = track_ctr + track_u * um_t + track_n * (-8.0 + dtm * stand_d)
         stadium_b.block(mem_c, track_u, seg_w, stand_d / 4.0 + 0.3, 0.16, arch_z, "张拉膜白")
 stadium_b.finish("田径场看台 · 白色张拉膜大棚", entrances)
 

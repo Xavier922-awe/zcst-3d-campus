@@ -1,0 +1,4973 @@
+{
+  "maps": {
+    "official_campus_map": {
+      "files": [
+        "珠科校园外景精建/参考资料/官方地图与补充实拍/official_map_3.png",
+        "珠科校园外景精建/参考资料/官方地图与补充实拍/official_map_2.jpg",
+        "珠科校园外景精建/参考资料/官方地图与补充实拍/official_map_1.png"
+      ],
+      "resolution_primary": [
+        29442,
+        13721
+      ],
+      "publisher": "珠海科技学院后勤处（2023-12-28）",
+      "orientation_note": "官方平面图相对正北顺时针旋转约45°（右上角指北针N指向右上方，底边为金海东路/东门，左边为安基东路/南一门/南二门）。",
+      "coverage": "覆盖全校主要建筑、八大宿舍园区（梅/桂/松/榕/竹/康/教师公寓）、门岗、湖泊与道路名称；尚不含新建弘毅楼（六教）。"
+    },
+    "osm_data": {
+      "file": "珠科校园3D初版/campus-osm.json",
+      "building_count_in_checklist": 92,
+      "origin_lon": 113.39896452439024,
+      "origin_lat": 22.055417480487804,
+      "lon_scale_m_per_deg": 103173.25160291366,
+      "lat_scale_m_per_deg": 110747.0
+    },
+    "campus_minimap": {
+      "centerX": -18.7593994140625,
+      "centerZ": 177.7855224609375,
+      "span": 2398.73,
+      "minX": -1218.1243994140625,
+      "maxX": 1180.6056005859375,
+      "minZ": -1021.5794775390625,
+      "maxZ": 1377.1505224609375,
+      "width": 2048,
+      "height": 2048
+    },
+    "coordinate_conversion": {
+      "osm_to_blender": "bx = (lon - origin_lon) * lon_scale; by = (lat - origin_lat) * lat_scale",
+      "blender_to_threejs": "tx = bx; ty = bz; tz = -by",
+      "threejs_to_minimap_px": "px = (tx - minX) / span * width; py = (tz - minZ) / span * height"
+    },
+    "alignment_discrepancy_summary": [
+      "P0-1 怀德楼错位与误匹配：真实怀德楼在北区梅园与榕园之间（1469350840/1469350841），当前模型误将西南角 1314976476（OSM hotel）标为怀德楼并套用 24.jpg。",
+      "P0-2 宿舍园区错位与命名冲突：官方图南区为竹①-⑩与康①-②（无兰园），OSM误标5栋为兰园1-5栋；game.js 将竹园POI放至榕11-14、松园POI放至榕1、桂园POI放至松园。",
+      "P0-3 国学院片区命名错位：20125186 实为国际交流中心（学术交流中心），20125182 实为健康学院，1469345085-88 实为教工宿舍A/B区。",
+      "P0-4 雅韵楼与知行楼同步：1306711849 官方名为雅韵楼（音乐舞蹈学院），非仅称艺术楼；安基东路知行楼（综合楼）需补充核对。",
+      "P0-5 田径场西侧白条：手工正南北看台(136m)与略倾斜的 OSM 1469350846/47/48 未对齐，南北两端屋顶外露形成白条。"
+    ]
+  },
+  "buildings": [
+    {
+      "osm_id": 9241371,
+      "official_name": "明德楼（第一教学楼）",
+      "aliases": [
+        "第一教学楼",
+        "一教",
+        "明德楼"
+      ],
+      "zone": "图书馆与一/二/三教",
+      "blender_center": [
+        0.03,
+        -357.97,
+        0.0
+      ],
+      "threejs_center": [
+        0.03,
+        0.0,
+        357.97
+      ],
+      "main_entrance_facing": {
+        "description": "东南向，面向椰风路与图书馆方向（西/北侧临致远湖）",
+        "unit_vector_xz": [
+          0.87,
+          0.49
+        ]
+      },
+      "floors_real": "4-5层",
+      "roof_style": "平屋顶",
+      "facade_material": "浅米白瓷砖+红砖横带",
+      "matched_photos": [
+        "18",
+        "V2-16",
+        "V2-17",
+        "V2-18",
+        "sup_aerial_27",
+        "sup_aerial_30"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "已核实：官方平面图、18.jpg 与航拍一致。"
+    },
+    {
+      "osm_id": 20125182,
+      "official_name": "健康学院",
+      "aliases": [
+        "体育与健康学院教学楼",
+        "健康学院"
+      ],
+      "zone": "国学院与天鹅湖",
+      "blender_center": [
+        -373.01,
+        -213.07,
+        0.0
+      ],
+      "threejs_center": [
+        -373.01,
+        0.0,
+        213.07
+      ],
+      "main_entrance_facing": {
+        "description": "东南向，面向紫薇路",
+        "unit_vector_xz": [
+          0.6,
+          0.8
+        ]
+      },
+      "floors_real": "5层",
+      "roof_style": "中式青瓦坡顶",
+      "facade_material": "红砖+浅色外墙",
+      "matched_photos": [
+        "07",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P1 名称偏差：官方平面图标为「健康学院」，OSM 标为「体育与健康学院教学楼」。"
+    },
+    {
+      "osm_id": 20125186,
+      "official_name": "国际交流中心（学术交流中心）",
+      "aliases": [
+        "学术交流中心",
+        "国际交流中心",
+        "国学院教师办公楼"
+      ],
+      "zone": "国学院与天鹅湖",
+      "blender_center": [
+        -459.68,
+        -266.51,
+        0.0
+      ],
+      "threejs_center": [
+        -459.68,
+        0.0,
+        266.51
+      ],
+      "main_entrance_facing": {
+        "description": "东南向，面向紫薇路入口广场",
+        "unit_vector_xz": [
+          0.6,
+          0.8
+        ]
+      },
+      "floors_real": "3-5层合院",
+      "roof_style": "中式青瓦坡顶+橙红木门楼",
+      "facade_material": "米黄/红砖合院立面+对称双山墙",
+      "matched_photos": [
+        "08",
+        "zcst_31",
+        "07",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 名称误标：官方平面图明确标为「国际交流中心」（即官网照片 08.jpg「学术交流中心」），此前逐栋外景核对.json 误标为「国学院教师办公楼」。"
+    },
+    {
+      "osm_id": 20125195,
+      "official_name": "正心楼（国学院教学楼）",
+      "aliases": [
+        "国学院",
+        "国学院教学楼",
+        "正心楼"
+      ],
+      "zone": "国学院与天鹅湖",
+      "blender_center": [
+        -533.21,
+        -438.39,
+        0.0
+      ],
+      "threejs_center": [
+        -533.21,
+        0.0,
+        438.39
+      ],
+      "main_entrance_facing": {
+        "description": "东/东南向，临天鹅湖（致远湖西支）",
+        "unit_vector_xz": [
+          0.85,
+          0.53
+        ]
+      },
+      "floors_real": "5层",
+      "roof_style": "中式人字坡青瓦屋顶",
+      "facade_material": "红砖墙+木质连廊",
+      "matched_photos": [
+        "21",
+        "07",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "已核实：官方平面图标为国学院，21.jpg 与 07.jpg 一致。"
+    },
+    {
+      "osm_id": 20125196,
+      "official_name": "unverified（近国学院/教师办公楼片区）",
+      "aliases": [
+        "校园楼栋"
+      ],
+      "zone": "国学院与天鹅湖",
+      "blender_center": [
+        -663.95,
+        -530.94,
+        0.0
+      ],
+      "threejs_center": [
+        -663.95,
+        0.0,
+        530.94
+      ],
+      "main_entrance_facing": {
+        "description": "unverified",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "5层（OSM height=23.2m）",
+      "roof_style": "unverified",
+      "facade_material": "unverified（当前模型为浅色石材立面猜测）",
+      "matched_photos": [
+        "07"
+      ],
+      "alignment_status": "unverified",
+      "diff_notes": "缺近景实拍；在官方平面图中靠近国学院/教师办公楼西侧，待补充实景核实。"
+    },
+    {
+      "osm_id": 20125282,
+      "official_name": "榕园10栋",
+      "aliases": [
+        "榕⑩",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-榕园",
+      "blender_center": [
+        479.38,
+        728.79,
+        0.0
+      ],
+      "threejs_center": [
+        479.38,
+        0.0,
+        -728.79
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为榕⑩，此前未命名。"
+    },
+    {
+      "osm_id": 20125283,
+      "official_name": "榕园9栋",
+      "aliases": [
+        "榕⑨",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-榕园",
+      "blender_center": [
+        561.02,
+        789.38,
+        0.0
+      ],
+      "threejs_center": [
+        561.02,
+        0.0,
+        -789.38
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为榕⑨，此前未命名。"
+    },
+    {
+      "osm_id": 20125284,
+      "official_name": "榕园8栋",
+      "aliases": [
+        "榕⑧",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-榕园",
+      "blender_center": [
+        568.9,
+        738.46,
+        0.0
+      ],
+      "threejs_center": [
+        568.9,
+        0.0,
+        -738.46
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为榕⑧，此前未命名。"
+    },
+    {
+      "osm_id": 20125285,
+      "official_name": "榕园7栋",
+      "aliases": [
+        "榕⑦",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-榕园",
+      "blender_center": [
+        582.19,
+        692.27,
+        0.0
+      ],
+      "threejs_center": [
+        582.19,
+        0.0,
+        -692.27
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为榕⑦，此前未命名。"
+    },
+    {
+      "osm_id": 20125286,
+      "official_name": "榕园6栋",
+      "aliases": [
+        "榕⑥",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-榕园",
+      "blender_center": [
+        473.2,
+        676.2,
+        0.0
+      ],
+      "threejs_center": [
+        473.2,
+        0.0,
+        -676.2
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为榕⑥，此前未命名。"
+    },
+    {
+      "osm_id": 20125287,
+      "official_name": "榕园5栋",
+      "aliases": [
+        "榕⑤",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-榕园",
+      "blender_center": [
+        483.18,
+        627.01,
+        0.0
+      ],
+      "threejs_center": [
+        483.18,
+        0.0,
+        -627.01
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为榕⑤，此前未命名。"
+    },
+    {
+      "osm_id": 20125294,
+      "official_name": "珠海科技学院图书馆（含行政南区、行政北区）",
+      "aliases": [
+        "图书馆"
+      ],
+      "zone": "图书馆与一/二/三教",
+      "blender_center": [
+        251.06,
+        -122.86,
+        0.0
+      ],
+      "threejs_center": [
+        251.06,
+        0.0,
+        122.86
+      ],
+      "main_entrance_facing": {
+        "description": "东南向，正对风荷湖（莲花池）与东门中轴广场",
+        "unit_vector_xz": [
+          0.89,
+          0.45
+        ]
+      },
+      "floors_real": "8层（含两侧行政南/北区裙楼）",
+      "roof_style": "平屋顶玻璃采光中庭+女儿墙",
+      "facade_material": "红砖外墙+大型蓝色玻璃幕墙",
+      "matched_photos": [
+        "05",
+        "06",
+        "13",
+        "zcst_02",
+        "sup_aerial_27",
+        "sup_aerial_28",
+        "sup_aerial_30",
+        "sup_guanhai_09"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "已核实：官方平面图标明主体为图书馆，南翼为行政南区、北翼为行政北区；正门朝东南（风荷湖/东门方向）。"
+    },
+    {
+      "osm_id": 170277511,
+      "official_name": "五环体育馆",
+      "aliases": [
+        "五环体育馆",
+        "体育馆"
+      ],
+      "zone": "第一饭堂与五环体育馆",
+      "blender_center": [
+        -204.98,
+        -1010.89,
+        0.0
+      ],
+      "threejs_center": [
+        -204.98,
+        0.0,
+        1010.89
+      ],
+      "main_entrance_facing": {
+        "description": "东/东南向，面向明心湖与高尔夫中心",
+        "unit_vector_xz": [
+          0.85,
+          0.53
+        ]
+      },
+      "floors_real": "1层大空间体育馆",
+      "roof_style": "弧形金属屋盖",
+      "facade_material": "浅米白墙面+橙红斜柱+五环标志",
+      "matched_photos": [
+        "28",
+        "17",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "已核实：官方平面图、28.jpg 与 17.jpg 一致。"
+    },
+    {
+      "osm_id": 170640776,
+      "official_name": "知味园（第一饭堂 / 旧饭堂）",
+      "aliases": [
+        "第一饭堂",
+        "一饭",
+        "旧饭",
+        "知味园"
+      ],
+      "zone": "第一饭堂与五环体育馆",
+      "blender_center": [
+        -494.91,
+        -766.54,
+        0.0
+      ],
+      "threejs_center": [
+        -494.91,
+        0.0,
+        766.54
+      ],
+      "main_entrance_facing": {
+        "description": "东南向，面向桂园/松园与中心路",
+        "unit_vector_xz": [
+          0.82,
+          0.57
+        ]
+      },
+      "floors_real": "3层",
+      "roof_style": "暖褐色井字格梁大悬挑屋盖+7根棕色圆柱",
+      "facade_material": "通透蓝色玻璃幕墙+浅色铝合金窗间带",
+      "matched_photos": [
+        "27",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "已核实：27.jpg、官方平面图与当前重建模型一致。"
+    },
+    {
+      "osm_id": 226145683,
+      "official_name": "unverified",
+      "aliases": [
+        "校园建筑"
+      ],
+      "zone": "国学院与天鹅湖",
+      "blender_center": [
+        -639.97,
+        -598.04,
+        0.0
+      ],
+      "threejs_center": [
+        -639.97,
+        0.0,
+        598.04
+      ],
+      "main_entrance_facing": {
+        "description": "unverified",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "1-2层",
+      "roof_style": "平屋顶",
+      "facade_material": "unverified（待补充近景实拍）",
+      "matched_photos": [],
+      "alignment_status": "unverified",
+      "diff_notes": "原核对表标为「校园建筑」(type=campus_aux)，缺近景实拍核实，暂标 unverified。"
+    },
+    {
+      "osm_id": 226145685,
+      "official_name": "unverified",
+      "aliases": [
+        "校园建筑"
+      ],
+      "zone": "国学院与天鹅湖",
+      "blender_center": [
+        -722.87,
+        -598.67,
+        0.0
+      ],
+      "threejs_center": [
+        -722.87,
+        0.0,
+        598.67
+      ],
+      "main_entrance_facing": {
+        "description": "unverified",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "1-2层",
+      "roof_style": "平屋顶",
+      "facade_material": "unverified（待补充近景实拍）",
+      "matched_photos": [],
+      "alignment_status": "unverified",
+      "diff_notes": "原核对表标为「校园建筑」(type=campus_aux)，缺近景实拍核实，暂标 unverified。"
+    },
+    {
+      "osm_id": 633679400,
+      "official_name": "博文楼（第二教学楼）",
+      "aliases": [
+        "第二教学楼",
+        "二教",
+        "博文楼"
+      ],
+      "zone": "图书馆与一/二/三教",
+      "blender_center": [
+        63.3,
+        -116.33,
+        0.0
+      ],
+      "threejs_center": [
+        63.3,
+        0.0,
+        116.33
+      ],
+      "main_entrance_facing": {
+        "description": "东/东南向，面向紫荆路与图书馆",
+        "unit_vector_xz": [
+          0.89,
+          0.45
+        ]
+      },
+      "floors_real": "5层",
+      "roof_style": "平屋顶（带局部钟楼）",
+      "facade_material": "红砖外墙+浅色端墙",
+      "matched_photos": [
+        "19",
+        "V2-08",
+        "V2-09",
+        "V2-10",
+        "sup_aerial_27",
+        "sup_aerial_30"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "已核实：官方平面图、19.jpg 与航拍一致。"
+    },
+    {
+      "osm_id": 635574388,
+      "official_name": "桂园5栋",
+      "aliases": [
+        "桂⑤",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-桂园",
+      "blender_center": [
+        -446.6,
+        -490.92,
+        0.0
+      ],
+      "threejs_center": [
+        -446.6,
+        0.0,
+        490.92
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为桂⑤，此前未命名。"
+    },
+    {
+      "osm_id": 665161065,
+      "official_name": "桂园4栋",
+      "aliases": [
+        "桂④",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-桂园",
+      "blender_center": [
+        -425.64,
+        -443.65,
+        0.0
+      ],
+      "threejs_center": [
+        -425.64,
+        0.0,
+        443.65
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为桂④，此前未命名。"
+    },
+    {
+      "osm_id": 665161066,
+      "official_name": "桂园3栋",
+      "aliases": [
+        "桂③",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-桂园",
+      "blender_center": [
+        -404.24,
+        -395.67,
+        0.0
+      ],
+      "threejs_center": [
+        -404.24,
+        0.0,
+        395.67
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为桂③，此前未命名。"
+    },
+    {
+      "osm_id": 665161068,
+      "official_name": "桂园6栋",
+      "aliases": [
+        "桂⑥",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-桂园",
+      "blender_center": [
+        -465.06,
+        -538.39,
+        0.0
+      ],
+      "threejs_center": [
+        -465.06,
+        0.0,
+        538.39
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为桂⑥，此前未命名。"
+    },
+    {
+      "osm_id": 665161069,
+      "official_name": "桂园7栋（含卫生服务中心）",
+      "aliases": [
+        "桂⑦",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-桂园",
+      "blender_center": [
+        -487.3,
+        -586.34,
+        0.0
+      ],
+      "threejs_center": [
+        -487.3,
+        0.0,
+        586.34
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为桂⑦，一楼为校卫生服务中心与ATM，此前未命名。"
+    },
+    {
+      "osm_id": 665161071,
+      "official_name": "桂园2栋",
+      "aliases": [
+        "桂②",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-桂园",
+      "blender_center": [
+        -373.31,
+        -347.32,
+        0.0
+      ],
+      "threejs_center": [
+        -373.31,
+        0.0,
+        347.32
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为桂②，此前未命名。"
+    },
+    {
+      "osm_id": 665161072,
+      "official_name": "桂园1栋",
+      "aliases": [
+        "桂①",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-桂园",
+      "blender_center": [
+        -351.08,
+        -299.33,
+        0.0
+      ],
+      "threejs_center": [
+        -351.08,
+        0.0,
+        299.33
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为桂①，此前未命名。"
+    },
+    {
+      "osm_id": 665161073,
+      "official_name": "梅园6栋",
+      "aliases": [
+        "梅六",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-梅园",
+      "blender_center": [
+        -295.72,
+        -234.23,
+        0.0
+      ],
+      "threejs_center": [
+        -295.72,
+        0.0,
+        234.23
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图标为梅⑥，逐栋核对表仅写通用「宿舍楼」。"
+    },
+    {
+      "osm_id": 665161074,
+      "official_name": "梅园5栋",
+      "aliases": [
+        "梅五"
+      ],
+      "zone": "八大宿舍园区-梅园",
+      "blender_center": [
+        -274.74,
+        -185.82,
+        0.0
+      ],
+      "threejs_center": [
+        -274.74,
+        0.0,
+        185.82
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "官方平面图标为梅⑤，与 OSM 一致。"
+    },
+    {
+      "osm_id": 665161075,
+      "official_name": "梅园4栋",
+      "aliases": [
+        "梅四"
+      ],
+      "zone": "八大宿舍园区-梅园",
+      "blender_center": [
+        -227.5,
+        -128.31,
+        0.0
+      ],
+      "threejs_center": [
+        -227.5,
+        0.0,
+        128.31
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "官方平面图标为梅④，与 OSM 一致。"
+    },
+    {
+      "osm_id": 665161076,
+      "official_name": "梅园3栋",
+      "aliases": [
+        "梅三"
+      ],
+      "zone": "八大宿舍园区-梅园",
+      "blender_center": [
+        -197.72,
+        -86.48,
+        0.0
+      ],
+      "threejs_center": [
+        -197.72,
+        0.0,
+        86.48
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "官方平面图标为梅③，与 OSM 一致。"
+    },
+    {
+      "osm_id": 665161077,
+      "official_name": "梅园2栋",
+      "aliases": [
+        "梅二"
+      ],
+      "zone": "八大宿舍园区-梅园",
+      "blender_center": [
+        -148.33,
+        -27.63,
+        0.0
+      ],
+      "threejs_center": [
+        -148.33,
+        0.0,
+        27.63
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "官方平面图标为梅②，与 OSM 一致。"
+    },
+    {
+      "osm_id": 665161078,
+      "official_name": "梅园1栋",
+      "aliases": [
+        "梅一"
+      ],
+      "zone": "八大宿舍园区-梅园",
+      "blender_center": [
+        -112.67,
+        13.72,
+        0.0
+      ],
+      "threejs_center": [
+        -112.67,
+        0.0,
+        -13.72
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "官方平面图标为梅①，与 OSM 一致。"
+    },
+    {
+      "osm_id": 665161079,
+      "official_name": "榕园1栋",
+      "aliases": [
+        "榕①",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-榕园",
+      "blender_center": [
+        -63.0,
+        71.82,
+        0.0
+      ],
+      "threejs_center": [
+        -63.0,
+        0.0,
+        -71.82
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 错位：官方平面图明确为榕①，game.js 曾将「松园」POI 误放于此。"
+    },
+    {
+      "osm_id": 665161080,
+      "official_name": "榕园2栋",
+      "aliases": [
+        "榕②",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-榕园",
+      "blender_center": [
+        -27.3,
+        114.23,
+        0.0
+      ],
+      "threejs_center": [
+        -27.3,
+        0.0,
+        -114.23
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图明确为榕②，此前逐栋核对表未命名。"
+    },
+    {
+      "osm_id": 665161081,
+      "official_name": "榕园3栋",
+      "aliases": [
+        "榕③",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-榕园",
+      "blender_center": [
+        7.55,
+        166.6,
+        0.0
+      ],
+      "threejs_center": [
+        7.55,
+        0.0,
+        -166.6
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图明确为榕③，此前逐栋核对表未命名。"
+    },
+    {
+      "osm_id": 665161082,
+      "official_name": "榕园4栋",
+      "aliases": [
+        "榕④",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-榕园",
+      "blender_center": [
+        30.43,
+        216.03,
+        0.0
+      ],
+      "threejs_center": [
+        30.43,
+        0.0,
+        -216.03
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图明确为榕④，此前逐栋核对表未命名。"
+    },
+    {
+      "osm_id": 665161086,
+      "official_name": "榕园13栋",
+      "aliases": [
+        "榕⑬",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-榕园",
+      "blender_center": [
+        138.73,
+        396.21,
+        0.0
+      ],
+      "threejs_center": [
+        138.73,
+        0.0,
+        -396.21
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 错位：官方平面图为榕⑬（11-14组团），game.js 曾将「竹园」POI 误放于此片区。"
+    },
+    {
+      "osm_id": 665161087,
+      "official_name": "榕园12栋",
+      "aliases": [
+        "榕⑫",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-榕园",
+      "blender_center": [
+        164.19,
+        439.3,
+        0.0
+      ],
+      "threejs_center": [
+        164.19,
+        0.0,
+        -439.3
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为榕⑫，此前未命名。"
+    },
+    {
+      "osm_id": 665161088,
+      "official_name": "榕园11栋",
+      "aliases": [
+        "榕⑪",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-榕园",
+      "blender_center": [
+        198.22,
+        477.01,
+        0.0
+      ],
+      "threejs_center": [
+        198.22,
+        0.0,
+        -477.01
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为榕⑪，此前未命名。"
+    },
+    {
+      "osm_id": 665161089,
+      "official_name": "榕园14栋",
+      "aliases": [
+        "榕⑭",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-榕园",
+      "blender_center": [
+        248.31,
+        507.85,
+        0.0
+      ],
+      "threejs_center": [
+        248.31,
+        0.0,
+        -507.85
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为榕⑭（紧邻膳香园），此前未命名。"
+    },
+    {
+      "osm_id": 1015267948,
+      "official_name": "康园1栋（OSM误标兰园1栋）",
+      "aliases": [
+        "康①",
+        "兰园1栋"
+      ],
+      "zone": "八大宿舍园区-康园",
+      "blender_center": [
+        -368.17,
+        -863.06,
+        0.0
+      ],
+      "threejs_center": [
+        -368.17,
+        0.0,
+        863.06
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 命名冲突：官方平面图明确标为「康①」，OSM 标为「兰园1栋」。"
+    },
+    {
+      "osm_id": 1015267949,
+      "official_name": "康园2栋（OSM误标兰园2栋）",
+      "aliases": [
+        "康②",
+        "兰园2栋"
+      ],
+      "zone": "八大宿舍园区-康园",
+      "blender_center": [
+        -356.07,
+        -908.38,
+        0.0
+      ],
+      "threejs_center": [
+        -356.07,
+        0.0,
+        908.38
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 命名冲突：官方平面图明确标为「康②」，OSM 标为「兰园2栋」。"
+    },
+    {
+      "osm_id": 1015267950,
+      "official_name": "竹园1栋（OSM误标兰园3栋）",
+      "aliases": [
+        "竹①",
+        "兰园3栋"
+      ],
+      "zone": "八大宿舍园区-竹园",
+      "blender_center": [
+        -463.65,
+        -915.3,
+        0.0
+      ],
+      "threejs_center": [
+        -463.65,
+        0.0,
+        915.3
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 命名冲突：官方平面图明确标为「竹①」，OSM 标为「兰园3栋」。"
+    },
+    {
+      "osm_id": 1015267951,
+      "official_name": "竹园2栋（OSM误标兰园4栋）",
+      "aliases": [
+        "竹②",
+        "兰园4栋"
+      ],
+      "zone": "八大宿舍园区-竹园",
+      "blender_center": [
+        -435.58,
+        -965.82,
+        0.0
+      ],
+      "threejs_center": [
+        -435.58,
+        0.0,
+        965.82
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 命名冲突：官方平面图明确标为「竹②」，OSM 标为「兰园4栋」。"
+    },
+    {
+      "osm_id": 1306620025,
+      "official_name": "敏学楼（实验楼）",
+      "aliases": [
+        "实验楼",
+        "敏学楼"
+      ],
+      "zone": "图书馆与一/二/三教",
+      "blender_center": [
+        232.2,
+        159.38,
+        0.0
+      ],
+      "threejs_center": [
+        232.2,
+        0.0,
+        -159.38
+      ],
+      "main_entrance_facing": {
+        "description": "南/西南向，面向紫荆路与博文楼",
+        "unit_vector_xz": [
+          -0.45,
+          0.89
+        ]
+      },
+      "floors_real": "5层",
+      "roof_style": "平屋顶",
+      "facade_material": "红砖外墙+铝合金窗",
+      "matched_photos": [
+        "22",
+        "sup_aerial_27",
+        "sup_aerial_30"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "已核实：官方平面图标明为敏学楼（实验楼），22.jpg 与 sup_aerial_30.jpg 一致。"
+    },
+    {
+      "osm_id": 1306620026,
+      "official_name": "至善楼（第三教学楼）",
+      "aliases": [
+        "第三教学楼",
+        "三教",
+        "至善楼"
+      ],
+      "zone": "图书馆与一/二/三教",
+      "blender_center": [
+        147.13,
+        -368.63,
+        0.0
+      ],
+      "threejs_center": [
+        147.13,
+        0.0,
+        368.63
+      ],
+      "main_entrance_facing": {
+        "description": "东北/东向，面向图书馆与风荷湖",
+        "unit_vector_xz": [
+          0.85,
+          -0.53
+        ]
+      },
+      "floors_real": "5层",
+      "roof_style": "平屋顶",
+      "facade_material": "浅色外廊柱列+红砖框架",
+      "matched_photos": [
+        "20",
+        "sup_aerial_27",
+        "sup_aerial_30"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "已核实：官方平面图与 20.jpg 一致。"
+    },
+    {
+      "osm_id": 1306711839,
+      "official_name": "unverified（OSM标为实验楼）",
+      "aliases": [
+        "实验楼"
+      ],
+      "zone": "六教与膳香园",
+      "blender_center": [
+        514.55,
+        280.64,
+        0.0
+      ],
+      "threejs_center": [
+        514.55,
+        0.0,
+        -280.64
+      ],
+      "main_entrance_facing": {
+        "description": "unverified（围合院落，推测南/西向）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "4-5层（航拍可见四合院式教学实验楼）",
+      "roof_style": "平屋顶",
+      "facade_material": "浅米白+红砖（待近景核实）",
+      "matched_photos": [
+        "sup_aerial_27"
+      ],
+      "alignment_status": "unverified",
+      "diff_notes": "2023官方平面图该处为空地绿地，sup_aerial_27.jpg 可见四合院式建筑，OSM 标为实验楼但无近景牌匾实拍，暂标 unverified。"
+    },
+    {
+      "osm_id": 1306711848,
+      "official_name": "膳香园（新饭堂）",
+      "aliases": [
+        "新饭",
+        "膳香园"
+      ],
+      "zone": "六教与膳香园",
+      "blender_center": [
+        327.6,
+        563.69,
+        0.0
+      ],
+      "threejs_center": [
+        327.6,
+        0.0,
+        -563.69
+      ],
+      "main_entrance_facing": {
+        "description": "东南向，面向珠科大路与弘毅楼",
+        "unit_vector_xz": [
+          0.7,
+          0.71
+        ]
+      },
+      "floors_real": "1层高挑大跨食堂",
+      "roof_style": "米白平屋檐大悬挑+12根斜方柱",
+      "facade_material": "红砖外墙+黑框竖向高窗+花岗岩台阶",
+      "matched_photos": [
+        "26",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "已核实：26.jpg、官方平面图与当前重建模型一致。"
+    },
+    {
+      "osm_id": 1306711849,
+      "official_name": "雅韵楼（音乐舞蹈学院）",
+      "aliases": [
+        "艺术楼",
+        "雅韵楼",
+        "音乐舞蹈学院"
+      ],
+      "zone": "第一饭堂与五环体育馆",
+      "blender_center": [
+        -338.17,
+        -1207.58,
+        0.0
+      ],
+      "threejs_center": [
+        -338.17,
+        0.0,
+        1207.58
+      ],
+      "main_entrance_facing": {
+        "description": "东北向，面向珠科大路与五环体育馆",
+        "unit_vector_xz": [
+          0.65,
+          -0.76
+        ]
+      },
+      "floors_real": "4-5层",
+      "roof_style": "平屋顶",
+      "facade_material": "红砖+黄色局部外墙+大玻璃窗",
+      "matched_photos": [
+        "25",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P1 名称需同步：官方平面图明确标注为「雅韵楼（音乐舞蹈学院）」，OSM 与 game.js 当前仍仅用旧名「艺术楼」。"
+    },
+    {
+      "osm_id": 1306711852,
+      "official_name": "观海亭（南）",
+      "aliases": [
+        "观海亭"
+      ],
+      "zone": "东门中轴",
+      "blender_center": [
+        398.49,
+        -337.01,
+        0.0
+      ],
+      "threejs_center": [
+        398.49,
+        0.0,
+        337.01
+      ],
+      "main_entrance_facing": {
+        "description": "东向，面向金海东路海湾",
+        "unit_vector_xz": [
+          0.89,
+          0.45
+        ]
+      },
+      "floors_real": "1层景观亭",
+      "roof_style": "中式攒尖/歇山亭顶",
+      "facade_material": "木/仿木亭柱",
+      "matched_photos": [],
+      "alignment_status": "unverified",
+      "diff_notes": "OSM 标为观海亭，缺近景实拍，待补充。"
+    },
+    {
+      "osm_id": 1306711853,
+      "official_name": "观海亭（北）",
+      "aliases": [
+        "观海亭"
+      ],
+      "zone": "东门中轴",
+      "blender_center": [
+        513.93,
+        -134.33,
+        0.0
+      ],
+      "threejs_center": [
+        513.93,
+        0.0,
+        134.33
+      ],
+      "main_entrance_facing": {
+        "description": "东向，面向金海东路海湾",
+        "unit_vector_xz": [
+          0.89,
+          0.45
+        ]
+      },
+      "floors_real": "1层景观亭",
+      "roof_style": "中式攒尖/歇山亭顶",
+      "facade_material": "木/仿木亭柱",
+      "matched_photos": [],
+      "alignment_status": "unverified",
+      "diff_notes": "OSM 标为观海亭，缺近景实拍，待补充。"
+    },
+    {
+      "osm_id": 1314976404,
+      "official_name": "竹园8栋",
+      "aliases": [
+        "竹⑧",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-竹园",
+      "blender_center": [
+        -470.76,
+        -1144.81,
+        0.0
+      ],
+      "threejs_center": [
+        -470.76,
+        0.0,
+        1144.81
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为竹⑧，此前未命名。"
+    },
+    {
+      "osm_id": 1314976405,
+      "official_name": "竹园7栋",
+      "aliases": [
+        "竹⑦",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-竹园",
+      "blender_center": [
+        -516.27,
+        -1107.89,
+        0.0
+      ],
+      "threejs_center": [
+        -516.27,
+        0.0,
+        1107.89
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为竹⑦，此前未命名。"
+    },
+    {
+      "osm_id": 1314976406,
+      "official_name": "竹园6栋",
+      "aliases": [
+        "竹⑥",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-竹园",
+      "blender_center": [
+        -546.84,
+        -1065.93,
+        0.0
+      ],
+      "threejs_center": [
+        -546.84,
+        0.0,
+        1065.93
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为竹⑥，此前未命名。"
+    },
+    {
+      "osm_id": 1314976407,
+      "official_name": "竹园5栋",
+      "aliases": [
+        "竹⑤",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-竹园",
+      "blender_center": [
+        -570.29,
+        -1020.49,
+        0.0
+      ],
+      "threejs_center": [
+        -570.29,
+        0.0,
+        1020.49
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为竹⑤，此前未命名。"
+    },
+    {
+      "osm_id": 1314976408,
+      "official_name": "竹园4栋",
+      "aliases": [
+        "竹④",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-竹园",
+      "blender_center": [
+        -608.05,
+        -981.92,
+        0.0
+      ],
+      "threejs_center": [
+        -608.05,
+        0.0,
+        981.92
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为竹④，此前未命名。"
+    },
+    {
+      "osm_id": 1314976409,
+      "official_name": "竹园9栋",
+      "aliases": [
+        "竹⑨",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-竹园",
+      "blender_center": [
+        -690.26,
+        -1024.69,
+        0.0
+      ],
+      "threejs_center": [
+        -690.26,
+        0.0,
+        1024.69
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为竹⑨，此前未命名。"
+    },
+    {
+      "osm_id": 1314976410,
+      "official_name": "竹园10栋",
+      "aliases": [
+        "竹⑩",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-竹园",
+      "blender_center": [
+        -666.88,
+        -1083.42,
+        0.0
+      ],
+      "threejs_center": [
+        -666.88,
+        0.0,
+        1083.42
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为竹⑩，此前未命名。"
+    },
+    {
+      "osm_id": 1314976476,
+      "official_name": "unverified（OSM标hotel，当前模型误标为怀德楼）",
+      "aliases": [
+        "误标怀德楼",
+        "近安基东路南二门建筑"
+      ],
+      "zone": "田径场与怀德楼（西南角）",
+      "blender_center": [
+        -681.42,
+        -1153.66,
+        0.0
+      ],
+      "threejs_center": [
+        -681.42,
+        0.0,
+        1153.66
+      ],
+      "main_entrance_facing": {
+        "description": "unverified",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "unverified",
+      "roof_style": "unverified",
+      "facade_material": "unverified（当前错误套用了怀德楼橙红砖+薄荷绿外观）",
+      "matched_photos": [],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 严重误匹配：该 OSM 实体位于西南角安基东路旁（OSM tag: building=hotel），并非怀德楼；当前模型与 game.js 均错误将其作为怀德楼，需取消怀德楼归属并重新核实。"
+    },
+    {
+      "osm_id": 1469345056,
+      "official_name": "国学院景观阁",
+      "aliases": [
+        "景观阁",
+        "国学院七层阁"
+      ],
+      "zone": "国学院与天鹅湖",
+      "blender_center": [
+        -330.38,
+        -143.83,
+        0.0
+      ],
+      "threejs_center": [
+        -330.38,
+        0.0,
+        143.83
+      ],
+      "main_entrance_facing": {
+        "description": "东/东南向，临湖",
+        "unit_vector_xz": [
+          0.85,
+          0.53
+        ]
+      },
+      "floors_real": "5-7层叠檐阁楼",
+      "roof_style": "中式重檐攒尖/歇山青瓦顶",
+      "facade_material": "红砖木廊+环廊护栏",
+      "matched_photos": [
+        "09",
+        "21",
+        "07"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "已核实：09.jpg、21.jpg 与 07.jpg 一致。"
+    },
+    {
+      "osm_id": 1469345085,
+      "official_name": "教工宿舍(A/B区)",
+      "aliases": [
+        "国学院附属小楼"
+      ],
+      "zone": "国学院与天鹅湖",
+      "blender_center": [
+        -606.97,
+        -359.27,
+        0.0
+      ],
+      "threejs_center": [
+        -606.97,
+        0.0,
+        359.27
+      ],
+      "main_entrance_facing": {
+        "description": "南/东南向，面向紫薇路",
+        "unit_vector_xz": [
+          0.45,
+          0.89
+        ]
+      },
+      "floors_real": "3-4层",
+      "roof_style": "中式青瓦坡顶",
+      "facade_material": "红砖外墙",
+      "matched_photos": [
+        "07",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图明确标为「教工宿舍 A1/A2/B1/B2」4栋组团，此前仅标「校园楼栋」。"
+    },
+    {
+      "osm_id": 1469345086,
+      "official_name": "教工宿舍(A/B区)",
+      "aliases": [
+        "国学院附属小楼"
+      ],
+      "zone": "国学院与天鹅湖",
+      "blender_center": [
+        -621.63,
+        -334.59,
+        0.0
+      ],
+      "threejs_center": [
+        -621.63,
+        0.0,
+        334.59
+      ],
+      "main_entrance_facing": {
+        "description": "南/东南向，面向紫薇路",
+        "unit_vector_xz": [
+          0.45,
+          0.89
+        ]
+      },
+      "floors_real": "3-4层",
+      "roof_style": "中式青瓦坡顶",
+      "facade_material": "红砖外墙",
+      "matched_photos": [
+        "07",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图明确标为「教工宿舍 A1/A2/B1/B2」4栋组团，此前仅标「校园楼栋」。"
+    },
+    {
+      "osm_id": 1469345087,
+      "official_name": "教工宿舍(A/B区)",
+      "aliases": [
+        "国学院附属小楼"
+      ],
+      "zone": "国学院与天鹅湖",
+      "blender_center": [
+        -654.26,
+        -379.08,
+        0.0
+      ],
+      "threejs_center": [
+        -654.26,
+        0.0,
+        379.08
+      ],
+      "main_entrance_facing": {
+        "description": "南/东南向，面向紫薇路",
+        "unit_vector_xz": [
+          0.45,
+          0.89
+        ]
+      },
+      "floors_real": "3-4层",
+      "roof_style": "中式青瓦坡顶",
+      "facade_material": "红砖外墙",
+      "matched_photos": [
+        "07",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图明确标为「教工宿舍 A1/A2/B1/B2」4栋组团，此前仅标「校园楼栋」。"
+    },
+    {
+      "osm_id": 1469345088,
+      "official_name": "教工宿舍(A/B区)",
+      "aliases": [
+        "国学院附属小楼"
+      ],
+      "zone": "国学院与天鹅湖",
+      "blender_center": [
+        -639.5,
+        -403.34,
+        0.0
+      ],
+      "threejs_center": [
+        -639.5,
+        0.0,
+        403.34
+      ],
+      "main_entrance_facing": {
+        "description": "南/东南向，面向紫薇路",
+        "unit_vector_xz": [
+          0.45,
+          0.89
+        ]
+      },
+      "floors_real": "3-4层",
+      "roof_style": "中式青瓦坡顶",
+      "facade_material": "红砖外墙",
+      "matched_photos": [
+        "07",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图明确标为「教工宿舍 A1/A2/B1/B2」4栋组团，此前仅标「校园楼栋」。"
+    },
+    {
+      "osm_id": 1469345089,
+      "official_name": "教师公寓（教②）",
+      "aliases": [
+        "教②",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-教师公寓",
+      "blender_center": [
+        -686.41,
+        -432.17,
+        0.0
+      ],
+      "threejs_center": [
+        -686.41,
+        0.0,
+        432.17
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图标为「教师公寓 教②」，此前未命名。"
+    },
+    {
+      "osm_id": 1469345090,
+      "official_name": "教师公寓（教①）",
+      "aliases": [
+        "教①",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-教师公寓",
+      "blender_center": [
+        -628.39,
+        -431.93,
+        0.0
+      ],
+      "threejs_center": [
+        -628.39,
+        0.0,
+        431.93
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图标为「教师公寓 教①」，此前未命名。"
+    },
+    {
+      "osm_id": 1469345099,
+      "official_name": "unverified",
+      "aliases": [
+        "有顶构筑物"
+      ],
+      "zone": "国学院与天鹅湖",
+      "blender_center": [
+        -432.83,
+        -563.27,
+        0.0
+      ],
+      "threejs_center": [
+        -432.83,
+        0.0,
+        563.27
+      ],
+      "main_entrance_facing": {
+        "description": "unverified",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "1层",
+      "roof_style": "廊架/亭顶",
+      "facade_material": "unverified（待补充近景实拍）",
+      "matched_photos": [],
+      "alignment_status": "unverified",
+      "diff_notes": "原核对表标为「有顶构筑物」(type=shelter)，缺近景实拍核实，暂标 unverified。"
+    },
+    {
+      "osm_id": 1469345100,
+      "official_name": "unverified",
+      "aliases": [
+        "有顶构筑物"
+      ],
+      "zone": "国学院与天鹅湖",
+      "blender_center": [
+        -383.83,
+        -443.68,
+        0.0
+      ],
+      "threejs_center": [
+        -383.83,
+        0.0,
+        443.68
+      ],
+      "main_entrance_facing": {
+        "description": "unverified",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "1层",
+      "roof_style": "廊架/亭顶",
+      "facade_material": "unverified（待补充近景实拍）",
+      "matched_photos": [],
+      "alignment_status": "unverified",
+      "diff_notes": "原核对表标为「有顶构筑物」(type=shelter)，缺近景实拍核实，暂标 unverified。"
+    },
+    {
+      "osm_id": 1469345101,
+      "official_name": "松园3栋",
+      "aliases": [
+        "松③",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-松园",
+      "blender_center": [
+        -371.83,
+        -592.72,
+        0.0
+      ],
+      "threejs_center": [
+        -371.83,
+        0.0,
+        592.72
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为松③，此前未命名。"
+    },
+    {
+      "osm_id": 1469345102,
+      "official_name": "松园2栋",
+      "aliases": [
+        "松②",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-松园",
+      "blender_center": [
+        -356.52,
+        -544.28,
+        0.0
+      ],
+      "threejs_center": [
+        -356.52,
+        0.0,
+        544.28
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图为松②，此前未命名。"
+    },
+    {
+      "osm_id": 1469345103,
+      "official_name": "松园1栋",
+      "aliases": [
+        "松①",
+        "宿舍楼"
+      ],
+      "zone": "八大宿舍园区-松园",
+      "blender_center": [
+        -340.39,
+        -495.63,
+        0.0
+      ],
+      "threejs_center": [
+        -340.39,
+        0.0,
+        495.63
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 错位：官方平面图为松①，game.js 曾将「桂园」POI 放于松园片区。"
+    },
+    {
+      "osm_id": 1469350840,
+      "official_name": "怀德楼（机电工程实训楼，西段）",
+      "aliases": [
+        "怀德楼",
+        "机电实验楼",
+        "机电工程实训楼"
+      ],
+      "zone": "田径场与怀德楼（实位于北区梅园与榕园间）",
+      "blender_center": [
+        7.52,
+        288.22,
+        0.0
+      ],
+      "threejs_center": [
+        7.52,
+        0.0,
+        -288.22
+      ],
+      "main_entrance_facing": {
+        "description": "南/东南向，面向紫薇路与校内主干道",
+        "unit_vector_xz": [
+          0.45,
+          0.89
+        ]
+      },
+      "floors_real": "4层弧形主楼+2层实训大厅",
+      "roof_style": "平屋顶+金属屋面",
+      "facade_material": "橙红砖墙+薄荷绿入口幕墙+白框高窗",
+      "matched_photos": [
+        "24",
+        "sup_aerial_30"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 严重错位：官方平面图与 sup_aerial_30.jpg 确证怀德楼位于梅园与榕园之间（1469350840/1469350841），当前模型误将其标为通用校园楼栋、缺图，且把 24.jpg 和怀德楼名牌错配给了西南角的 1314976476。"
+    },
+    {
+      "osm_id": 1469350841,
+      "official_name": "怀德楼（机电工程实训楼，东翼实训大厅）",
+      "aliases": [
+        "怀德楼",
+        "机电实验楼"
+      ],
+      "zone": "田径场与怀德楼（实位于北区梅园与榕园间）",
+      "blender_center": [
+        61.58,
+        325.77,
+        0.0
+      ],
+      "threejs_center": [
+        61.58,
+        0.0,
+        -325.77
+      ],
+      "main_entrance_facing": {
+        "description": "南/东南向，面向紫薇路",
+        "unit_vector_xz": [
+          0.45,
+          0.89
+        ]
+      },
+      "floors_real": "2-3层",
+      "roof_style": "白色/浅灰金属平屋面",
+      "facade_material": "橙红砖+浅灰实训厂房外墙",
+      "matched_photos": [
+        "24",
+        "sup_aerial_30"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 严重错位：与 1469350840 同属怀德楼主体组团，当前模型未套用怀德楼样式与 24.jpg。"
+    },
+    {
+      "osm_id": 1469350844,
+      "official_name": "unverified",
+      "aliases": [
+        "有顶构筑物"
+      ],
+      "zone": "田径场与怀德楼",
+      "blender_center": [
+        -410.96,
+        -942.77,
+        0.0
+      ],
+      "threejs_center": [
+        -410.96,
+        0.0,
+        942.77
+      ],
+      "main_entrance_facing": {
+        "description": "unverified",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "1层",
+      "roof_style": "廊架/亭顶",
+      "facade_material": "unverified（待补充近景实拍）",
+      "matched_photos": [],
+      "alignment_status": "unverified",
+      "diff_notes": "原核对表标为「有顶构筑物」(type=shelter)，缺近景实拍核实，暂标 unverified。"
+    },
+    {
+      "osm_id": 1469350845,
+      "official_name": "竹园3栋（OSM误标兰园5栋）",
+      "aliases": [
+        "竹③",
+        "兰园5栋"
+      ],
+      "zone": "八大宿舍园区-竹园",
+      "blender_center": [
+        -398.2,
+        -1016.85,
+        0.0
+      ],
+      "threejs_center": [
+        -398.2,
+        0.0,
+        1016.85
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 命名冲突：官方平面图明确标为「竹③」，OSM 标为「兰园5栋」。"
+    },
+    {
+      "osm_id": 1469350846,
+      "official_name": "田径场西侧主席台/看台功能房（中段）",
+      "aliases": [
+        "田径场看台",
+        "主席台"
+      ],
+      "zone": "田径场与怀德楼",
+      "blender_center": [
+        -779.69,
+        -743.07,
+        0.0
+      ],
+      "threejs_center": [
+        -779.69,
+        0.0,
+        743.07
+      ],
+      "main_entrance_facing": {
+        "description": "东向，面向风雨足球场/田径场跑道",
+        "unit_vector_xz": [
+          1.0,
+          0.0
+        ]
+      },
+      "floors_real": "1-2层",
+      "roof_style": "白色弧形张拉膜大棚覆盖",
+      "facade_material": "红砖+浅灰金属檐口",
+      "matched_photos": [
+        "17",
+        "HQ-13",
+        "sup_sports_01",
+        "sup_sports_02",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 几何错位：与手工建立的 136m 正南北张拉膜大棚存在 ~1-2° 角度与边界不贴合，导致小地图出现白边外露。"
+    },
+    {
+      "osm_id": 1469350847,
+      "official_name": "田径场西侧看台附属房（北段）",
+      "aliases": [
+        "田径场看台北翼"
+      ],
+      "zone": "田径场与怀德楼",
+      "blender_center": [
+        -775.81,
+        -690.53,
+        0.0
+      ],
+      "threejs_center": [
+        -775.81,
+        0.0,
+        690.53
+      ],
+      "main_entrance_facing": {
+        "description": "东向，面向田径场",
+        "unit_vector_xz": [
+          1.0,
+          0.0
+        ]
+      },
+      "floors_real": "1-2层（OSM height=6.49m）",
+      "roof_style": "平屋顶",
+      "facade_material": "红砖+浅灰金属檐口",
+      "matched_photos": [
+        "17",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 几何错位：北端长出手工张拉膜大棚约 9m，小地图呈突出灰白条。"
+    },
+    {
+      "osm_id": 1469350848,
+      "official_name": "田径场西侧看台附属房（南段）",
+      "aliases": [
+        "田径场看台南翼"
+      ],
+      "zone": "田径场与怀德楼",
+      "blender_center": [
+        -776.17,
+        -786.84,
+        0.0
+      ],
+      "threejs_center": [
+        -776.17,
+        0.0,
+        786.84
+      ],
+      "main_entrance_facing": {
+        "description": "东向，面向田径场",
+        "unit_vector_xz": [
+          1.0,
+          0.0
+        ]
+      },
+      "floors_real": "1-2层（OSM height=6.49m）",
+      "roof_style": "平屋顶",
+      "facade_material": "红砖+浅灰金属檐口",
+      "matched_photos": [
+        "17",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 几何错位：南端长出手工张拉膜大棚约 9m，小地图呈突出灰白条。"
+    },
+    {
+      "osm_id": 1469350849,
+      "official_name": "unverified",
+      "aliases": [
+        "校园楼栋"
+      ],
+      "zone": "田径场与怀德楼",
+      "blender_center": [
+        -664.38,
+        -887.44,
+        0.0
+      ],
+      "threejs_center": [
+        -664.38,
+        0.0,
+        887.44
+      ],
+      "main_entrance_facing": {
+        "description": "unverified",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "1-2层",
+      "roof_style": "平屋顶",
+      "facade_material": "unverified（待补充近景实拍）",
+      "matched_photos": [],
+      "alignment_status": "unverified",
+      "diff_notes": "原核对表标为「校园楼栋」(type=campus_aux)，缺近景实拍核实，暂标 unverified。"
+    },
+    {
+      "osm_id": 1469350850,
+      "official_name": "unverified",
+      "aliases": [
+        "校园建筑"
+      ],
+      "zone": "东门中轴",
+      "blender_center": [
+        574.27,
+        837.28,
+        0.0
+      ],
+      "threejs_center": [
+        574.27,
+        0.0,
+        -837.28
+      ],
+      "main_entrance_facing": {
+        "description": "unverified",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "1-2层",
+      "roof_style": "平屋顶",
+      "facade_material": "unverified（待补充近景实拍）",
+      "matched_photos": [],
+      "alignment_status": "unverified",
+      "diff_notes": "原核对表标为「校园建筑」(type=campus_aux)，缺近景实拍核实，暂标 unverified。"
+    },
+    {
+      "osm_id": 1469350851,
+      "official_name": "教师公寓（东北片区 教③–教⑫组团）",
+      "aliases": [
+        "教师公寓",
+        "教工宿舍"
+      ],
+      "zone": "八大宿舍园区-教师公寓",
+      "blender_center": [
+        658.37,
+        870.85,
+        0.0
+      ],
+      "threejs_center": [
+        658.37,
+        0.0,
+        -870.85
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图标为东北角教师公寓（教③–教⑫，共10栋），具体每栋门牌号与模型栋号待现场逐栋核对。"
+    },
+    {
+      "osm_id": 1469350852,
+      "official_name": "教师公寓（东北片区 教③–教⑫组团）",
+      "aliases": [
+        "教师公寓",
+        "教工宿舍"
+      ],
+      "zone": "八大宿舍园区-教师公寓",
+      "blender_center": [
+        702.19,
+        864.6,
+        0.0
+      ],
+      "threejs_center": [
+        702.19,
+        0.0,
+        -864.6
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图标为东北角教师公寓（教③–教⑫，共10栋），具体每栋门牌号与模型栋号待现场逐栋核对。"
+    },
+    {
+      "osm_id": 1469350853,
+      "official_name": "教师公寓（东北片区 教③–教⑫组团）",
+      "aliases": [
+        "教师公寓",
+        "教工宿舍"
+      ],
+      "zone": "八大宿舍园区-教师公寓",
+      "blender_center": [
+        744.73,
+        842.57,
+        0.0
+      ],
+      "threejs_center": [
+        744.73,
+        0.0,
+        -842.57
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图标为东北角教师公寓（教③–教⑫，共10栋），具体每栋门牌号与模型栋号待现场逐栋核对。"
+    },
+    {
+      "osm_id": 1469350854,
+      "official_name": "教师公寓（东北片区 教③–教⑫组团）",
+      "aliases": [
+        "教师公寓",
+        "教工宿舍"
+      ],
+      "zone": "八大宿舍园区-教师公寓",
+      "blender_center": [
+        799.71,
+        848.7,
+        0.0
+      ],
+      "threejs_center": [
+        799.71,
+        0.0,
+        -848.7
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图标为东北角教师公寓（教③–教⑫，共10栋），具体每栋门牌号与模型栋号待现场逐栋核对。"
+    },
+    {
+      "osm_id": 1469350855,
+      "official_name": "教师公寓（东北片区 教③–教⑫组团）",
+      "aliases": [
+        "教师公寓",
+        "教工宿舍"
+      ],
+      "zone": "八大宿舍园区-教师公寓",
+      "blender_center": [
+        756.34,
+        873.31,
+        0.0
+      ],
+      "threejs_center": [
+        756.34,
+        0.0,
+        -873.31
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图标为东北角教师公寓（教③–教⑫，共10栋），具体每栋门牌号与模型栋号待现场逐栋核对。"
+    },
+    {
+      "osm_id": 1469350856,
+      "official_name": "教师公寓（东北片区 教③–教⑫组团）",
+      "aliases": [
+        "教师公寓",
+        "教工宿舍"
+      ],
+      "zone": "八大宿舍园区-教师公寓",
+      "blender_center": [
+        711.93,
+        897.93,
+        0.0
+      ],
+      "threejs_center": [
+        711.93,
+        0.0,
+        -897.93
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图标为东北角教师公寓（教③–教⑫，共10栋），具体每栋门牌号与模型栋号待现场逐栋核对。"
+    },
+    {
+      "osm_id": 1469350857,
+      "official_name": "教师公寓（东北片区 教③–教⑫组团）",
+      "aliases": [
+        "教师公寓",
+        "教工宿舍"
+      ],
+      "zone": "八大宿舍园区-教师公寓",
+      "blender_center": [
+        640.27,
+        829.11,
+        0.0
+      ],
+      "threejs_center": [
+        640.27,
+        0.0,
+        -829.11
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图标为东北角教师公寓（教③–教⑫，共10栋），具体每栋门牌号与模型栋号待现场逐栋核对。"
+    },
+    {
+      "osm_id": 1469350858,
+      "official_name": "教师公寓（东北片区 教③–教⑫组团）",
+      "aliases": [
+        "教师公寓",
+        "教工宿舍"
+      ],
+      "zone": "八大宿舍园区-教师公寓",
+      "blender_center": [
+        646.51,
+        797.34,
+        0.0
+      ],
+      "threejs_center": [
+        646.51,
+        0.0,
+        -797.34
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图标为东北角教师公寓（教③–教⑫，共10栋），具体每栋门牌号与模型栋号待现场逐栋核对。"
+    },
+    {
+      "osm_id": 1469350859,
+      "official_name": "教师公寓（东北片区 教③–教⑫组团）",
+      "aliases": [
+        "教师公寓",
+        "教工宿舍"
+      ],
+      "zone": "八大宿舍园区-教师公寓",
+      "blender_center": [
+        654.4,
+        764.97,
+        0.0
+      ],
+      "threejs_center": [
+        654.4,
+        0.0,
+        -764.97
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图标为东北角教师公寓（教③–教⑫，共10栋），具体每栋门牌号与模型栋号待现场逐栋核对。"
+    },
+    {
+      "osm_id": 1469350860,
+      "official_name": "教师公寓（东北片区 教③–教⑫组团）",
+      "aliases": [
+        "教师公寓",
+        "教工宿舍"
+      ],
+      "zone": "八大宿舍园区-教师公寓",
+      "blender_center": [
+        660.72,
+        733.85,
+        0.0
+      ],
+      "threejs_center": [
+        660.72,
+        0.0,
+        -733.85
+      ],
+      "main_entrance_facing": {
+        "description": "面向所属宿舍组团内庭/支路（各栋朝向略异）",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "6层",
+      "roof_style": "平屋顶+太阳能热水器棚架",
+      "facade_material": "米白/浅灰瓷砖+红砖端墙",
+      "matched_photos": [
+        "10",
+        "11",
+        "HQ-10",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "官方平面图标为东北角教师公寓（教③–教⑫，共10栋），具体每栋门牌号与模型栋号待现场逐栋核对。"
+    },
+    {
+      "osm_id": 1469350888,
+      "official_name": "unverified",
+      "aliases": [
+        "校园建筑"
+      ],
+      "zone": "东门中轴",
+      "blender_center": [
+        277.83,
+        -68.74,
+        0.0
+      ],
+      "threejs_center": [
+        277.83,
+        0.0,
+        68.74
+      ],
+      "main_entrance_facing": {
+        "description": "unverified",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "1层",
+      "roof_style": "廊架/亭顶",
+      "facade_material": "unverified（待补充近景实拍）",
+      "matched_photos": [],
+      "alignment_status": "unverified",
+      "diff_notes": "原核对表标为「校园建筑」(type=shelter)，缺近景实拍核实，暂标 unverified。"
+    },
+    {
+      "osm_id": 1469350889,
+      "official_name": "unverified",
+      "aliases": [
+        "校园建筑"
+      ],
+      "zone": "东门中轴",
+      "blender_center": [
+        218.17,
+        -172.54,
+        0.0
+      ],
+      "threejs_center": [
+        218.17,
+        0.0,
+        172.54
+      ],
+      "main_entrance_facing": {
+        "description": "unverified",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "1层",
+      "roof_style": "廊架/亭顶",
+      "facade_material": "unverified（待补充近景实拍）",
+      "matched_photos": [],
+      "alignment_status": "unverified",
+      "diff_notes": "原核对表标为「校园建筑」(type=shelter)，缺近景实拍核实，暂标 unverified。"
+    },
+    {
+      "osm_id": 1469350890,
+      "official_name": "unverified",
+      "aliases": [
+        "校园建筑"
+      ],
+      "zone": "东门中轴",
+      "blender_center": [
+        254.41,
+        -167.11,
+        0.0
+      ],
+      "threejs_center": [
+        254.41,
+        0.0,
+        167.11
+      ],
+      "main_entrance_facing": {
+        "description": "unverified",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "1层",
+      "roof_style": "廊架/亭顶",
+      "facade_material": "unverified（待补充近景实拍）",
+      "matched_photos": [],
+      "alignment_status": "unverified",
+      "diff_notes": "原核对表标为「校园建筑」(type=shelter)，缺近景实拍核实，暂标 unverified。"
+    },
+    {
+      "osm_id": 1469350891,
+      "official_name": "unverified",
+      "aliases": [
+        "校园建筑"
+      ],
+      "zone": "东门中轴",
+      "blender_center": [
+        291.5,
+        -102.36,
+        0.0
+      ],
+      "threejs_center": [
+        291.5,
+        0.0,
+        102.36
+      ],
+      "main_entrance_facing": {
+        "description": "unverified",
+        "unit_vector_xz": [
+          0.0,
+          0.0
+        ]
+      },
+      "floors_real": "1层",
+      "roof_style": "廊架/亭顶",
+      "facade_material": "unverified（待补充近景实拍）",
+      "matched_photos": [],
+      "alignment_status": "unverified",
+      "diff_notes": "原核对表标为「校园建筑」(type=shelter)，缺近景实拍核实，暂标 unverified。"
+    },
+    {
+      "osm_id": "manual_hongyi_liujiao",
+      "official_name": "弘毅楼（第六教学楼）",
+      "aliases": [
+        "六教",
+        "第六教学楼",
+        "弘毅楼"
+      ],
+      "zone": "六教与膳香园",
+      "blender_center": [
+        562.0,
+        468.0,
+        0.0
+      ],
+      "threejs_center": [
+        562.0,
+        -468.0,
+        0.0
+      ],
+      "main_entrance_facing": {
+        "description": "东南向，面向草坪与室外篮球场",
+        "unit_vector_xz": [
+          0.694,
+          0.72
+        ]
+      },
+      "floors_real": "5层",
+      "roof_style": "平屋顶+双翼白色双层钢架花架（pergola）",
+      "facade_material": "红砖外墙+通高玻璃中庭+透明玻璃走廊护栏",
+      "matched_photos": [
+        "23"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "OSM 未收录该新建楼栋，由 refine_campus.py 手工精建；与 23.jpg 及 game.js 位置基本一致。"
+    },
+    {
+      "osm_id": "manual_track_grandstand",
+      "official_name": "田径场看台（白色弧形张拉膜大棚）",
+      "aliases": [
+        "田径场看台",
+        "运动场看台"
+      ],
+      "zone": "田径场与怀德楼",
+      "blender_center": [
+        -772.0,
+        -745.0,
+        0.0
+      ],
+      "threejs_center": [
+        -772.0,
+        745.0,
+        0.0
+      ],
+      "main_entrance_facing": {
+        "description": "正东向，面向田径场跑道与风雨足球场",
+        "unit_vector_xz": [
+          1.0,
+          0.0
+        ]
+      },
+      "floors_real": "看台阶梯+顶棚（约12m高）",
+      "roof_style": "8跨白色弧形张拉膜大棚",
+      "facade_material": "白色钢结构立柱+张拉膜+红灰看台台阶",
+      "matched_photos": [
+        "17",
+        "HQ-13",
+        "sup_sports_01",
+        "sup_sports_02",
+        "sup_sports_03"
+      ],
+      "alignment_status": "needs_fix",
+      "diff_notes": "P0 几何错位：手工看台为正南北向(136m)，与 OSM 1469350846/47/48 存在约1-2°夹角且南北端短出约9m，导致小地图出现白边穿帮。"
+    },
+    {
+      "osm_id": "manual_east_gate",
+      "official_name": "东门门楼",
+      "aliases": [
+        "东门",
+        "学校主入口"
+      ],
+      "zone": "东门中轴",
+      "blender_center": [
+        326.0,
+        -626.0,
+        0.0
+      ],
+      "threejs_center": [
+        326.0,
+        626.0,
+        0.0
+      ],
+      "main_entrance_facing": {
+        "description": "东/东南向，面向金海东路",
+        "unit_vector_xz": [
+          0.92,
+          0.39
+        ]
+      },
+      "floors_real": "1层门岗与牌坊",
+      "roof_style": "平顶门楼",
+      "facade_material": "浅灰石材+红砖+金属校名",
+      "matched_photos": [
+        "14",
+        "16",
+        "zcst_37",
+        "sup_aerial_27"
+      ],
+      "alignment_status": "verified",
+      "diff_notes": "已核实：东门中轴与金海东路对齐。"
+    }
+  ],
+  "photos": [
+    {
+      "photo_id": "01",
+      "file": "珠科校园外景精建/参考资料/01.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/ac/0e/4e4039db4864a64f7fd44445adb8/a85645ab-4624-4faf-befd-62ee3e5f9ecd.jpg",
+      "building_osm_ids": [],
+      "scene_name": "校园东翼与金海东路航拍",
+      "camera_from_to": "东侧海上向西北俯瞰全校",
+      "key_features": "海岸线、图书馆、东门大道、宿舍群",
+      "is_verified": true
+    },
+    {
+      "photo_id": "02",
+      "file": "珠科校园外景精建/参考资料/02.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/82/3b/604398bc463caabac790a1ee60ad/a9875eda-b881-43ca-8f45-dad834374733.jpg",
+      "building_osm_ids": [
+        9241371,
+        633679400,
+        1306620026
+      ],
+      "scene_name": "东门大道与中心湖区航拍",
+      "camera_from_to": "东门中轴向西北航拍",
+      "key_features": "明德楼、博文楼、天鹅湖/致远湖、东门大道",
+      "is_verified": true
+    },
+    {
+      "photo_id": "03",
+      "file": "珠科校园外景精建/参考资料/03.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/33/0f/46d190984a5a941c6b5ef9f0d745/9949657c-e6c5-45c5-ad81-d9a262f2b0cc.jpg",
+      "building_osm_ids": [],
+      "scene_name": "校园西南侧山海全景航拍",
+      "camera_from_to": "西南山体向东北俯瞰",
+      "key_features": "竹园/康园、田径场、五环体育馆、远眺海湾",
+      "is_verified": true
+    },
+    {
+      "photo_id": "04",
+      "file": "珠科校园外景精建/参考资料/04.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/93/b1/68290cf9449eb4928985caab9e95/f29d2862-0123-4fd3-94dd-f2f12b2d35d2.jpg",
+      "building_osm_ids": [
+        9241371,
+        20125294,
+        1306620026
+      ],
+      "scene_name": "东门广场与图书馆/三教航拍",
+      "camera_from_to": "东南向西北俯瞰",
+      "key_features": "东门大道、至善楼、明德楼、图书馆",
+      "is_verified": true
+    },
+    {
+      "photo_id": "05",
+      "file": "珠科校园外景精建/参考资料/05.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/da/aa/e1f55c26416ab67b772389dcebc9/2f28bac0-91fa-414c-a52e-653b5b930aa3.jpg",
+      "building_osm_ids": [
+        20125294
+      ],
+      "scene_name": "图书馆正面高空航拍",
+      "camera_from_to": "正东/东南向西北俯瞰",
+      "key_features": "图书馆主楼、行政南北翼、莲花广场",
+      "is_verified": true
+    },
+    {
+      "photo_id": "06",
+      "file": "珠科校园外景精建/参考资料/06.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/00/2c/1650c9d9423c8abd7c3d6058cb52/da73c2cc-aa2d-4c4f-a92d-a0aa1645fce3.jpg",
+      "building_osm_ids": [
+        20125294
+      ],
+      "scene_name": "图书馆与风荷湖正面照",
+      "camera_from_to": "风荷湖东岸向西北平视",
+      "key_features": "红砖立面、蓝色玻璃中庭、满池荷叶",
+      "is_verified": true
+    },
+    {
+      "photo_id": "07",
+      "file": "珠科校园外景精建/参考资料/07.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/61/c8/91ef9ad148149aa91a03566bcb50/810f5317-104f-441a-81ae-ed32c787216b.jpg",
+      "building_osm_ids": [
+        20125195,
+        20125186,
+        20125182,
+        1469345056,
+        1469345085,
+        1469345086,
+        1469345087,
+        1469345088
+      ],
+      "scene_name": "国学院片区航拍",
+      "camera_from_to": "西南向东北俯瞰国学院湖区",
+      "key_features": "正心楼、景观阁、国际交流中心、教工宿舍A/B",
+      "is_verified": true
+    },
+    {
+      "photo_id": "08",
+      "file": "珠科校园外景精建/参考资料/08.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f8/c5/401e1ec44faea604c5a71a2c9e4b/bb6fd70a-4a3e-4369-935e-6c5b09da9564.jpg",
+      "building_osm_ids": [
+        20125186
+      ],
+      "scene_name": "学术交流中心（国际交流中心）正面",
+      "camera_from_to": "东南广场向西北正视",
+      "key_features": "橙红木门楼、对称双山墙、合院广场",
+      "is_verified": true
+    },
+    {
+      "photo_id": "09",
+      "file": "珠科校园外景精建/参考资料/09.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/27/b6/00f6e74040f299c840049e075e8c/e9425f43-3b0e-4656-bfb9-446a74901eb9.jpg",
+      "building_osm_ids": [
+        1469345056,
+        20125186
+      ],
+      "scene_name": "国学院景观阁与红砖办公楼",
+      "camera_from_to": "湖畔栈道平视景观阁",
+      "key_features": "七层重檐景观阁、木栏栈道",
+      "is_verified": true
+    },
+    {
+      "photo_id": "10",
+      "file": "珠科校园外景精建/参考资料/10.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/13/f2/6ea0657e49b4b3266d99610f99c6/8b8a498c-8eae-44f8-8419-5b1fda513b34.jpg",
+      "building_osm_ids": [
+        665161078,
+        665161077,
+        665161076
+      ],
+      "scene_name": "宿舍楼立面近景",
+      "camera_from_to": "园区道路平视宿舍端墙与走廊",
+      "key_features": "米白+红砖宿舍立面、棕榈树",
+      "is_verified": true
+    },
+    {
+      "photo_id": "11",
+      "file": "珠科校园外景精建/参考资料/11.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/b0/90/d26d2dca44c3a187a6a56ee1defd/010f927e-271e-4a62-9459-6962cf928132.jpg",
+      "building_osm_ids": [
+        665161072,
+        665161071,
+        665161066
+      ],
+      "scene_name": "沿湖红砖步道与宿舍群",
+      "camera_from_to": "东侧湖岸高机位俯瞰宿舍",
+      "key_features": "红砖人行道、中心湖、宿舍列阵",
+      "is_verified": true
+    },
+    {
+      "photo_id": "12",
+      "file": "珠科校园外景精建/参考资料/12.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/08/93/2481963049c988f298c77820f34a/7bdbbf4c-88bb-46c0-87a4-324317cd7ead.jpg",
+      "building_osm_ids": [],
+      "scene_name": "风荷湖莲花池",
+      "camera_from_to": "图书馆前湖畔近景",
+      "key_features": "荷花、荷叶景观",
+      "is_verified": true
+    },
+    {
+      "photo_id": "13",
+      "file": "珠科校园外景精建/参考资料/13.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/32/29/3e54ee874d69b0bc6c5bdf1b8e3b/ed06d804-1015-491c-b698-43657df67073.jpg",
+      "building_osm_ids": [
+        20125294
+      ],
+      "scene_name": "并蒂莲与图书馆远景",
+      "camera_from_to": "风荷湖畔低机位向图书馆",
+      "key_features": "并蒂莲与图书馆红砖背景",
+      "is_verified": true
+    },
+    {
+      "photo_id": "14",
+      "file": "珠科校园外景精建/参考资料/14.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/14/a2/d221ca824df7a888905cecf9c120/45c1341c-f172-4fed-94cc-0ed095c8c0f0.jpg",
+      "building_osm_ids": [],
+      "scene_name": "东门地球仪广场",
+      "camera_from_to": "东门内侧向西北正视地球仪",
+      "key_features": "蓝色地球仪、双环标语、草坪石板",
+      "is_verified": true
+    },
+    {
+      "photo_id": "15",
+      "file": "珠科校园外景精建/参考资料/15.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/cf/83/5deda6b942c09aa6c8831ed34f7d/8e4131d3-1903-4e15-b0cc-ec9db49faa39.jpg",
+      "building_osm_ids": [],
+      "scene_name": "院士林",
+      "camera_from_to": "林荫草坪景观石近景",
+      "key_features": "刻字景观石、乔木林荫",
+      "is_verified": true
+    },
+    {
+      "photo_id": "16",
+      "file": "珠科校园外景精建/参考资料/16.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/18/99/a0cc99f24f9495a50deb7ea65640/0db67d52-ac71-4b4d-9e5b-70aa6a530c44.jpg",
+      "building_osm_ids": [],
+      "scene_name": "东门大道",
+      "camera_from_to": "东门中轴高机位向校门方向",
+      "key_features": "双向车道、中央绿篱、两侧大王椰",
+      "is_verified": true
+    },
+    {
+      "photo_id": "17",
+      "file": "珠科校园外景精建/参考资料/17.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/ac/61/986502184c199cadd8d1f1782e78/c8582ffe-dcdc-4e3f-90bd-3dd8031e678d.jpg",
+      "building_osm_ids": [
+        1469350846,
+        1469350847,
+        1469350848,
+        170277511
+      ],
+      "scene_name": "田径场与网球场航拍",
+      "camera_from_to": "东侧向西俯瞰运动区",
+      "key_features": "田径场西侧白色张拉膜看台、红色跑道、蓝绿网球场",
+      "is_verified": true
+    },
+    {
+      "photo_id": "18",
+      "file": "珠科校园外景精建/参考资料/18.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/36/6a/f4124bc64ea8b577c8a80f234d34/b12713df-c0cc-45c6-a347-ff11691bc8b3.jpg",
+      "building_osm_ids": [
+        9241371
+      ],
+      "scene_name": "明德楼（第一教学楼）临湖全景",
+      "camera_from_to": "致远湖南岸向北/东北平视",
+      "key_features": "米白瓷砖立面、红砖横带、湖面倒影",
+      "is_verified": true
+    },
+    {
+      "photo_id": "19",
+      "file": "珠科校园外景精建/参考资料/19.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/0b/b0/f44aaf194cddaccc2d6a9706480a/49d544af-2b36-41fb-87c4-2ca1af302cdd.jpg",
+      "building_osm_ids": [
+        633679400
+      ],
+      "scene_name": "博文楼（第二教学楼）临湖全景",
+      "camera_from_to": "致远湖西岸向东平视",
+      "key_features": "红砖主体、浅色端墙、钟塔",
+      "is_verified": true
+    },
+    {
+      "photo_id": "20",
+      "file": "珠科校园外景精建/参考资料/20.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/50/b2/f99b31994a0d870f3ef46d7803ea/4ba8e5f0-37b7-454b-b163-948a0259df6f.jpg",
+      "building_osm_ids": [
+        1306620026
+      ],
+      "scene_name": "至善楼（第三教学楼）全景",
+      "camera_from_to": "风荷湖畔向西平视",
+      "key_features": "浅色列柱外廊、红砖框架",
+      "is_verified": true
+    },
+    {
+      "photo_id": "21",
+      "file": "珠科校园外景精建/参考资料/21.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/a4/c0/d2e795894c3eada4dbdc35b1a47c/bc9e4443-28cb-41de-b101-ed2f1c0226f8.png",
+      "building_osm_ids": [
+        20125195,
+        1469345056
+      ],
+      "scene_name": "正心楼（国学院教学楼）",
+      "camera_from_to": "湖面南侧向北平视",
+      "key_features": "中式人字坡青瓦屋顶、红砖木廊",
+      "is_verified": true
+    },
+    {
+      "photo_id": "22",
+      "file": "珠科校园外景精建/参考资料/22.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/47/fa/bde32c8540dfb5262ed658024bed/47e4af26-b285-4304-a55b-1ef0cd7d62e9.jpg",
+      "building_osm_ids": [
+        1306620025
+      ],
+      "scene_name": "敏学楼（实验楼）航拍",
+      "camera_from_to": "南侧半空向北俯瞰",
+      "key_features": "红砖U/E型实验楼群、背靠山体",
+      "is_verified": true
+    },
+    {
+      "photo_id": "23",
+      "file": "珠科校园外景精建/参考资料/23.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/fa/0a/8de9d9394d6d822a7c8492ece3e2/92e7d040-e271-494a-a5e5-0b7b1276439a.png",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（第六教学楼）外景",
+      "camera_from_to": "东南草坪篮球场侧向西北平视",
+      "key_features": "五层红砖双翼外廊、玻璃中庭、屋顶双层钢架花架",
+      "is_verified": true
+    },
+    {
+      "photo_id": "24",
+      "file": "珠科校园外景精建/参考资料/24.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/3b/87/e7825bfd40f8bc4536b7c8e83def/84b22e12-50d1-4ae4-98ea-b9510ce8f273.jpg",
+      "building_osm_ids": [
+        1469350840,
+        1469350841
+      ],
+      "scene_name": "怀德楼（机电工程实训楼）",
+      "camera_from_to": "南侧紫薇路向北俯瞰",
+      "key_features": "橙红砖主楼、薄荷绿入口幕墙、白色实训厂房，背靠山体（此前误配给1314976476）",
+      "is_verified": true
+    },
+    {
+      "photo_id": "25",
+      "file": "珠科校园外景精建/参考资料/25.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/37/14/af63428c4c979a1c5c477208527a/7a3e43d2-ec9a-4f6e-b9c5-5b88453f4c7b.jpg",
+      "building_osm_ids": [
+        1306711849
+      ],
+      "scene_name": "雅韵楼（音乐舞蹈学院）",
+      "camera_from_to": "东北侧道路向西南平视",
+      "key_features": "红砖与黄色外墙、大玻璃窗（此前仅称艺术楼）",
+      "is_verified": true
+    },
+    {
+      "photo_id": "26",
+      "file": "珠科校园外景精建/参考资料/26.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/3c/a8/fb92ef454e44805056fdfe49167c/48b69dad-0945-4e02-8814-aaed3e10229b.jpg",
+      "building_osm_ids": [
+        1306711848
+      ],
+      "scene_name": "膳香园（新饭堂）",
+      "camera_from_to": "东南广场向西北斜视",
+      "key_features": "12根米白斜方柱、厚实米白悬挑檐、红砖黑框高窗",
+      "is_verified": true
+    },
+    {
+      "photo_id": "27",
+      "file": "珠科校园外景精建/参考资料/27.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/eb/55/d8f457ee4f6fbdd24d700801b8cc/94901e5b-b42a-417a-87ff-c01c298b9117.jpg",
+      "building_osm_ids": [
+        170640776
+      ],
+      "scene_name": "知味园（第一饭堂）",
+      "camera_from_to": "东南路侧向西北斜视",
+      "key_features": "7根棕色圆柱、暖褐井字格悬挑屋盖、蓝玻璃幕墙、麦当劳",
+      "is_verified": true
+    },
+    {
+      "photo_id": "28",
+      "file": "珠科校园外景精建/参考资料/28.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/fc/28/1355cce44230afec49932c892267/09d1246b-5a16-409a-bd0f-4019347a6346.jpg",
+      "building_osm_ids": [
+        170277511
+      ],
+      "scene_name": "五环体育馆",
+      "camera_from_to": "东北路侧向西南平视",
+      "key_features": "米白墙体、橙红斜柱、五环标志、弧形屋顶",
+      "is_verified": true
+    },
+    {
+      "photo_id": "29",
+      "file": "珠科校园外景精建/参考资料/29.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/7c/6b/325873a942be85488a954c6313f9/9ef66999-de22-4d2c-b7d4-b06cc4be0d1d.jpg",
+      "building_osm_ids": [],
+      "scene_name": "校园晚霞",
+      "camera_from_to": "湖畔黄昏剪影",
+      "key_features": "湖面倒影与晚霞",
+      "is_verified": true
+    },
+    {
+      "photo_id": "30",
+      "file": "珠科校园外景精建/参考资料/30.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/30/e1/5e0ce54342f8b0647df181c8bdd7/fe28ab78-05f4-4d64-873a-4bcb1a7d5186.jpg",
+      "building_osm_ids": [],
+      "scene_name": "雨后彩虹",
+      "camera_from_to": "东门/湖区远景彩虹",
+      "key_features": "双彩虹横跨教学楼上空",
+      "is_verified": true
+    },
+    {
+      "photo_id": "31",
+      "file": "珠科校园外景精建/参考资料/31.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/4e/08/455f5e4747bdac2bdef4c86d76a5/b0b56883-e1de-4cd5-95c7-1dde5a51158f.jpg",
+      "building_osm_ids": [],
+      "scene_name": "天鹅湖与宿舍群",
+      "camera_from_to": "南岸向北平视湖面",
+      "key_features": "湖面、草坡缓岸、远景宿舍楼群",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-01",
+      "file": "珠科校园外景精建/参考资料/V2-01.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=0.42s",
+      "building_osm_ids": [
+        9241371,
+        633679400
+      ],
+      "scene_name": "东门大道向明德楼/博文楼航拍",
+      "camera_from_to": "东门中轴低空向西北",
+      "key_features": "大道、中心湖、明德楼、博文楼",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-02",
+      "file": "珠科校园外景精建/参考资料/V2-02.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=1.14s",
+      "building_osm_ids": [
+        9241371,
+        633679400
+      ],
+      "scene_name": "东门大道航拍推进",
+      "camera_from_to": "东门中轴低空向西北",
+      "key_features": "大道、中心湖、明德楼",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-03",
+      "file": "珠科校园外景精建/参考资料/V2-03.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=1.85s",
+      "building_osm_ids": [
+        9241371,
+        633679400,
+        1306620025
+      ],
+      "scene_name": "中心道路与教学楼群航拍",
+      "camera_from_to": "南向北低空推进",
+      "key_features": "明德楼、博文楼、敏学楼、宿舍群",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-04",
+      "file": "珠科校园外景精建/参考资料/V2-04.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=2.57s",
+      "building_osm_ids": [
+        9241371,
+        633679400,
+        1306620025
+      ],
+      "scene_name": "中心道路航拍续帧",
+      "camera_from_to": "南向北低空推进",
+      "key_features": "绿树夹道、教学楼群",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-05",
+      "file": "珠科校园外景精建/参考资料/V2-05.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=3.29s",
+      "building_osm_ids": [
+        633679400,
+        1306620025
+      ],
+      "scene_name": "博文楼与敏学楼转弯路航拍",
+      "camera_from_to": "南向北低空俯瞰",
+      "key_features": "红砖教学楼、林荫道",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-06",
+      "file": "珠科校园外景精建/参考资料/V2-06.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=4.01s",
+      "building_osm_ids": [
+        170277511
+      ],
+      "scene_name": "五环体育馆与室外运动场航拍",
+      "camera_from_to": "东南向西北低空",
+      "key_features": "五环体育馆、足球场、红蓝球场",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-07",
+      "file": "珠科校园外景精建/参考资料/V2-07.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=4.73s",
+      "building_osm_ids": [
+        170277511
+      ],
+      "scene_name": "五环体育馆与室外球场航拍续帧",
+      "camera_from_to": "东南向西北低空",
+      "key_features": "高尔夫/足球草坪、五环体育馆",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-08",
+      "file": "珠科校园外景精建/参考资料/V2-08.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=5.45s",
+      "building_osm_ids": [
+        9241371,
+        633679400
+      ],
+      "scene_name": "明德楼与博文楼跨湖航拍",
+      "camera_from_to": "南向北低空",
+      "key_features": "明心湖/致远湖、明德楼、博文楼",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-09",
+      "file": "珠科校园外景精建/参考资料/V2-09.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=6.16s",
+      "building_osm_ids": [
+        633679400,
+        9241371
+      ],
+      "scene_name": "湖畔大道向博文楼航拍",
+      "camera_from_to": "西南向东北低空",
+      "key_features": "湖面倒影、博文楼红砖立面",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-10",
+      "file": "珠科校园外景精建/参考资料/V2-10.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=6.88s",
+      "building_osm_ids": [
+        633679400
+      ],
+      "scene_name": "湖畔大道推进航拍",
+      "camera_from_to": "西南向东北低空",
+      "key_features": "林荫道与博文楼",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-11",
+      "file": "珠科校园外景精建/参考资料/V2-11.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=7.6s",
+      "building_osm_ids": [],
+      "scene_name": "东门大道大王椰林轴线",
+      "camera_from_to": "东门中轴低空正视",
+      "key_features": "双排大王椰、中央绿化带",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-12",
+      "file": "珠科校园外景精建/参考资料/V2-12.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=8.32s",
+      "building_osm_ids": [],
+      "scene_name": "东门大道大王椰林轴线续帧",
+      "camera_from_to": "东门中轴低空正视",
+      "key_features": "对称路灯与椰林",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-13",
+      "file": "珠科校园外景精建/参考资料/V2-13.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=9.04s",
+      "building_osm_ids": [
+        20125294,
+        633679400,
+        9241371
+      ],
+      "scene_name": "校园山海全景航拍",
+      "camera_from_to": "西北高空向东南海岸",
+      "key_features": "宿舍群、致远湖、明德/博文、图书馆、海湾",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-14",
+      "file": "珠科校园外景精建/参考资料/V2-14.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=9.76s",
+      "building_osm_ids": [
+        20125294,
+        633679400,
+        9241371
+      ],
+      "scene_name": "校园山海全景航拍续帧",
+      "camera_from_to": "西北高空向东南海岸",
+      "key_features": "图书馆、教学楼群、海岛远景",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-15",
+      "file": "珠科校园外景精建/参考资料/V2-15.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=10.48s",
+      "building_osm_ids": [
+        20125294,
+        633679400,
+        9241371
+      ],
+      "scene_name": "校园山海全景航拍续帧",
+      "camera_from_to": "西北高空向东南海岸",
+      "key_features": "全校水系与楼群",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-16",
+      "file": "珠科校园外景精建/参考资料/V2-16.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=11.19s",
+      "building_osm_ids": [
+        9241371
+      ],
+      "scene_name": "明德楼湖面倒影近景",
+      "camera_from_to": "致远湖南岸低飞",
+      "key_features": "红砖米白立面与清晰水影",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-17",
+      "file": "珠科校园外景精建/参考资料/V2-17.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=11.91s",
+      "building_osm_ids": [
+        9241371
+      ],
+      "scene_name": "明德楼湖面倒影续帧",
+      "camera_from_to": "致远湖南岸低飞",
+      "key_features": "明德楼立面细节",
+      "is_verified": true
+    },
+    {
+      "photo_id": "V2-18",
+      "file": "珠科校园外景精建/参考资料/V2-18.jpg",
+      "source_url": "local_video://校园风景视频.mp4#t=12.63s",
+      "building_osm_ids": [
+        9241371
+      ],
+      "scene_name": "明德楼湖面倒影续帧",
+      "camera_from_to": "致远湖南岸低飞",
+      "key_features": "明德楼东翼",
+      "is_verified": true
+    },
+    {
+      "photo_id": "HQ-01",
+      "file": "珠科校园外景精建/参考资料/HQ-01.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=10.5s",
+      "building_osm_ids": [],
+      "scene_name": "后勤服务热线办公场景",
+      "camera_from_to": "室内桌面前平视",
+      "key_features": "电话与后勤值班",
+      "is_verified": false
+    },
+    {
+      "photo_id": "HQ-02",
+      "file": "珠科校园外景精建/参考资料/HQ-02.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=28s",
+      "building_osm_ids": [],
+      "scene_name": "后勤宣传片字幕帧",
+      "camera_from_to": "黑底字幕",
+      "key_features": "无建筑实景",
+      "is_verified": false
+    },
+    {
+      "photo_id": "HQ-03",
+      "file": "珠科校园外景精建/参考资料/HQ-03.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=45.5s",
+      "building_osm_ids": [],
+      "scene_name": "食堂后厨食材分拣",
+      "camera_from_to": "室内",
+      "key_features": "后厨卫生",
+      "is_verified": false
+    },
+    {
+      "photo_id": "HQ-04",
+      "file": "珠科校园外景精建/参考资料/HQ-04.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=63s",
+      "building_osm_ids": [],
+      "scene_name": "校园保洁消毒",
+      "camera_from_to": "室内",
+      "key_features": "桌面清洁",
+      "is_verified": false
+    },
+    {
+      "photo_id": "HQ-05",
+      "file": "珠科校园外景精建/参考资料/HQ-05.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=80.5s",
+      "building_osm_ids": [],
+      "scene_name": "智慧校园巴士（白色大巴）",
+      "camera_from_to": "校内道路旁平视",
+      "key_features": "白绿涂装校巴车身",
+      "is_verified": true
+    },
+    {
+      "photo_id": "HQ-06",
+      "file": "珠科校园外景精建/参考资料/HQ-06.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=98s",
+      "building_osm_ids": [
+        665161069
+      ],
+      "scene_name": "校内卫生服务中心（桂园7栋）",
+      "camera_from_to": "室内诊台",
+      "key_features": "医务人员与药柜",
+      "is_verified": true
+    },
+    {
+      "photo_id": "HQ-07",
+      "file": "珠科校园外景精建/参考资料/HQ-07.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=115.5s",
+      "building_osm_ids": [],
+      "scene_name": "校园地砖维修",
+      "camera_from_to": "广场路面",
+      "key_features": "透水砖铺装维护",
+      "is_verified": true
+    },
+    {
+      "photo_id": "HQ-08",
+      "file": "珠科校园外景精建/参考资料/HQ-08.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=133s",
+      "building_osm_ids": [],
+      "scene_name": "设备机房巡检",
+      "camera_from_to": "室内",
+      "key_features": "配电与管道",
+      "is_verified": false
+    },
+    {
+      "photo_id": "HQ-09",
+      "file": "珠科校园外景精建/参考资料/HQ-09.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=150.5s",
+      "building_osm_ids": [],
+      "scene_name": "宿管人员交流",
+      "camera_from_to": "宿舍楼道",
+      "key_features": "室内楼梯",
+      "is_verified": false
+    },
+    {
+      "photo_id": "HQ-10",
+      "file": "珠科校园外景精建/参考资料/HQ-10.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=168s",
+      "building_osm_ids": [],
+      "scene_name": "宿舍楼外观远景",
+      "camera_from_to": "草坪向宿舍楼平视",
+      "key_features": "红白外墙宿舍楼群",
+      "is_verified": true
+    },
+    {
+      "photo_id": "HQ-11",
+      "file": "珠科校园外景精建/参考资料/HQ-11.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=185.5s",
+      "building_osm_ids": [],
+      "scene_name": "门窗五金维修",
+      "camera_from_to": "室内特写",
+      "key_features": "门锁维修",
+      "is_verified": false
+    },
+    {
+      "photo_id": "HQ-12",
+      "file": "珠科校园外景精建/参考资料/HQ-12.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=203s",
+      "building_osm_ids": [],
+      "scene_name": "电控柜检修",
+      "camera_from_to": "室内特写",
+      "key_features": "电路检修",
+      "is_verified": false
+    },
+    {
+      "photo_id": "HQ-13",
+      "file": "珠科校园外景精建/参考资料/HQ-13.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=220.5s",
+      "building_osm_ids": [
+        1469350846
+      ],
+      "scene_name": "田径场主席台（白篷下红毯舞台）",
+      "camera_from_to": "田径场跑道向西侧主席台平视",
+      "key_features": "白色张拉膜大棚下「乐跑珠科」舞台与红跑道",
+      "is_verified": true
+    },
+    {
+      "photo_id": "HQ-14",
+      "file": "珠科校园外景精建/参考资料/HQ-14.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=238s",
+      "building_osm_ids": [],
+      "scene_name": "教室课桌椅保洁",
+      "camera_from_to": "阶梯教室内部",
+      "key_features": "蓝色座椅",
+      "is_verified": false
+    },
+    {
+      "photo_id": "HQ-15",
+      "file": "珠科校园外景精建/参考资料/HQ-15.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=255.5s",
+      "building_osm_ids": [],
+      "scene_name": "校园草坪安保人员",
+      "camera_from_to": "校内绿地",
+      "key_features": "背景棕榈与草坪",
+      "is_verified": false
+    },
+    {
+      "photo_id": "HQ-16",
+      "file": "珠科校园外景精建/参考资料/HQ-16.jpg",
+      "source_url": "local_video://后勤宣传视频.mp4#t=273s",
+      "building_osm_ids": [],
+      "scene_name": "珠科后勤处片尾",
+      "camera_from_to": "黑底片尾",
+      "key_features": "无建筑实景",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_02",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_02.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/c0/8f/a10ba68d4c5596b4132ef04fe2db/2a797a7a-55f0-4770-ac88-0969fd712819.jpg",
+      "building_osm_ids": [
+        20125294
+      ],
+      "scene_name": "图书馆正面全景（实验室页头图）",
+      "camera_from_to": "风荷湖东侧向西北正视",
+      "key_features": "图书馆正面红砖与蓝玻璃",
+      "is_verified": true
+    },
+    {
+      "photo_id": "zcst_05",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_05.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/27/91/8a061fdb48b0a358d768326e22d3/0f84b9cd-fc37-47b5-9353-c7532b3d91ae_s.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Lab.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_06",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_06.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/465b062a-cc8f-4c9b-9c5f-788cecee4b2d.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_07",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_07.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/465b062a-cc8f-4c9b-9c5f-788cecee4b2d_d.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_08",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_08.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/3a315e15-7150-48cd-9b54-54f8d507fca7.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_09",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_09.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/a0f31c1a-3077-4c34-a389-184a1f5823e1.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_10",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_10.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/a0f31c1a-3077-4c34-a389-184a1f5823e1_d.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_11",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_11.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/0758a256-5db0-4cb1-b702-f5dc3435ef1a.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_12",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_12.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/0758a256-5db0-4cb1-b702-f5dc3435ef1a_d.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_13",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_13.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/c08a5468-2d6a-4932-8f22-3389d85fa4b4.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_14",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_14.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/c08a5468-2d6a-4932-8f22-3389d85fa4b4_d.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_15",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_15.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/b5/04/f1f5f4ea47d8b02f72f19a2de34c/c4aa8bbd-40ff-4332-97f1-c79950824f57.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_16",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_16.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/eb11a572-e6c9-4a95-8483-e52b808aee5e.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_17",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_17.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/1619bec5-1e88-4dfc-a5cf-f3b575ee0489.jpg",
+      "building_osm_ids": [],
+      "scene_name": "广东省集成电路人才培养基地室内",
+      "camera_from_to": "室内平视",
+      "key_features": "实验机房（非外景）",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_18",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_18.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/12fce3a4-9391-4421-be2e-87303ed7489e.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_19",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_19.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/6f38e7ed-e789-4b48-a496-9e2e8276f89d.jpg",
+      "building_osm_ids": [],
+      "scene_name": "校园西北侧宿舍区与山海航拍",
+      "camera_from_to": "西南高空向东北俯瞰",
+      "key_features": "宿舍楼群、田径场、远海",
+      "is_verified": true
+    },
+    {
+      "photo_id": "zcst_20",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_20.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/c648fc27-9f87-4447-90f8-57be6a8ef115.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_21",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_21.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/3ee5c0eb-b476-4a6b-9ef9-b6682cb38c87.jpg",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_22",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_22.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/12e3e642-2278-4866-82f4-66df5487aea9.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_23",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_23.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/e5eb328f-b703-430e-83d3-c92e771e63cb.jpg",
+      "building_osm_ids": [
+        9241371,
+        633679400,
+        20125294
+      ],
+      "scene_name": "中央湖区与东门大道航拍",
+      "camera_from_to": "东南向西北高空",
+      "key_features": "东门大道、明德楼、博文楼、中心湖",
+      "is_verified": true
+    },
+    {
+      "photo_id": "zcst_24",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_24.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/b2601a53-b539-4a21-9cd2-e035556c355c.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_25",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_25.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/a8610490-8eb0-4191-b33c-374d8b1e2352.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_26",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_26.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/e4a38e94-dc3c-41e6-be87-3c6b7073035f.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_27",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_27.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/d705abbf-3820-4049-9ef3-1db4caff1448.jpg",
+      "building_osm_ids": [
+        20125195,
+        20125186,
+        1469345056
+      ],
+      "scene_name": "国学院与湖区宿舍航拍",
+      "camera_from_to": "西侧高空向东俯瞰",
+      "key_features": "国学院、天鹅湖、桂园、梅园",
+      "is_verified": true
+    },
+    {
+      "photo_id": "zcst_28",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_28.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/3ee4ec01-8870-4eb4-82fc-44b2bb60a9a9.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_29",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_29.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/b8ae8268-c3cd-42cb-a386-2a19fecaa9e7.jpg",
+      "building_osm_ids": [],
+      "scene_name": "风荷湖荷花特写",
+      "camera_from_to": "湖畔平视",
+      "key_features": "荷花特写",
+      "is_verified": true
+    },
+    {
+      "photo_id": "zcst_30",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_30.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/4a60dd24-26e4-4e9e-9ffe-cb83739f5dd4.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_31",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_31.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/a174e48b-2d9a-4420-b028-ab040dd44dd1.jpg",
+      "building_osm_ids": [
+        20125186
+      ],
+      "scene_name": "学术交流中心（国际交流中心）正面",
+      "camera_from_to": "东南广场向西北正视",
+      "key_features": "中式橙红木门楼与合院",
+      "is_verified": true
+    },
+    {
+      "photo_id": "zcst_32",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_32.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/3470b642-b93f-4028-a9e3-dee60f6615bf.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_33",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_33.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/53f3073d-4fac-4393-80e9-847abac6e070.jpg",
+      "building_osm_ids": [],
+      "scene_name": "联合培养研究生院揭牌仪式",
+      "camera_from_to": "室内礼堂",
+      "key_features": "室内活动（非外景）",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_34",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_34.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/3f866d2d-3ff1-4cb0-bed9-c731e28ff3e1.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_35",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_35.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/7ca89d29-3ee1-474e-b1e6-cd66bcbb961b.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_36",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_36.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/dd01c2e1-c64e-417c-a947-a791e646de5c.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_37",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_37.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/8b81cfea-ce26-4fb8-bd50-e2d295d07405.jpg",
+      "building_osm_ids": [],
+      "scene_name": "东门地球仪近景",
+      "camera_from_to": "东门内侧平视",
+      "key_features": "地球仪底座与花坛",
+      "is_verified": true
+    },
+    {
+      "photo_id": "zcst_38",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_38.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/c3ef0cac-143e-4728-8c07-d1d408d2586b.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_39",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_39.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/06e51db2-7105-4941-9cac-2bf4d88f3d63.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "zcst_40",
+      "file": "珠科校园外景精建/参考资料/补齐爬取/zcst_40.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f9/36/89173dd04458a114cca2b7248645/666d9998-c099-4e2d-a931-d7c95dc41465.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网宣传图/表格（Admissions.html）",
+      "camera_from_to": "平面海报/表格",
+      "key_features": "非校园外景实拍",
+      "is_verified": false
+    },
+    {
+      "photo_id": "official_map_1",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/official_map_1.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/26/47/5e5a3a994a2eaee5a61407df45d9/56715189-bf85-4abf-bef8-5bb3450f007c.png",
+      "building_osm_ids": [],
+      "scene_name": "校内平面图（缩略版）",
+      "camera_from_to": "官方平面图",
+      "key_features": "后勤处2023-12-28发布",
+      "is_verified": true
+    },
+    {
+      "photo_id": "official_map_2",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/official_map_2.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/26/47/5e5a3a994a2eaee5a61407df45d9/d7c6615d-6e0b-4a1c-8d89-d8ebb42d75ee_d.jpg",
+      "building_osm_ids": [],
+      "scene_name": "校内平面图（高清JPG版）",
+      "camera_from_to": "官方平面图",
+      "key_features": "2500x1136 全校楼名与门岗道路图",
+      "is_verified": true
+    },
+    {
+      "photo_id": "official_map_3",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/official_map_3.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/26/47/5e5a3a994a2eaee5a61407df45d9/56715189-bf85-4abf-bef8-5bb3450f007c_d.png",
+      "building_osm_ids": [],
+      "scene_name": "校内平面图（29442x13721 超高清原图）",
+      "camera_from_to": "官方平面图",
+      "key_features": "全校SSOT核心底图，含所有楼栋中文名、宿舍栋号、道路湖泊",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_sports_01",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_sports_01.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/2d/c6/db270732422fa01a6a0e8d07303a/a53e1167-a586-4713-bb99-014aa8044bf5.png",
+      "building_osm_ids": [
+        1469350846,
+        1469350847,
+        1469350848
+      ],
+      "scene_name": "田径场运动会开幕式",
+      "camera_from_to": "田径场东侧向西侧看台平视",
+      "key_features": "白色张拉膜看台与草坪",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_sports_02",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_sports_02.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/2d/c6/db270732422fa01a6a0e8d07303a/a53e1167-a586-4713-bb99-014aa8044bf5_d.png",
+      "building_osm_ids": [
+        1469350846,
+        1469350847,
+        1469350848
+      ],
+      "scene_name": "田径场运动会全景",
+      "camera_from_to": "田径场东侧向西侧看台平视",
+      "key_features": "白色张拉膜看台与草坪",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_sports_03",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_sports_03.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/2d/c6/db270732422fa01a6a0e8d07303a/36710cc6-f486-438e-b90b-e01f7fdccb25.png",
+      "building_osm_ids": [
+        1469350846
+      ],
+      "scene_name": "运动会主席台发言（背景张拉膜棚）",
+      "camera_from_to": "跑道向主席台",
+      "key_features": "主席台白色钢架与膜结构",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_sports_04",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_sports_04.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/2d/c6/db270732422fa01a6a0e8d07303a/36710cc6-f486-438e-b90b-e01f7fdccb25_d.png",
+      "building_osm_ids": [
+        1469350846
+      ],
+      "scene_name": "运动会主席台发言（近景）",
+      "camera_from_to": "跑道向主席台",
+      "key_features": "主席台钢架结构",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_sports_05",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_sports_05.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/2d/c6/db270732422fa01a6a0e8d07303a/c51603a9-8bab-4a3d-851c-776ff0b27d69.png",
+      "building_osm_ids": [],
+      "scene_name": "2025年珠海科技学院运动会（田径场/看台）",
+      "camera_from_to": "活动/宣传图",
+      "key_features": "非建筑主体外景或重复图",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_sports_06",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_sports_06.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/2d/c6/db270732422fa01a6a0e8d07303a/c51603a9-8bab-4a3d-851c-776ff0b27d69_d.png",
+      "building_osm_ids": [],
+      "scene_name": "2025年珠海科技学院运动会（田径场/看台）",
+      "camera_from_to": "活动/宣传图",
+      "key_features": "非建筑主体外景或重复图",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_sports_07",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_sports_07.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/2d/c6/db270732422fa01a6a0e8d07303a/81d94e15-dcaf-43e2-bbb6-6ad7230e1d36.png",
+      "building_osm_ids": [
+        1469350846
+      ],
+      "scene_name": "田径场护旗方阵与看台背景",
+      "camera_from_to": "田径场内",
+      "key_features": "看台侧翼与绿树",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_sports_08",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_sports_08.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/2d/c6/db270732422fa01a6a0e8d07303a/81d94e15-dcaf-43e2-bbb6-6ad7230e1d36_d.png",
+      "building_osm_ids": [
+        1469350846
+      ],
+      "scene_name": "田径场护旗方阵",
+      "camera_from_to": "田径场内",
+      "key_features": "看台背景",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_guanhai_09",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_guanhai_09.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/ed/8b/112527e2427fa6b6f0c727ad9e6d/7eb43cd1-bf96-4683-a5c6-c641b9e01041.jpg",
+      "building_osm_ids": [
+        20125294
+      ],
+      "scene_name": "图书馆前广场传统文化节舞鼓",
+      "camera_from_to": "风荷湖侧向图书馆正门",
+      "key_features": "图书馆红砖立柱与中庭玻璃",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_guanhai_10",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_guanhai_10.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/ed/8b/112527e2427fa6b6f0c727ad9e6d/79e91702-a485-4684-9553-33d713909597.png",
+      "building_osm_ids": [
+        20125294
+      ],
+      "scene_name": "图书馆前舞龙表演",
+      "camera_from_to": "广场向图书馆正门",
+      "key_features": "图书馆正门台阶与红砖墙",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_guanhai_11",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_guanhai_11.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/ed/8b/112527e2427fa6b6f0c727ad9e6d/79c54d0e-b6c9-4087-9b9f-cefd03966204.jpg",
+      "building_osm_ids": [
+        20125294
+      ],
+      "scene_name": "图书馆前非遗巡游合影",
+      "camera_from_to": "广场向图书馆",
+      "key_features": "图书馆底层柱廊",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_guanhai_12",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_guanhai_12.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/ed/8b/112527e2427fa6b6f0c727ad9e6d/6a756995-537e-454a-9c94-9f21c25d0f54.jpg",
+      "building_osm_ids": [],
+      "scene_name": "莲花池与观海亭传统文化节",
+      "camera_from_to": "活动/宣传图",
+      "key_features": "非建筑主体外景或重复图",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_guanhai_13",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_guanhai_13.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/ed/8b/112527e2427fa6b6f0c727ad9e6d/d05a3ca8-1c37-44d2-a6e5-eecce5a782f3.jpg",
+      "building_osm_ids": [],
+      "scene_name": "莲花池与观海亭传统文化节",
+      "camera_from_to": "活动/宣传图",
+      "key_features": "非建筑主体外景或重复图",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_guanhai_14",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_guanhai_14.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/ed/8b/112527e2427fa6b6f0c727ad9e6d/7801ee2e-df3f-4c7b-846d-8225cff90466.png",
+      "building_osm_ids": [],
+      "scene_name": "莲花池与观海亭传统文化节",
+      "camera_from_to": "活动/宣传图",
+      "key_features": "非建筑主体外景或重复图",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_guanhai_15",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_guanhai_15.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/ed/8b/112527e2427fa6b6f0c727ad9e6d/a1317f23-f31c-4573-8e8d-b0d81319e9c5.jpg",
+      "building_osm_ids": [],
+      "scene_name": "校园斑马线非遗巡游",
+      "camera_from_to": "校内主干道",
+      "key_features": "沥青路面、白色斑马线、路缘石与行道树",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_guanhai_16",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_guanhai_16.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/ed/8b/112527e2427fa6b6f0c727ad9e6d/66f0a8c5-e843-43c7-b8b1-b7ac7feac166.png",
+      "building_osm_ids": [],
+      "scene_name": "莲花池与观海亭传统文化节",
+      "camera_from_to": "活动/宣传图",
+      "key_features": "非建筑主体外景或重复图",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_zsb_campus_17",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_zsb_campus_17.png",
+      "source_url": "https://zsb.zcst.edu.cn/_upload/article/images/66/04/033eef0440a794607a356b25553c/50cefc71-ec08-4fca-9023-8a0f79abdb8c.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网校园风光与设施",
+      "camera_from_to": "活动/宣传图",
+      "key_features": "非建筑主体外景或重复图",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_zsb_campus_18",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_zsb_campus_18.png",
+      "source_url": "https://zsb.zcst.edu.cn/_upload/article/images/66/04/033eef0440a794607a356b25553c/867589df-8247-4788-93a2-94f0589e188e.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网校园风光与设施",
+      "camera_from_to": "活动/宣传图",
+      "key_features": "非建筑主体外景或重复图",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_zsb_campus_19",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_zsb_campus_19.png",
+      "source_url": "https://zsb.zcst.edu.cn/_upload/article/images/66/04/033eef0440a794607a356b25553c/867589df-8247-4788-93a2-94f0589e188e_d.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网校园风光与设施",
+      "camera_from_to": "活动/宣传图",
+      "key_features": "非建筑主体外景或重复图",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_zsb_campus_20",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_zsb_campus_20.png",
+      "source_url": "https://zsb.zcst.edu.cn/_upload/article/images/3e/64/62b9fdfa458ca34a3a5eccbb24c4/d6cb3b95-6ab6-404d-bd39-e725efa17903.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网校园风光与设施",
+      "camera_from_to": "活动/宣传图",
+      "key_features": "非建筑主体外景或重复图",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_zsb_campus_21",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_zsb_campus_21.jpg",
+      "source_url": "https://zsb.zcst.edu.cn/_upload/article/images/3e/64/62b9fdfa458ca34a3a5eccbb24c4/077cb66c-1c58-4136-9078-b0889a1ac890.jpg",
+      "building_osm_ids": [],
+      "scene_name": "集成电路人才培养基地室内",
+      "camera_from_to": "室内",
+      "key_features": "非外景",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_zsb_campus_22",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_zsb_campus_22.png",
+      "source_url": "https://zsb.zcst.edu.cn/_upload/article/images/3e/64/62b9fdfa458ca34a3a5eccbb24c4/481f2890-5a4a-4e0a-80eb-e47c7a77c9b1.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网校园风光与设施",
+      "camera_from_to": "活动/宣传图",
+      "key_features": "非建筑主体外景或重复图",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_zsb_campus_23",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_zsb_campus_23.jpg",
+      "source_url": "https://zsb.zcst.edu.cn/_upload/article/images/3e/64/62b9fdfa458ca34a3a5eccbb24c4/0f98f749-cb68-42a6-a375-699aa1f8fe46.jpg",
+      "building_osm_ids": [],
+      "scene_name": "校园西南侧山海航拍",
+      "camera_from_to": "西南高空",
+      "key_features": "东门大道与中心湖",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_zsb_campus_24",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_zsb_campus_24.png",
+      "source_url": "https://zsb.zcst.edu.cn/_upload/article/images/3e/64/62b9fdfa458ca34a3a5eccbb24c4/449c34ef-4412-4cf9-95eb-0d8e982e1389.png",
+      "building_osm_ids": [],
+      "scene_name": "招生网校园风光与设施",
+      "camera_from_to": "活动/宣传图",
+      "key_features": "非建筑主体外景或重复图",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_aerial_25",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_aerial_25.png",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/ef/a3/d1015e75439c9ce9171ea43bb6eb/1077a3d8-619b-43d9-86a1-f3f69e1f8ff0.png",
+      "building_osm_ids": [],
+      "scene_name": "官网首页校园航拍轮播",
+      "camera_from_to": "活动/宣传图",
+      "key_features": "非建筑主体外景或重复图",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_aerial_26",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_aerial_26.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/31/f6/6575d90e4afb8bf5cc76375165a9/9ab3a7e8-7226-4685-a425-06b8d5cedd05.jpg",
+      "building_osm_ids": [],
+      "scene_name": "官网首页校园航拍轮播",
+      "camera_from_to": "活动/宣传图",
+      "key_features": "非建筑主体外景或重复图",
+      "is_verified": false
+    },
+    {
+      "photo_id": "sup_aerial_27",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_aerial_27.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/69/82/ae7fe56241e5a0a55390315afaf2/cf28c5bc-cef9-4e48-aaa5-f85f3ebe3cc9.jpg",
+      "building_osm_ids": [
+        20125294,
+        9241371,
+        633679400,
+        1306620026,
+        1306620025,
+        1306711839,
+        1306711848,
+        170640776,
+        170277511,
+        1306711849,
+        20125195,
+        20125186
+      ],
+      "scene_name": "全校超广角全景航拍/鸟瞰图",
+      "camera_from_to": "东侧海上高空向西俯瞰全校",
+      "key_features": "完整呈现东门、南一/二门、高尔夫中心、田径场、1-3教、图书馆、敏学楼、1306711839、膳香园、八大宿舍区",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_aerial_28",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_aerial_28.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/0f/32/c87ebe31432e845b77a23f8e856a/2a797a7a-55f0-4770-ac88-0969fd712819.jpg",
+      "building_osm_ids": [
+        20125294
+      ],
+      "scene_name": "图书馆正面照（官网轮播原图）",
+      "camera_from_to": "风荷湖东岸向西北",
+      "key_features": "图书馆与莲花池",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_aerial_29",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_aerial_29.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/7e/b5/73f2222244919bc2a6f7200562fb/f11e3e64-43fb-4527-9696-873373b20d0c.jpg",
+      "building_osm_ids": [],
+      "scene_name": "校园东翼与海岸航拍",
+      "camera_from_to": "东南高空向西北",
+      "key_features": "海岸线与宿舍群",
+      "is_verified": true
+    },
+    {
+      "photo_id": "sup_aerial_30",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/sup_aerial_30.jpg",
+      "source_url": "https://www.zcst.edu.cn/_upload/article/images/f6/0d/e1ab37924c9fabecb8b4c6e3f315/a73e69eb-f5a0-448a-aabd-8840bd04950c.jpg",
+      "building_osm_ids": [
+        1469350840,
+        1469350841,
+        1306620025,
+        633679400,
+        9241371,
+        20125294
+      ],
+      "scene_name": "东北向西南校园航拍（含怀德楼实景）",
+      "camera_from_to": "东北山体高空向西南俯瞰",
+      "key_features": "近景清晰拍到怀德楼(1469350840/41)橙红砖+白屋面实训厂房，以及榕园、敏学楼、博文楼、图书馆",
+      "is_verified": true
+    }
+  ]
+}

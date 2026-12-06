@@ -212,8 +212,8 @@
     },
     {
       id: "huaide", relatedLocationId: "怀德楼", name: "怀德楼", category: "教学科研",
-      aliases: ["怀德楼", "机电工程实训楼", "机电楼", "机电实训楼"],
-      summary: "怀德楼（机电工程实训楼）位于校园西南侧山脚、艺术楼与田径场一带，承担智能制造与航空学院机电类工程训练与实训。",
+      aliases: ["怀德楼", "机电工程实训楼", "机电楼", "机电实训楼", "机电实验楼"],
+      summary: "怀德楼（机电工程实训楼）位于校园北区梅园与榕园之间、紫薇路北侧（3D坐标 (28, -250) 附近），承担智能制造与航空学院机电类工程训练与实训。",
       details: ["进入实训场地请遵守实验室安全着装与操作规范。"],
       sources: [campusGallery, jwSystem]
     },
@@ -225,9 +225,9 @@
       sources: [campusGallery, jwSystem]
     },
     {
-      id: "academic-exchange", relatedLocationId: "学术交流中心", name: "学术交流中心", category: "核心地标",
-      aliases: ["学术交流中心", "科技大师讲座", "会议中心"],
-      summary: "学术交流中心位于西侧国学院园区，采用中式橙红木门楼与对称双山墙合院格局，常承办学术会议与「科技大师系列讲座」。",
+      id: "academic-exchange", relatedLocationId: "国际交流中心（学术交流中心）", name: "国际交流中心（学术交流中心）", category: "核心地标",
+      aliases: ["国际交流中心", "学术交流中心", "科技大师讲座", "会议中心"],
+      summary: "国际交流中心（学术交流中心）位于西侧国学院园区紫薇路旁，采用中式橙红木门楼与对称双山墙合院格局，常承办学术会议与「科技大师系列讲座」。",
       details: ["具体讲座预约与会议开放安排以学校官网与学院通知为准。"],
       sources: [campusGallery]
     },
@@ -239,9 +239,9 @@
       sources: [campusGallery]
     },
     {
-      id: "yayun", relatedLocationId: "艺术楼", name: "雅韵楼", category: "教学科研",
-      aliases: ["雅韵楼", "音乐舞蹈学院", "南二门"],
-      summary: "雅韵楼（音乐舞蹈学院）位于校园西南侧南二门附近，承担音乐舞蹈类专业教学、排练与演出，同时是智慧校园巴士站点及快递中心毗邻地标。",
+      id: "yayun", relatedLocationId: "雅韵楼（音乐舞蹈学院）", name: "雅韵楼（音乐舞蹈学院）", category: "教学科研",
+      aliases: ["雅韵楼", "音乐舞蹈学院", "艺术楼", "南二门"],
+      summary: "雅韵楼（音乐舞蹈学院，旧称艺术楼）位于校园西南侧南二门附近，承担音乐舞蹈类专业教学、排练与演出，同时是智慧校园巴士站点及快递中心毗邻地标。",
       details: ["南二门外为机场快线/岐关巴士乘车点，快递中心紧邻雅韵楼右侧。"],
       sources: [campusGallery, logistics]
     },
@@ -267,16 +267,16 @@
       sources: [campusGallery]
     },
     {
-      id: "art-building", relatedLocationId: "艺术楼", name: "艺术楼", category: "教学科研",
-      aliases: ["艺术楼", "美术楼", "音乐楼", "设计楼"],
-      summary: "艺术楼位于校园西南翼，靠近兰园宿舍区与体育场片区，服务于美术设计与建筑学院、音乐舞蹈学院等专业教学。",
+      id: "art-building", relatedLocationId: "雅韵楼（音乐舞蹈学院）", name: "艺术楼（雅韵楼）", category: "教学科研",
+      aliases: ["艺术楼", "雅韵楼", "美术楼", "音乐楼", "设计楼"],
+      summary: "雅韵楼（旧称艺术楼）位于校园西南翼南二门旁，靠近竹园宿舍区与五环体育馆，服务于音乐舞蹈学院等专业教学。",
       details: ["画室、琴房使用及课程安排以学校官方及所属学院通知为准。"],
       sources: [campusGallery, jwSystem]
     },
     {
-      id: "canteen-1", relatedLocationId: "第一饭堂", name: "第一饭堂", category: "餐饮运动",
-      aliases: ["第一饭堂", "一饭", "第一食堂"],
-      summary: "第一饭堂位于校园西南部，紧邻兰园宿舍区与五环体育馆，门口设宽挑白色斜柱雨棚。",
+      id: "canteen-1", relatedLocationId: "第一饭堂", name: "第一饭堂（知味园）", category: "餐饮运动",
+      aliases: ["第一饭堂", "一饭", "第一食堂", "知味园"],
+      summary: "知味园（第一饭堂）位于校园西南部，紧邻桂园、康园宿舍区与五环体育馆，门口设暖褐色井字格悬挑屋盖与棕色圆柱。",
       details: ["各窗口营业时间与供餐安排以学校官方及后勤处通知为准。"],
       sources: [logistics]
     },
@@ -344,10 +344,10 @@
       sources: [onboarding(1, "住宿费及房型"), onboarding(3, "自选宿舍"), onboarding(7, "床铺规格")]
     },
     {
-      id: "lanyuan-dorm", relatedLocationId: "兰园宿舍区", name: "兰园宿舍区", category: "宿舍生活",
+      id: "lanyuan-dorm", relatedLocationId: "康园", name: "兰园（对应康园1-2/竹园1-3栋）", category: "宿舍生活",
       aliases: ["兰园", "兰园宿舍", "兰园宿舍区", "兰园1栋", "兰园2栋", "兰园3栋", "兰园4栋", "兰园5栋"],
-      summary: "兰园宿舍区位于校园西南部，毗邻第一饭堂与五环体育馆，包含兰园 1–5 栋等宿舍楼。",
-      details: ["已完成线上报到并选定床位的新生可按指引前往对应宿舍楼办理入住；未提前选宿舍可于迎新现场按学校安排办理。", "具体楼栋分配与入住细则以学校官方及学院通知为准。"],
+      summary: "官方校园平面图无「兰园」园区；部分地图旧称「兰园 1–5 栋」实际对应校园西南部的康园 1–2 栋与竹园 1–3 栋（毗邻第一饭堂与五环体育馆）。",
+      details: ["已完成线上报到并选定床位的新生可按指引前往对应康园/竹园宿舍楼办理入住。", "具体楼栋分配与入住细则以学校官方及学院通知为准。"],
       sources: [onboarding(2, "线上报到与入住"), onboarding(4, "现场安排")]
     },
     {
