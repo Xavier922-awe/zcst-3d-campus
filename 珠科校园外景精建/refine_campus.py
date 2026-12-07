@@ -5088,59 +5088,77 @@ for seg_i in range(n_bays_t):
 stadium_b.finish("田径场看台 · 白色张拉膜大棚", entrances)
 
 # ==============================================================================
-# 1:1 新建第六教学楼（弘毅楼）— 位于新饭（膳香园）对侧 (23.jpg)
+# 1:1 新建第六教学楼（弘毅楼）— 位于新饭（膳香园）对侧，按 23.jpg 与周边教学楼真实尺度扩建 (146m × 84m)
 # ==============================================================================
 liujiao_b = Batch()
-lj_ctr = Vector((562.0, 468.0))
+lj_ctr = Vector((578.0, 462.0))
 lj_u = Vector((0.72, 0.694)).normalized()  # parallel to 吉林大路 in front of 新饭
-lj_n = Vector((lj_u.y, -lj_u.x))          # facing southeast/lawn & basketball court
+lj_n = Vector((lj_u.y, -lj_u.x))          # facing southeast/lawn & basketball courts
 # Ground-floor granite plinth + front 3-step entrance grand stairs
-liujiao_b.block(lj_ctr, lj_u, 94.0, 46.0, 0.35, 0.02, "水岸石")
+liujiao_b.block(lj_ctr, lj_u, 146.0, 84.0, 0.35, 0.02, "水岸石")
 for st_i in range(3):
-    liujiao_b.block(lj_ctr + lj_n * (22.0 + st_i * 0.65), lj_u, 28.0, 1.8 - st_i * 0.5, 0.12, 0.02 + (2 - st_i) * 0.12, "水岸石")
-# Rear main 5-story red-brick spine (19.2m)
-liujiao_b.block(lj_ctr - lj_n * 11.5, lj_u, 86.0, 16.5, 19.2, 0.35, "红砖")
-# Left & right forward 5-story classroom wings with 1.2m recessed open corridors, piers, glass railings & double pergola (23.jpg)
-for sx in (-31.5, 31.5):
-    wing_c = lj_ctr + lj_u * sx + lj_n * 4.2
-    # Main classroom core recessed 1.2m behind front colonnade piers
-    liujiao_b.block(wing_c - lj_n * 0.6, lj_u, 23.0, 27.6, 19.2, 0.35, "红砖")
-    liujiao_b.block(wing_c, lj_u, 23.2, 29.0, 0.32, 19.2, "石灰白")
-    # Front protruding colonnade piers framing 1.2m recessed open-air corridor
-    for cx in (-10.6, -5.3, 0.0, 5.3, 10.6):
-        liujiao_b.block(wing_c + lj_u * cx + lj_n * 14.1, lj_u, 0.72, 0.72, 19.2, 0.35, "红砖")
+    liujiao_b.block(lj_ctr + lj_n * (40.5 + st_i * 0.7), lj_u, 38.0, 1.9 - st_i * 0.5, 0.12, 0.02 + (2 - st_i) * 0.12, "水岸石")
+# Rear main 5-story red-brick spine (136m × 24m × 19.2m) with rear & courtyard window bands
+liujiao_b.block(lj_ctr - lj_n * 24.0, lj_u, 136.0, 24.0, 19.2, 0.35, "红砖")
+liujiao_b.block(lj_ctr - lj_n * 24.0, lj_u, 136.4, 24.4, 0.35, 19.2, "石灰白")
+for fl in range(5):
+    fz = 0.75 + fl * 3.75
+    liujiao_b.block(lj_ctr - lj_n * 36.04, lj_u, 124.0, 0.08, 2.35, fz, "玻璃")
+    liujiao_b.block(lj_ctr - lj_n * 36.06, lj_u, 124.0, 0.10, 0.10, fz + 1.85, "窗框")
+# Left & right forward 5-story classroom wings (each 39m × 50m × 19.2m) with recessed open corridors, piers, glass railings & double pergola (23.jpg)
+for sx in (-45.5, 45.5):
+    wing_c = lj_ctr + lj_u * sx + lj_n * 8.0
+    wing_sign = 1.0 if sx > 0 else -1.0
+    liujiao_b.block(wing_c - lj_n * 0.8, lj_u, 39.0, 48.0, 19.2, 0.35, "红砖")
+    liujiao_b.block(wing_c, lj_u, 39.4, 50.0, 0.32, 19.2, "石灰白")
+    # Front protruding colonnade piers framing 1.4m recessed open-air corridor
+    for cx in (-18.0, -10.8, -3.6, 3.6, 10.8, 18.0):
+        liujiao_b.block(wing_c + lj_u * cx + lj_n * 24.4, lj_u, 0.90, 0.90, 19.2, 0.35, "红砖")
     # Recessed cream corridor slabs + transparent glass railings + aluminum handrails + recessed gridded windows
     for fl in range(1, 5):
         fz = 0.35 + fl * 3.75
-        liujiao_b.block(wing_c + lj_n * 13.9, lj_u, 22.2, 1.45, 0.28, fz, "米白")
-        liujiao_b.block(wing_c + lj_n * 14.42, lj_u, 21.4, 0.06, 0.92, fz + 0.28, "通透蓝玻璃")
-        liujiao_b.block(wing_c + lj_n * 14.42, lj_u, 21.6, 0.10, 0.08, fz + 1.20, "冷灰金属")
-        liujiao_b.block(wing_c + lj_n * 13.24, lj_u, 20.6, 0.08, 2.45, fz + 0.32, "玻璃")
-        for mx in (-8.0, -2.6, 2.6, 8.0):
-            liujiao_b.block(wing_c + lj_u * mx + lj_n * 13.28, lj_u, 0.09, 0.12, 2.45, fz + 0.32, "窗框")
-        liujiao_b.block(wing_c + lj_n * 13.28, lj_u, 20.6, 0.12, 0.08, fz + 2.05, "窗框")
+        liujiao_b.block(wing_c + lj_n * 24.1, lj_u, 37.8, 1.8, 0.28, fz, "米白")
+        liujiao_b.block(wing_c + lj_n * 24.82, lj_u, 36.8, 0.06, 0.95, fz + 0.28, "通透蓝玻璃")
+        liujiao_b.block(wing_c + lj_n * 24.82, lj_u, 37.0, 0.10, 0.08, fz + 1.23, "冷灰金属")
+        liujiao_b.block(wing_c + lj_n * 23.22, lj_u, 35.6, 0.08, 2.45, fz + 0.32, "玻璃")
+        for mx in (-14.4, -7.2, 0.0, 7.2, 14.4):
+            liujiao_b.block(wing_c + lj_u * mx + lj_n * 23.26, lj_u, 0.10, 0.12, 2.45, fz + 0.32, "窗框")
+        liujiao_b.block(wing_c + lj_n * 23.26, lj_u, 35.6, 0.12, 0.08, fz + 2.05, "窗框")
+    # Outer flank 5-story classroom window bands + signature vertical white louver bay on right wing (23.jpg)
+    outer_u = wing_c + lj_u * (wing_sign * 19.54)
+    for fl in range(5):
+        fz = 0.75 + fl * 3.75
+        liujiao_b.block(outer_u - lj_n * 3.0, lj_n, 38.0, 0.08, 2.35, fz, "玻璃")
+        liujiao_b.block(outer_u - lj_n * 3.0, lj_n, 38.0, 0.10, 0.10, fz + 1.85, "窗框")
+    if sx > 0:
+        for lx in range(7):
+            liujiao_b.block(outer_u + lj_n * (14.5 + lx * 1.4), lj_u, 0.24, 0.38, 17.8, 0.65, "石灰白")
     # Double-layer white steel rooftop pergola frame (23.jpg)
-    for px in (-9.2, -3.1, 3.1, 9.2):
-        liujiao_b.block(wing_c + lj_u * px, lj_n, 0.40, 23.0, 2.1, 19.52, "石灰白")
-    for py in (-10.0, -3.3, 3.3, 10.0):
-        liujiao_b.block(wing_c + lj_n * py, lj_u, 20.8, 0.38, 0.34, 21.62, "石灰白")
-# Central 5-story recessed glass atrium portal + flanking slit punch windows & double-layer corridor bays (23.jpg)
-atr_c = lj_ctr + lj_n * 3.5
-liujiao_b.block(atr_c - lj_n * 1.4, lj_u, 26.0, 12.2, 20.4, 0.35, "红砖")
-for side_x in (-11.6, 11.6):
-    liujiao_b.block(atr_c + lj_u * side_x + lj_n * 5.8, lj_u, 2.8, 2.4, 20.4, 0.35, "红砖")
+    for px in (-15.5, -7.8, 0.0, 7.8, 15.5):
+        liujiao_b.block(wing_c + lj_u * px, lj_n, 42.0, 0.45, 2.2, 19.52, "石灰白")
+    for py in (-17.5, -8.7, 0.0, 8.7, 17.5):
+        liujiao_b.block(wing_c + lj_n * py, lj_u, 36.0, 0.42, 0.36, 21.72, "石灰白")
+# Central 5-story recessed glass atrium portal + ground-floor pass-through + flanking slit punch windows (23.jpg)
+atr_c = lj_ctr + lj_n * 11.0
+liujiao_b.block(atr_c - lj_n * 4.5, lj_u, 38.0, 18.0, 20.6, 0.35, "红砖")
+for side_x in (-16.2, 16.2):
+    liujiao_b.block(atr_c + lj_u * side_x + lj_n * 7.5, lj_u, 5.2, 5.2, 20.6, 0.35, "红砖")
     for fl_z in (4.5, 8.2, 11.9, 15.6):
-        liujiao_b.block(atr_c + lj_u * side_x + lj_n * 7.02, lj_u, 0.55, 0.08, 2.1, fl_z, "玻璃")
-liujiao_b.block(atr_c + lj_n * 5.8, lj_u, 26.0, 2.4, 1.4, 19.0, "红砖")
-liujiao_b.block(atr_c + lj_n * 4.85, lj_u, 19.6, 0.16, 14.8, 4.1, "通透蓝玻璃")
-for ax in (-7.2, -3.6, 0.0, 3.6, 7.2):
-    liujiao_b.block(atr_c + lj_u * ax + lj_n * 4.95, lj_u, 0.16, 0.24, 14.8, 4.1, "石灰白")
-for az in (7.8, 11.5, 15.2):
-    liujiao_b.block(atr_c + lj_n * 4.95, lj_u, 19.6, 0.22, 0.20, az, "石灰白")
-# Adjacent outdoor blue-and-green basketball courts (23.jpg)
-court_c = lj_ctr - lj_u * 62.0 + lj_n * 2.0
-liujiao_b.block(court_c, lj_u, 32.0, 18.0, 0.10, 0.03, "球场绿")
-liujiao_b.block(court_c, lj_u, 28.0, 15.0, 0.12, 0.04, "奥运蓝")
+        liujiao_b.block(atr_c + lj_u * side_x + lj_n * 10.12, lj_u, 0.65, 0.08, 2.2, fl_z, "玻璃")
+liujiao_b.block(atr_c + lj_n * 7.5, lj_u, 37.6, 5.2, 1.5, 19.1, "红砖")
+liujiao_b.block(atr_c + lj_n * 6.2, lj_u, 27.6, 0.16, 15.0, 4.2, "通透蓝玻璃")
+for ax in (-10.0, -5.0, 0.0, 5.0, 10.0):
+    liujiao_b.block(atr_c + lj_u * ax + lj_n * 6.3, lj_u, 0.18, 0.26, 15.0, 4.2, "石灰白")
+for az in (7.9, 11.6, 15.3):
+    liujiao_b.block(atr_c + lj_n * 6.3, lj_u, 27.6, 0.24, 0.22, az, "石灰白")
+# Adjacent dual outdoor blue-and-green basketball courts + perimeter fence posts (23.jpg)
+for bc_i in (0, 1):
+    court_c = lj_ctr - lj_u * (48.0 - bc_i * 22.0) + lj_n * 66.0
+    liujiao_b.block(court_c, lj_u, 20.0, 34.0, 0.10, 0.03, "球场绿")
+    liujiao_b.block(court_c, lj_u, 15.0, 28.0, 0.12, 0.04, "奥运蓝")
+    for fx in (-10.2, 10.2):
+        for fy in (-17.2, 0.0, 17.2):
+            liujiao_b.block(court_c + lj_u * fx + lj_n * fy, lj_u, 0.12, 0.12, 3.6, 0.03, "冷灰金属")
 liujiao_b.finish("弘毅楼（第六教学楼）· 新饭对侧精建", entrances)
 
 trim_roads_inside_buildings()
