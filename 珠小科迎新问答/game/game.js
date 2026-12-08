@@ -293,14 +293,27 @@ const CAMPUS_LOCATIONS = [
     id: "hongyi-liujiao",
     name: "弘毅楼（六教）",
     category: "教学实验",
-    position: new THREE.Vector3(614.0, 0.27, -424.0),
-    facing: { x: 578.0, z: -462.0 },
-    anchor: { x: 578.0, z: -462.0 },
+    position: new THREE.Vector3(488.6, 0.27, -402.1),
+    facing: { x: 402.0, z: -386.0 },
+    anchor: { x: 402.0, z: -386.0 },
     labelHeight: 22.0,
     priority: 8,
     keywords: ["六教", "第六教学楼", "弘毅楼", "新饭", "榕园"],
-    summary: "位于膳香园（新饭）对侧、紧邻榕园片区的新建现代红砖教学楼，配备挑高玻璃中庭、双翼外廊与邻近室外篮球场。",
+    summary: "位于膳香园（新饭）东南对侧、敏学楼东北侧与吉林大路围合三角地块内的 E 型双庭院红砖教学楼群，东北侧设「弘毅楼」校徽大字与 2 层米白门厅，西南侧为六教大厅玻璃中庭及网球/篮球场群。",
     note: "具体教室编号及上课安排请以教务系统课表为准。"
+  },
+  {
+    id: "jlu-grad-school",
+    name: "吉林大学研究生院（卓越工程师学院）",
+    category: "教学科研",
+    position: new THREE.Vector3(474.9, 0.27, -339.7),
+    facing: { x: 514.6, z: -280.6 },
+    anchor: { x: 514.6, z: -280.6 },
+    labelHeight: 20.0,
+    priority: 6,
+    keywords: ["研究生院", "吉林大学研究生院", "卓越工程师学院", "四合院"],
+    summary: "位于弘毅楼（六教）东南侧的四合院式科研教学楼，浅米白石材与红砖外立面，东侧附设红蓝双色室外篮球场与弧形广场。",
+    note: "具体办公与实验室分布以学院官网及现场导视牌为准。"
   },
   {
     id: "track-grandstand",
@@ -312,8 +325,21 @@ const CAMPUS_LOCATIONS = [
     labelHeight: 14.0,
     priority: 4,
     keywords: ["田径场看台", "田径场", "操场", "跑道", "体测"],
-    summary: "主田径场及西侧白色弧形张拉膜大棚看台，位于西南运动区，紧邻五环体育馆，用于晨跑、体测与校运会。",
+    summary: "主田径场及西侧看台（中央白色弧形张拉膜主席台），东侧紧邻北 3 片、南 5 片室外篮球场，用于晨跑、体测与校运会。",
     note: "早晚锻炼与体育体测安排请以体育科学学院及课表为准。"
+  },
+  {
+    id: "swimming-pool",
+    name: "游泳馆",
+    category: "餐饮运动",
+    position: new THREE.Vector3(-717.4, 0.27, 896.8),
+    facing: { x: -664.4, z: 887.4 },
+    anchor: { x: -664.4, z: 887.4 },
+    labelHeight: 14.0,
+    priority: 5,
+    keywords: ["游泳馆", "游泳池", "泳池", "游泳"],
+    summary: "位于主田径场南侧、竹园北侧的白色框架游泳馆，南侧附设左右并排两座 50 米亮蓝标准室外泳池。",
+    note: "开放时段与入池管理规定以体育科学学院及现场公告为准。"
   },
   {
     id: "academic-exchange",
@@ -732,7 +758,11 @@ function startGame(gl) {
   scene.add(sky);
 
   // --- Cinematic Post-Processing Pipeline (High Quality: RenderPass -> GTAOPass -> UnrealBloomPass -> OutputPass) ---
-  let usePostProcessing = qualityMode === "high";
+  const supportsHalfFloatRT = gl.capabilities.isWebGL2 && (
+    gl.extensions.has("EXT_color_buffer_half_float") || gl.extensions.has("EXT_color_buffer_float")
+  );
+  if (!supportsHalfFloatRT) qualityMode = "smooth";
+  let usePostProcessing = qualityMode === "high" && supportsHalfFloatRT;
   const initW = Math.max(1, viewport.clientWidth || innerWidth || 1280);
   const initH = Math.max(1, viewport.clientHeight || innerHeight || 720);
   const composerDepthTex = new THREE.DepthTexture(initW, initH);
@@ -780,9 +810,32 @@ function startGame(gl) {
   composer.addPass(outputPass);
 
   function renderFrame() {
-    if (usePostProcessing) composer.render();
-    else gl.render(scene, camera);
+    if (usePostProcessing) {
+      try {
+        composer.render();
+        return;
+      } catch (err) {
+        console.warn("Post-processing failed, falling back to direct render:", err);
+        usePostProcessing = false;
+        qualityMode = "smooth";
+        if (toggleQualityButton) {
+          toggleQualityButton.setAttribute("aria-pressed", "false");
+          toggleQualityButton.textContent = "画质: 流畅";
+        }
+      }
+    }
+    gl.render(scene, camera);
   }
+
+  gl.domElement.addEventListener("webglcontextlost", event => {
+    event.preventDefault();
+    showQualityToast("检测到 WebGL 图形上下文重置，正在尝试恢复（可尝试切换「画质: 流畅」或刷新页面）");
+  });
+  gl.domElement.addEventListener("webglcontextrestored", () => {
+    applyQuality("smooth");
+    gl.shadowMap.needsUpdate = true;
+    showQualityToast("已恢复 3D 渲染（已自动切换为流畅模式）");
+  });
 
   const sun = new THREE.DirectionalLight(TOD_PRESETS.morning.sunColor, TOD_PRESETS.morning.sunIntensity);
   sun.castShadow = true;
@@ -817,6 +870,50 @@ function startGame(gl) {
   const lampMaterials = [];
   const nightAccentMaterials = [];
   const bikeAnchors = [];
+  const heroZones = [
+    {
+      id: "hongyi-liujiao",
+      url: "assets/buildings/hongyi_building.glb",
+      centerX: 385,
+      centerZ: -385,
+      loadRadius: 340,
+      unloadRadius: 480,
+      lod0Match: /弘毅楼/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "library",
+      url: "assets/buildings/library_building.glb",
+      centerX: 256,
+      centerZ: 126,
+      loadRadius: 340,
+      unloadRadius: 480,
+      lod0Match: /珠海科技学院图书馆/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "guoxue",
+      url: "assets/buildings/guoxue_building.glb",
+      centerX: -505,
+      centerZ: 340,
+      loadRadius: 360,
+      unloadRadius: 500,
+      lod0Match: /^(国学院教学楼|国际交流中心|国学院翠竹|植被实例 · 国学院竹林|Proto_BambooClump)/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    }
+  ];
   const envMaps = { morning: null, sunset: null };
   let floor, rig;
   let waveUntil = 0;
@@ -1795,9 +1892,9 @@ function startGame(gl) {
   function applyQuality(mode) {
     qualityMode = mode === "smooth" ? "smooth" : "high";
     const isHigh = qualityMode === "high";
-    usePostProcessing = isHigh;
-    gtaoPass.enabled = isHigh;
-    bloomPass.enabled = isHigh;
+    usePostProcessing = isHigh && supportsHalfFloatRT;
+    gtaoPass.enabled = usePostProcessing;
+    bloomPass.enabled = usePostProcessing;
 
     toggleQualityButton.setAttribute("aria-pressed", isHigh ? "true" : "false");
     toggleQualityButton.textContent = isHigh ? "画质: 高画质" : "画质: 流畅";
@@ -4027,7 +4124,6 @@ float macroFbm(vec2 p) {
     hdrMorning.dispose();
     hdrSunset.dispose();
     pmrem.dispose();
-    dracoLoader.dispose();
 
     scene.add(campus.scene);
     campus.scene.updateMatrixWorld(true);
@@ -4059,6 +4155,11 @@ float macroFbm(vec2 p) {
           pushBikeAnchor(_bikePos.x, _bikePos.z);
         }
       }
+      for (const hz of heroZones) {
+        if (node.name && hz.lod0Match.test(node.name)) {
+          hz.lod0Nodes.push(node);
+        }
+      }
       if (!node.isMesh && !node.userData.osm_id) return;
       if (node.name.includes("场景底座")) floor = node;
       if (node.isMesh && roadPattern.test(node.name)) {
@@ -4074,7 +4175,13 @@ float macroFbm(vec2 p) {
         return;
       }
       if (node.userData.osm_id) {
-        bodies.push({ mesh: node, box: new THREE.Box3().setFromObject(node) });
+        const bEntry = { mesh: node, box: new THREE.Box3().setFromObject(node) };
+        bodies.push(bEntry);
+        for (const hz of heroZones) {
+          if (node.name && hz.lod0Match.test(node.name)) {
+            hz.lod0Bodies.push(bEntry);
+          }
+        }
       }
 
       if (node.isMesh) {
@@ -4250,7 +4357,8 @@ float macroFbm(vec2 p) {
         postProcessingEnabled: usePostProcessing,
         gtaoEnabled: gtaoPass.enabled,
         bloomEnabled: bloomPass.enabled,
-        fogType: scene.fog?.isFogExp2 ? "FogExp2" : "Fog"
+        fogType: scene.fog?.isFogExp2 ? "FogExp2" : "Fog",
+        heroStreaming: heroZones.map(z => ({ id: z.id, state: z.state, visible: z.heroGroup?.visible ?? false }))
       };
     },
     get lamps() {
@@ -4260,6 +4368,72 @@ float macroFbm(vec2 p) {
       return CAMPUS_LOCATIONS.map(l => ({ id: l.id, name: l.name, category: l.category }));
     }
   };
+
+  function updateHeroStreaming() {
+    const px = player.position.x;
+    const pz = player.position.z;
+    for (const hz of heroZones) {
+      const dist = Math.hypot(px - hz.centerX, pz - hz.centerZ);
+      if (hz.state === "idle" && dist <= hz.loadRadius) {
+        hz.state = "loading";
+        loader.loadAsync(hz.url).then(gltf => {
+          hz.heroGroup = gltf.scene;
+          hz.heroGroup.updateMatrixWorld(true);
+          const localSeenWin = new Set();
+          hz.heroGroup.traverse(n => {
+            if (!n.isMesh) return;
+            n.castShadow = true;
+            n.receiveShadow = true;
+            const mats = Array.isArray(n.material) ? n.material : [n.material];
+            for (const m of mats) {
+              if (!m) continue;
+              if (m.transparent && m.map && !m.alphaTest) {
+                m.alphaTest = 0.35;
+                m.side = THREE.DoubleSide;
+                m.needsUpdate = true;
+              }
+              if (m.name && windowPattern.test(m.name) && !localSeenWin.has(m) && "emissive" in m) {
+                localSeenWin.add(m);
+                if ("roughness" in m) m.roughness = 0.08;
+                if ("metalness" in m) m.metalness = 0.18;
+                if ("envMapIntensity" in m) m.envMapIntensity = 1.65;
+                m.needsUpdate = true;
+                windowMaterials.push({
+                  mat: m,
+                  origEmissive: m.emissive.clone(),
+                  origIntensity: m.emissiveIntensity ?? 1
+                });
+              }
+            }
+            if (!/竹林|植被/.test(n.name || "")) {
+              const bEntry = { mesh: n, box: new THREE.Box3().setFromObject(n) };
+              bodies.push(bEntry);
+              hz.heroBodies.push(bEntry);
+            }
+          });
+          scene.add(hz.heroGroup);
+          for (const ln of hz.lod0Nodes) ln.visible = false;
+          for (const lb of hz.lod0Bodies) {
+            const idx = bodies.indexOf(lb);
+            if (idx !== -1) bodies.splice(idx, 1);
+          }
+          hz.state = "ready";
+          applyTimeOfDay(currentTod);
+        }).catch(err => {
+          console.warn("[HeroStreaming] Failed to load", hz.url, err);
+          hz.state = "error";
+        });
+      } else if (hz.state === "ready" && hz.heroGroup) {
+        if (dist <= hz.unloadRadius && !hz.heroGroup.visible) {
+          hz.heroGroup.visible = true;
+          for (const ln of hz.lod0Nodes) ln.visible = false;
+        } else if (dist > hz.unloadRadius && hz.heroGroup.visible) {
+          hz.heroGroup.visible = false;
+          for (const ln of hz.lod0Nodes) ln.visible = true;
+        }
+      }
+    }
+  }
 
   let minimapFrameTick = 0;
   gl.setAnimationLoop(timestamp => {
@@ -4277,6 +4451,7 @@ float macroFbm(vec2 p) {
       if (!dialog.open && !locationsDialog.open && !collegeDialog.open && !cardDialog.open) walk(dt);
       if (rig?.mixer) rig.mixer.update(dt);
       refreshProximity();
+      if ((minimapFrameTick & 15) === 0) updateHeroStreaming();
       marker.userData.arrow.position.y = 1.52 + Math.sin(time * 4) * 0.19;
       if (debugInspectPose) {
         camera.position.set(debugInspectPose.cx, debugInspectPose.cy, debugInspectPose.cz);

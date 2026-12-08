@@ -13,29 +13,30 @@
   "trees": 1033,
   "exterior": {
     "建筑外墙施工": 92,
-    "外观照片已匹配": 22
+    "外观照片已匹配": 24
   },
   "blender": "4.5.16 LTS",
-  "mesh_objects": 4956,
+  "mesh_objects": 5083,
   "no_uv_meshes": 0,
   "bad_building_solids": [],
   "height_bases": {
     "type estimate": 33,
-    "OSM height": 9,
+    "OSM height": 8,
     "OSM levels, estimated metres": 47,
     "official 8 floors, estimated metres": 1,
     "estimated exterior envelope": 1,
-    "field check (1 floor)": 1
+    "field check (1 floor)": 1,
+    "field check (open-air pool + north annex)": 1
   },
-  "glb_bytes": 17276472,
-  "glb_mb": 16.48,
-  "glb_gpu_instance_groups": 18,
-  "glb_vegetation_instances": 2720,
-  "glb_nodes": 755,
-  "glb_meshes": 754,
-  "glb_materials": 108,
-  "glb_images": 85,
-  "glb_triangles_unique": 1258195,
-  "glb_triangles_with_instances": 2326137,
+  "glb_bytes": 17218936,
+  "glb_mb": 16.42,
+  "glb_gpu_instance_groups": 19,
+  "glb_vegetation_instances": 2855,
+  "glb_nodes": 744,
+  "glb_meshes": 743,
+  "glb_materials": 111,
+  "glb_images": 86,
+  "glb_triangles_unique": 1260749,
+  "glb_triangles_with_instances": 2363609,
   "blender_glb_reimport": "passed"
 }

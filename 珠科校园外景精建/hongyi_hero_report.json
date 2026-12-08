@@ -1,0 +1,11 @@
+{
+  "building": "弘毅楼（第六教学楼）",
+  "glb_path": "d:\\珠海科技学院\\人工智能导论\\珠小科迎新问答\\game\\assets\\buildings\\hongyi_building.glb",
+  "glb_mb": 0.759,
+  "vertices": 29208,
+  "faces": 24778,
+  "materials": 10,
+  "min_road_centerline_dist_m": 11.03,
+  "nearest_road_id": 165468921,
+  "road_violations_under_6_5m": 0
+}

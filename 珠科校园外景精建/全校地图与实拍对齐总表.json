@@ -120,7 +120,8 @@
         "sup_aerial_27"
       ],
       "alignment_status": "needs_fix",
-      "diff_notes": "P1 名称偏差：官方平面图标为「健康学院」，OSM 标为「体育与健康学院教学楼」。"
+      "diff_notes": "P1 名称偏差：官方平面图标为「健康学院」，OSM 标为「体育与健康学院教学楼」。",
+      "roof_color": "翠绿琉璃瓦坡顶"
     },
     {
       "osm_id": 20125186,
@@ -158,7 +159,8 @@
         "sup_aerial_27"
       ],
       "alignment_status": "needs_fix",
-      "diff_notes": "P0 名称误标：官方平面图明确标为「国际交流中心」（即官网照片 08.jpg「学术交流中心」），此前逐栋外景核对.json 误标为「国学院教师办公楼」。"
+      "diff_notes": "P0 名称误标：官方平面图明确标为「国际交流中心」（即官网照片 08.jpg「学术交流中心」），此前逐栋外景核对.json 误标为「国学院教师办公楼」。",
+      "roof_color": "翠绿琉璃瓦坡顶"
     },
     {
       "osm_id": 20125195,
@@ -195,7 +197,8 @@
         "sup_aerial_27"
       ],
       "alignment_status": "verified",
-      "diff_notes": "已核实：官方平面图标为国学院，21.jpg 与 07.jpg 一致。"
+      "diff_notes": "已核实：官方平面图标为国学院，21.jpg 与 07.jpg 一致。",
+      "roof_color": "翠绿琉璃瓦坡顶"
     },
     {
       "osm_id": 20125196,
@@ -1662,9 +1665,11 @@
     },
     {
       "osm_id": 1306711839,
-      "official_name": "unverified（OSM标为实验楼）",
+      "official_name": "吉林大学研究生院（卓越工程师学院）",
       "aliases": [
-        "实验楼"
+        "吉林大学研究生院",
+        "卓越工程师学院",
+        "实验楼（OSM旧标）"
       ],
       "zone": "六教与膳香园",
       "blender_center": [
@@ -1678,20 +1683,23 @@
         -280.64
       ],
       "main_entrance_facing": {
-        "description": "unverified（围合院落，推测南/西向）",
+        "description": "东北/东南向，正对校园东侧道路与红蓝篮球场",
         "unit_vector_xz": [
-          0.0,
-          0.0
+          0.7,
+          -0.71
         ]
       },
-      "floors_real": "4-5层（航拍可见四合院式教学实验楼）",
+      "floors_real": "4-5层四合院",
       "roof_style": "平屋顶",
-      "facade_material": "浅米白+红砖（待近景核实）",
+      "facade_material": "浅米白石材+红砖四合院，东侧附设红蓝篮球场与弧形广场",
       "matched_photos": [
+        "吉林大学研究生院",
+        "satellite_hongyi_area",
         "sup_aerial_27"
       ],
-      "alignment_status": "unverified",
-      "diff_notes": "2023官方平面图该处为空地绿地，sup_aerial_27.jpg 可见四合院式建筑，OSM 标为实验楼但无近景牌匾实拍，暂标 unverified。"
+      "alignment_status": "verified",
+      "diff_notes": "已由高德卫星图与实拍图《吉林大学研究生院.jpg》正名；东侧缺OSM建模的红蓝篮球场已补建。",
+      "facade_summary": "米白+红砖四合院建筑，东侧附设弧形前场广场与既有绿地"
     },
     {
       "osm_id": 1306711848,
@@ -2185,7 +2193,8 @@
         "sup_aerial_27"
       ],
       "alignment_status": "needs_fix",
-      "diff_notes": "官方平面图明确标为「教工宿舍 A1/A2/B1/B2」4栋组团，此前仅标「校园楼栋」。"
+      "diff_notes": "官方平面图明确标为「教工宿舍 A1/A2/B1/B2」4栋组团，此前仅标「校园楼栋」。",
+      "roof_color": "翠绿琉璃瓦坡顶"
     },
     {
       "osm_id": 1469345086,
@@ -2219,7 +2228,8 @@
         "sup_aerial_27"
       ],
       "alignment_status": "needs_fix",
-      "diff_notes": "官方平面图明确标为「教工宿舍 A1/A2/B1/B2」4栋组团，此前仅标「校园楼栋」。"
+      "diff_notes": "官方平面图明确标为「教工宿舍 A1/A2/B1/B2」4栋组团，此前仅标「校园楼栋」。",
+      "roof_color": "翠绿琉璃瓦坡顶"
     },
     {
       "osm_id": 1469345087,
@@ -2253,7 +2263,8 @@
         "sup_aerial_27"
       ],
       "alignment_status": "needs_fix",
-      "diff_notes": "官方平面图明确标为「教工宿舍 A1/A2/B1/B2」4栋组团，此前仅标「校园楼栋」。"
+      "diff_notes": "官方平面图明确标为「教工宿舍 A1/A2/B1/B2」4栋组团，此前仅标「校园楼栋」。",
+      "roof_color": "翠绿琉璃瓦坡顶"
     },
     {
       "osm_id": 1469345088,
@@ -2287,7 +2298,8 @@
         "sup_aerial_27"
       ],
       "alignment_status": "needs_fix",
-      "diff_notes": "官方平面图明确标为「教工宿舍 A1/A2/B1/B2」4栋组团，此前仅标「校园楼栋」。"
+      "diff_notes": "官方平面图明确标为「教工宿舍 A1/A2/B1/B2」4栋组团，此前仅标「校园楼栋」。",
+      "roof_color": "翠绿琉璃瓦坡顶"
     },
     {
       "osm_id": 1469345089,
@@ -2783,9 +2795,10 @@
     },
     {
       "osm_id": 1469350849,
-      "official_name": "unverified",
+      "official_name": "游泳馆",
       "aliases": [
-        "校园楼栋"
+        "游泳馆",
+        "游泳池"
       ],
       "zone": "田径场与怀德楼",
       "blender_center": [
@@ -2809,8 +2822,8 @@
       "roof_style": "平屋顶",
       "facade_material": "unverified（待补充近景实拍）",
       "matched_photos": [],
-      "alignment_status": "unverified",
-      "diff_notes": "原核对表标为「校园楼栋」(type=campus_aux)，缺近景实拍核实，暂标 unverified。"
+      "alignment_status": "verified",
+      "diff_notes": "已由高德卫星图与官方平面图确认为游泳馆（南侧并排两座50m亮蓝标准泳池）。"
     },
     {
       "osm_id": 1469350850,
@@ -3347,30 +3360,38 @@
       ],
       "zone": "六教与膳香园",
       "blender_center": [
-        562.0,
-        468.0,
+        402.0,
+        386.0,
         0.0
       ],
       "threejs_center": [
-        562.0,
-        -468.0,
+        402.0,
+        -386.0,
         0.0
       ],
       "main_entrance_facing": {
-        "description": "东南向，面向草坪与室外篮球场",
+        "description": "E型双庭院多翼组团：西南侧（面向既有OSM蓝绿球场群）为「六教大厅」5层玻璃中庭主立面；东北侧（面向165468929）设校徽「弘毅楼」大字与2层米白门厅盒子；西北侧沿吉林大路对望膳香园",
         "unit_vector_xz": [
-          0.694,
-          0.72
+          -0.737,
+          -0.676
         ]
       },
       "floors_real": "5层",
       "roof_style": "平屋顶+双翼白色双层钢架花架（pergola）",
       "facade_material": "红砖外墙+通高玻璃中庭+透明玻璃走廊护栏",
       "matched_photos": [
-        "23"
+        "23",
+        "satellite_hongyi_area",
+        "新饭停车场看向六教",
+        "六教后面的小道",
+        "微信图片_20261207095912_103_38",
+        "微信图片_20261207095920_104_38",
+        "微信图片_20261207095952_105_38",
+        "微信图片_20261207100631_113_387",
+        "微信图片_20261207100632_114_387"
       ],
       "alignment_status": "verified",
-      "diff_notes": "OSM 未收录该新建楼栋，由 refine_campus.py 手工精建；与 23.jpg 及 game.js 位置基本一致。"
+      "diff_notes": "已迁回165468929西侧、膳香园东南对侧、敏学楼东北侧真实三角地块并按E型双庭院结构1:1重建。"
     },
     {
       "osm_id": "manual_track_grandstand",
@@ -4967,6 +4988,577 @@
       "scene_name": "东北向西南校园航拍（含怀德楼实景）",
       "camera_from_to": "东北山体高空向西南俯瞰",
       "key_features": "近景清晰拍到怀德楼(1469350840/41)橙红砖+白屋面实训厂房，以及榕园、敏学楼、博文楼、图书馆",
+      "is_verified": true
+    },
+    {
+      "photo_id": "satellite_hongyi_area",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/satellite_hongyi_area.jpg",
+      "source_url": "local_photo://satellite_hongyi_area.jpg",
+      "building_osm_ids": [
+        1306711839,
+        1306711848,
+        1306620025
+      ],
+      "scene_name": "高德/Esri 弘毅楼与研究生院片区卫星图",
+      "camera_from_to": "正射俯视（含100m比例尺）",
+      "key_features": "清晰标明165468929西侧六教三角地块、1306711839东侧红蓝篮球场与敏学楼/膳香园相对位置",
+      "is_verified": true
+    },
+    {
+      "photo_id": "停车场看向新饭大门",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/停车场看向新饭大门.jpg",
+      "source_url": "local_photo://停车场看向新饭大门.jpg",
+      "building_osm_ids": [
+        1306711848
+      ],
+      "scene_name": "停车场看向膳香园（新饭）大门",
+      "camera_from_to": "东南停车场向西北正视",
+      "key_features": "12根斜方柱、米白厚檐与益百家/爆蔗商铺",
+      "is_verified": true
+    },
+    {
+      "photo_id": "六教后面的小道 (2)",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/六教后面的小道 (2).jpg",
+      "source_url": "local_photo://六教后面的小道 (2).jpg",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（六教）东北侧红砖透水小道与弘毅楼大字",
+      "camera_from_to": "东北小道向南平视",
+      "key_features": "红色透水砖小道、校徽与弘毅楼立体大字",
+      "is_verified": true
+    },
+    {
+      "photo_id": "六教后面的小道",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/六教后面的小道.jpg",
+      "source_url": "local_photo://六教后面的小道.jpg",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（六教）东北侧草坪内院开口",
+      "camera_from_to": "165468929小道向西南看入内院",
+      "key_features": "内院草坪、每窗白框竖向遮阳格栅与尽头米白连廊",
+      "is_verified": true
+    },
+    {
+      "photo_id": "吉林大学研究生院",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/吉林大学研究生院.jpg",
+      "source_url": "local_photo://吉林大学研究生院.jpg",
+      "building_osm_ids": [
+        1306711839
+      ],
+      "scene_name": "吉林大学研究生院（卓越工程师学院）外景",
+      "camera_from_to": "东北侧道路向西南平视",
+      "key_features": "米白+红砖四合院建筑立面、路牌与东侧路缘",
+      "is_verified": true
+    },
+    {
+      "photo_id": "图书馆面向二教",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/图书馆面向二教.jpg",
+      "source_url": "local_photo://图书馆面向二教.jpg",
+      "building_osm_ids": [
+        20125294,
+        633679400
+      ],
+      "scene_name": "图书馆与博文楼（二教）相对视角",
+      "camera_from_to": "图书馆与二教间道路平视",
+      "key_features": "教学楼立面与林荫道",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207095904_102_38",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207095904_102_38.jpg",
+      "source_url": "local_photo://微信图片_20261207095904_102_38.jpg",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（六教）周边道路实拍（微信图片_20261207095904_102_38.jpg）",
+      "camera_from_to": "六教周边道路平视",
+      "key_features": "红砖外廊、道路标线与绿化衔接",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207095912_103_38",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207095912_103_38.jpg",
+      "source_url": "local_photo://微信图片_20261207095912_103_38.jpg",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（六教）东北侧校徽大字与2层米白门厅盒子",
+      "camera_from_to": "165468929道路旁平视",
+      "key_features": "校徽+弘毅楼HONGYI BUILDING、2层米白凸出门厅与M区入口、红砖透水小道",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207095920_104_38",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207095920_104_38.jpg",
+      "source_url": "local_photo://微信图片_20261207095920_104_38.jpg",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（六教）东北侧校徽大字与2层米白门厅盒子",
+      "camera_from_to": "165468929道路旁平视",
+      "key_features": "校徽+弘毅楼HONGYI BUILDING、2层米白凸出门厅与M区入口、红砖透水小道",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207095952_105_38",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207095952_105_38.jpg",
+      "source_url": "local_photo://微信图片_20261207095952_105_38.jpg",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（六教）西南侧「六教大厅」主入口",
+      "camera_from_to": "西南球场侧正视门厅",
+      "key_features": "三层挑高内凹门框、黄色网格禁停区与玻璃中庭",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207095957_106_38",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207095957_106_38.jpg",
+      "source_url": "local_photo://微信图片_20261207095957_106_38.jpg",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（六教）周边道路实拍（微信图片_20261207095957_106_38.jpg）",
+      "camera_from_to": "六教周边道路平视",
+      "key_features": "红砖外廊、道路标线与绿化衔接",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100010_107_38",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100010_107_38.jpg",
+      "source_url": "local_photo://微信图片_20261207100010_107_38.jpg",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（六教）周边道路实拍（微信图片_20261207100010_107_38.jpg）",
+      "camera_from_to": "六教周边道路平视",
+      "key_features": "红砖外廊、道路标线与绿化衔接",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100024_109_38",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100024_109_38.jpg",
+      "source_url": "local_photo://微信图片_20261207100024_109_38.jpg",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（六教）周边道路实拍（微信图片_20261207100024_109_38.jpg）",
+      "camera_from_to": "六教周边道路平视",
+      "key_features": "红砖外廊、道路标线与绿化衔接",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100028_110_38",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100028_110_38.jpg",
+      "source_url": "local_photo://微信图片_20261207100028_110_38.jpg",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（六教）周边道路实拍（微信图片_20261207100028_110_38.jpg）",
+      "camera_from_to": "六教周边道路平视",
+      "key_features": "红砖外廊、道路标线与绿化衔接",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100034_111_38",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100034_111_38.jpg",
+      "source_url": "local_photo://微信图片_20261207100034_111_38.jpg",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（六教）周边道路实拍（微信图片_20261207100034_111_38.jpg）",
+      "camera_from_to": "六教周边道路平视",
+      "key_features": "红砖外廊、道路标线与绿化衔接",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100041_112_38",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100041_112_38.jpg",
+      "source_url": "local_photo://微信图片_20261207100041_112_38.jpg",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（六教）周边道路实拍（微信图片_20261207100041_112_38.jpg）",
+      "camera_from_to": "六教周边道路平视",
+      "key_features": "红砖外廊、道路标线与绿化衔接",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100627_107_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100627_107_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100627_107_387.jpg",
+      "building_osm_ids": [
+        1469350840,
+        1469350841
+      ],
+      "scene_name": "怀德楼（机电实验楼）近景实拍",
+      "camera_from_to": "紫薇路侧平视",
+      "key_features": "红砖塔楼「怀德楼 HUAIDE BUILDING 机电实验楼」字牌与薄荷绿外墙",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100628_108_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100628_108_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100628_108_387.jpg",
+      "building_osm_ids": [
+        1469350840,
+        1469350841
+      ],
+      "scene_name": "怀德楼（机电实验楼）近景实拍",
+      "camera_from_to": "紫薇路侧平视",
+      "key_features": "红砖塔楼「怀德楼 HUAIDE BUILDING 机电实验楼」字牌与薄荷绿外墙",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100629_109_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100629_109_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100629_109_387.jpg",
+      "building_osm_ids": [
+        1469350840,
+        1469350841
+      ],
+      "scene_name": "怀德楼（机电实验楼）近景实拍",
+      "camera_from_to": "紫薇路侧平视",
+      "key_features": "红砖塔楼「怀德楼 HUAIDE BUILDING 机电实验楼」字牌与薄荷绿外墙",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100629_110_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100629_110_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100629_110_387.jpg",
+      "building_osm_ids": [
+        1469350840,
+        1469350841
+      ],
+      "scene_name": "怀德楼（机电实验楼）近景实拍",
+      "camera_from_to": "紫薇路侧平视",
+      "key_features": "红砖塔楼「怀德楼 HUAIDE BUILDING 机电实验楼」字牌与薄荷绿外墙",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100630_111_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100630_111_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100630_111_387.jpg",
+      "building_osm_ids": [
+        1469350840,
+        1469350841
+      ],
+      "scene_name": "怀德楼（机电实验楼）近景实拍",
+      "camera_from_to": "紫薇路侧平视",
+      "key_features": "红砖塔楼「怀德楼 HUAIDE BUILDING 机电实验楼」字牌与薄荷绿外墙",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100631_112_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100631_112_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100631_112_387.jpg",
+      "building_osm_ids": [
+        1469350840,
+        1469350841
+      ],
+      "scene_name": "怀德楼（机电实验楼）近景实拍",
+      "camera_from_to": "紫薇路侧平视",
+      "key_features": "红砖塔楼「怀德楼 HUAIDE BUILDING 机电实验楼」字牌与薄荷绿外墙",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100631_113_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100631_113_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100631_113_387.jpg",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（六教）西南侧篮球场围网外仰视",
+      "camera_from_to": "篮球场外侧向东北仰视",
+      "key_features": "右上角「弘毅楼」大字、5层外廊与屋顶白钢架",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100632_114_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100632_114_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100632_114_387.jpg",
+      "building_osm_ids": [],
+      "scene_name": "弘毅楼（六教）西南侧篮球场围网外仰视",
+      "camera_from_to": "篮球场外侧向东北仰视",
+      "key_features": "右上角「弘毅楼」大字、5层外廊与屋顶白钢架",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100633_115_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100633_115_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100633_115_387.jpg",
+      "building_osm_ids": [
+        1306711848
+      ],
+      "scene_name": "膳香园与弘毅楼西北角路口同框",
+      "camera_from_to": "吉林大路路口平视",
+      "key_features": "左侧六教1层米白配电房+7道竖向白格栅，右侧膳香园斜柱屋檐",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100634_116_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100634_116_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100634_116_387.jpg",
+      "building_osm_ids": [
+        1306711848
+      ],
+      "scene_name": "膳香园与弘毅楼西北角路口同框",
+      "camera_from_to": "吉林大路路口平视",
+      "key_features": "左侧六教1层米白配电房+7道竖向白格栅，右侧膳香园斜柱屋檐",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100634_117_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100634_117_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100634_117_387.jpg",
+      "building_osm_ids": [
+        1306711848
+      ],
+      "scene_name": "膳香园与弘毅楼西北角路口同框",
+      "camera_from_to": "吉林大路路口平视",
+      "key_features": "左侧六教1层米白配电房+7道竖向白格栅，右侧膳香园斜柱屋檐",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100635_119_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100635_119_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100635_119_387.jpg",
+      "building_osm_ids": [
+        1306711848
+      ],
+      "scene_name": "膳香园与弘毅楼西北角路口同框",
+      "camera_from_to": "吉林大路路口平视",
+      "key_features": "左侧六教1层米白配电房+7道竖向白格栅，右侧膳香园斜柱屋檐",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100636_120_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100636_120_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100636_120_387.jpg",
+      "building_osm_ids": [
+        20125287
+      ],
+      "scene_name": "榕园3栋/5栋及周边实拍",
+      "camera_from_to": "榕园园区道路平视",
+      "key_features": "榕园5栋立面、底层架空单车停放与门厅",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100636_121_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100636_121_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100636_121_387.jpg",
+      "building_osm_ids": [
+        20125287
+      ],
+      "scene_name": "榕园3栋/5栋及周边实拍",
+      "camera_from_to": "榕园园区道路平视",
+      "key_features": "榕园5栋立面、底层架空单车停放与门厅",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100637_122_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100637_122_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100637_122_387.jpg",
+      "building_osm_ids": [
+        20125287
+      ],
+      "scene_name": "榕园3栋/5栋及周边实拍",
+      "camera_from_to": "榕园园区道路平视",
+      "key_features": "榕园5栋立面、底层架空单车停放与门厅",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100638_123_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100638_123_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100638_123_387.jpg",
+      "building_osm_ids": [
+        20125287
+      ],
+      "scene_name": "榕园3栋/5栋及周边实拍",
+      "camera_from_to": "榕园园区道路平视",
+      "key_features": "榕园5栋立面、底层架空单车停放与门厅",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207100639_124_387",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207100639_124_387.jpg",
+      "source_url": "local_photo://微信图片_20261207100639_124_387.jpg",
+      "building_osm_ids": [
+        20125287
+      ],
+      "scene_name": "榕园3栋/5栋及周边实拍",
+      "camera_from_to": "榕园园区道路平视",
+      "key_features": "榕园5栋立面、底层架空单车停放与门厅",
+      "is_verified": true
+    },
+    {
+      "photo_id": "新饭停车场看向六教",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/新饭停车场看向六教.jpg",
+      "source_url": "local_photo://新饭停车场看向六教.jpg",
+      "building_osm_ids": [],
+      "scene_name": "膳香园停车场看向弘毅楼（六教）西北端墙",
+      "camera_from_to": "膳香园停车场向东南平视",
+      "key_features": "7道竖向白格栅、1层米白配电房、屋顶白钢架与外廊",
+      "is_verified": true
+    },
+    {
+      "photo_id": "新饭大门前停车场看向榕5",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/新饭大门前停车场看向榕5.jpg",
+      "source_url": "local_photo://新饭大门前停车场看向榕5.jpg",
+      "building_osm_ids": [
+        20125287
+      ],
+      "scene_name": "膳香园大门前停车场看向榕园5栋",
+      "camera_from_to": "膳香园广场向北平视",
+      "key_features": "榕园5栋立面与停车场",
+      "is_verified": true
+    },
+    {
+      "photo_id": "榕5宿舍楼下",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/榕5宿舍楼下.jpg",
+      "source_url": "local_photo://榕5宿舍楼下.jpg",
+      "building_osm_ids": [
+        20125287
+      ],
+      "scene_name": "榕园5栋宿舍楼下架空层",
+      "camera_from_to": "宿舍楼下平视",
+      "key_features": "楼下电动车/自行车停放与入口",
+      "is_verified": true
+    },
+    {
+      "photo_id": "榕5宿舍楼下创新创业基地",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/榕5宿舍楼下创新创业基地.jpg",
+      "source_url": "local_photo://榕5宿舍楼下创新创业基地.jpg",
+      "building_osm_ids": [
+        20125287
+      ],
+      "scene_name": "榕园5栋楼下创新创业基地",
+      "camera_from_to": "宿舍楼前平视",
+      "key_features": "底层门头与停放区",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207104641_4540_460",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207104641_4540_460.jpg",
+      "source_url": "local_photo://微信图片_20261207104641_4540_460.jpg",
+      "building_osm_ids": [
+        20125195,
+        20125186,
+        20125182
+      ],
+      "scene_name": "国学院片区航拍（近景正心楼与湖畔木栈道竹林）",
+      "camera_from_to": "西北侧高空向东南俯瞰国学院与湖区",
+      "key_features": "翠绿琉璃瓦坡顶、米白+红砖立面、湖畔木栈道与环绕大片竹林",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207104642_4541_460",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207104642_4541_460.jpg",
+      "source_url": "local_photo://微信图片_20261207104642_4541_460.jpg",
+      "building_osm_ids": [
+        20125195,
+        20125186,
+        20125182,
+        1469345086,
+        1469345087
+      ],
+      "scene_name": "国学院与教工宿舍片区航拍（含后山竹林与远景体育场）",
+      "camera_from_to": "西侧后山上空向东俯瞰国学院与教工宿舍",
+      "key_features": "教工宿舍A/B区红砖米白立面与翠绿琉璃瓦、国学院竹林围合与风雨足球场",
+      "is_verified": true
+    },
+    {
+      "photo_id": "微信图片_20261207104642_4542_460",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/微信图片_20261207104642_4542_460.jpg",
+      "source_url": "local_photo://微信图片_20261207104642_4542_460.jpg",
+      "building_osm_ids": [
+        20125195,
+        20125186,
+        20125182,
+        1469345085,
+        1469345086,
+        1469345087,
+        1469345088
+      ],
+      "scene_name": "国学院与健康学院全景航拍（含后山山体与大海）",
+      "camera_from_to": "西南后山高空向东北俯瞰全片区",
+      "key_features": "健康学院红砖长廊+翠绿坡顶、国学院合院与湖畔大片竹林全景",
+      "is_verified": true
+    },
+    {
+      "photo_id": "国学院后面的建筑往后山方向拍以及从侧面往学术交流中心拍",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/补充实拍_国学院与校景/国学院后面的建筑往后山方向拍以及从侧面往学术交流中心拍.jpg",
+      "source_url": "local_photo://补充实拍_国学院与校景/国学院后面的建筑往后山方向拍以及从侧面往学术交流中心拍.jpg",
+      "building_osm_ids": [
+        1469345056,
+        20125186,
+        20125195
+      ],
+      "scene_name": "国学院景观阁与学术交流中心夜景实拍拼图",
+      "camera_from_to": "湖畔与竹林侧向景观阁及学术交流中心",
+      "key_features": "景观阁翠绿琉璃瓦叠檐夜景灯光、莲花明珠倒影与竹林",
+      "is_verified": true
+    },
+    {
+      "photo_id": "图书馆从实验楼方向往博文楼方向和风雨足球场",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/补充实拍_国学院与校景/图书馆从实验楼方向往博文楼方向和风雨足球场.jpg",
+      "source_url": "local_photo://补充实拍_国学院与校景/图书馆从实验楼方向往博文楼方向和风雨足球场.jpg",
+      "building_osm_ids": [
+        20125294,
+        633679400,
+        1469350846
+      ],
+      "scene_name": "田径场中央张拉膜看台与图书馆红砖竖向立面拼图",
+      "camera_from_to": "实验楼方向望向图书馆与田径场看台",
+      "key_features": "田径场仅中央主席台白色张拉膜大棚、图书馆红砖竖向百叶玻璃中庭",
+      "is_verified": true
+    },
+    {
+      "photo_id": "国学院后面的建筑往后山方向拍",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/补充实拍_国学院与校景/国学院后面的建筑往后山方向拍.jpg",
+      "source_url": "local_photo://补充实拍_国学院与校景/国学院后面的建筑往后山方向拍.jpg",
+      "building_osm_ids": [
+        1469345056,
+        20125182
+      ],
+      "scene_name": "国学院木栈道望向景观阁与竹林石岸",
+      "camera_from_to": "暖木护栏木栈道向景观阁仰拍",
+      "key_features": "暖木色曲折木栈道护栏、石岸溪流、翠竹林与景观阁翠绿屋顶",
+      "is_verified": true
+    },
+    {
+      "photo_id": "国学院教室进门方向拍",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/补充实拍_国学院与校景/国学院教室进门方向拍.jpg",
+      "source_url": "local_photo://补充实拍_国学院与校景/国学院教室进门方向拍.jpg",
+      "building_osm_ids": [
+        20125195
+      ],
+      "scene_name": "国学院教室室内采光与窗外竹林",
+      "camera_from_to": "国学院教室内部向窗外",
+      "key_features": "黑框落地窗外大片茂密翠竹林",
+      "is_verified": true
+    },
+    {
+      "photo_id": "从风雨足球场方向向国学院方向拍",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/补充实拍_国学院与校景/从风雨足球场方向向国学院方向拍.jpg",
+      "source_url": "local_photo://补充实拍_国学院与校景/从风雨足球场方向向国学院方向拍.jpg",
+      "building_osm_ids": [
+        20125195
+      ],
+      "scene_name": "湖畔莲花明珠雕塑与国学院日落/夜景倒影",
+      "camera_from_to": "明珠湖东侧向西望国学院与后山",
+      "key_features": "米白+红砖山墙、翠绿琉璃瓦、湖畔木栈道竹林与莲花明珠",
+      "is_verified": true
+    },
+    {
+      "photo_id": "学术交流中心往国学院方向的竹林",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/补充实拍_国学院与校景/学术交流中心往国学院方向的竹林.jpg",
+      "source_url": "local_photo://补充实拍_国学院与校景/学术交流中心往国学院方向的竹林.jpg",
+      "building_osm_ids": [
+        20125186,
+        20125195
+      ],
+      "scene_name": "学术交流中心至国学院竹林石板小径与叠石水景",
+      "camera_from_to": "竹林步道向国学院方向",
+      "key_features": "高大茂密翠竹林、竹篱护栏与青石汀步小道",
+      "is_verified": true
+    },
+    {
+      "photo_id": "往后山方向仰拍建筑",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/补充实拍_国学院与校景/往后山方向仰拍建筑.jpg",
+      "source_url": "local_photo://补充实拍_国学院与校景/往后山方向仰拍建筑.jpg",
+      "building_osm_ids": [
+        1469345056
+      ],
+      "scene_name": "国学院景观阁夜景正立面",
+      "camera_from_to": "竹林前向景观阁正立面仰拍",
+      "key_features": "七层翠绿琉璃瓦叠檐、暖木廊栏与周边竹林",
+      "is_verified": true
+    },
+    {
+      "photo_id": "高尔夫球场",
+      "file": "珠科校园外景精建/参考资料/官方地图与补充实拍/补充实拍_国学院与校景/高尔夫球场.jpg",
+      "source_url": "local_photo://补充实拍_国学院与校景/高尔夫球场.jpg",
+      "building_osm_ids": [],
+      "scene_name": "高尔夫教学中心练习场草坪与打位",
+      "camera_from_to": "练习场打位垫望向开阔绿草坪与远景海湾",
+      "key_features": "深绿练习打击垫、碎石边缘带、开阔修剪草坪与黄色码距标靶",
       "is_verified": true
     }
   ]

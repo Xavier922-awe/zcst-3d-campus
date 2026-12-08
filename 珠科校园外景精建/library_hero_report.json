@@ -1,0 +1,11 @@
+{
+  "building": "珠海科技学院图书馆",
+  "glb_path": "d:\\珠海科技学院\\人工智能导论\\珠小科迎新问答\\game\\assets\\buildings\\library_building.glb",
+  "glb_mb": 0.395,
+  "vertices": 9360,
+  "faces": 9676,
+  "materials": 9,
+  "min_road_edge_clearance_m": 52.78,
+  "nearest_road_id": 310067580,
+  "road_violations_under_1_0m": 0
+}

@@ -259,6 +259,7 @@ for key, color, rv, mv in (
     ("立体金字", (1.0, .78, .20), 0.22, 0.88),
     ("荷叶绿", (.14, .42, .14), 0.62, 0.0),
     ("荷花池水体", (.07, .25, .30), 0.10, 0.05),
+    ("泳池水体", (.05, .54, .88), 0.08, 0.05),
     ("绿篱青", (.06, .34, .24), 0.55, 0.05),
     ("铁艺深灰", (.16, .18, .21), 0.42, 0.72),
     ("迎新棚蓝", (.07, .35, .74), 0.58, 0.0),
@@ -276,7 +277,7 @@ for key, color, rv, mv in (
     ("单车青", (.06, .72, .68), 0.36, 0.35),
     ("松园粉砖", (.72, .46, .43), 0.82, 0.0),
     ("暖木橙", (.82, .32, .08), 0.72, 0.0),
-    ("中式青瓦", (.10, .28, .20), 0.68, 0.0),
+    ("中式青瓦", (.14, .40, .21), 0.36, 0.04),
     ("张拉膜白", (.94, .95, .97), 0.45, 0.0),
 ):
     bname = "外景 · " + key
@@ -370,6 +371,7 @@ SIGN_MATS = {
     "shop_tastien": wire_signage("外景 · 商铺_塔斯汀", "signage/shop_tastien.png", rough_val=0.35, metal_val=0.05, emissive_night=True),
     "shop_alittle": wire_signage("外景 · 商铺_一点点", "signage/shop_alittle.png", rough_val=0.35, metal_val=0.05, emissive_night=True),
     "shop_shengke": wire_signage("外景 · 商铺_盛客超市", "signage/shop_shengke.png", rough_val=0.35, metal_val=0.05, emissive_night=True),
+    "sign_hongyi": wire_signage("外景 · 立面字_弘毅楼", "signage/sign_hongyi_building.png", rough_val=0.45, metal_val=0.10),
 }
 for i in range(1, 6):
     SIGN_MATS[f"nameplate_mei{i}"] = wire_signage(f"外景 · 铭牌_梅{i}", f"signage/nameplate_mei{i}.png")
@@ -1694,6 +1696,8 @@ OFFICIAL_NAME_MAP = {
     1469345089: "教师公寓（教②）",
     1469345090: "教师公寓（教①）",
     1306711849: "雅韵楼（音乐舞蹈学院）",
+    1306711839: "吉林大学研究生院（卓越工程师学院）",
+    1469350849: "游泳馆",
     1314976476: "西南角配套楼（待核实）",
     1469350840: "怀德楼（机电工程实训楼，西段）",
     1469350841: "怀德楼（机电工程实训楼，东翼）",
@@ -1733,7 +1737,7 @@ FACADE = {
     1314976476: ("西南角安基东路旁校园配套楼（浅色石材立面+凹窗套）", [], "lightlecture"),
     1306711852: ("观海亭：石质基座+暖木橙立柱+石栏木凳+双层翘角青瓦攒尖顶", [], "pavilion"),
     1306711853: ("观海亭：石质基座+暖木橙立柱+石栏木凳+双层翘角青瓦攒尖顶", [], "pavilion"),
-    1306711839: ("实验楼红砖立面、水平挑檐与底层柱廊", [], "lecture"),
+    1306711839: ("吉林大学研究生院（卓越工程师学院）：米白+红砖四合院建筑，东侧附设弧形前场广场与既有绿地", ["吉林大学研究生院"], "lightlecture"),
     20125196: ("浅色石材立面、水平遮阳挑檐与底层柱廊", [], "lightlecture"),
     1469350840: ("怀德楼（机电工程实训楼，西段）橙红砖主体与凹窗立面", ["24", "sup_aerial_30"], "huaide"),
     1469350841: ("怀德楼（机电工程实训楼，东翼）橙红砖主体、中央4层高塔楼与薄荷绿入口幕墙", ["24", "sup_aerial_30"], "huaide"),
@@ -1744,7 +1748,7 @@ FACADE = {
     1469345088: ("教工宿舍（A/B区）红砖墙与中式青瓦坡顶", ["07"], "chinese"),
     226145683: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", [], "campus_aux"),
     226145685: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", [], "campus_aux"),
-    1469350849: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", [], "campus_aux"),
+    1469350849: ("游泳馆：白色框架建筑，南侧附设左右并排两座50m亮蓝标准泳池", [], "lightlecture"),
     1469350850: ("西南/生活区红砖米白校园配套房（凹窗套+雨棚+女儿墙压顶）", [], "campus_aux"),
     1469345099: ("校园有顶风雨连廊/小亭（通透立柱+顶棚+长凳）", [], "shelter"),
     1469345100: ("校园有顶风雨连廊/小亭（通透立柱+顶棚+长凳）", [], "shelter"),
@@ -1761,7 +1765,7 @@ bay_lookup = {
     "library": ("红砖", "退台屋面", 3.85),
     "lecture": ("红砖", "暖屋面", 4.25),
     "lightlecture": ("石灰白", "暖屋面", 3.95),
-    "chinese": ("红砖", "青灰瓦", 4.25),
+    "chinese": ("红砖", "中式青瓦", 4.25),
     "pagoda": ("红砖", "青灰瓦", 3.45),
     "pavilion": ("暖木橙", "中式青瓦", 4.0),
     "shelter": ("暖木橙", "中式青瓦", 3.6),
@@ -1852,6 +1856,109 @@ for body in build:
         refs.append({
             "osm_id": key, "name": name, "height_m": height, "height_basis": body.get("height_basis"),
             "photos": pics, "feature": note, "type": style,
+        })
+        continue
+
+    if key == 1469350849:
+        # Rebuild 游泳馆 (1469350849) as north entrance/changing annex + open-air twin 50m blue swimming pools
+        mw_inv = body.matrix_world.inverted()
+        bm_sp = bmesh.new()
+        ax0, ax1, ay0, ay1, az0, az1 = -681.1, -643.3, -879.4, -863.2, 0.04, 6.84
+        corners_w = [
+            Vector((ax0, ay0, az0)), Vector((ax1, ay0, az0)), Vector((ax1, ay1, az0)), Vector((ax0, ay1, az0)),
+            Vector((ax0, ay0, az1)), Vector((ax1, ay0, az1)), Vector((ax1, ay1, az1)), Vector((ax0, ay1, az1)),
+        ]
+        vs = [bm_sp.verts.new(mw_inv @ p) for p in corners_w]
+        faces_idx = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+        for fi, f_idx in enumerate(faces_idx):
+            f = bm_sp.faces.new([vs[k] for k in f_idx])
+            f.material_index = 1 if fi == 1 else 0
+        bm_sp.normal_update()
+        bm_sp.to_mesh(body.data)
+        bm_sp.free()
+        body.data.materials.clear()
+        body.data.materials.append(M["石灰白"])
+        body.data.materials.append(M["暖屋面"])
+        body["height_m"] = 6.8
+        body["height_basis"] = "field check (open-air pool + north annex)"
+
+        sp_fac = Batch()
+        sp_fac.orig = Vector((-662.2, -871.3, 0.0))
+        sp_ent = Batch()
+        sp_ent.orig = Vector((-662.2, -871.3, 0.0))
+        sp_deck = Batch()
+        sp_deck.orig = Vector((-662.2, -908.7, 0.0))
+
+        ux = Vector((1.0, 0.0))
+        vy = Vector((0.0, 1.0))
+        # North entrance annex roof overhang, plinth, glass lobby & columns
+        sp_ent.block(Vector((-662.2, -871.3)), ux, 39.2, 17.6, 0.34, 6.84, "石灰白")
+        sp_ent.block(Vector((-662.2, -871.3)), ux, 38.4, 16.8, 0.45, 0.04, "水岸石")
+        for n_side, y_face in ((1.0, -863.2), (-1.0, -879.4)):
+            sp_fac.block(Vector((-662.2, y_face + n_side * 0.08)), ux, 22.0, 0.12, 4.4, 1.0, "通透蓝玻璃")
+            for mx in range(-5, 6):
+                sp_fac.block(Vector((-662.2 + mx * 2.2, y_face + n_side * 0.14)), ux, 0.16, 0.18, 4.5, 1.0, "冷灰金属")
+        # North entrance canopy facing 体育馆 road
+        sp_ent.block(Vector((-662.2, -860.8)), ux, 16.0, 4.8, 0.32, 4.6, "石灰白")
+        for px in (-6.8, -2.4, 2.4, 6.8):
+            sp_ent.block(Vector((-662.2 + px, -859.0)), ux, 0.44, 0.44, 4.6, 0.04, "石灰白")
+
+        # Open-air stone pool deck (x=[-701.6,-623.2], y=[-939.8,-879.4])
+        sp_deck.block(Vector((-662.4, -909.6)), ux, 78.4, 60.4, 0.22, 0.02, "水岸石")
+        # Perimeter stepped spectator stands on West & East edges
+        for side_s, sx_base in ((-1.0, -698.6), (1.0, -626.2)):
+            for step_i in range(3):
+                sp_deck.block(Vector((sx_base + side_s * (step_i * 1.1), -908.7)), vy, 50.0, 1.15, 0.42 + step_i * 0.36, 0.22, "水岸石" if step_i % 2 == 0 else "水泥台基")
+            sp_deck.block(Vector((sx_base + side_s * 2.8, -908.7)), vy, 50.4, 0.18, 1.45, 0.22, "铁艺深灰")
+        # South perimeter low wall / safety fence
+        sp_deck.block(Vector((-662.4, -939.2)), ux, 78.0, 0.45, 1.10, 0.22, "石灰白")
+
+        # Twin 50m Olympic blue open-air swimming pools (170277507 & 170277512)
+        water_bm = bmesh.new()
+        for px in (-681.2, -645.8):
+            pc = Vector((px, -908.7))
+            # White/stone coping rim around each pool
+            for rx_off in (-12.6, 12.6):
+                sp_deck.block(pc + Vector((rx_off, 0.0)), vy, 50.8, 0.85, 0.28, 0.02, "石灰白")
+            for ry_off in (-25.2, 25.2):
+                sp_deck.block(pc + Vector((0.0, ry_off)), ux, 26.0, 0.85, 0.28, 0.02, "石灰白")
+            # Bright blue pool basin floor (under water surface)
+            sp_deck.block(pc, ux, 24.4, 49.6, 0.14, 0.04, "奥运蓝")
+            # 7 lane divider ropes (8 lanes) floating cleanly on top of the z=0.25 water surface
+            for lx in range(-3, 4):
+                sp_deck.block(pc + Vector((lx * 3.05, 0.0)), vy, 48.6, 0.16, 0.08, 0.255, "标线白")
+            # Starting blocks on north & south ends
+            for end_y in (-25.3, 25.3):
+                for lx in range(-4, 4):
+                    bx = px + (lx + 0.5) * 3.05
+                    sp_deck.block(Vector((bx, -908.7 + end_y)), ux, 0.65, 0.65, 0.42, 0.28, "石灰白")
+            # Water surface quad (in dedicated "水体 · 游泳馆双泳池" mesh for game.js water shader)
+            w_vs = [
+                water_bm.verts.new(Vector((px - 12.15, -908.7 - 24.75, 0.25))),
+                water_bm.verts.new(Vector((px + 12.15, -908.7 - 24.75, 0.25))),
+                water_bm.verts.new(Vector((px + 12.15, -908.7 + 24.75, 0.25))),
+                water_bm.verts.new(Vector((px - 12.15, -908.7 + 24.75, 0.25))),
+            ]
+            water_bm.faces.new(w_vs)
+
+        water_bm.normal_update()
+        water_me = bpy.data.meshes.new("水体 · 游泳馆双泳池")
+        water_bm.to_mesh(water_me)
+        water_bm.free()
+        water_me.materials.append(M["泳池水体"])
+        water_ob = bpy.data.objects.new("水体 · 游泳馆双泳池", water_me)
+        grounds.objects.link(water_ob)
+        apply_metric_tangent_uv(water_ob)
+
+        sp_fac.finish("游泳馆 · 窗框与层间线 1469350849", facades)
+        sp_ent.finish("游泳馆 · 屋面和入口外构 1469350849", entrances)
+        sp_deck.finish("场地 · 游泳馆露天双泳池与看台", next(c for c in campus.children if c.name.startswith("04 ·")))
+
+        course_stats["建筑外墙施工"] += 1
+        course_stats["外观照片已匹配"] += 1
+        refs.append({
+            "osm_id": key, "name": name, "height_m": 6.8, "height_basis": body.get("height_basis"),
+            "photos": pics, "feature": note, "type": "open_pool",
         })
         continue
 
@@ -2758,6 +2865,10 @@ class CampusClearance:
 
 
 clearance = CampusClearance()
+# Reserve footprints for manual 弘毅楼 (402, 386) and 研究生院 east basketball court (588, 256) so trees never spawn inside
+clearance.add_hardscape_box(Vector((402.0, 386.0)), Vector((0.737, 0.676)), 122.0, 86.0)
+clearance.add_hardscape_box(Vector((372.0, 446.0)), Vector((0.737, 0.676)), 20.0, 14.0)
+clearance.add_hardscape_box(Vector((588.0, 256.0)), Vector((0.866, -0.500)), 36.0, 24.0)
 is_on_road = clearance.is_on_road
 
 
@@ -3867,6 +3978,13 @@ def spawn_tree(name, proto, parent_empty, loc, scale_xyz, yaw, check_road=True, 
     sx_u = Vector((0.510, 0.860))
     sx_n = Vector((0.860, -0.510))
     if abs(sx_rel.dot(sx_u)) <= 56.0 and -2.0 <= sx_rel.dot(sx_n) <= 18.0:
+        skipped_road_veg += 1
+        return None
+    # Keep Library (20125294) front grand steps & red-carpet axis clear of blocking trees
+    lib_rel = Vector((loc[0] - 256.0, loc[1] - (-126.0)))
+    lib_u = Vector((0.5, 0.8660254))
+    lib_s = Vector((0.8660254, -0.5))
+    if abs(lib_rel.dot(lib_u)) <= 12.0 and 24.0 <= lib_rel.dot(lib_s) <= 50.0:
         skipped_road_veg += 1
         return None
     if check_road and clearance.is_veg_blocked(loc[0], loc[1], margin=margin, allow_hardscape=allow_hardscape):
@@ -5001,6 +5119,74 @@ def _point_in_poly_2d(px, py, poly):
     return inside
 
 
+def clamp_buildings_off_roads(min_edge_clearance: float = 0.55):
+    """Push any building/addition vertex that intrudes onto an OSM road cleanly back outside the road edge."""
+    _lon0, _lat0 = scene["origin_lon"], scene["origin_lat"]
+    _sx = 111319.49 * cos(radians(_lat0))
+    r_segs = []
+    for rec in way_info:
+        tg = rec.get("tags", {})
+        hw = tg.get("highway")
+        if rec["type"] != "way" or hw not in {"residential", "secondary", "primary", "unclassified"}:
+            continue
+        half_w = 4.5 if hw in {"primary", "secondary"} else 3.5
+        pts = [Vector(((geo[nid]["lon"] - _lon0) * _sx, (geo[nid]["lat"] - _lat0) * 110747.0)) for nid in rec["nodes"] if nid in geo]
+        for a_pt, b_pt in zip(pts, pts[1:]):
+            r_segs.append((half_w + min_edge_clearance, a_pt, b_pt))
+
+    bpy.context.view_layer.update()
+    fixed_verts = 0
+    for col_prefix in ("03 ·", "06 ·", "07 ·", "08 ·"):
+        col = next((c for c in bpy.data.collections if c.name.startswith(col_prefix)), None)
+        if not col:
+            continue
+        for ob in col.objects:
+            if ob.type != "MESH" or ob.name.startswith(("东门地球仪", "东门广场 ·", "校园标识与迎新展板")):
+                continue
+            if any(kw in ob.name for kw in ("环岛", "天桥", "跨路桥")):
+                continue
+            mw = ob.matrix_world.copy()
+            mw_inv = mw.inverted()
+            bm_c = bmesh.new()
+            bm_c.from_mesh(ob.data)
+            changed = 0
+            for v in bm_c.verts:
+                wp = mw @ v.co
+                p2 = Vector((wp.x, wp.y))
+                for _pass in range(12):
+                    worst_pen = 0.0
+                    worst_closest = None
+                    worst_ab = None
+                    worst_req = 0.0
+                    for req_d, a_pt, b_pt in r_segs:
+                        ab = b_pt - a_pt
+                        l2 = ab.length_squared
+                        t = max(0.0, min(1.0, (p2 - a_pt).dot(ab) / l2)) if l2 > 1e-9 else 0.0
+                        closest = a_pt + ab * t
+                        dist = (p2 - closest).length
+                        if req_d - dist > worst_pen:
+                            worst_pen = req_d - dist
+                            worst_closest = closest
+                            worst_ab = ab
+                            worst_req = req_d
+                    if worst_pen <= 0.0:
+                        break
+                    diff = p2 - worst_closest
+                    nrm = diff.normalized() if diff.length > 1e-6 else Vector((-worst_ab.y, worst_ab.x)).normalized()
+                    p2 = worst_closest + nrm * worst_req
+                if (p2 - Vector((wp.x, wp.y))).length_squared > 1e-8:
+                    v.co = mw_inv @ Vector((p2.x, p2.y, wp.z))
+                    fixed_verts += 1
+                    changed += 1
+            if changed:
+                bm_c.normal_update()
+                bm_c.to_mesh(ob.data)
+                ob.data.update()
+                print(f"  [RoadClearance] {ob.name}: clamped {changed} verts")
+            bm_c.free()
+    print(f"[RoadClearance] Clamped {fixed_verts} building vertices cleanly off OSM roads (min_edge_clearance={min_edge_clearance}m)")
+
+
 def trim_roads_inside_buildings():
     b_polys = []
     for ob in build:
@@ -5050,7 +5236,7 @@ def trim_roads_inside_buildings():
 
 
 # ==============================================================================
-# 主田径场西侧看台白色弧形张拉膜大棚 (17.jpg & HQ-13.jpg) — 对齐 1469350846/47/48
+# 主田径场西侧看台白色弧形张拉膜大棚 (sat_sw_sports.jpg: 仅覆盖中央主席台 1469350846, 34m 宽)
 # ==============================================================================
 track_ctr = Vector((-772.4, -744.75, 0.0))
 track_u = Vector((0.003, 1.0, 0.0)).normalized()
@@ -5059,25 +5245,24 @@ stadium_b = Batch()
 stadium_b.orig = track_ctr.copy()
 stand_len = 158.6
 stand_d = 14.8
-# Red & grey tiered spectator steps facing east toward the track
+# Red & grey tiered spectator steps along full length (north & south wings open-air)
 for tier_i in range(6):
     tz = 0.04 + tier_i * 0.45
     tx_off = 5.6 - tier_i * 0.72
     stadium_b.block(track_ctr + track_n * tx_off, track_u, stand_len, 0.78, 0.45, tz, "水岸石" if tier_i % 2 == 0 else "红砖")
-# 9 bays of curved white tensile membrane canopy arches covering 1469350847/48 roofs & press box
-n_bays_t = 9
+# White curved tensile membrane canopy ONLY over central press box 1469350846 (34m wide)
+canopy_len = 34.0
+n_bays_t = 2
 for bi in range(n_bays_t + 1):
-    bu = (bi / n_bays_t - 0.5) * stand_len
+    bu = (bi / n_bays_t - 0.5) * canopy_len
     col_p = track_ctr + track_u * bu - track_n * 8.0
     stadium_b.circular(col_p, 0.36, 0.04, 10.6, "石灰白", 10)
-    # Forward cantilevered steel rib spanning from x=-780.4 to x=-765.6
     stadium_b.block(col_p + track_n * 7.4, track_n, 14.8, 0.30, 0.36, 10.65, "石灰白")
 for seg_i in range(n_bays_t):
-    u0_t = (seg_i / n_bays_t - 0.5) * stand_len
-    u1_t = ((seg_i + 1) / n_bays_t - 0.5) * stand_len
+    u0_t = (seg_i / n_bays_t - 0.5) * canopy_len
+    u1_t = ((seg_i + 1) / n_bays_t - 0.5) * canopy_len
     um_t = 0.5 * (u0_t + u1_t)
     seg_w = (u1_t - u0_t) + 0.4
-    # Arched membrane curve across depth (4 strips) clearing 8.5m center press box
     for ds_i in range(4):
         dt_0 = ds_i / 4.0
         dt_1 = (ds_i + 1) / 4.0
@@ -5085,82 +5270,318 @@ for seg_i in range(n_bays_t):
         arch_z = 10.75 + 2.2 * sin(pi * dtm)
         mem_c = track_ctr + track_u * um_t + track_n * (-8.0 + dtm * stand_d)
         stadium_b.block(mem_c, track_u, seg_w, stand_d / 4.0 + 0.3, 0.16, arch_z, "张拉膜白")
-stadium_b.finish("田径场看台 · 白色张拉膜大棚", entrances)
+stadium_b.finish("田径场看台 · 中央张拉膜主席台", entrances)
 
 # ==============================================================================
-# 1:1 新建第六教学楼（弘毅楼）— 位于新饭（膳香园）对侧，按 23.jpg 与周边教学楼真实尺度扩建 (146m × 84m)
+# 全校运动场地 1:1 精准复刻（足球场+蓝D区、东侧篮球场群、六教西南球场、研究生院球场、游泳馆双泳池）
+# ==============================================================================
+col_04_sp = next((c for c in campus.children if c.name.startswith("04 ·")), None)
+if col_04_sp:
+    for ob in list(col_04_sp.objects):
+        if ob.type != "MESH" or not ob.name.startswith("场地 ·"):
+            continue
+        # Keep the red running track (170277503), remove flat green court/pitch/pool blocks to avoid z-fighting
+        if ob.data.materials and ob.data.materials[0] == M["场道红"]:
+            continue
+        bpy.data.objects.remove(ob, do_unlink=True)
+
+sports_b = Batch()
+sports_b.orig = Vector((0.0, 0.0, 0.0))
+
+def add_basketball_court(ctr_2d: Vector, u_dir: Vector, outer_mat="场道红", inner_mat="球场绿", add_hoops=True, add_fence=True):
+    u = u_dir.normalized()
+    v = Vector((-u.y, u.x))
+    # Outer buffer apron (18m x 32m) + inner court (15m x 28m) + center circle/key
+    sports_b.block(ctr_2d, u, 18.0, 32.0, 0.08, 0.03, outer_mat)
+    sports_b.block(ctr_2d, u, 15.0, 28.0, 0.10, 0.04, inner_mat)
+    # White court lines (perimeter + halfway line + center circle + N/S paint keys)
+    sports_b.block(ctr_2d - u * 7.45, v, 28.0, 0.10, 0.11, 0.04, "标线白")
+    sports_b.block(ctr_2d + u * 7.45, v, 28.0, 0.10, 0.11, 0.04, "标线白")
+    sports_b.block(ctr_2d - v * 13.95, u, 15.0, 0.10, 0.11, 0.04, "标线白")
+    sports_b.block(ctr_2d + v * 13.95, u, 15.0, 0.10, 0.11, 0.04, "标线白")
+    sports_b.block(ctr_2d, u, 15.0, 0.10, 0.11, 0.04, "标线白")
+    sports_b.circular(ctr_2d, 1.8, 0.04, 0.115, "奥运蓝", 16)
+    for end_s in (-1.0, 1.0):
+        sports_b.block(ctr_2d + v * (end_s * 11.1), u, 4.9, 5.8, 0.105, 0.04, "奥运蓝")
+        if add_hoops:
+            hp = ctr_2d + v * (end_s * 14.3)
+            sports_b.circular(hp, 0.10, 0.04, 3.3, "冷灰金属", 8)
+            sports_b.block(hp - v * (end_s * 0.9), u, 1.8, 0.10, 1.05, 2.9, "石灰白")
+            sports_b.block(hp - v * (end_s * 0.5), v, 1.0, 0.14, 0.12, 3.05, "冷灰金属")
+    if add_fence:
+        for fx in (-8.8, 8.8):
+            for fy in (-15.8, 0.0, 15.8):
+                sports_b.block(ctr_2d + u * fx + v * fy, u, 0.10, 0.10, 3.5, 0.03, "冷灰金属")
+
+def add_tennis_court(ctr_2d: Vector, u_dir: Vector):
+    u = u_dir.normalized()
+    v = Vector((-u.y, u.x))
+    sports_b.block(ctr_2d, u, 17.5, 34.0, 0.08, 0.03, "球场绿")
+    sports_b.block(ctr_2d, u, 11.0, 23.8, 0.10, 0.04, "奥运蓝")
+    sports_b.block(ctr_2d - u * 5.45, v, 23.8, 0.10, 0.11, 0.04, "标线白")
+    sports_b.block(ctr_2d + u * 5.45, v, 23.8, 0.10, 0.11, 0.04, "标线白")
+    sports_b.block(ctr_2d - v * 11.85, u, 11.0, 0.10, 0.11, 0.04, "标线白")
+    sports_b.block(ctr_2d + v * 11.85, u, 11.0, 0.10, 0.11, 0.04, "标线白")
+    # Center tennis net
+    sports_b.block(ctr_2d, u, 12.8, 0.08, 0.95, 0.12, "石灰白")
+    for fx in (-8.5, 8.5):
+        for fy in (-16.8, 0.0, 16.8):
+            sports_b.block(ctr_2d + u * fx + v * fy, u, 0.10, 0.10, 3.4, 0.03, "冷灰金属")
+
+# 1) 风雨足球场 & 田径场 (156860389 / 170277503) — 双色草皮条纹 + 蓝D区 + 白线 + 球门
+pit_c = Vector((-718.0, -750.0))
+pit_u = Vector((1.0, 0.0))
+pit_v = Vector((0.0, 1.0))
+for st_i in range(12):
+    sy = -52.0 + (st_i + 0.5) * (104.0 / 12.0)
+    sports_b.block(pit_c + pit_v * sy, pit_u, 68.0, 104.0 / 12.0 + 0.05, 0.08, 0.04, "华南草坪" if st_i % 2 == 0 else "球场绿")
+# Bright-blue semicircular D-zones at North & South ends
+for end_s in (-1.0, 1.0):
+    sports_b.circular(pit_c + pit_v * (end_s * 52.0), 33.8, 0.02, 0.08, "奥运蓝", 28)
+# Crisp white soccer field markings + goals
+sports_b.block(pit_c - pit_u * 33.8, pit_v, 104.0, 0.20, 0.11, 0.04, "标线白")
+sports_b.block(pit_c + pit_u * 33.8, pit_v, 104.0, 0.20, 0.11, 0.04, "标线白")
+sports_b.block(pit_c - pit_v * 51.9, pit_u, 68.0, 0.20, 0.11, 0.04, "标线白")
+sports_b.block(pit_c + pit_v * 51.9, pit_u, 68.0, 0.20, 0.11, 0.04, "标线白")
+sports_b.block(pit_c, pit_u, 68.0, 0.20, 0.11, 0.04, "标线白")
+sports_b.torus_ring(Vector((pit_c.x, pit_c.y, 0.12)), Vector((0.0, 0.0, 1.0)), 9.15, 0.12, "标线白", seg_u=24, seg_v=4)
+for end_s in (-1.0, 1.0):
+    gp = pit_c + pit_v * (end_s * 52.0)
+    sports_b.block(gp - pit_v * (end_s * 16.5), pit_u, 40.3, 0.18, 0.11, 0.04, "标线白")
+    for gx in (-20.15, 20.15):
+        sports_b.block(gp + pit_u * gx - pit_v * (end_s * 8.25), pit_v, 16.5, 0.18, 0.11, 0.04, "标线白")
+    # Soccer goal frame
+    for gx in (-3.66, 3.66):
+        sports_b.circular(gp + pit_u * gx, 0.07, 0.10, 2.44, "石灰白", 8)
+    sports_b.block(gp, pit_u, 7.46, 0.14, 0.14, 2.50, "石灰白")
+
+# 2) 田径场东侧篮球场群：北3片 + 中段3条树阵花坛 + 南5片（上2下3）
+ns_u = Vector((1.0, 0.0))
+for bx, by in ((-648.2, -663.6), (-627.6, -656.4), (-607.0, -664.1)):
+    add_basketball_court(Vector((bx, by)), ns_u, outer_mat="场道红", inner_mat="球场绿")
+# Middle transition zone (636456654/55): stone plaza + 3 east-west symmetric planter strips
+sports_b.block(Vector((-619.0, -693.0)), ns_u, 44.0, 36.0, 0.06, 0.02, "水岸石")
+for py in (-703.0, -693.0, -683.0):
+    sports_b.block(Vector((-619.0, py)), ns_u, 38.0, 4.6, 0.22, 0.06, "水岸石")
+    sports_b.block(Vector((-619.0, py)), ns_u, 36.8, 3.4, 0.26, 0.08, "华南草坪")
+# South 5 courts (top 2 + bottom 3)
+for bx, by in ((-610.8, -795.0), (-626.5, -794.8), (-650.5, -831.1), (-630.0, -823.6), (-607.6, -827.4)):
+    add_basketball_court(Vector((bx, by)), ns_u, outer_mat="场道红", inner_mat="球场绿")
+
+# 3) 新饭东南 / 敏学楼东北侧沿路区域：严格按最新高德卫星图仅保留 3 片并排蓝色篮球全场（彻底清理 1306711840/1315249027 及六教周边旧球场）
+sw_u = Vector((0.870, -0.492)).normalized()
+for cx, cy in ((310.1, 307.4), (325.7, 298.5), (341.6, 289.6)):
+    add_basketball_court(Vector((cx, cy)), sw_u, outer_mat="球场绿", inner_mat="奥运蓝")
+
+# 4) 吉林大学研究生院 (1306711839) 东侧弧形小广场（按最新高德卫星图，不再虚构红蓝大球场）
+grad_u = Vector((0.866, -0.500)).normalized()
+sports_b.block(Vector((568.0, 214.0)), grad_u, 38.0, 14.0, 0.08, 0.02, "水岸石")
+sports_b.circular(Vector((568.0, 214.0)), 11.0, 0.02, 0.085, "水岸石", 20)
+
+# 5) 游泳馆南侧两座亮蓝标准 50m 泳池 (170277507 / 170277512) 已由 1469350849 露天双泳池专建生成（含水体着色器网格）
+
+# 6) 高尔夫教学中心练习场 (1306711851) — 严格对照 高尔夫球场.jpg
+golf_u = Vector((0.94, 0.34)).normalized()
+golf_v = Vector((-golf_u.y, golf_u.x))
+golf_c = Vector((-92.0, -1085.0))
+for g_i in range(10):
+    gy = -100.0 + (g_i + 0.5) * 20.0
+    sports_b.block(golf_c + golf_v * gy, golf_u, 130.0, 20.05, 0.08, 0.03, "华南草坪" if g_i % 2 == 0 else "球场绿")
+tee_base = golf_c + golf_v * 104.0
+sports_b.block(tee_base, golf_u, 64.0, 6.5, 0.14, 0.04, "水岸石")
+for bi in range(14):
+    bx = (bi - 6.5) * 4.2
+    bp = tee_base + golf_u * bx
+    sports_b.block(bp - golf_v * 0.6, golf_u, 1.8, 1.6, 0.18, 0.05, "绿篱青")
+    sports_b.block(bp + golf_u * 2.1, golf_v, 2.2, 0.08, 0.92, 0.14, "冷灰金属")
+for dist_y, tag_w in ((25.0, 2.2), (-55.0, 2.6)):
+    sports_b.block(golf_c + golf_v * dist_y, golf_u, tag_w, 0.18, 1.25, 0.08, "奥运黄")
+
+sports_b.finish("场地 · 全校运动场地精建", next(c for c in campus.children if c.name.startswith("04 ·")))
+
+# ==============================================================================
+# 国学院片区 1:1 湖畔木栈道 + 大片竹林 (4540/4541/4542 & 国学院实拍)
+# ==============================================================================
+pond_c = Vector((-403.7, -198.9))
+boardwalk_b = Batch()
+boardwalk_b.orig = Vector((pond_c.x, pond_c.y, 0.0))
+n_bw_segs = 14
+bw_r = 43.0
+for si in range(n_bw_segs):
+    a0 = radians(132.0 + (si / n_bw_segs) * 148.0)
+    a1 = radians(132.0 + ((si + 1) / n_bw_segs) * 148.0)
+    p0 = pond_c + Vector((cos(a0), sin(a0))) * bw_r
+    p1 = pond_c + Vector((cos(a1), sin(a1))) * bw_r
+    seg_u = (p1 - p0).normalized()
+    seg_n = Vector((seg_u.y, -seg_u.x))
+    seg_l = (p1 - p0).length + 0.12
+    mid = (p0 + p1) * 0.5
+    boardwalk_b.block(mid, seg_u, seg_l, 2.6, 0.16, 0.34, "木栈道")
+    for side_s in (-1.15, 1.15):
+        boardwalk_b.block(mid + seg_n * side_s, seg_u, seg_l, 0.08, 0.08, 1.22, "木栈道")
+        boardwalk_b.block(p0 + seg_n * side_s, seg_u, 0.10, 0.10, 0.92, 0.36, "木栈道")
+boardwalk_b.finish("场地 · 国学院湖畔木栈道", grounds)
+
+def build_proto_bamboo_clump():
+    me = bpy.data.meshes.new("Proto_BambooClump")
+    bm = bmesh.new()
+    uv_layer = bm.loops.layers.uv.new("UVMap")
+    b_rng = random.Random(2026)
+    for ox_b, oy_b, h_b in ((-0.35, -0.25, 7.6), (0.32, -0.18, 8.2), (-0.15, 0.34, 6.9), (0.28, 0.30, 7.4), (0.0, 0.0, 8.5)):
+        res_c = bmesh.ops.create_cone(
+            bm, cap_ends=True, cap_tris=False, segments=6,
+            radius1=0.065, radius2=0.042, depth=h_b,
+            matrix=Matrix.Translation((ox_b, oy_b, h_b * 0.5))
+        )
+        for v in res_c["verts"]:
+            for f in v.link_faces:
+                f.material_index = 0
+                f.smooth = True
+                for lp in f.loops:
+                    lp[uv_layer].uv = (0.5 + lp.vert.co.x, lp.vert.co.z * 0.15)
+        for z_t, r_t in ((h_b * 0.62, 0.72), (h_b * 0.84, 0.88), (h_b * 1.0, 0.62)):
+            res_l = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r_t, matrix=Matrix.Translation((ox_b, oy_b, z_t)))
+            for v in res_l["verts"]:
+                for f in v.link_faces:
+                    f.material_index = 0
+                    f.smooth = True
+                    for lp in f.loops:
+                        lp[uv_layer].uv = (0.5 + lp.vert.co.x * 0.4, 0.5 + lp.vert.co.y * 0.4)
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(M["翠竹绿"])
+    me.update()
+    return me
+
+proto_bamboo = build_proto_bamboo_clump()
+grp_bamboo = make_instance_group("植被实例 · 国学院竹林")
+b_rng = random.Random(711)
+bamboo_candidates = []
+for ai in range(36):
+    ang = radians(128.0 + (ai / 36.0) * 165.0)
+    r_b = b_rng.uniform(47.0, 56.0)
+    bamboo_candidates.append((pond_c.x + cos(ang) * r_b, pond_c.y + sin(ang) * r_b))
+for _ in range(260):
+    bx = b_rng.uniform(-675.0, -395.0)
+    by = b_rng.uniform(-425.0, -145.0)
+    if (bx - pond_c.x) ** 2 + (by - pond_c.y) ** 2 < 46.0 ** 2:
+        continue
+    bamboo_candidates.append((bx, by))
+
+bamboo_spawned = 0
+for bx, by in bamboo_candidates:
+    if bamboo_spawned >= 135:
+        break
+    sc_b = b_rng.uniform(0.85, 1.22)
+    if spawn_tree(f"国学院翠竹_{bamboo_spawned:03d}", proto_bamboo, grp_bamboo, (bx, by, 0.02), (sc_b, sc_b, sc_b * b_rng.uniform(0.9, 1.15)), b_rng.uniform(0, 2 * pi), check_road=True, margin=2.2):
+        bamboo_spawned += 1
+print(f"[Guoxueyuan] Spawned {bamboo_spawned} bamboo clumps")
+
+# ==============================================================================
+# 1:1 新建第六教学楼（弘毅楼）— 完整 ~170m x 106m 街区尺度 E 型双庭院重建 (23.jpg & 实验楼看向六教)
 # ==============================================================================
 liujiao_b = Batch()
-lj_ctr = Vector((578.0, 462.0))
-lj_u = Vector((0.72, 0.694)).normalized()  # parallel to 吉林大路 in front of 新饭
-lj_n = Vector((lj_u.y, -lj_u.x))          # facing southeast/lawn & basketball courts
-# Ground-floor granite plinth + front 3-step entrance grand stairs
-liujiao_b.block(lj_ctr, lj_u, 146.0, 84.0, 0.35, 0.02, "水岸石")
-for st_i in range(3):
-    liujiao_b.block(lj_ctr + lj_n * (40.5 + st_i * 0.7), lj_u, 38.0, 1.9 - st_i * 0.5, 0.12, 0.02 + (2 - st_i) * 0.12, "水岸石")
-# Rear main 5-story red-brick spine (136m × 24m × 19.2m) with rear & courtyard window bands
-liujiao_b.block(lj_ctr - lj_n * 24.0, lj_u, 136.0, 24.0, 19.2, 0.35, "红砖")
-liujiao_b.block(lj_ctr - lj_n * 24.0, lj_u, 136.4, 24.4, 0.35, 19.2, "石灰白")
-for fl in range(5):
-    fz = 0.75 + fl * 3.75
-    liujiao_b.block(lj_ctr - lj_n * 36.04, lj_u, 124.0, 0.08, 2.35, fz, "玻璃")
-    liujiao_b.block(lj_ctr - lj_n * 36.06, lj_u, 124.0, 0.10, 0.10, fz + 1.85, "窗框")
-# Left & right forward 5-story classroom wings (each 39m × 50m × 19.2m) with recessed open corridors, piers, glass railings & double pergola (23.jpg)
-for sx in (-45.5, 45.5):
-    wing_c = lj_ctr + lj_u * sx + lj_n * 8.0
-    wing_sign = 1.0 if sx > 0 else -1.0
-    liujiao_b.block(wing_c - lj_n * 0.8, lj_u, 39.0, 48.0, 19.2, 0.35, "红砖")
-    liujiao_b.block(wing_c, lj_u, 39.4, 50.0, 0.32, 19.2, "石灰白")
-    # Front protruding colonnade piers framing 1.4m recessed open-air corridor
-    for cx in (-18.0, -10.8, -3.6, 3.6, 10.8, 18.0):
-        liujiao_b.block(wing_c + lj_u * cx + lj_n * 24.4, lj_u, 0.90, 0.90, 19.2, 0.35, "红砖")
-    # Recessed cream corridor slabs + transparent glass railings + aluminum handrails + recessed gridded windows
+lj_ctr = Vector((388.0, 386.0))
+lj_u = Vector((0.737, 0.676)).normalized()   # SW -> NE (parallel to 吉林大路)
+lj_n = Vector((0.676, -0.737)).normalized()   # NW -> SE (into the 3 courtyard wings)
+
+# Ground-floor granite plinth (~168m x 104m) + NE red permeable-brick sidewalk along 165468929
+liujiao_b.block(lj_ctr, lj_u, 168.0, 104.0, 0.35, 0.02, "水岸石")
+liujiao_b.block(lj_ctr + lj_u * 87.0 + lj_n * 4.0, lj_n, 98.0, 5.2, 0.16, 0.03, "红砖")
+
+# 1. NW Long Main Facade along 吉林大路 (166m x 18m x 19.6m) facing 膳香园 & 敏学楼侧3片篮球场
+nw_spine = lj_ctr - lj_n * 38.0
+liujiao_b.block(nw_spine, lj_u, 166.0, 18.0, 19.6, 0.35, "红砖")
+liujiao_b.block(nw_spine, lj_u, 166.4, 18.4, 0.32, 19.6, "石灰白")
+# NW roof double-layer white steel pergola frame
+for px in (-6.0, 0.0, 6.0):
+    liujiao_b.block(nw_spine + lj_n * px, lj_u, 158.0, 0.42, 2.0, 19.92, "石灰白")
+for py in range(-72, 73, 18):
+    liujiao_b.block(nw_spine + lj_u * float(py), lj_n, 14.0, 0.40, 0.34, 21.92, "石灰白")
+# Central 5-story recessed glass atrium (高德「六教大厅」+ 23.jpg) + ground-floor through-passage
+liujiao_b.block(nw_spine - lj_n * 9.1, lj_u, 28.0, 0.24, 3.9, 0.35, "通透蓝玻璃")
+for step_k, (sw_w, sw_h) in enumerate(((32.0, 21.0), (26.6, 18.8), (21.2, 16.6))):
+    liujiao_b.block(nw_spine - lj_n * (9.2 + step_k * 0.45), lj_u, sw_w, 0.75, 1.2, sw_h - 1.2, "红砖")
+liujiao_b.block(nw_spine - lj_n * 9.3, lj_u, 22.0, 0.18, 15.2, 4.3, "通透蓝玻璃")
+for ax in (-8.0, -4.0, 0.0, 4.0, 8.0):
+    liujiao_b.block(nw_spine + lj_u * ax - lj_n * 9.4, lj_u, 0.18, 0.24, 15.2, 4.3, "石灰白")
+for az in (8.0, 11.8, 15.6):
+    liujiao_b.block(nw_spine - lj_n * 9.4, lj_u, 22.0, 0.24, 0.20, az, "石灰白")
+# Flanking brick piers with narrow vertical slit windows + 5-story recessed corridor glass railings
+for side_x in (-18.5, 18.5):
+    liujiao_b.block(nw_spine + lj_u * side_x - lj_n * 8.6, lj_u, 4.8, 2.6, 20.6, 0.35, "红砖")
+    for fl_z in (4.5, 8.2, 11.9, 15.6):
+        for sx_off in (-1.1, 0.0, 1.1):
+            liujiao_b.block(nw_spine + lj_u * (side_x + sx_off) - lj_n * 9.95, lj_u, 0.45, 0.08, 2.1, fl_z, "玻璃")
+for wing_x in (-52.0, 52.0):
     for fl in range(1, 5):
         fz = 0.35 + fl * 3.75
-        liujiao_b.block(wing_c + lj_n * 24.1, lj_u, 37.8, 1.8, 0.28, fz, "米白")
-        liujiao_b.block(wing_c + lj_n * 24.82, lj_u, 36.8, 0.06, 0.95, fz + 0.28, "通透蓝玻璃")
-        liujiao_b.block(wing_c + lj_n * 24.82, lj_u, 37.0, 0.10, 0.08, fz + 1.23, "冷灰金属")
-        liujiao_b.block(wing_c + lj_n * 23.22, lj_u, 35.6, 0.08, 2.45, fz + 0.32, "玻璃")
-        for mx in (-14.4, -7.2, 0.0, 7.2, 14.4):
-            liujiao_b.block(wing_c + lj_u * mx + lj_n * 23.26, lj_u, 0.10, 0.12, 2.45, fz + 0.32, "窗框")
-        liujiao_b.block(wing_c + lj_n * 23.26, lj_u, 35.6, 0.12, 0.08, fz + 2.05, "窗框")
-    # Outer flank 5-story classroom window bands + signature vertical white louver bay on right wing (23.jpg)
-    outer_u = wing_c + lj_u * (wing_sign * 19.54)
+        liujiao_b.block(nw_spine + lj_u * wing_x - lj_n * 9.1, lj_u, 54.0, 1.5, 0.26, fz, "米白")
+        liujiao_b.block(nw_spine + lj_u * wing_x - lj_n * 9.8, lj_u, 53.0, 0.06, 0.92, fz + 0.28, "通透蓝玻璃")
+        liujiao_b.block(nw_spine + lj_u * wing_x - lj_n * 8.95, lj_u, 52.0, 0.08, 2.4, fz + 0.32, "玻璃")
+# NW road-corner 1-story cream utility house
+util_p = lj_ctr - lj_u * 62.0 - lj_n * 54.0
+liujiao_b.block(util_p, lj_u, 15.0, 9.0, 4.2, 0.04, "米白")
+liujiao_b.block(util_p, lj_u, 15.4, 9.4, 0.24, 4.24, "石灰白")
+
+# 2. Three SE Courtyard Wings (SW=-67.0, Mid=0.0, NE=+67.0) forming E-shape + double courtyards
+for w_i, wx in enumerate((-67.0, 0.0, 67.0)):
+    wc = lj_ctr + lj_u * wx + lj_n * 9.0
+    liujiao_b.block(wc, lj_u, 28.0, 76.0, 19.6, 0.35, "红砖")
+    liujiao_b.block(wc, lj_u, 28.4, 76.4, 0.32, 19.6, "石灰白")
+    for px in (-10.0, 0.0, 10.0):
+        liujiao_b.block(wc + lj_u * px, lj_n, 68.0, 0.42, 2.0, 19.92, "石灰白")
+    for py in (-28.0, -14.0, 0.0, 14.0, 28.0):
+        liujiao_b.block(wc + lj_n * py, lj_u, 22.0, 0.40, 0.34, 21.92, "石灰白")
+    for side_s in (-1.0, 1.0):
+        if (w_i == 0 and side_s < 0) or (w_i == 2 and side_s > 0):
+            continue
+        f_u = lj_u * side_s
+        for fl in range(5):
+            fz = 0.75 + fl * 3.75
+            liujiao_b.block(wc + f_u * 14.04, lj_n, 64.0, 0.08, 2.30, fz, "玻璃")
+            liujiao_b.block(wc + f_u * 14.08, lj_n, 64.6, 0.14, 0.20, fz - 0.12, "米白")
+        for fin_i in range(11):
+            fy = -27.5 + fin_i * 5.5
+            liujiao_b.block(wc + f_u * 14.18 + lj_n * fy, lj_n, 0.26, 0.36, 17.8, 0.70, "石灰白")
     for fl in range(5):
         fz = 0.75 + fl * 3.75
-        liujiao_b.block(outer_u - lj_n * 3.0, lj_n, 38.0, 0.08, 2.35, fz, "玻璃")
-        liujiao_b.block(outer_u - lj_n * 3.0, lj_n, 38.0, 0.10, 0.10, fz + 1.85, "窗框")
-    if sx > 0:
-        for lx in range(7):
-            liujiao_b.block(outer_u + lj_n * (14.5 + lx * 1.4), lj_u, 0.24, 0.38, 17.8, 0.65, "石灰白")
-    # Double-layer white steel rooftop pergola frame (23.jpg)
-    for px in (-15.5, -7.8, 0.0, 7.8, 15.5):
-        liujiao_b.block(wing_c + lj_u * px, lj_n, 42.0, 0.45, 2.2, 19.52, "石灰白")
-    for py in (-17.5, -8.7, 0.0, 8.7, 17.5):
-        liujiao_b.block(wing_c + lj_n * py, lj_u, 36.0, 0.42, 0.36, 21.72, "石灰白")
-# Central 5-story recessed glass atrium portal + ground-floor pass-through + flanking slit punch windows (23.jpg)
-atr_c = lj_ctr + lj_n * 11.0
-liujiao_b.block(atr_c - lj_n * 4.5, lj_u, 38.0, 18.0, 20.6, 0.35, "红砖")
-for side_x in (-16.2, 16.2):
-    liujiao_b.block(atr_c + lj_u * side_x + lj_n * 7.5, lj_u, 5.2, 5.2, 20.6, 0.35, "红砖")
-    for fl_z in (4.5, 8.2, 11.9, 15.6):
-        liujiao_b.block(atr_c + lj_u * side_x + lj_n * 10.12, lj_u, 0.65, 0.08, 2.2, fl_z, "玻璃")
-liujiao_b.block(atr_c + lj_n * 7.5, lj_u, 37.6, 5.2, 1.5, 19.1, "红砖")
-liujiao_b.block(atr_c + lj_n * 6.2, lj_u, 27.6, 0.16, 15.0, 4.2, "通透蓝玻璃")
-for ax in (-10.0, -5.0, 0.0, 5.0, 10.0):
-    liujiao_b.block(atr_c + lj_u * ax + lj_n * 6.3, lj_u, 0.18, 0.26, 15.0, 4.2, "石灰白")
-for az in (7.9, 11.6, 15.3):
-    liujiao_b.block(atr_c + lj_n * 6.3, lj_u, 27.6, 0.24, 0.22, az, "石灰白")
-# Adjacent dual outdoor blue-and-green basketball courts + perimeter fence posts (23.jpg)
-for bc_i in (0, 1):
-    court_c = lj_ctr - lj_u * (48.0 - bc_i * 22.0) + lj_n * 66.0
-    liujiao_b.block(court_c, lj_u, 20.0, 34.0, 0.10, 0.03, "球场绿")
-    liujiao_b.block(court_c, lj_u, 15.0, 28.0, 0.12, 0.04, "奥运蓝")
-    for fx in (-10.2, 10.2):
-        for fy in (-17.2, 0.0, 17.2):
-            liujiao_b.block(court_c + lj_u * fx + lj_n * fy, lj_u, 0.12, 0.12, 3.6, 0.03, "冷灰金属")
-liujiao_b.finish("弘毅楼（第六教学楼）· 新饭对侧精建", entrances)
+        liujiao_b.block(wc + lj_n * 38.05, lj_u, 22.0, 0.08, 2.25, fz, "玻璃")
 
+# South enclosed courtyard connecting bar + North open grass courtyard corridor bridge
+liujiao_b.block(lj_ctr - lj_u * 33.5 + lj_n * 33.0, lj_u, 39.0, 16.0, 19.6, 0.35, "红砖")
+liujiao_b.block(lj_ctr + lj_u * 33.5 - lj_n * 24.0, lj_u, 39.0, 4.5, 15.2, 4.2, "米白")
+liujiao_b.block(lj_ctr + lj_u * 33.5 + lj_n * 10.0, lj_u, 36.0, 62.0, 0.06, 0.34, "华南草坪")
+
+# 3. SW Corner & Wing (-lj_u, facing 敏学楼): 7 vertical white louvers at corner + 5-story continuous classroom ribbon windows
+sw_face = lj_ctr - lj_u * 81.2 + lj_n * 4.0
+for lx_i in range(7):
+    liujiao_b.block(nw_spine - lj_u * 83.2 + lj_n * (-6.5 + lx_i * 2.2), lj_n, 0.32, 0.65, 18.0, 0.65, "石灰白")
+for fl in range(5):
+    fz = 0.75 + fl * 3.75
+    liujiao_b.block(sw_face, lj_n, 82.0, 0.10, 2.35, fz, "玻璃")
+    liujiao_b.block(sw_face - lj_u * 0.08, lj_n, 83.0, 0.16, 0.22, fz - 0.15, "米白")
+
+# 4. NE Facade (+lj_u, facing 165468929: 2-story protruding cream lobby box + 校徽「弘毅楼」大字)
+ne_face = lj_ctr + lj_u * 81.2 + lj_n * 4.0
+for fl in range(1, 5):
+    fz = 0.35 + fl * 3.75
+    liujiao_b.block(ne_face + lj_u * 0.4, lj_n, 82.0, 1.5, 0.26, fz, "米白")
+    liujiao_b.block(ne_face + lj_u * 1.0, lj_n, 81.0, 0.06, 0.92, fz + 0.28, "通透蓝玻璃")
+lobby_p = ne_face + lj_u * 2.8 - lj_n * 12.0
+liujiao_b.block(lobby_p, lj_n, 16.0, 4.8, 7.6, 0.35, "米白")
+liujiao_b.block(lobby_p + lj_u * 2.42, lj_n, 11.0, 0.10, 5.8, 0.45, "通透蓝玻璃")
+sign_p = ne_face + lj_u * 0.5 + lj_n * 26.0
+hongyi_sign_b = SignBatch()
+hongyi_sign_b.add_sign(Vector((sign_p.x, sign_p.y, 17.6)), lj_u, 8.6, 3.2, SIGN_MATS["sign_hongyi"], double_sided=False, depth=0.14)
+hongyi_sign_b.finish("弘毅楼 · 校徽立体字牌", entrances)
+
+# 5 & 6. Sport courts around 1306711839 and SW Hongyi are now built in sports_b above
+
+liujiao_b.finish("弘毅楼（第六教学楼）· 真实三角地块精建", entrances)
+
+clamp_buildings_off_roads(min_edge_clearance=0.5)
 trim_roads_inside_buildings()
 
 # Apply metric tangent/ribbon UVs across all existing base meshes (01, 02, 03, 04, 06), preserving custom globe/ring UVs

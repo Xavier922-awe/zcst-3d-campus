@@ -928,6 +928,22 @@ def generate_signage_textures():
     md.rectangle((arch_x + 68, arch_y + 6, arch_x + 88, arch_y + 72), fill=(255, 200, 22))
     mc.save(sdir / "shop_mcdonalds.png", format="PNG", optimize=True)
 
+    # 11. sign_hongyi_building.png: 弘毅楼 HONGYI BUILDING + 校徽 (东北侧红砖墙角立体大字)
+    hw, hh = 1024, 384
+    hy = Image.new("RGB", (hw, hh), (148, 72, 54))
+    hd = ImageDraw.Draw(hy)
+    # Subtle brick mortar lines
+    for y_row in range(0, hh, 24):
+        hd.line((0, y_row, hw, y_row), fill=(134, 64, 48), width=2)
+    # Circular white-and-red school emblem on left
+    cx, cy, r = 185, 192, 118
+    hd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(250, 248, 245), outline=(176, 36, 42), width=10)
+    hd.ellipse((cx - 82, cy - 82, cx + 82, cy + 82), fill=(176, 36, 42))
+    hd.ellipse((cx - 46, cy - 46, cx + 46, cy + 46), fill=(250, 248, 245))
+    _draw_centered_text(hd, (330, 62, 980, 232), "弘毅楼", _font(118, True), (255, 252, 248), stroke_width=3, stroke_fill=(96, 42, 32))
+    _draw_centered_text(hd, (330, 228, 980, 316), "HONGYI BUILDING", _font(46, True), (252, 246, 240))
+    hy.save(sdir / "sign_hongyi_building.png", format="PNG", optimize=True)
+
 
 if __name__ == "__main__":
     main()

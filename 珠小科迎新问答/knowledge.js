@@ -225,6 +225,13 @@
       sources: [campusGallery, jwSystem]
     },
     {
+      id: "jlu-grad-school", relatedLocationId: "吉林大学研究生院（卓越工程师学院）", name: "吉林大学研究生院（卓越工程师学院）", category: "教学科研",
+      aliases: ["吉林大学研究生院", "卓越工程师学院", "研究生院"],
+      summary: "吉林大学研究生院（卓越工程师学院）位于弘毅楼（六教）东南侧，采用米白石材与红砖四合院建筑格局，东侧附设红蓝双色室外篮球场。",
+      details: ["具体办公与科研安排以学校及学院官方通知为准。"],
+      sources: [campusGallery]
+    },
+    {
       id: "academic-exchange", relatedLocationId: "国际交流中心（学术交流中心）", name: "国际交流中心（学术交流中心）", category: "核心地标",
       aliases: ["国际交流中心", "学术交流中心", "科技大师讲座", "会议中心"],
       summary: "国际交流中心（学术交流中心）位于西侧国学院园区紫薇路旁，采用中式橙红木门楼与对称双山墙合院格局，常承办学术会议与「科技大师系列讲座」。",
@@ -297,8 +304,15 @@
     {
       id: "track-grandstand", relatedLocationId: "田径场看台", name: "田径场看台", category: "餐饮运动",
       aliases: ["田径场看台", "田径场", "操场", "塑胶跑道"],
-      summary: "主田径场及西侧白色张拉膜大棚看台位于校园西南运动区，紧邻五环体育馆，用于晨跑、体测及校运会。",
+      summary: "主田径场及西侧看台（中央白色张拉膜主席台）位于校园西南运动区，东侧紧邻北 3 南 5 共 8 片室外篮球场，用于晨跑、体测及校运会。",
       details: ["早晚锻炼与体育课体测常在此进行，具体场次按体育科学学院及课表安排。"],
+      sources: [campusGallery]
+    },
+    {
+      id: "swimming-pool", relatedLocationId: "游泳馆", name: "游泳馆", category: "餐饮运动",
+      aliases: ["游泳馆", "游泳池", "泳池"],
+      summary: "游泳馆位于主田径场南侧、竹园北侧，南侧附设左右并排两座 50 米亮蓝标准泳池。",
+      details: ["开放时段与管理规定以学校体育科学学院现场公告为准。"],
       sources: [campusGallery]
     },
     {

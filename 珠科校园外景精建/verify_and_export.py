@@ -41,6 +41,48 @@ assert any(c.name.startswith("10 ·") and len(c.objects) > 0 for c in bpy.data.c
 no_uv = [ob.name for ob in scene.objects if ob.type == "MESH" and not ob.data.uv_layers]
 assert not no_uv, f"Meshes missing UVs: {no_uv[:10]} (total {len(no_uv)})"
 
+# Campus-wide zero-road-overlap verification gate
+_osm_path = ROOT.parent / "珠科校园3D初版" / "campus-osm.json"
+if _osm_path.exists():
+    _osm_data = json.loads(_osm_path.read_text(encoding="utf-8"))["elements"]
+    _osm_nodes = {r["id"]: r for r in _osm_data if r["type"] == "node"}
+    _lon0, _lat0 = scene["origin_lon"], scene["origin_lat"]
+    _sx = 111319.49 * math.cos(math.radians(_lat0))
+    _road_segs = []
+    for _r in _osm_data:
+        _hw = _r.get("tags", {}).get("highway")
+        if _r["type"] == "way" and _hw in ("residential", "secondary", "primary", "unclassified"):
+            _pts = [Vector(((_osm_nodes[n]["lon"] - _lon0) * _sx, (_osm_nodes[n]["lat"] - _lat0) * 110747.0)) for n in _r["nodes"] if n in _osm_nodes]
+            _half_w = 4.5 if _hw in ("primary", "secondary") else 3.5
+            for _a, _b in zip(_pts, _pts[1:]):
+                _road_segs.append((_r["id"], _half_w, _a, _b))
+    _road_overlaps = []
+    for _col_prefix in ("03 ·", "06 ·", "07 ·", "08 ·"):
+        _col = next((c for c in bpy.data.collections if c.name.startswith(_col_prefix)), None)
+        if not _col:
+            continue
+        for _ob in _col.objects:
+            if _ob.type != "MESH" or _ob.name.startswith(("东门地球仪", "东门广场 ·", "校园标识与迎新展板")):
+                continue
+            if any(_kw in _ob.name for _kw in ("环岛", "天桥", "跨路桥")):
+                continue
+            _mw = _ob.matrix_world
+            _min_c = 1e9
+            for _v in _ob.data.vertices:
+                _wp = _mw @ _v.co
+                _p2 = Vector((_wp.x, _wp.y))
+                for _rid, _hw, _a, _b in _road_segs:
+                    _ab = _b - _a
+                    _l2 = _ab.length_squared
+                    _t = max(0.0, min(1.0, (_p2 - _a).dot(_ab) / _l2)) if _l2 > 1e-9 else 0.0
+                    _c = (_p2 - (_a + _ab * _t)).length - _hw
+                    if _c < _min_c:
+                        _min_c = _c
+            if _min_c < 0.3:
+                _road_overlaps.append((_ob.name, round(_min_c, 2)))
+    assert not _road_overlaps, f"Buildings overlapping roads: {_road_overlaps}"
+    print("[RoadGate] Campus-wide zero-road-overlap gate PASSED (0 violations)")
+
 overview = bpy.data.objects["全校鸟瞰"]
 for ob in buildings:
     points = [world_to_camera_view(scene, overview, ob.matrix_world @ Vector(corner)) for corner in ob.bound_box]
