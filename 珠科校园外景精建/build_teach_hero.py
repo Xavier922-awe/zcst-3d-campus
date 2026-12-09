@@ -1,0 +1,949 @@
+"""High-detail hero builder for 珠海科技学院 教学楼群（明德 / 博文 / 至善）.
+
+Typology taken from the site photo (2026-12 实拍, 教学楼群视角):
+- 5 层，1~2 层红褐色砖砌基座，3 层以上浅米白涂料 + 每层连续横向窗带 + 水平遮阳挑檐
+- 底层柱廊、竖向分格柱、屋顶白色楼梯/电梯出屋面小体块 + 不锈钢水箱
+- 立面严格沿 OSM 真实轮廓逐边生成，天然不会压路 / 越出地基
+
+Run:
+    blender -b --python build_teach_hero.py -- [--only mingde] [--no-ao]
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import bpy
+import bmesh
+import numpy as np
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+
+
+def resolve_osm() -> Path:
+    cands = [
+        HERE / "珠科校园3D初版__campus-osm.json",
+        HERE / "campus-osm.json",
+        ROOT / "珠科校园3D初版" / "campus-osm.json",
+    ]
+    for c in cands:
+        if c.exists():
+            return c
+    raise FileNotFoundError("campus-osm.json not found: " + ", ".join(str(c) for c in cands))
+
+
+def resolve_out_dir() -> Path:
+    cands = [
+        ROOT / "repo" / "珠小科迎新问答" / "game" / "assets" / "buildings",
+        ROOT / "珠小科迎新问答" / "game" / "assets" / "buildings",
+        HERE / "out",
+    ]
+    for c in cands:
+        if c.exists():
+            return c
+    cands[-1].mkdir(parents=True, exist_ok=True)
+    return cands[-1]
+
+
+OSM_PATH = resolve_osm()
+OUT_DIR = resolve_out_dir()
+
+ORIGIN_LON = 113.39896452439022
+ORIGIN_LAT = 22.055417480487804
+SX = 111319.49 * math.cos(math.radians(ORIGIN_LAT))
+SY = 110747.0
+
+# center 取自《全校地图与实拍对齐总表》threejs_center（x, z），换回 Blender 平面 (x, y=-z)。
+# 与本脚本 xy() 推算存在数米级偏差，以总表为准，建完后整体平移对齐底座模型。
+# zones: (name, style, lo, hi) —— zone_mode="axis" 时 lo/hi 为主轴投影归一化区间；
+# zone_mode="anchor" 时按距锚点角度最近归属（lo/hi 为锚点角度，单位度）。
+BUILDINGS = {
+    "mingde": dict(
+        osm_id=9241371, name="明德楼", floors=6, out="mingde_building.glb",
+        center=(0.03, -357.97), zone_mode="axis",
+        zones=[("C", "teach", 0.00, 0.36), ("B", "teach", 0.36, 0.66), ("A", "teach", 0.66, 1.01)],
+    ),
+    "bowen": dict(
+        osm_id=633679400, name="博文楼", floors=5, out="bowen_building.glb",
+        center=(63.30, -116.33), zone_mode="axis",
+        zones=[("D", "bowen", 0.00, 0.50), ("E", "bowen", 0.50, 1.01)],
+    ),
+    "zhishan": dict(
+        osm_id=1306620026, name="至善楼", floors=4, out="zhishan_building.glb",
+        center=(147.13, -368.63), zone_mode="anchor",
+        anchor_pt=(157.0, -287.0),  # NE 尖端（I区）
+        zones=[("F", "fins", -135.0, 0.0), ("G", "stripe", -80.0, 0.0),
+               ("H", "brickgrid", 20.0, 0.0), ("I", "stripe", 83.0, 0.0)],
+    ),
+}
+
+STYLE_FN: dict = {}  # filled after facade functions defined
+
+
+# ---------------------------------------------------------------- geometry io
+def load_osm() -> tuple[list[dict], dict[int, dict], dict[int, dict]]:
+    data = json.loads(OSM_PATH.read_text(encoding="utf-8"))["elements"]
+    nodes = {r["id"]: r for r in data if r.get("type") == "node"}
+    ways = {r["id"]: r for r in data if r.get("type") == "way"}
+    return data, nodes, ways
+
+
+def xy(lon: float, lat: float) -> tuple[float, float]:
+    return ((lon - ORIGIN_LON) * SX, (lat - ORIGIN_LAT) * SY)
+
+
+def polygon_for(osm_id: int, nodes, ways, data) -> list[list[tuple[float, float]]]:
+    """Return list of rings (outer rings only), each as [(x,y), ...]."""
+    el = next((e for e in data if e["id"] == osm_id), None)
+    if el is None:
+        raise KeyError(f"osm id {osm_id} not found")
+
+    rings: list[list[tuple[float, float]]] = []
+    if el["type"] == "way":
+        pts = [xy(nodes[n]["lon"], nodes[n]["lat"]) for n in el.get("nodes", []) if n in nodes]
+        if len(pts) >= 3:
+            rings.append(pts)
+    else:
+        for m in el.get("members", []):
+            if m.get("type") != "way" or m.get("role") == "inner":
+                continue
+            w = ways.get(m["ref"])
+            if not w:
+                continue
+            pts = [xy(nodes[n]["lon"], nodes[n]["lat"]) for n in w.get("nodes", []) if n in nodes]
+            if len(pts) >= 3:
+                rings.append(pts)
+    if not rings:
+        raise ValueError(f"no outer ring for {osm_id}")
+    return rings
+
+
+def dedupe(pts: list[tuple[float, float]], eps: float = 0.35) -> list[tuple[float, float]]:
+    out: list[tuple[float, float]] = []
+    for p in pts:
+        if not out or (abs(p[0] - out[-1][0]) + abs(p[1] - out[-1][1])) > eps:
+            out.append(p)
+    if len(out) > 1 and (abs(out[0][0] - out[-1][0]) + abs(out[0][1] - out[-1][1])) < eps:
+        out.pop()
+    return out
+
+
+def signed_area(pts: list[tuple[float, float]]) -> float:
+    a = 0.0
+    for i in range(len(pts)):
+        x0, y0 = pts[i]
+        x1, y1 = pts[(i + 1) % len(pts)]
+        a += x0 * y1 - x1 * y0
+    return a * 0.5
+
+
+def ccw(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    return pts if signed_area(pts) > 0 else list(reversed(pts))
+
+
+# ---------------------------------------------------------------- zone utils
+def ring_centroid(pts: list[tuple[float, float]]) -> tuple[float, float]:
+    return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+
+
+def ring_axis(pts: list[tuple[float, float]]) -> tuple[float, float]:
+    """主轴单位向量（PCA 第一主成分）。"""
+    cx, cy = ring_centroid(pts)
+    n = len(pts)
+    sxx = sum((p[0] - cx) ** 2 for p in pts) / n
+    syy = sum((p[1] - cy) ** 2 for p in pts) / n
+    sxy = sum((p[0] - cx) * (p[1] - cy) for p in pts) / n
+    theta = 0.5 * math.atan2(2 * sxy, sxx - syy) if (sxx + syy) > 1e-6 else 0.0
+    return (math.cos(theta), math.sin(theta))
+
+
+def zone_by_axis(t: float, zones: list[tuple]) -> tuple[str, str]:
+    for name, style, lo, hi in zones:
+        if lo <= t < hi:
+            return name, style
+    return zones[-1][0], zones[-1][1]
+
+
+def zone_by_anchor(mid: tuple[float, float], anchor: tuple[float, float],
+                   zones: list[tuple]) -> tuple[str, str]:
+    """按距锚点角度最近归属（zones 第三项为锚点角度，单位度）。"""
+    ang = math.degrees(math.atan2(mid[1] - anchor[1], mid[0] - anchor[0]))
+    best, bd = zones[0], 1e9
+    for z in zones:
+        da = abs((ang - z[2] + 180.0) % 360.0 - 180.0)
+        if da < bd:
+            best, bd = z, da
+    return best[0], best[1]
+
+
+# ---------------------------------------------------------------- materials
+def _make_image(name: str, w: int, h: int, rgba: np.ndarray, colorspace: str = "sRGB"):
+    img = bpy.data.images.new(name, width=w, height=h, alpha=True, float_buffer=False)
+    img.colorspace_settings.name = colorspace
+    img.pixels.foreach_set(rgba.astype(np.float32).ravel())
+    img.pack()
+    return img
+
+
+def _height_to_normal(height: np.ndarray, strength: float = 2.2) -> np.ndarray:
+    gx = np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)
+    gy = np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)
+    nx = -gx * strength
+    ny = -gy * strength
+    nz = np.ones_like(height)
+    norm = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-8
+    h, w = height.shape
+    out = np.ones((h, w, 4), dtype=np.float32)
+    out[..., 0] = 0.5 + 0.5 * (nx / norm)
+    out[..., 1] = 0.5 + 0.5 * (ny / norm)
+    out[..., 2] = 0.5 + 0.5 * (nz / norm)
+    return out
+
+
+def build_pbr_materials(floors: int) -> dict[str, bpy.types.Material]:
+    rng = np.random.default_rng(9241371)
+    mats: dict[str, bpy.types.Material] = {}
+
+    def wire(name, albedo=None, normal=None, rough=None,
+             base_color=(1, 1, 1, 1), roughness=0.8, metallic=0.0,
+             uv_scale=1.0, vertex_ao=True, glass=False):
+        mat = bpy.data.materials.new(name)
+        mat.use_nodes = True
+        nt = mat.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        bsdf.inputs["Metallic"].default_value = metallic
+        bsdf.inputs["Roughness"].default_value = roughness
+        nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        mp = nt.nodes.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (uv_scale, uv_scale, 1.0)
+        nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
+
+        if albedo is not None:
+            t = nt.nodes.new("ShaderNodeTexImage")
+            t.image = albedo
+            nt.links.new(mp.outputs["Vector"], t.inputs["Vector"])
+            col = t.outputs["Color"]
+        else:
+            rgb = nt.nodes.new("ShaderNodeRGB")
+            rgb.outputs["Color"].default_value = base_color
+            col = rgb.outputs["Color"]
+
+        if vertex_ao:
+            vc = nt.nodes.new("ShaderNodeVertexColor")
+            vc.layer_name = "Col"
+            mix = nt.nodes.new("ShaderNodeMix")
+            mix.data_type = "RGBA"
+            mix.blend_type = "MULTIPLY"
+            mix.inputs["Factor"].default_value = 1.0
+            nt.links.new(col, mix.inputs[6])
+            nt.links.new(vc.outputs["Color"], mix.inputs[7])
+            nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+        else:
+            nt.links.new(col, bsdf.inputs["Base Color"])
+
+        if normal is not None:
+            tn = nt.nodes.new("ShaderNodeTexImage")
+            tn.image = normal
+            nt.links.new(mp.outputs["Vector"], tn.inputs["Vector"])
+            nm = nt.nodes.new("ShaderNodeNormalMap")
+            nm.inputs["Strength"].default_value = 0.75
+            nt.links.new(tn.outputs["Color"], nm.inputs["Color"])
+            nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+
+        if rough is not None:
+            tr = nt.nodes.new("ShaderNodeTexImage")
+            tr.image = rough
+            nt.links.new(mp.outputs["Vector"], tr.inputs["Vector"])
+            nt.links.new(tr.outputs["Color"], bsdf.inputs["Roughness"])
+
+        if glass:
+            bsdf.inputs["Roughness"].default_value = 0.08
+            bsdf.inputs["Metallic"].default_value = 0.30
+            if "Alpha" in bsdf.inputs:
+                bsdf.inputs["Alpha"].default_value = 0.62
+                mat.blend_method = "BLEND"
+        mats[name] = mat
+        return mat
+
+    # 1) 红褐色清水砖（1~2 层基座）
+    W = H = 512
+    rows, cols = 22, 8
+    bh, bw = H // rows, W // cols
+    yi, xi = np.mgrid[0:H, 0:W]
+    row_i = yi // bh
+    shift = (xi + (row_i % 2) * (bw // 2)) % W
+    col_i = shift // bw
+    mortar = (yi % bh < 2) | (shift % bw < 2)
+    var = (((row_i * 61 + col_i * 131) % 89) / 89.0 - 0.5) * 0.08
+    noise = rng.normal(0.0, 0.012, (H, W))
+    alb = np.ones((H, W, 4), dtype=np.float32)
+    alb[..., 0] = np.where(mortar, 0.70, np.clip(0.52 + var + noise, 0.38, 0.66))
+    alb[..., 1] = np.where(mortar, 0.67, np.clip(0.31 + var * 0.6 + noise, 0.20, 0.46))
+    alb[..., 2] = np.where(mortar, 0.63, np.clip(0.26 + var * 0.4 + noise, 0.16, 0.38))
+    hn = np.where(mortar, 0.28, 0.84 + noise * 1.4)
+    wire("教学_红褐砖PBR",
+         _make_image("teach_brick_c", W, H, alb, "sRGB"),
+         _make_image("teach_brick_n", W, H, _height_to_normal(hn, 2.3), "Non-Color"),
+         uv_scale=0.30)
+
+    # 2) 浅米白弹性涂料（3 层以上）
+    WC = 256
+    cn = rng.normal(0.0, 0.010, (WC, WC))
+    yy, xx = np.mgrid[0:WC, 0:WC]
+    seam = (yy % 128 < 1) | (xx % 128 < 1)
+    a2 = np.ones((WC, WC, 4), dtype=np.float32)
+    v = np.clip(0.86 + cn - np.where(seam, 0.03, 0.0), 0.74, 0.93)
+    a2[..., 0] = v
+    a2[..., 1] = v * 0.988
+    a2[..., 2] = v * 0.962
+    wire("教学_米白涂料PBR",
+         _make_image("teach_plaster_c", WC, WC, a2, "sRGB"),
+         _make_image("teach_plaster_n", WC, WC, _height_to_normal(0.85 + cn * 0.8, 1.2), "Non-Color"),
+         uv_scale=0.55)
+
+    # 3) 花岗岩台基 / 台阶
+    a3 = np.ones((256, 256, 4), dtype=np.float32)
+    g = np.clip(0.74 + rng.normal(0.0, 0.03, (256, 256)), 0.60, 0.88)
+    a3[..., 0] = g
+    a3[..., 1] = g * 0.985
+    a3[..., 2] = g * 0.955
+    wire("教学_花岗岩PBR",
+         _make_image("teach_granite_c", 256, 256, a3, "sRGB"),
+         _make_image("teach_granite_n", 256, 256, _height_to_normal(0.8 + rng.normal(0, 0.05, (256, 256)), 1.6), "Non-Color"),
+         uv_scale=0.9)
+
+    # 4) 玻璃 / 铝框 / 屋面 / 室内暗影 / 不锈钢水箱 / 白色出屋面
+    wire("教学_玻璃", base_color=(0.42, 0.55, 0.62, 1.0), roughness=0.08, metallic=0.30, glass=True, vertex_ao=False)
+    wire("教学_室内暗影", base_color=(0.14, 0.16, 0.18, 1.0), roughness=0.9, vertex_ao=False)
+    wire("教学_深灰铝框", base_color=(0.30, 0.32, 0.34, 1.0), roughness=0.45, metallic=0.55)
+    wire("教学_白色出屋面", base_color=(0.88, 0.88, 0.86, 1.0), roughness=0.72)
+    wire("教学_不锈钢水箱", base_color=(0.72, 0.74, 0.76, 1.0), roughness=0.28, metallic=0.85)
+    wire("教学_屋面", base_color=(0.55, 0.55, 0.53, 1.0), roughness=0.92)
+
+    # 5) 至善楼体系：红褐面砖框架 + 灰白挂板 + 白窗框
+    WT = 256
+    tvar = np.clip(0.46 + rng.normal(0.0, 0.022, (WT, WT)), 0.34, 0.58)
+    at = np.ones((WT, WT, 4), dtype=np.float32)
+    at[..., 0] = tvar
+    at[..., 1] = tvar * 0.66
+    at[..., 2] = tvar * 0.52
+    wire("教学_红褐面砖",
+         _make_image("teach_terracotta_c", WT, WT, at, "sRGB"),
+         _make_image("teach_terracotta_n", WT, WT,
+                     _height_to_normal(0.82 + rng.normal(0, 0.05, (WT, WT)), 1.4), "Non-Color"),
+         uv_scale=0.7)
+
+    WG = 256
+    gn = rng.normal(0.0, 0.008, (WG, WG))
+    ag = np.ones((WG, WG, 4), dtype=np.float32)
+    gv = np.clip(0.80 + gn, 0.68, 0.89)
+    ag[..., 0] = gv
+    ag[..., 1] = gv * 0.992
+    ag[..., 2] = gv * 0.972
+    wire("教学_灰白挂板",
+         _make_image("teach_panel_c", WG, WG, ag, "sRGB"),
+         _make_image("teach_panel_n", WG, WG, _height_to_normal(0.86 + gn * 0.7, 0.9), "Non-Color"),
+         uv_scale=0.8)
+
+    wire("教学_白窗框", base_color=(0.90, 0.90, 0.88, 1.0), roughness=0.42, metallic=0.18)
+    wire("教学_空调外机", base_color=(0.82, 0.83, 0.84, 1.0), roughness=0.55, metallic=0.22)
+    return mats
+
+
+# ---------------------------------------------------------------- mesh build
+class Builder:
+    def __init__(self, mats: dict[str, bpy.types.Material]):
+        self.mats = mats
+        self.mat_list = list(mats.values())
+        self.idx = {n: i for i, n in enumerate(mats.keys())}
+        self.bm = bmesh.new()
+
+    def box(self, center: Vector, u: Vector, n: Vector, w_u: float, d_n: float,
+            h_z: float, z0: float, mat: str, bevel: float = 0.0) -> None:
+        u2 = Vector((u.x, u.y, 0.0)).normalized()
+        n2 = Vector((n.x, n.y, 0.0)).normalized()
+        m = Matrix((
+            (u2.x, n2.x, 0.0, center.x),
+            (u2.y, n2.y, 0.0, center.y),
+            (0.0, 0.0, 1.0, z0 + h_z * 0.5),
+            (0.0, 0.0, 0.0, 1.0),
+        ))
+        res = bmesh.ops.create_cube(self.bm, size=1.0)
+        xf = m @ Matrix.Diagonal((w_u, d_n, h_z, 1.0))
+        for v in res["verts"]:
+            v.co = xf @ v.co
+        faces = list({f for v in res["verts"] for f in v.link_faces})
+        mi = self.idx[mat]
+        for f in faces:
+            f.material_index = mi
+        if bevel > 0.004 and min(w_u, d_n, h_z) > bevel * 3.0:
+            edges = list({e for f in faces for e in f.edges})
+            br = bmesh.ops.bevel(self.bm, geom=edges, offset=bevel, segments=1,
+                                 profile=0.5, affect="EDGES")
+            for f in br.get("faces", []):
+                f.material_index = mi
+
+    def uv(self) -> None:
+        layer = self.bm.loops.layers.uv.verify()
+        for f in self.bm.faces:
+            n = f.normal
+            ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+            for lp in f.loops:
+                co = lp.vert.co
+                if az >= ax and az >= ay:
+                    lp[layer].uv = (co.x * 0.25, co.y * 0.25)
+                elif ax >= ay:
+                    lp[layer].uv = (co.y * 0.25, co.z * 0.25)
+                else:
+                    lp[layer].uv = (co.x * 0.25, co.z * 0.25)
+
+    def bake_ao(self, samples: int = 6, max_dist: float = 4.0) -> None:
+        self.bm.verts.ensure_lookup_table()
+        self.bm.faces.ensure_lookup_table()
+        self.bm.normal_update()
+        bvh = BVHTree.FromBMesh(self.bm)
+        golden = math.pi * (3.0 - math.sqrt(5.0))
+        dirs = []
+        for i in range(samples):
+            z = (i + 0.5) / samples
+            r = math.sqrt(max(0.0, 1.0 - z * z))
+            th = golden * i
+            dirs.append(Vector((math.cos(th) * r, math.sin(th) * r, z)).normalized())
+        col = self.bm.loops.layers.color.verify()
+        z_up = Vector((0.0, 0.0, 1.0))
+        ao = {}
+        for v in self.bm.verts:
+            vn = v.normal
+            if vn.length_squared < 1e-6:
+                ao[v.index] = 1.0
+                continue
+            rot = z_up.rotation_difference(vn.normalized())
+            occ = 0.0
+            origin = v.co + vn.normalized() * 0.04
+            for d in dirs:
+                hit, _, _, dist = bvh.ray_cast(origin, rot @ d, max_dist)
+                if hit is not None:
+                    occ += max(0.0, 1.0 - dist / max_dist)
+            ao[v.index] = max(0.58, 1.0 - 0.40 * (occ / samples))
+        for f in self.bm.faces:
+            for lp in f.loops:
+                a = ao[lp.vert.index]
+                lp[col] = (a, a, a, 1.0)
+
+    def to_object(self, name: str, do_ao: bool = True) -> bpy.types.Object:
+        self.uv()
+        if do_ao:
+            self.bake_ao()
+        else:
+            col = self.bm.loops.layers.color.verify()
+            for f in self.bm.faces:
+                for lp in f.loops:
+                    lp[col] = (1.0, 1.0, 1.0, 1.0)
+        me = bpy.data.meshes.new(name)
+        self.bm.to_mesh(me)
+        self.bm.free()
+        for m in self.mat_list:
+            me.materials.append(m)
+        ob = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(ob)
+        return ob
+
+
+# ---------------------------------------------------------------- facade
+def _punched_windows(b, a, u, nrm, L, fz, fh_f, wall_t, wall_mat, bay=2.55,
+                     win_z_off=0.95, win_h_off=1.50):
+    """实墙开洞窗：窗台/过梁通长 + 窗间墙分块 + 玻璃凹进窗洞内（可见凹进深度）。"""
+    win_z0 = fz + win_z_off
+    win_h = fh_f - win_h_off
+    if win_h <= 0.8:
+        b.box(a + u * (L * 0.5) + nrm * (wall_t * 0.5), u, nrm, L, wall_t, fh_f, fz, wall_mat)
+        return
+    mid = a + u * (L * 0.5)
+    # 窗台下 / 窗上过梁（通长实墙）
+    b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, win_z_off, fz, wall_mat)
+    b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, win_h_off - win_h, win_z0 + win_h, wall_mat)
+    nw = max(1, int(round(L / bay)))
+    step = L / nw
+    win_w = min(1.75, step - 0.85)
+    # 窗间墙（每条边界一根，含两端）
+    for k in range(nw + 1):
+        p = a + u * (step * k)
+        b.box(p + nrm * (wall_t * 0.5), u, nrm, step - win_w + 0.04, wall_t,
+              win_h, win_z0, wall_mat)
+    # 洞内玻璃 + 框（凹进 0.12 m，位于墙厚内部，洞口可见）
+    for k in range(nw):
+        p = a + u * (step * (k + 0.5))
+        b.box(p + nrm * (wall_t * 0.5 - 0.14), u, nrm,
+              win_w - 0.16, 0.05, win_h - 0.16, win_z0 + 0.08, "教学_室内暗影")
+        b.box(p + nrm * (wall_t * 0.5 - 0.08), u, nrm,
+              win_w - 0.16, 0.05, win_h - 0.16, win_z0 + 0.08, "教学_玻璃")
+        # 砖窗台 + 砖过梁（外挑，做出窗套厚度）
+        b.box(p + nrm * (wall_t * 0.5 + 0.10), u, nrm,
+              win_w + 0.22, 0.42, 0.16, win_z0 - 0.06, wall_mat, bevel=0.02)
+        b.box(p + nrm * (wall_t * 0.5 + 0.10), u, nrm,
+              win_w + 0.22, 0.42, 0.20, win_z0 + win_h - 0.02, wall_mat, bevel=0.02)
+        # 竖向铝框分格
+        for t in (-0.28, 0.0, 0.28):
+            mp = p + u * (t * win_w)
+            b.box(mp + nrm * (wall_t * 0.5 - 0.04), u, nrm,
+                  0.09, 0.14, win_h - 0.16, win_z0 + 0.08, "教学_深灰铝框")
+        b.box(p + nrm * (wall_t * 0.5 - 0.04), u, nrm,
+              win_w - 0.16, 0.14, 0.08,
+              win_z0 + 0.08 + (win_h - 0.16) * 0.52, "教学_深灰铝框")
+
+
+def _wall_ribbon(b, a, u, nrm, L, fz, fh_f, wall_t, wall_mat,
+                 win_z_off=0.95, win_h_off=1.50, recess=0.28):
+    """连续横带窗墙：窗台裙墙 + 窗上过梁 + 凹进玻璃带（洞口通透可见）。"""
+    mid = a + u * (L * 0.5)
+    win_z0 = fz + win_z_off
+    win_h = fh_f - win_h_off
+    b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, win_z_off, fz, wall_mat)
+    b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, win_h_off - win_h,
+          win_z0 + win_h, wall_mat)
+    if win_h > 0.8:
+        b.box(mid + nrm * (wall_t * 0.5 - recess - 0.06), u, nrm, L - 0.10, 0.05,
+              win_h, win_z0, "教学_室内暗影")
+        b.box(mid + nrm * (wall_t * 0.5 - recess), u, nrm, L - 0.10, 0.05,
+              win_h, win_z0, "教学_玻璃")
+        bays = max(2, int(round(L / 2.45)))
+        for k in range(bays + 1):
+            p = a + u * (L * k / bays)
+            b.box(p + nrm * (wall_t * 0.5 - recess + 0.10), u, nrm, 0.11, 0.26,
+                  win_h, win_z0, "教学_深灰铝框")
+        b.box(mid + nrm * (wall_t * 0.5 - recess + 0.10), u, nrm, L - 0.10, 0.26,
+              0.09, win_z0 + win_h * 0.52, "教学_深灰铝框")
+        # 水平遮阳挑檐（窗顶外挑）
+        b.box(mid + nrm * (wall_t * 0.5 + 0.34), u, nrm, L + 0.12, 0.78,
+              0.16, win_z0 + win_h + 0.18, wall_mat, bevel=0.02)
+
+
+def facade_teach(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
+    """明德/通用教学楼：砖基座开洞窗 + 上部连续窗带 + 底层柱廊。"""
+    is_brick = f < 2
+    wall_mat = "教学_红褐砖PBR" if is_brick else "教学_米白涂料PBR"
+    if is_brick:
+        _punched_windows(b, a, u, nrm, L, fz, fh_f, wall_t, wall_mat)
+    else:
+        _wall_ribbon(b, a, u, nrm, L, fz, fh_f, wall_t, wall_mat)
+        cols = max(2, int(round(L / 5.6)))
+        for k in range(cols):
+            p = a + u * (L * (k + 0.5) / cols)
+            b.box(p + nrm * (wall_t * 0.5 + 0.12), u, nrm, 0.42, 0.30, fh_f,
+                  fz, "教学_米白涂料PBR", bevel=0.02)
+    if f == 0:
+        col_n = max(2, int(round(L / 4.6)))
+        for k in range(col_n + 1):
+            p = a + u * (L * k / col_n)
+            b.box(p + nrm * (wall_t * 0.5 + 0.32), u, nrm, 0.64, 0.64, fh_f,
+                  fz, "教学_米白涂料PBR", bevel=0.03)
+        mid = a + u * (L * 0.5)
+        b.box(mid + nrm * (wall_t * 0.5 + 0.02), u, nrm, L, 0.52, 0.36,
+              fz + fh_f - 0.36, "教学_米白涂料PBR", bevel=0.02)
+
+
+def facade_bowen(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
+    """博文楼：全砖开洞窗立面，短边端墙用浅色挂板（红砖外墙+浅色端墙）。"""
+    is_end = L < 14.0
+    wall_mat = "教学_灰白挂板" if is_end else "教学_红褐砖PBR"
+    _punched_windows(b, a, u, nrm, L, fz, fh_f, wall_t,
+                     wall_mat, bay=2.6 if not is_end else 2.2)
+    if f == 0 and not is_end:
+        col_n = max(2, int(round(L / 5.2)))
+        for k in range(col_n + 1):
+            p = a + u * (L * k / col_n)
+            b.box(p + nrm * (wall_t * 0.5 + 0.30), u, nrm, 0.58, 0.58, fh_f,
+                  fz, "教学_灰白挂板", bevel=0.03)
+
+
+def facade_fins(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
+    """至善左翼：灰白挂板 + 竖向遮阳鳍片 + 横带窗（凹进窗洞可见）。"""
+    win_z0 = fz + 1.05
+    win_h = fh_f - 1.85
+    _wall_ribbon(b, a, u, nrm, L, fz, fh_f, wall_t, "教学_灰白挂板",
+                 win_z_off=1.05, win_h_off=1.85, recess=0.30)
+    if win_h > 0.7:
+        # 竖向遮阳鳍片（每 0.85 m 一根，外挑 0.34 m）
+        nf = max(2, int(round(L / 0.85)))
+        for k in range(nf + 1):
+            p = a + u * (L * k / nf)
+            b.box(p + nrm * (wall_t * 0.5 + 0.20), u, nrm, 0.15, 0.44,
+                  win_h + 0.50, win_z0 - 0.25, "教学_灰白挂板", bevel=0.015)
+        mid = a + u * (L * 0.5)
+        b.box(mid + nrm * (wall_t * 0.5 + 0.10), u, nrm, L + 0.10, 0.52,
+              0.22, fz + fh_f - 0.30, "教学_白窗框", bevel=0.02)
+
+
+def facade_brickgrid(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
+    """至善右翼：红褐面砖框架 + 大方格窗（4×3 分格）+ 菱形装饰点。"""
+    win_z0 = fz + 1.00
+    win_h = fh_f - 1.70
+    if win_h <= 0.7:
+        b.box(a + u * (L * 0.5) + nrm * (wall_t * 0.5), u, nrm, L, wall_t, fh_f, fz,
+              "教学_红褐面砖")
+        return
+    mid = a + u * (L * 0.5)
+    # 窗台下 / 窗上过梁
+    b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, 1.00, fz, "教学_红褐面砖")
+    b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, 0.70, win_z0 + win_h,
+          "教学_红褐面砖")
+    bay = 3.6
+    nw = max(1, int(round(L / bay)))
+    step = L / nw
+    win_w = min(2.9, step - 0.75)
+    # 窗间墙
+    for k in range(nw + 1):
+        p = a + u * (step * k)
+        b.box(p + nrm * (wall_t * 0.5), u, nrm, step - win_w + 0.06, wall_t,
+              win_h, win_z0, "教学_红褐面砖")
+    for k in range(nw):
+        p = a + u * (step * (k + 0.5))
+        b.box(p + nrm * (wall_t * 0.5 - 0.14), u, nrm,
+              win_w - 0.10, 0.05, win_h - 0.10, win_z0 + 0.05, "教学_室内暗影")
+        b.box(p + nrm * (wall_t * 0.5 - 0.08), u, nrm,
+              win_w - 0.10, 0.05, win_h - 0.10, win_z0 + 0.05, "教学_玻璃")
+        # 4×3 白窗框分格
+        for c in range(1, 4):
+            mp = p + u * (win_w * (c / 4.0 - 0.5))
+            b.box(mp + nrm * (wall_t * 0.5 - 0.02), u, nrm,
+                  0.08, 0.14, win_h - 0.10, win_z0 + 0.05, "教学_白窗框")
+        for r in range(1, 3):
+            b.box(p + nrm * (wall_t * 0.5 - 0.02), u, nrm,
+                  win_w - 0.10, 0.14, 0.08,
+                  win_z0 + 0.05 + (win_h - 0.10) * r / 3.0, "教学_白窗框")
+        # 面砖窗套
+        b.box(p + nrm * (wall_t * 0.5 + 0.08), u, nrm,
+              win_w + 0.26, 0.36, 0.15, win_z0 - 0.08, "教学_红褐面砖", bevel=0.02)
+        b.box(p + nrm * (wall_t * 0.5 + 0.08), u, nrm,
+              win_w + 0.26, 0.36, 0.18, win_z0 + win_h - 0.02, "教学_红褐面砖", bevel=0.02)
+        # 菱形装饰（窗间墙）
+        if k < nw - 1:
+            dp = a + u * (step * (k + 1))
+            b.box(dp + nrm * (wall_t * 0.5 + 0.06), u, nrm,
+                  0.52, 0.14, 0.52, win_z0 + win_h * 0.45,
+                  "教学_白窗框", bevel=0.04)
+
+
+def facade_stripe(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
+    """至善中段：竖条纹塔楼——灰白板条与竖向玻璃条交替。"""
+    win_z0 = fz + 0.85
+    win_h = fh_f - 1.35
+    if win_h <= 0.7:
+        b.box(a + u * (L * 0.5) + nrm * (wall_t * 0.5), u, nrm, L, wall_t, fh_f, fz,
+              "教学_灰白挂板")
+        return
+    mid = a + u * (L * 0.5)
+    # 窗台下 / 窗上过梁（通长）
+    b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, 0.85, fz, "教学_灰白挂板")
+    b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, 0.50, win_z0 + win_h,
+          "教学_灰白挂板")
+    # 交替竖条：玻璃条 0.95 m（凹进）/ 板条 0.75 m
+    n_st = max(2, int(round(L / 1.70)))
+    step = L / n_st
+    for k in range(n_st):
+        p = a + u * (step * (k + 0.30))
+        b.box(p + nrm * (wall_t * 0.5 - 0.24), u, nrm,
+              min(0.95, step * 0.55), 0.05, win_h, win_z0, "教学_室内暗影")
+        b.box(p + nrm * (wall_t * 0.5 - 0.18), u, nrm,
+              min(0.95, step * 0.55), 0.05, win_h, win_z0, "教学_玻璃")
+        b.box(p + u * (step * 0.5) + nrm * (wall_t * 0.5 + 0.08), u, nrm,
+              min(0.75, step * 0.45), 0.18, win_h + 1.35, fz, "教学_白窗框", bevel=0.015)
+    b.box(mid + nrm * (wall_t * 0.5 + 0.02), u, nrm,
+          L, 0.36, 0.20, fz + fh_f - 0.24, "教学_白窗框", bevel=0.015)
+
+
+STYLE_FN.update({
+    "teach": facade_teach,
+    "bowen": facade_bowen,
+    "fins": facade_fins,
+    "brickgrid": facade_brickgrid,
+    "stripe": facade_stripe,
+})
+
+
+def build_teach(spec: dict, mats, do_ao: bool):
+    data, nodes, ways = load_osm()
+    rings = polygon_for(spec["osm_id"], nodes, ways, data)
+    b = Builder(mats)
+
+    floors = spec["floors"]
+    fh = 3.7
+    z_gf = 4.6          # 底层较高
+    z_base = 0.90       # 台基顶面
+    z_total = z_base + z_gf + (floors - 1) * fh
+    wall_t = 0.40
+
+    all_pts = [p for r in rings for p in dedupe(r, 0.35)]
+    zone_mode = spec.get("zone_mode", "axis")
+    if zone_mode == "axis":
+        ax = ring_axis(all_pts)
+        cxy = ring_centroid(all_pts)
+        projs = [(p[0] - cxy[0]) * ax[0] + (p[1] - cxy[1]) * ax[1] for p in all_pts]
+        pmin, pmax = min(projs), max(projs)
+        span = max(pmax - pmin, 1e-6)
+        anchor_pt = None
+    else:
+        anchor_pt = spec.get("anchor_pt") or ring_centroid(all_pts)
+        ax = cxy = pmin = span = None
+
+    info = {"osm_id": spec["osm_id"], "name": spec["name"], "rings": [],
+            "floors": floors, "zones": []}
+    zone_edges: dict[str, list] = {}
+
+    for ring in rings:
+        pts = dedupe(ring, 0.35)
+        if len(pts) < 3:
+            continue
+        pts = ccw(pts)
+        n = len(pts)
+
+        cx = sum(p[0] for p in pts) / n
+        cy = sum(p[1] for p in pts) / n
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        info["rings"].append({
+            "pts": n, "cx": round(cx, 2), "cy": round(cy, 2),
+            "w": round(max(xs) - min(xs), 2), "d": round(max(ys) - min(ys), 2),
+        })
+
+        for i in range(n):
+            a = Vector((*pts[i], 0.0))
+            bb = Vector((*pts[(i + 1) % n], 0.0))
+            d = bb - a
+            L = d.length
+            if L < 1.2:
+                continue
+            u = d.normalized()
+            nrm = Vector((u.y, -u.x, 0.0))  # outward for CCW
+            mid = (a + bb) * 0.5
+
+            # ---- 分区归类 ----
+            if zone_mode == "axis":
+                t = ((mid.x - cxy[0]) * ax[0] + (mid.y - cxy[1]) * ax[1] - pmin) / span
+                zname, style = zone_by_axis(t, spec["zones"])
+            else:
+                zname, style = zone_by_anchor((mid.x, mid.y), anchor_pt, spec["zones"])
+            zone_edges.setdefault(zname, []).append((mid.copy(), u.copy(), nrm.copy(), L))
+            fn = STYLE_FN[style]
+
+            # 台基
+            b.box(mid + nrm * (wall_t * 0.5), u, nrm, L + 0.30, wall_t + 1.10, 0.90, 0.0,
+                  "教学_花岗岩PBR", bevel=0.03)
+            # 墙体主体（分楼层按风格生成）
+            z = z_base
+            for f in range(floors):
+                fz = z
+                fh_f = z_gf if f == 0 else fh
+                fn(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf)
+                z = fz + fh_f
+
+            # 女儿墙 + 压顶
+            b.box(mid + nrm * (wall_t * 0.5), u, nrm, L + 0.10, wall_t + 0.10, 1.30, z_total,
+                  "教学_米白涂料PBR", bevel=0.02)
+            b.box(mid + nrm * (wall_t * 0.5), u, nrm, L + 0.34, wall_t + 0.44, 0.14,
+                  z_total + 1.30, "教学_深灰铝框", bevel=0.02)
+
+    # ---- 竖向体量：博文白色楼梯塔 / 至善条纹塔楼 ----
+    if spec.get("zone_mode") == "axis" and spec["name"] == "博文楼":
+        for zname, edges in zone_edges.items():
+            mid, u, nrm, L = max(edges, key=lambda e: e[3])
+            b.box(mid + nrm * 1.4, u, nrm, 6.2, 4.8, z_total + 2.2, 0.0,
+                  "教学_灰白挂板", bevel=0.04)
+            b.box(mid + nrm * 1.4, u, nrm, 6.6, 5.2, 0.22, z_total + 2.2,
+                  "教学_深灰铝框", bevel=0.02)
+    if spec.get("zone_mode") == "anchor":
+        for zname, edges in zone_edges.items():
+            if zname != "G":
+                continue
+            mid, u, nrm, L = max(edges, key=lambda e: e[3])
+            b.box(mid - nrm * 1.2, u, nrm, 7.2, 6.4, z_total + 7.6, 0.0,
+                  "教学_灰白挂板", bevel=0.04)
+            # 塔楼竖条纹玻璃
+            for k in range(5):
+                p = mid - nrm * 1.2 + u * ((k - 2) * 1.28)
+                b.box(p - nrm * 3.05, u, nrm, 0.82, 0.06, z_total + 6.2, 1.2,
+                      "教学_玻璃")
+            b.box(mid - nrm * 1.2, u, nrm, 7.6, 6.8, 0.26, z_total + 7.6,
+                  "教学_深灰铝框", bevel=0.02)
+
+    # ---- 屋面板（按外轮廓拉平）----
+    outer = ccw(dedupe(max(rings, key=lambda r: abs(signed_area(dedupe(r)))), 0.35))
+    verts = [b.bm.verts.new((p[0], p[1], z_total + 0.02)) for p in outer]
+    try:
+        face = b.bm.faces.new(verts)
+        face.material_index = b.idx["教学_屋面"]
+        bmesh.ops.triangulate(b.bm, faces=[face])
+    except ValueError:
+        pass
+
+    # 屋顶出屋面体块 + 水箱
+    npts = len(outer)
+    for k in (0, max(1, npts // 3), max(2, 2 * npts // 3)):
+        p = outer[k % npts]
+        q = outer[(k + 1) % npts]
+        u = Vector((q[0] - p[0], q[1] - p[1], 0.0))
+        L = u.length
+        if L < 6:
+            continue
+        u.normalize()
+        nrm = Vector((u.y, -u.x, 0.0))
+        c = Vector((p[0], p[1], 0.0)) + u * (L * 0.5) - nrm * 3.2
+        b.box(c, u, nrm, 4.6, 4.0, 3.2, z_total, "教学_白色出屋面", bevel=0.03)
+        b.box(c - nrm * 4.2, u, nrm, 2.4, 2.4, 2.6, z_total, "教学_不锈钢水箱", bevel=0.04)
+        b.box(c, u, nrm, 4.8, 4.2, 0.18, z_total + 3.2, "教学_深灰铝框", bevel=0.02)
+
+    info["zones"] = sorted(zone_edges.keys())
+    ob = b.to_object(f"teaching_{spec['osm_id']}", do_ao=do_ao)
+
+    # ---- 整体平移对齐《全校地图与实拍对齐总表》----
+    if info["rings"]:
+        rc = info["rings"][0]
+        dx = spec["center"][0] - rc["cx"]
+        dy = spec["center"][1] - rc["cy"]
+        for v in ob.data.vertices:
+            v.co.x += dx
+            v.co.y += dy
+        info["offset_applied"] = (round(dx, 2), round(dy, 2))
+        print(f"[align] {spec['name']} translated by ({dx:.2f}, {dy:.2f})")
+    return info, ob
+
+
+def export_glb(ob: bpy.types.Object, path: Path) -> None:
+    for o in bpy.context.scene.objects:
+        o.select_set(o == ob)
+    bpy.context.view_layer.objects.active = ob
+    props = bpy.ops.export_scene.gltf.get_rna_type().properties
+    opts = dict(
+        filepath=str(path),
+        export_format="GLB",
+        use_selection=True,
+        export_extras=True,
+        export_cameras=False,
+        export_lights=False,
+        export_animations=False,
+        export_apply=True,
+        export_yup=True,
+    )
+    if "export_image_format" in props:
+        opts["export_image_format"] = "WEBP"
+    if "export_image_quality" in props:
+        opts["export_image_quality"] = 82
+    if "export_draco_mesh_compression_enable" in props:
+        opts["export_draco_mesh_compression_enable"] = True
+    if "export_draco_mesh_compression_level" in props:
+        opts["export_draco_mesh_compression_level"] = 6
+    if "export_draco_position_quantization" in props:
+        opts["export_draco_position_quantization"] = 14
+    if "export_draco_normal_quantization" in props:
+        opts["export_draco_normal_quantization"] = 10
+    if "export_draco_texcoord_quantization" in props:
+        opts["export_draco_texcoord_quantization"] = 12
+    assert bpy.ops.export_scene.gltf(**opts) == {"FINISHED"}
+    print(f"[export] {path}  {path.stat().st_size} bytes")
+
+
+def render_preview(ob: bpy.types.Object, tag: str, out_dir: Path) -> None:
+    sc = bpy.context.scene
+    sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in {
+        e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items
+    } else "BLENDER_EEVEE"
+    sc.render.resolution_x = 1400
+    sc.render.resolution_y = 900
+    sc.render.film_transparent = False
+
+    world = bpy.data.worlds.new("W")
+    sc.world = world
+    world.use_nodes = True
+    bg = world.node_tree.nodes["Background"]
+    bg.inputs[0].default_value = (0.62, 0.68, 0.74, 1.0)
+    bg.inputs[1].default_value = 1.1
+
+    sun_data = bpy.data.lights.new("Sun", "SUN")
+    sun_data.energy = 3.0
+    sun_data.angle = math.radians(6)
+    sun = bpy.data.objects.new("Sun", sun_data)
+    sun.rotation_euler = (math.radians(52), 0.0, math.radians(38))
+    sc.collection.objects.link(sun)
+
+    bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+    xs = [v.x for v in bb]; ys = [v.y for v in bb]; zs = [v.z for v in bb]
+    cx = (min(xs) + max(xs)) / 2.0
+    cy = (min(ys) + max(ys)) / 2.0
+    z_hi = max(zs)
+    # 用包围球半径定机位，保证整栋入画
+    r = math.sqrt((max(xs) - min(xs)) ** 2 + (max(ys) - min(ys)) ** 2) * 0.5
+
+    cam_data = bpy.data.cameras.new("Cam")
+    cam_data.lens = 32
+    cam = bpy.data.objects.new("Cam", cam_data)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+
+    # (name, 水平方向(x,y), 目标高度比, 相机高度比, 距离倍数)
+    views = [
+        ("34", Vector((0.80, -0.62)), 0.45, 0.72, 1.75),
+        ("street", Vector((0.22, -1.00)), 0.17, 0.045, 1.62),
+    ]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, d, tz, cz, k in views:
+        target = Vector((cx, cy, z_hi * tz))
+        pos = Vector((cx, cy, z_hi * cz)) + Vector((d.x, d.y, 0.0)).normalized() * (r * k)
+        cam.location = pos
+        cam.rotation_euler = (target - pos).to_track_quat("-Z", "Y").to_euler()
+        sc.render.filepath = str(out_dir / f"{tag}_{name}.png")
+        bpy.ops.render.render(write_still=True)
+        print(f"[render] {sc.render.filepath}")
+
+
+def main() -> None:
+    argv = sys.argv
+    only = None
+    do_ao = True
+    do_render = False
+    if "--" in argv:
+        rest = argv[argv.index("--") + 1:]
+        if "--only" in rest:
+            only = rest[rest.index("--only") + 1]
+        if "--no-ao" in rest:
+            do_ao = False
+        if "--render" in rest:
+            do_render = True
+
+    keys = [only] if only else list(BUILDINGS)
+    reports = []
+    for k in keys:
+        spec = BUILDINGS[k]
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        mats = build_pbr_materials(spec["floors"])
+        info, ob = build_teach(spec, mats, do_ao)
+        out = OUT_DIR / spec["out"]
+        out.parent.mkdir(parents=True, exist_ok=True)
+        export_glb(ob, out)
+        if do_render:
+            render_preview(ob, k, HERE / "renders")
+        me = ob.data
+        info.update({
+            "out": str(out),
+            "glb_mb": round(out.stat().st_size / 1e6, 3),
+            "verts": len(me.vertices),
+            "faces": len(me.polygons),
+        })
+        reports.append(info)
+        print("[report]", json.dumps(info, ensure_ascii=False))
+
+    (HERE / "teach_hero_report.json").write_text(
+        json.dumps(reports, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
