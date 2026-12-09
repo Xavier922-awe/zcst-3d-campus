@@ -421,3 +421,27 @@
 - `python -m py_compile` 与 `node --check game.js` 通过；
 - `模型核验.json`：`no_uv_meshes == 0`、`bad_building_solids == []`、`blender_glb_reimport == "passed"`、`glb_mb == 12.61`（≤ 20 MB 红线），`campus-exterior.glb` 已同步至 `13,217,576` 字节；
 - Chrome 访问 `http://127.0.0.1:8788/game/`：`console_errors == []`、`page_errors == []`；目视检查 `screenshots_pavilion_night/`（两座观海亭日间形态、图书馆夜景与日间对照、国学院景观阁夜景飞檐灯带）全部达标。
+
+---
+
+## 全校不压路门禁、独立高精 GLB 按需流式加载管线与游泳馆露天双泳池重构（2026-12-07 ~ 2026-12-09）
+
+### 1. 核心架构升级与改造清单（分支：`main`，最新基线提交 `b01758c`）
+- **全校 SSOT 地图/实拍对齐与片区纠偏（`a9fffce`, `29a23d1`）**：
+  - 建立全校 95 栋建筑 / 135 张实拍图 / 26 个 POI 的单一事实来源（`全校地图与实拍对齐总表.json`、`全校地图与实拍对齐报告.md`、`全校楼栋编号与朝向标注图.png`）；
+  - 修正怀德楼点位至 `1469350840/41`、宿舍 POI、田径场西看台仅中央主席台 `1469350846` 白色张拉膜、东侧北 3+南 5 球场群，以及将 `1306711839` 更名为`吉林大学研究生院（卓越工程师学院）`。
+- **全校不压路自动退让与硬校验门禁（`refine_campus.py` & `verify_and_export.py`）**：
+  - 修复 `refine_campus.py` 中全局投影变量 `sx` 被后续循环覆写的问题，新增 `clamp_buildings_off_roads()` 对全校楼栋与外构沿最近侵入道路法向迭代退让；
+  - `verify_and_export.py` 新增 `[RoadGate]` 导出门禁，强制校验 `03 ·`、`06 ·`、`07 ·`、`08 ·` 距 `campus-osm.json` 道路边缘净距（`0` 处越界压路）。
+- **独立高精 GLB 建模管线与 `game.js` 按需流式加载（`heroZones`）**：
+  - 放弃全校单文件方块堆叠，改用 `bmesh` 实体凹凸窗框、镂空走廊/中庭、合成 PBR 贴图（BaseColor / Normal / Roughness）与 BVH 射线追踪顶点 AO（`COLOR_0`），并在 `game.js` 中按玩家距离异步拉取、自动隐藏底座低模并切换碰撞盒：
+    1. **弘毅楼（第六教学楼）**（`build_hongyi_hero.py` → `game/assets/buildings/hongyi_building.glb`）：`0.759 MB`，`29,208` 顶点 / `24,778` 面 / `10` 材质，距最近道路中心线 `11.03 m`（`0` 越界）；
+    2. **珠海科技学院图书馆**（`build_library_hero.py` → `game/assets/buildings/library_building.glb`）：`0.395 MB`，`9,360` 顶点 / `9,676` 面 / `9` 材质，含 1.8m 镂空中央玻璃中庭与迎新红毯台阶，距最近道路边缘 `52.78 m`（`0` 越界）；
+    3. **国学院片区（正心楼 + 国际交流中心 + 叶片卡翠竹林）**（`build_guoxue_hero.py` → `game/assets/buildings/guoxue_building.glb`）：`0.44 MB`，`23,942` 顶点 / `14,752` 面，距最近道路边缘 `0.55 m`（`0` 越界）。
+- **游泳馆露天双蓝泳池重构（`refine_campus.py` & `campus-exterior.glb`）**：
+  - 将风雨足球场南侧 `1469350849` 由封闭棕顶场馆重构为实景露天双蓝泳池 + 北侧配套建筑（同步更新 `campus-minimap.webp`）。
+
+### 2. 最新导出核验数据（`珠科校园外景精建\模型核验.json`）
+- `campus-exterior.glb` 体积：**`16.42 MB`**（`17,218,936` 字节，满足 ≤ 25 MB 红线）；
+- 网格与实例：`5,083` 网格对象、`19` 组 GPU Instancing、`2,855` 植被实例、`1,260,749` 独立三角面（含实例 `2,363,609`）；
+- 完整性：`no_uv_meshes: 0`、`bad_building_solids: []`、`blender_glb_reimport: "passed"`。
