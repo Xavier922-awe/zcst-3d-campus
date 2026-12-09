@@ -1136,6 +1136,34 @@ function startGame(gl) {
       heroGroup: null,
       heroBodies: [],
       state: "idle"
+    },
+    {
+      id: "fengyu-pitch",
+      url: "assets/buildings/fengyu_pitch.glb",
+      centerX: -723,
+      centerZ: 753,
+      loadRadius: 320,
+      unloadRadius: 460,
+      lod0Match: /风雨足球场/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "golf-center",
+      url: "assets/buildings/golf_center.glb",
+      centerX: -60,
+      centerZ: 955,
+      loadRadius: 340,
+      unloadRadius: 480,
+      lod0Match: /^高尔夫教学中心/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
     }
   ];
   const envMaps = { morning: null, sunset: null };

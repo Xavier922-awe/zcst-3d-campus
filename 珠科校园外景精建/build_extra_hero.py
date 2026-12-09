@@ -43,9 +43,49 @@ OUT_DIR = th.OUT_DIR
 
 # --------------------------------------------------------------------- specs
 # style keys: dorm / brick_ribbon / orange_bands / hall / glass_canteen /
-#             brick_highwin / courtyard / huide / pool
+#             brick_highwin / courtyard / huide / pool /
+#             jiufan_portico / gym_wuhuan / library_brick / pool_aux /
+#             golf_center / canopy_pitch
 def _dorm(osm_id, name, out):
     return dict(osm_id=osm_id, name=name, floors=6, style="dorm", out=out)
+
+
+def _add_extra_materials(mats: dict) -> dict:
+    """补充草坪/橙蓝饰面/绿帆布/泳池砖/锈钢等专色材质。"""
+
+    def flat(name, color, rough=0.8, metal=0.0):
+        if name in mats:
+            return
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        nt = m.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        bsdf.inputs["Roughness"].default_value = rough
+        bsdf.inputs["Metallic"].default_value = metal
+        nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+        vc = nt.nodes.new("ShaderNodeVertexColor")
+        vc.layer_name = "Col"
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.blend_type = "MULTIPLY"
+        mix.inputs["Factor"].default_value = 1.0
+        rgb = nt.nodes.new("ShaderNodeRGB")
+        rgb.outputs["Color"].default_value = (*color, 1.0)
+        nt.links.new(rgb.outputs["Color"], mix.inputs[6])
+        nt.links.new(vc.outputs["Color"], mix.inputs[7])
+        nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+        mats[name] = m
+
+    flat("教学_草坪", (0.28, 0.46, 0.20), 0.95)
+    flat("教学_人造草", (0.22, 0.42, 0.18), 0.92)
+    flat("教学_橙色饰面", (0.78, 0.38, 0.12), 0.72)
+    flat("教学_蓝色饰面", (0.16, 0.34, 0.58), 0.62)
+    flat("教学_绿色帆布", (0.20, 0.32, 0.22), 0.88)
+    flat("教学_泳池砖", (0.12, 0.42, 0.62), 0.30)
+    flat("教学_锈色钢", (0.52, 0.26, 0.14), 0.55, 0.35)
+    return mats
 
 
 DORM_CLUSTERS = {
@@ -99,10 +139,10 @@ SINGLES = {
         osm_id=1306711849, name="雅韵楼", floors=5, style="orange_bands",
         out="yayun_building.glb", center=(-338.17, -1207.58)),
     "wuhuan": dict(
-        osm_id=170277511, name="五环体育馆", floors=1, style="hall",
-        out="wuhuan_gym.glb", center=(-204.98, -1010.89), z_gf=12.5, fh=1.0),
+        osm_id=170277511, name="五环体育馆", floors=1, style="gym_wuhuan",
+        out="wuhuan_gym.glb", center=(-204.98, -1010.89), z_gf=11.0, fh=1.0),
     "jiufan": dict(
-        osm_id=170640776, name="知味园", floors=3, style="glass_canteen",
+        osm_id=170640776, name="知味园", floors=3, style="jiufan_portico",
         out="jiufan_canteen.glb", center=(-494.91, -766.54), z_gf=5.6),
     "shanxiang": dict(
         osm_id=1306711848, name="膳香园", floors=1, style="brick_highwin",
@@ -117,8 +157,18 @@ SINGLES = {
         osm_id=1469350841, name="怀德楼实训", floors=3, style="huide",
         out="huide_east.glb", center=(61.58, 325.77)),
     "youyong": dict(
-        osm_id=1469350849, name="游泳馆", floors=2, style="pool",
-        out="youyong_guan.glb", center=(-664.38, -887.44), z_gf=7.2),
+        osm_id=1469350849, name="游泳馆", floors=3, style="pool_aux",
+        out="youyong_guan.glb", center=(-664.38, -887.44), z_gf=4.6, fh=3.4),
+    "library": dict(
+        osm_id=20125294, name="图书馆", floors=8, floors_wing=5, style="library_brick",
+        out="library_building.glb", center=(251.06, -122.86), z_gf=5.2, fh=4.3),
+    "fengyu": dict(
+        osm_id=156860389, name="风雨足球场", floors=1, style="canopy_pitch",
+        out="fengyu_pitch.glb", center=(-723.0, -753.0), z_gf=1.0, fh=1.0),
+    "golf": dict(
+        name="高尔夫教学中心", floors=1, style="golf_center", manual_ring=True,
+        out="golf_center.glb", center=(-60.0, -955.0), z_gf=4.2, fh=1.0,
+        ring=[(-28, -982), (8, -962), (2, -938), (-34, -958)]),
 }
 
 
@@ -345,6 +395,187 @@ def facade_pool(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
           0.42, fz + fh_f * 0.28, "教学_玻璃", bevel=0.02)
 
 
+def facade_jiufan_portico(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
+    """旧饭堂：锈色陶土圆柱外廊 + 玻璃幕墙 + 构架顶棚（含天窗）。"""
+    mid = a + u * (L * 0.5)
+    if f == 0:
+        # 全玻幕墙（退在柱廊后）
+        b.box(mid + nrm * (wall_t * 0.5 - 0.85), u, nrm, L - 0.20, 0.06,
+              fh_f - 0.35, fz + 0.18, "教学_玻璃")
+        b.box(mid + nrm * (wall_t * 0.5 - 0.92), u, nrm, L - 0.20, 0.06,
+              fh_f - 0.35, fz + 0.18, "教学_室内暗影")
+    else:
+        b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, fh_f, fz,
+              "教学_灰白挂板")
+        win_z0 = fz + 0.95
+        win_h = fh_f - 1.55
+        if win_h > 0.6:
+            b.box(mid + nrm * (wall_t * 0.5 - 0.18), u, nrm, L - 0.10, 0.05,
+                  win_h, win_z0, "教学_玻璃")
+            bays = max(2, int(round(L / 3.0)))
+            for k in range(bays + 1):
+                p = a + u * (L * k / bays)
+                b.box(p + nrm * (wall_t * 0.5 - 0.10), u, nrm, 0.14, 0.18,
+                      win_h, win_z0, "教学_深灰铝框")
+    # 陶土锈色圆柱（每 5.2 m，外廊全高，仅底层画一次）
+    if f == 0:
+        col_n = max(2, int(round(L / 5.2)))
+        for k in range(col_n + 1):
+            p = a + u * (L * k / col_n)
+            b.box(p + nrm * (wall_t * 0.5 + 1.05), u, nrm, 0.72, 0.72,
+                  z_gf + (floors - 1) * 3.5, 0.0, "教学_锈色钢", bevel=0.12)
+            # 柱础
+            b.box(p + nrm * (wall_t * 0.5 + 1.05), u, nrm, 1.15, 1.15,
+                  0.45, 0.0, "教学_花岗岩PBR", bevel=0.03)
+    if f == floors - 1:
+        # 构架顶棚（锈色大挑檐 + 浅色天窗板）
+        b.box(mid + nrm * (wall_t * 0.5 + 1.55), u, nrm, L + 5.5, 5.2,
+              0.55, fz + fh_f - 0.30, "教学_锈色钢", bevel=0.04)
+        nsky = max(1, int(round(L / 12.0)))
+        for k in range(nsky):
+            p = a + u * (L * (k + 0.5) / nsky)
+            b.box(p + nrm * (wall_t * 0.5 + 1.55), u, nrm, 4.2, 3.2,
+                  0.12, fz + fh_f + 0.28, "教学_玻璃")
+        # 深色封边梁
+        b.box(mid + nrm * (wall_t * 0.5 + 4.15), u, nrm, L + 5.5, 0.35,
+              1.10, fz + fh_f - 0.55, "教学_锈色钢", bevel=0.03)
+
+
+def facade_gym_wuhuan(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
+    """五环体育馆：米白大墙 + 橙色壁画带 + 蓝色端部饰面 + 檐口桁架。"""
+    mid = a + u * (L * 0.5)
+    win_z0 = fz + fh_f * 0.60
+    win_h = fh_f * 0.24
+    b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, win_z0 - fz, fz,
+          "教学_米白涂料PBR")
+    b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t,
+          fz + fh_f - (win_z0 + win_h), win_z0 + win_h, "教学_米白涂料PBR")
+    if win_h > 0.8:
+        b.box(mid + nrm * (wall_t * 0.5 - 0.16), u, nrm, L - 0.30, 0.05,
+              win_h, win_z0, "教学_室内暗影")
+        b.box(mid + nrm * (wall_t * 0.5 - 0.10), u, nrm, L - 0.30, 0.05,
+              win_h, win_z0, "教学_玻璃")
+        bays = max(2, int(round(L / 4.5)))
+        for k in range(bays + 1):
+            p = a + u * (L * k / bays)
+            b.box(p + nrm * (wall_t * 0.5 - 0.02), u, nrm, 0.22, 0.16,
+                  win_h, win_z0, "教学_深灰铝框")
+    # 橙色壁画带（窗下通长，外凸可见）
+    b.box(mid + nrm * (wall_t * 0.5 + 0.28), u, nrm, L - 0.8, 0.16,
+          fh_f * 0.34, fz + fh_f * 0.16, "教学_橙色饰面", bevel=0.02)
+    # 端部蓝色饰面板（长边两端，外凸）
+    if L > 24:
+        e1 = a + u * 2.2
+        e2 = a + u * (L - 2.2)
+        for p in (e1, e2):
+            b.box(p + nrm * (wall_t * 0.5 + 0.26), u, nrm, 3.2, 0.18,
+                  fh_f * 0.80, fz + fh_f * 0.10, "教学_蓝色饰面", bevel=0.02)
+    # 檐口白色桁架杆件（竖向密排）
+    n_tr = max(3, int(round(L / 2.6)))
+    for k in range(n_tr + 1):
+        p = a + u * (L * k / n_tr)
+        b.box(p + nrm * (wall_t * 0.5 + 0.30), u, nrm, 0.16, 0.42,
+              1.15, fz + fh_f - 1.30, "教学_白色出屋面")
+    b.box(mid + nrm * (wall_t * 0.5 + 0.30), u, nrm, L + 0.5, 0.42,
+          0.22, fz + fh_f - 0.18, "教学_白色出屋面", bevel=0.02)
+
+
+def facade_library_brick(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
+    """图书馆：红褐砖 + 竖向深窗洞（标志性竖向韵律）+ 顶部白色飘板。"""
+    win_z0 = fz + 0.75
+    win_h = fh_f - 1.35
+    mid = a + u * (L * 0.5)
+    if win_h <= 0.8:
+        b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, fh_f, fz, "教学_红褐砖PBR")
+        return
+    # 窗台下 / 窗上过梁通长实墙
+    b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, 0.75, fz, "教学_红褐砖PBR")
+    b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, 0.60,
+          win_z0 + win_h, "教学_红褐砖PBR")
+    bay = 3.3
+    nw = max(1, int(round(L / bay)))
+    step = L / nw
+    win_w = min(1.55, step - 1.55)  # 窄窗，宽砖壁柱
+    # 砖壁柱（窗洞之间）
+    for k in range(nw + 1):
+        p = a + u * (step * k)
+        b.box(p + nrm * (wall_t * 0.5), u, nrm, step - win_w + 0.06, wall_t,
+              win_h, win_z0, "教学_红褐砖PBR")
+    for k in range(nw):
+        p = a + u * (step * (k + 0.5))
+        # 竖向深窗洞：玻璃凹进 0.42 m（洞内可见）
+        b.box(p + nrm * (wall_t * 0.5 - 0.24), u, nrm,
+              win_w - 0.05, 0.05, win_h - 0.05, win_z0 + 0.03, "教学_室内暗影")
+        b.box(p + nrm * (wall_t * 0.5 - 0.17), u, nrm,
+              win_w - 0.05, 0.05, win_h - 0.05, win_z0 + 0.03, "教学_玻璃")
+        # 横挺
+        for t in (0.30, 0.64):
+            b.box(p + nrm * (wall_t * 0.5 - 0.08), u, nrm,
+                  win_w - 0.05, 0.10, 0.08,
+                  win_z0 + 0.03 + (win_h - 0.05) * t, "教学_深灰铝框")
+        # 洞口两侧砖线脚（强化深窗阴影）
+        for s in (-1, 1):
+            b.box(p + u * (s * (win_w * 0.5 + 0.13)) + nrm * (wall_t * 0.5 + 0.03),
+                  u, nrm, 0.22, 0.50, win_h + 0.28, win_z0 - 0.14,
+                  "教学_红褐砖PBR", bevel=0.02)
+    # 竖向砖壁柱外凸（强化竖向韵律）
+    for k in range(nw + 1):
+        p = a + u * (step * k)
+        b.box(p + nrm * (wall_t * 0.5 + 0.16), u, nrm, 0.52, 0.30,
+              win_h + 0.6, win_z0 - 0.30, "教学_红褐砖PBR", bevel=0.02)
+    # 顶部白色飘板（每层收口 + 屋顶大挑檐）
+    b.box(mid + nrm * (wall_t * 0.5 + 0.14), u, nrm, L + 0.20, 0.46,
+          0.34, fz + fh_f - 0.34, "教学_米白涂料PBR", bevel=0.02)
+    if f == floors - 1:
+        b.box(mid + nrm * (wall_t * 0.5 + 0.55), u, nrm, L + 2.4, 1.85,
+              0.62, fz + fh_f, "教学_米白涂料PBR", bevel=0.03)
+        b.box(mid + nrm * (wall_t * 0.5 + 0.55), u, nrm, L + 2.4, 1.85,
+              0.10, fz + fh_f + 0.62, "教学_深灰铝框", bevel=0.02)
+
+
+def facade_pool_aux(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
+    """游泳馆辅助楼：红砖 + 白横带 + 窄条窗（露天泳池配套）。"""
+    _punched_windows(b, a, u, nrm, L, fz, fh_f, wall_t, "教学_红褐砖PBR",
+                     bay=2.8, win_z_off=0.95, win_h_off=1.55)
+    mid = a + u * (L * 0.5)
+    b.box(mid + nrm * (wall_t * 0.5 + 0.04), u, nrm, L + 0.05, 0.22,
+          0.32, fz + fh_f - 0.32, "教学_白窗框", bevel=0.02)
+
+
+def facade_golf_center(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
+    """高尔夫教学中心：米黄石柱 + 绿色柱裙 + 绿帆布打位 + 廊顶。"""
+    b.box(a + u * (L * 0.5) + nrm * (wall_t * 0.5), u, nrm, L, wall_t, fh_f, fz,
+          "教学_花岗岩PBR")
+    # 开敞柱廊：每 4.2 m 一根米黄石柱（绿裙）
+    col_n = max(2, int(round(L / 4.2)))
+    for k in range(col_n + 1):
+        p = a + u * (L * k / col_n)
+        b.box(p + nrm * (wall_t * 0.5 + 0.55), u, nrm, 0.72, 0.72, fh_f,
+              fz, "教学_花岗岩PBR", bevel=0.03)
+        b.box(p + nrm * (wall_t * 0.5 + 0.55), u, nrm, 0.80, 0.80, 1.05,
+              fz, "教学_绿色帆布", bevel=0.02)
+    # 廊顶
+    mid = a + u * (L * 0.5)
+    b.box(mid + nrm * (wall_t * 0.5 + 0.55), u, nrm, L + 1.2, 2.6,
+          0.38, fz + fh_f - 0.38, "教学_花岗岩PBR", bevel=0.02)
+    # 绿帆布打位隔断（柱间）
+    for k in range(col_n):
+        p = a + u * (L * (k + 0.5) / col_n)
+        b.box(p + nrm * (wall_t * 0.5 + 1.55), u, nrm, 3.4, 0.10,
+              2.15, fz + 0.30, "教学_绿色帆布")
+
+
+def facade_canopy_pitch(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
+    """风雨球场围合：矮墙 + 围网柱意象（主体在 post_extras）。"""
+    b.box(a + u * (L * 0.5) + nrm * (wall_t * 0.5), u, nrm, L, wall_t,
+          max(fh_f, 1.2), 0.0, "教学_灰白挂板")
+    n_p = max(2, int(round(L / 4.0)))
+    for k in range(n_p + 1):
+        p = a + u * (L * k / n_p)
+        b.box(p + nrm * (wall_t * 0.5), u, nrm, 0.12, 0.12,
+              4.2, 0.0, "教学_深灰铝框")
+
+
 FACADES = {
     "dorm": facade_dorm,
     "brick_ribbon": facade_brick_ribbon,
@@ -355,29 +586,49 @@ FACADES = {
     "courtyard": facade_courtyard,
     "huide": facade_huide,
     "pool": facade_pool,
+    "jiufan_portico": facade_jiufan_portico,
+    "gym_wuhuan": facade_gym_wuhuan,
+    "library_brick": facade_library_brick,
+    "pool_aux": facade_pool_aux,
+    "golf_center": facade_golf_center,
+    "canopy_pitch": facade_canopy_pitch,
 }
 
 
 # ------------------------------------------------------------------ builder
 def build_one(spec: dict, b: Builder, rings, z_gf: float = 4.6, fh: float = 3.7):
-    """把一栋楼的立面沿 rings 逐边生成（绝对坐标）。返回 (cx, cy)。"""
-    floors = spec["floors"]
-    z_base = 0.90
-    z_total = z_base + z_gf + max(0, floors - 1) * fh
+    """把一栋楼的立面沿 rings 逐边生成（绝对坐标）。返回 (cx, cy, z_total_main)。"""
     wall_t = 0.40
     fn = FACADES[spec["style"]]
-    outer = None
-    cx = cy = 0.0
+    # 主环（面积最大）用 floors，其余用 floors_wing
+    sized = []
     for ring in rings:
-        pts = ccw(dedupe(ring, 0.35))
+        pts = dedupe(ring, 0.35)
         if len(pts) < 3:
             continue
+        aa = 0.0
+        for i in range(len(pts)):
+            x0, y0 = pts[i]
+            x1, y1 = pts[(i + 1) % len(pts)]
+            aa += x0 * y1 - x1 * y0
+        sized.append((abs(aa) * 0.5, pts))
+    if not sized:
+        return 0.0, 0.0, 0.0
+    sized.sort(key=lambda t: -t[0])
+    outer = None
+    cx = cy = 0.0
+    z_total_main = 0.0
+    for idx, (area, pts) in enumerate(sized):
+        pts = ccw(pts)
         n = len(pts)
         cx = sum(p[0] for p in pts) / n
         cy = sum(p[1] for p in pts) / n
-        xs = [p[0] for p in pts]
-        ys = [p[1] for p in pts]
-        outer = pts
+        floors = spec["floors"] if idx == 0 else spec.get("floors_wing", spec["floors"])
+        z_base = 0.90
+        z_total = z_base + z_gf + max(0, floors - 1) * fh
+        if idx == 0:
+            outer = pts
+            z_total_main = z_total
         for i in range(n):
             a = Vector((*pts[i], 0.0))
             bb = Vector((*pts[(i + 1) % n], 0.0))
@@ -402,15 +653,15 @@ def build_one(spec: dict, b: Builder, rings, z_gf: float = 4.6, fh: float = 3.7)
                   1.10, z_total, "教学_米白涂料PBR", bevel=0.02)
             b.box(mid + nrm * (wall_t * 0.5), u, nrm, L + 0.30, wall_t + 0.40,
                   0.12, z_total + 1.10, "教学_深灰铝框", bevel=0.02)
-    if outer:
-        verts = [b.bm.verts.new((p[0], p[1], z_total + 0.02)) for p in outer]
+        # 每个环的屋面板
+        verts = [b.bm.verts.new((p[0], p[1], z_total + 0.02)) for p in pts]
         try:
             face = b.bm.faces.new(verts)
             face.material_index = b.idx["教学_屋面"]
             bmesh.ops.triangulate(b.bm, faces=[face])
         except ValueError:
             pass
-    return cx, cy, z_total
+    return cx, cy, z_total_main
 
 
 def gable_roof(b: Builder, pts, z0: float, rise: float):
@@ -427,6 +678,180 @@ def gable_roof(b: Builder, pts, z0: float, rise: float):
             pass
 
 
+def disc(b: Builder, center, radius: float, height: float, mat: str, z0: float,
+         nx: float = 0.0, ny: float = -1.0):
+    """立式圆盘/徽标：圆面法向 (nx,ny)，z0 为圆心高度，贴挂墙面。"""
+    ux, uy = -ny, nx  # 圆面内水平方向
+    res = bmesh.ops.create_cone(b.bm, cap_ends=True, segments=20,
+                                radius1=radius, radius2=radius, depth=height)
+    for v in res["verts"]:
+        x, y, z = v.co.x, v.co.y, v.co.z
+        # 原: x,y = 圆面内; z = 厚度轴 → 映射到 世界: u*(x) + n*(z) + Z*(y)
+        v.co.x = x * ux + z * nx + center[0]
+        v.co.y = x * uy + z * ny + center[1]
+        v.co.z = y + z0
+    for f in {f for v in res["verts"] for f in v.link_faces}:
+        f.material_index = b.idx[mat]
+
+
+def post_extras(spec: dict, b: Builder, rings, z_total: float):
+    """按风格补屋顶/入口/标识/场地等体量。"""
+    style = spec["style"]
+    if not rings:
+        return
+    pts = ccw(dedupe(max(rings, key=lambda r: abs(signed_area_poly(r))), 0.35))
+    if len(pts) < 3:
+        return
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    cx = (min(xs) + max(xs)) / 2
+    cy = (min(ys) + max(ys)) / 2
+
+    if style == "gym_wuhuan":
+        gable_roof(b, pts, z_total + 1.15, 2.8)
+        # 檐口白色封檐板沿周边
+        n = len(pts)
+        for i in range(n):
+            a = Vector((*pts[i], 0.0))
+            bb = Vector((*pts[(i + 1) % n], 0.0))
+            L = (bb - a).length
+            if L < 2:
+                continue
+            u = (bb - a).normalized()
+            nrm = Vector((u.y, -u.x, 0.0))
+            mid = (a + bb) * 0.5
+            b.box(mid + nrm * 1.15, u, nrm, L + 0.6, 1.9, 0.42, z_total + 0.95,
+                  "教学_白色出屋面", bevel=0.03)
+        # 五环标志：挂最长边外侧（法向对准墙面）
+        # 主立面 = 面向东南（道路/广场）的边，徽标挂其外侧
+        cand = []
+        for i in range(n):
+            a = pts[i]
+            bpt = pts[(i + 1) % n]
+            L = math.hypot(bpt[0] - a[0], bpt[1] - a[1])
+            ux, uy = (bpt[0] - a[0]) / max(L, 1e-6), (bpt[1] - a[1]) / max(L, 1e-6)
+            nx, ny = uy, -ux
+            face = nx * 0.5 + ny * -0.87  # 东南朝向得分
+            cand.append((face, L, i))
+        best_L2 = max(c[1] for c in cand)
+        sel = [c for c in cand if c[1] >= best_L2 * 0.45]
+        best_i = max(sel, key=lambda c: c[0])[2]
+        a = pts[best_i]
+        bpt = pts[(best_i + 1) % n]
+        eL = math.hypot(bpt[0] - a[0], bpt[1] - a[1])
+        ux, uy = (bpt[0] - a[0]) / eL, (bpt[1] - a[1]) / eL
+        nx, ny = uy, -ux  # 外法向（CCW 环）
+        mx, my = (a[0] + bpt[0]) / 2, (a[1] + bpt[1]) / 2
+        ring_cols = ["教学_蓝色饰面", "教学_深灰铝框", "教学_橙色饰面",
+                     "教学_绿色帆布", "教学_红褐面砖"]
+        for k in range(5):
+            t = (k - 2) * 3.3
+            px = mx + ux * t + nx * 0.58
+            py = my + uy * t + ny * 0.58
+            disc(b, (px, py), 1.25, 0.30, ring_cols[k], 4.6, nx, ny)
+        # 橙色斜板（短边转角处，沿边法向贴挂）
+        i2 = (best_i + 2) % n
+        a2 = pts[i2]
+        b2 = pts[(i2 + 1) % n]
+        L2 = math.hypot(b2[0] - a2[0], b2[1] - a2[1])
+        if L2 > 4:
+            u2x, u2y = (b2[0] - a2[0]) / L2, (b2[1] - a2[1]) / L2
+            n2x, n2y = u2y, -u2x
+            m2x, m2y = (a2[0] + b2[0]) / 2, (a2[1] + b2[1]) / 2
+            b.box(Vector((m2x + n2x * 0.42, m2y + n2y * 0.42, 0.0)),
+                  Vector((u2x, u2y, 0.0)), Vector((n2x, n2y, 0.0)),
+                  min(6.2, L2 * 0.8), 0.18, 0.95, z_total * 0.42,
+                  "教学_橙色饰面", bevel=0.02)
+    elif style == "library_brick":
+        # 入口玻璃雨棚 + 大台阶（南侧主入口）
+        ent = Vector((cx, min(ys) - 2.0, 0.0))
+        b.box(ent + Vector((0, -2.6, 0)), Vector((1, 0, 0)), Vector((0, 1, 0)),
+              16.0, 5.2, 0.42, 5.2, "教学_玻璃", bevel=0.02)
+        for k in range(4):
+            p = ent + Vector(((-7.5 + k * 5.0), -2.6, 0))
+            b.box(p, Vector((1, 0, 0)), Vector((0, 1, 0)),
+                  0.42, 0.42, 5.2, 0.0, "教学_深灰铝框", bevel=0.02)
+        for k in range(4):
+            b.box(ent + Vector((0, -4.2 - k * 0.9, 0)), Vector((1, 0, 0)),
+                  Vector((0, 1, 0)), 18.0 - k * 1.2, 1.05,
+                  0.24, 0.10 + k * 0.22, "教学_花岗岩PBR", bevel=0.02)
+    elif style == "pool_aux":
+        # 白色 A 形跳水台（北端）
+        tw = Vector((cx + 22.0, cy + 18.0, 0.0))
+        b.box(tw + Vector((-1.6, 0, 0)), Vector((0.24, 1, 0)), Vector((1, -0.24, 0)),
+              0.85, 0.85, 7.5, 0.0, "教学_白色出屋面", bevel=0.03)
+        b.box(tw + Vector((1.6, 0, 0)), Vector((-0.24, 1, 0)), Vector((1, 0.24, 0)),
+              0.85, 0.85, 7.5, 0.0, "教学_白色出屋面", bevel=0.03)
+        b.box(tw, Vector((1, 0, 0)), Vector((0, 1, 0)),
+              4.2, 1.35, 0.32, 7.5, "教学_白色出屋面", bevel=0.02)
+        b.box(tw + Vector((0, 0, 0)), Vector((1, 0, 0)), Vector((0, 1, 0)),
+              3.6, 1.15, 0.22, 5.2, "教学_白色出屋面", bevel=0.02)
+        # 泳池边蓝砖台
+        b.box(Vector((cx + 8.0, cy + 4.0, 0.0)), Vector((1, 0, 0)),
+              Vector((0, 1, 0)), 46.0, 22.0, 0.35, 0.30,
+              "教学_泳池砖", bevel=0.02)
+    elif style == "golf_center":
+        # 入口景墙（米黄墙 + 校徽圆牌 + 匾额）
+        gw = Vector((min(xs) - 4.0, max(ys) + 2.0, 0.0))
+        b.box(gw, Vector((1, 0, 0)), Vector((0, 1, 0)),
+              10.5, 0.85, 3.6, 0.0, "教学_花岗岩PBR", bevel=0.04)
+        b.box(gw + Vector((0, 0, 0)), Vector((1, 0, 0)), Vector((0, 1, 0)),
+              11.2, 1.15, 0.34, 3.6, "教学_深灰铝框", bevel=0.03)
+        disc(b, (gw.x - 3.2, gw.y - 0.55), 1.15, 0.22, "教学_橙色饰面", 1.35)
+        b.box(gw + Vector((2.2, -0.55, 0)), Vector((1, 0, 0)), Vector((0, 1, 0)),
+              4.8, 0.18, 1.35, 1.15, "教学_深灰铝框", bevel=0.02)
+        # 泛光灯柱
+        for k in range(4):
+            p = Vector((min(xs) + 6 + k * 14.0, min(ys) - 6.0, 0.0))
+            b.box(p, Vector((1, 0, 0)), Vector((0, 1, 0)),
+                  0.30, 0.30, 11.5, 0.0, "教学_白色出屋面")
+            b.box(p + Vector((0, 0, 0)), Vector((1, 0, 0)), Vector((0, 1, 0)),
+                  1.9, 0.55, 0.72, 11.5, "教学_白色出屋面", bevel=0.02)
+    elif style == "canopy_pitch":
+        # 人造草场心 + 白线
+        b.box(Vector((cx, cy, 0.0)), Vector((1, 0, 0)), Vector((0, 1, 0)),
+              62.0, 94.0, 0.18, 0.05, "教学_人造草")
+        b.box(Vector((cx, cy, 0.0)), Vector((1, 0, 0)), Vector((0, 1, 0)),
+              0.35, 94.0, 0.06, 0.26, "教学_白色出屋面")
+        b.box(Vector((cx, cy, 0.0)), Vector((1, 0, 0)), Vector((0, 1, 0)),
+              62.0, 0.35, 0.06, 0.26, "教学_白色出屋面")
+        # 球门
+        for sy in (-1, 1):
+            g = Vector((cx, cy + sy * 44.5, 0.0))
+            for dx in (-3.66, 3.66):
+                b.box(g + Vector((dx, 0, 0)), Vector((1, 0, 0)), Vector((0, 1, 0)),
+                      0.12, 0.12, 2.44, 0.20, "教学_白色出屋面")
+            b.box(g + Vector((0, 0, 0)), Vector((1, 0, 0)), Vector((0, 1, 0)),
+                  7.32, 0.12, 0.12, 2.64, "教学_白色出屋面")
+        # 白色大跨雨棚（四角柱 + 平顶）
+        for dx in (-33.0, 33.0):
+            for dy in (-49.0, 49.0):
+                b.box(Vector((cx + dx, cy + dy, 0.0)), Vector((1, 0, 0)),
+                      Vector((0, 1, 0)), 0.75, 0.75, 13.5, 0.0,
+                      "教学_白色出屋面", bevel=0.03)
+        b.box(Vector((cx, cy, 0.0)), Vector((1, 0, 0)), Vector((0, 1, 0)),
+              74.0, 106.0, 0.85, 13.5, "教学_白色出屋面", bevel=0.05)
+        b.box(Vector((cx, cy, 0.0)), Vector((1, 0, 0)), Vector((0, 1, 0)),
+              74.5, 106.5, 0.22, 14.35, "教学_深灰铝框", bevel=0.03)
+        # 灯柱
+        for k in range(4):
+            p = Vector((cx - 40.0 + (k % 2) * 80.0,
+                        cy - 56.0 + (k // 2) * 112.0, 0.0))
+            b.box(p, Vector((1, 0, 0)), Vector((0, 1, 0)),
+                  0.32, 0.32, 15.0, 0.0, "教学_深灰铝框")
+            b.box(p + Vector((0, 0, 0)), Vector((1, 0, 0)), Vector((0, 1, 0)),
+                  1.6, 0.5, 0.6, 15.0, "教学_白色出屋面", bevel=0.02)
+
+
+def signed_area_poly(pts):
+    a = 0.0
+    for i in range(len(pts)):
+        x0, y0 = pts[i]
+        x1, y1 = pts[(i + 1) % len(pts)]
+        a += x0 * y1 - x1 * y0
+    return a * 0.5
+
+
 # ---------------------------------------------------------------------- main
 def main() -> None:
     argv = sys.argv
@@ -436,7 +861,7 @@ def main() -> None:
     if "--" in argv:
         rest = argv[argv.index("--") + 1:]
         if "--only" in rest:
-            only = rest[rest.index("--only") + 1]
+            only = [s.strip() for s in rest[rest.index("--only") + 1].split(",")]
         if "--no-ao" in rest:
             do_ao = False
         if "--render" in rest:
@@ -444,18 +869,19 @@ def main() -> None:
 
     data, nodes, ways = load_osm()
     reports = []
-    mats = build_pbr_materials(6)
+    mats = _add_extra_materials(build_pbr_materials(6))
 
     # ---- singles ----
-    keys = [only] if only else list(SINGLES)
+    keys = [k for k in (only or list(SINGLES)) if k in SINGLES]
     for k in keys:
-        if k not in SINGLES:
-            continue
         spec = SINGLES[k]
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        mats = build_pbr_materials(spec["floors"])
+        mats = _add_extra_materials(build_pbr_materials(spec["floors"]))
         b = Builder(mats)
-        rings = polygon_for(spec["osm_id"], nodes, ways, data)
+        if spec.get("manual_ring"):
+            rings = [spec["ring"]]
+        else:
+            rings = polygon_for(spec["osm_id"], nodes, ways, data)
         z_gf = spec.get("z_gf", 4.6)
         fh = spec.get("fh", 3.7)
         cx, cy, z_total = build_one(spec, b, rings, z_gf, fh)
@@ -463,6 +889,7 @@ def main() -> None:
             for ring in rings:
                 pts = ccw(dedupe(ring, 0.35))
                 gable_roof(b, pts, z_total + 0.05, 2.8)
+        post_extras(spec, b, rings, z_total)
         ob = b.to_object(f"hero_{k}", do_ao=do_ao)
         # 对齐总表
         dx = spec["center"][0] - cx
@@ -481,10 +908,8 @@ def main() -> None:
         print("[report]", json.dumps(rep, ensure_ascii=False))
 
     # ---- dorm clusters ----
-    if only and only in DORM_CLUSTERS:
-        cluster_keys = [only]
-    elif only:
-        cluster_keys = []
+    if only:
+        cluster_keys = [c for c in only if c in DORM_CLUSTERS]
     else:
         cluster_keys = list(DORM_CLUSTERS)
     for ck in cluster_keys:
