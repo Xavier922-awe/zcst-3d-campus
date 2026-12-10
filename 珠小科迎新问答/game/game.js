@@ -1437,6 +1437,7 @@ function startGame(gl) {
   // --- Byte-level Asset Loading Progress ---
   const assetProgress = {
     campus: { loaded: 0, total: 7311904, done: false },
+    street: { loaded: 0, total: 2200000, done: false },
     hero: { loaded: 0, total: 1523000, done: false },
     hdrMorning: { loaded: 0, total: 1118343, done: false },
     hdrSunset: { loaded: 0, total: 1061624, done: false }
@@ -4363,10 +4364,11 @@ float macroFbm(vec2 p) {
 
   Promise.all([
     loader.loadAsync("assets/campus-exterior.glb", trackProgress("campus")).then(r => { markAssetDone("campus"); return r; }),
+    loader.loadAsync("assets/buildings/street_furniture.glb", trackProgress("street")).then(r => { markAssetDone("street"); return r; }),
     loader.loadAsync("assets/zhuxiaoke.glb", trackProgress("hero")).then(r => { markAssetDone("hero"); return r; }),
     hdrLoader.loadAsync("assets/env/qwantani_morning_puresky_1k.hdr", trackProgress("hdrMorning")).then(t => { markAssetDone("hdrMorning"); return t; }),
     hdrLoader.loadAsync("assets/env/qwantani_sunset_puresky_1k.hdr", trackProgress("hdrSunset")).then(t => { markAssetDone("hdrSunset"); return t; })
-  ]).then(([campus, hero, hdrMorning, hdrSunset]) => {
+  ]).then(([campus, street, hero, hdrMorning, hdrSunset]) => {
     refreshLoadProgress("正在构建校园光影与水体…");
 
     hdrMorning.mapping = THREE.EquirectangularReflectionMapping;
@@ -4378,6 +4380,7 @@ float macroFbm(vec2 p) {
     pmrem.dispose();
 
     scene.add(campus.scene);
+    scene.add(street.scene);
     campus.scene.updateMatrixWorld(true);
 
     const seenWindowMats = new Set();
