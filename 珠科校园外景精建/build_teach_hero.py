@@ -67,7 +67,8 @@ BUILDINGS = {
     "mingde": dict(
         osm_id=9241371, name="明德楼", floors=6, out="mingde_building.glb",
         center=(0.03, -357.97), zone_mode="axis",
-        zones=[("C", "teach", 0.00, 0.36), ("B", "teach", 0.36, 0.66), ("A", "teach", 0.66, 1.01)],
+        zones=[("C", "mingde_orange", 0.00, 0.36), ("B", "mingde_orange", 0.36, 0.66),
+               ("A", "mingde_greige", 0.66, 1.01)],
     ),
     "bowen": dict(
         osm_id=633679400, name="博文楼", floors=5, out="bowen_building.glb",
@@ -275,7 +276,7 @@ def build_pbr_materials(floors: int) -> dict[str, bpy.types.Material]:
         mats[name] = mat
         return mat
 
-    # 1) 红褐色清水砖（1~2 层基座）
+    # 1) 橙红清水砖（明德基座/博文主墙，色值取自官方海报 #C57A49 系）
     W = H = 512
     rows, cols = 22, 8
     bh, bw = H // rows, W // cols
@@ -284,17 +285,59 @@ def build_pbr_materials(floors: int) -> dict[str, bpy.types.Material]:
     shift = (xi + (row_i % 2) * (bw // 2)) % W
     col_i = shift // bw
     mortar = (yi % bh < 2) | (shift % bw < 2)
-    var = (((row_i * 61 + col_i * 131) % 89) / 89.0 - 0.5) * 0.08
+    var = (((row_i * 61 + col_i * 131) % 89) / 89.0 - 0.5) * 0.07
     noise = rng.normal(0.0, 0.012, (H, W))
     alb = np.ones((H, W, 4), dtype=np.float32)
-    alb[..., 0] = np.where(mortar, 0.70, np.clip(0.52 + var + noise, 0.38, 0.66))
-    alb[..., 1] = np.where(mortar, 0.67, np.clip(0.31 + var * 0.6 + noise, 0.20, 0.46))
-    alb[..., 2] = np.where(mortar, 0.63, np.clip(0.26 + var * 0.4 + noise, 0.16, 0.38))
+    alb[..., 0] = np.where(mortar, 0.80, np.clip(0.74 + var + noise, 0.62, 0.86))
+    alb[..., 1] = np.where(mortar, 0.76, np.clip(0.46 + var * 0.6 + noise, 0.34, 0.58))
+    alb[..., 2] = np.where(mortar, 0.70, np.clip(0.28 + var * 0.4 + noise, 0.18, 0.40))
     hn = np.where(mortar, 0.28, 0.84 + noise * 1.4)
     wire("教学_红褐砖PBR",
          _make_image("teach_brick_c", W, H, alb, "sRGB"),
          _make_image("teach_brick_n", W, H, _height_to_normal(hn, 2.3), "Non-Color"),
          uv_scale=0.30)
+
+    # 1b) 明德楼橙陶土横带（实拍 #B8701F 暖橙，左翼 C/B 区主色）
+    a0 = np.ones((256, 256, 4), dtype=np.float32)
+    on = rng.normal(0.0, 0.012, (256, 256))
+    ov = np.clip(0.72 + on, 0.60, 0.82)
+    a0[..., 0] = ov
+    a0[..., 1] = ov * 0.615          # → 约 (0.72, 0.44, 0.13) #B87021
+    a0[..., 2] = ov * 0.185
+    wire("教学_橙陶土PBR",
+         _make_image("teach_orange_c", 256, 256, a0, "sRGB"),
+         _make_image("teach_orange_n", 256, 256, _height_to_normal(0.86 + on * 0.6, 0.8), "Non-Color"),
+         uv_scale=0.55)
+
+    # 1c) 明德楼右翼浅灰米（实拍 #ADAA99 暖灰米，A 区主色）
+    a0g = np.ones((256, 256, 4), dtype=np.float32)
+    gn0 = rng.normal(0.0, 0.010, (256, 256))
+    gv0 = np.clip(0.70 + gn0, 0.58, 0.80)
+    a0g[..., 0] = gv0
+    a0g[..., 1] = gv0 * 0.975
+    a0g[..., 2] = gv0 * 0.905
+    wire("教学_浅灰米PBR",
+         _make_image("teach_greige_c", 256, 256, a0g, "sRGB"),
+         _make_image("teach_greige_n", 256, 256, _height_to_normal(0.86 + gn0 * 0.6, 0.8), "Non-Color"),
+         uv_scale=0.55)
+
+    # 1d) 宿舍端塔赤陶鲑鱼粉（梅园/榕园实拍 #C4846A 赤陶粉橙）
+    a0s = np.ones((256, 256, 4), dtype=np.float32)
+    sn = rng.normal(0.0, 0.014, (256, 256))
+    sv = np.clip(0.74 + sn, 0.62, 0.84)
+    a0s[..., 0] = sv
+    a0s[..., 1] = sv * 0.665          # → 约 (0.74, 0.49, 0.40) #BD7D66
+    a0s[..., 2] = sv * 0.535
+    wire("教学_赤陶塔PBR",
+         _make_image("teach_salmon_c", 256, 256, a0s, "sRGB"),
+         _make_image("teach_salmon_n", 256, 256, _height_to_normal(0.84 + sn * 0.7, 1.3), "Non-Color"),
+         uv_scale=0.5)
+
+    # 1e) 中式绿瓦（梅园楼梯塔金字塔绿顶）
+    wire("教学_绿瓦", base_color=(0.17, 0.31, 0.17, 1.0), roughness=0.62)
+
+    # 1f) 薄荷绿弹性涂料（敏学楼入口段 #AAE3BE 实拍）
+    wire("教学_薄荷绿", base_color=(0.62, 0.86, 0.70, 1.0), roughness=0.72)
 
     # 2) 浅米白弹性涂料（3 层以上）
     WC = 256
@@ -330,13 +373,13 @@ def build_pbr_materials(floors: int) -> dict[str, bpy.types.Material]:
     wire("教学_不锈钢水箱", base_color=(0.72, 0.74, 0.76, 1.0), roughness=0.28, metallic=0.85)
     wire("教学_屋面", base_color=(0.55, 0.55, 0.53, 1.0), roughness=0.92)
 
-    # 5) 至善楼体系：红褐面砖框架 + 灰白挂板 + 白窗框
+    # 5) 至善楼体系：赭红褐面砖（实拍 #A5705C 赭褐）+ 暖灰挂板（#C4BFB4）+ 白窗框
     WT = 256
-    tvar = np.clip(0.46 + rng.normal(0.0, 0.022, (WT, WT)), 0.34, 0.58)
+    tvar = np.clip(0.60 + rng.normal(0.0, 0.022, (WT, WT)), 0.48, 0.72)
     at = np.ones((WT, WT, 4), dtype=np.float32)
     at[..., 0] = tvar
-    at[..., 1] = tvar * 0.66
-    at[..., 2] = tvar * 0.52
+    at[..., 1] = tvar * 0.68
+    at[..., 2] = tvar * 0.57
     wire("教学_红褐面砖",
          _make_image("teach_terracotta_c", WT, WT, at, "sRGB"),
          _make_image("teach_terracotta_n", WT, WT,
@@ -346,10 +389,10 @@ def build_pbr_materials(floors: int) -> dict[str, bpy.types.Material]:
     WG = 256
     gn = rng.normal(0.0, 0.008, (WG, WG))
     ag = np.ones((WG, WG, 4), dtype=np.float32)
-    gv = np.clip(0.80 + gn, 0.68, 0.89)
+    gv = np.clip(0.74 + gn, 0.62, 0.83)
     ag[..., 0] = gv
-    ag[..., 1] = gv * 0.992
-    ag[..., 2] = gv * 0.972
+    ag[..., 1] = gv * 0.972          # → 约 (0.74, 0.72, 0.68) 暖灰米
+    ag[..., 2] = gv * 0.918
     wire("教学_灰白挂板",
          _make_image("teach_panel_c", WG, WG, ag, "sRGB"),
          _make_image("teach_panel_n", WG, WG, _height_to_normal(0.86 + gn * 0.7, 0.9), "Non-Color"),
@@ -528,6 +571,52 @@ def _wall_ribbon(b, a, u, nrm, L, fz, fh_f, wall_t, wall_mat,
               0.16, win_z0 + win_h + 0.18, wall_mat, bevel=0.02)
 
 
+def _facade_mingde(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf, wall_mat):
+    """明德楼真实立面：整层连续水平窗带 + 色块墙裙（左翼橙陶土 / 右翼浅灰米），
+    白色层间线脚，底层柱廊。全部楼层均为横带窗（无开洞砖窗）。"""
+    win_z0 = fz + 1.08
+    win_h = fh_f - 1.82
+    mid = a + u * (L * 0.5)
+    # 墙裙（窗下） + 窗上过梁（色块墙，实拍橙/灰米墙裙占比较高）
+    b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, 1.08, fz, wall_mat)
+    b.box(mid + nrm * (wall_t * 0.5), u, nrm, L, wall_t, 0.74, fz + fh_f - 0.74, wall_mat)
+    if win_h > 0.7:
+        # 凹进连续窗带（0.28 m，侧壁可见）
+        b.box(mid + nrm * (wall_t * 0.5 - 0.34), u, nrm, L - 0.10, 0.05,
+              win_h, win_z0, "教学_室内暗影")
+        b.box(mid + nrm * (wall_t * 0.5 - 0.28), u, nrm, L - 0.10, 0.05,
+              win_h, win_z0, "教学_玻璃")
+        # 白色竖向分格（退到玻璃面，明德窗框为白色/浅铝）
+        bays = max(2, int(round(L / 2.35)))
+        for k in range(bays + 1):
+            p = a + u * (L * k / bays)
+            b.box(p + nrm * (wall_t * 0.5 - 0.18), u, nrm, 0.10, 0.24,
+                  win_h, win_z0, "教学_白窗框")
+        # 横向中挺
+        b.box(mid + nrm * (wall_t * 0.5 - 0.18), u, nrm, L - 0.10, 0.24,
+              0.08, win_z0 + win_h * 0.52, "教学_白窗框")
+    # 白色层间线脚（每层窗顶外挑，明德标志性水平白线）
+    b.box(mid + nrm * (wall_t * 0.5 + 0.16), u, nrm, L + 0.14, 0.50,
+          0.16, fz + fh_f - 0.66, "教学_白窗框", bevel=0.02)
+    # 底层柱廊（方柱用同色块，柱间玻璃退后）
+    if f == 0:
+        col_n = max(2, int(round(L / 4.8)))
+        for k in range(col_n + 1):
+            p = a + u * (L * k / col_n)
+            b.box(p + nrm * (wall_t * 0.5 + 0.30), u, nrm, 0.60, 0.60, fh_f,
+                  fz, wall_mat, bevel=0.03)
+        b.box(mid + nrm * (wall_t * 0.5 + 0.02), u, nrm, L, 0.48, 0.34,
+              fz + fh_f - 0.34, "教学_白窗框", bevel=0.02)
+
+
+def facade_mingde_orange(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
+    _facade_mingde(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf, "教学_橙陶土PBR")
+
+
+def facade_mingde_greige(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
+    _facade_mingde(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf, "教学_浅灰米PBR")
+
+
 def facade_teach(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
     """明德/通用教学楼：砖基座开洞窗 + 上部连续窗带 + 底层柱廊。"""
     is_brick = f < 2
@@ -626,12 +715,12 @@ def facade_brickgrid(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
               win_w + 0.26, 0.36, 0.15, win_z0 - 0.08, "教学_红褐面砖", bevel=0.02)
         b.box(p + nrm * (wall_t * 0.5 + 0.08), u, nrm,
               win_w + 0.26, 0.36, 0.18, win_z0 + win_h - 0.02, "教学_红褐面砖", bevel=0.02)
-        # 菱形装饰（窗间墙）
+        # 菱形装饰（窗间墙，海报中段为橙陶土菱形）
         if k < nw - 1:
             dp = a + u * (step * (k + 1))
             b.box(dp + nrm * (wall_t * 0.5 + 0.06), u, nrm,
                   0.52, 0.14, 0.52, win_z0 + win_h * 0.45,
-                  "教学_白窗框", bevel=0.04)
+                  "教学_橙陶土PBR", bevel=0.04)
 
 
 def facade_stripe(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
@@ -660,9 +749,18 @@ def facade_stripe(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
               min(0.75, step * 0.45), 0.18, win_h + 1.35, fz, "教学_白窗框", bevel=0.015)
     b.box(mid + nrm * (wall_t * 0.5 + 0.02), u, nrm,
           L, 0.36, 0.20, fz + fh_f - 0.24, "教学_白窗框", bevel=0.015)
+    # 橙陶土菱形装饰点（海报中段标志性橙菱形，竖条之间交错布置）
+    if f >= 1:
+        for k in range(n_st):
+            p = a + u * (step * (k + 0.72))
+            b.box(p + nrm * (wall_t * 0.5 + 0.16), u, nrm,
+                  0.42, 0.12, 0.42, win_z0 + win_h * (0.30 if k % 2 == 0 else 0.62),
+                  "教学_橙陶土PBR", bevel=0.05)
 
 
 STYLE_FN.update({
+    "mingde_orange": facade_mingde_orange,
+    "mingde_greige": facade_mingde_greige,
     "teach": facade_teach,
     "bowen": facade_bowen,
     "fins": facade_fins,
@@ -753,14 +851,43 @@ def build_teach(spec: dict, mats, do_ao: bool):
             b.box(mid + nrm * (wall_t * 0.5), u, nrm, L + 0.34, wall_t + 0.44, 0.14,
                   z_total + 1.30, "教学_深灰铝框", bevel=0.02)
 
-    # ---- 竖向体量：博文白色楼梯塔 / 至善条纹塔楼 ----
+    # ---- 竖向体量：博文白色楼梯塔（带竖缝窗）+ 砖钟楼 ----
     if spec.get("zone_mode") == "axis" and spec["name"] == "博文楼":
+        # 白塔（实拍：白色竖向体量 + 竖缝窗，取 E 区最长边）
+        best = None
         for zname, edges in zone_edges.items():
             mid, u, nrm, L = max(edges, key=lambda e: e[3])
-            b.box(mid + nrm * 1.4, u, nrm, 6.2, 4.8, z_total + 2.2, 0.0,
-                  "教学_灰白挂板", bevel=0.04)
-            b.box(mid + nrm * 1.4, u, nrm, 6.6, 5.2, 0.22, z_total + 2.2,
-                  "教学_深灰铝框", bevel=0.02)
+            if best is None or L > best[3]:
+                best = (mid, u, nrm, L, zname)
+        mid, u, nrm, L, zname = best
+        b.box(mid + nrm * 2.2, u, nrm, 8.6, 6.4, z_total + 7.2, 0.0,
+              "教学_米白涂料PBR", bevel=0.04)
+        # 竖缝窗（5 条竖向玻璃带，通高）
+        for k in range(5):
+            p = mid + nrm * 2.2 + u * ((k - 2) * 1.42)
+            b.box(p + nrm * 3.22, u, nrm, 0.86, 0.06, z_total + 5.4, 1.6,
+                  "教学_玻璃")
+            b.box(p + nrm * 3.16, u, nrm, 0.96, 0.12, z_total + 5.6, 1.4,
+                  "教学_深灰铝框")
+        b.box(mid + nrm * 2.2, u, nrm, 9.1, 6.9, 0.30, z_total + 7.2,
+              "教学_深灰铝框", bevel=0.02)
+        # 砖钟楼（另一区最长边，橙红砖 + 圆徽）
+        z2 = min(zone_edges.items(), key=lambda kv: max(e[3] for e in kv[1]))
+        mid2, u2, nrm2, L2 = max(z2[1], key=lambda e: e[3])
+        b.box(mid2 + nrm2 * 1.8, u2, nrm2, 8.2, 7.2, z_total + 8.5, 0.0,
+              "教学_红褐砖PBR", bevel=0.04)
+        b.box(mid2 + nrm2 * 1.8, u2, nrm2, 8.7, 7.7, 0.28, z_total + 8.5,
+              "教学_白窗框", bevel=0.02)
+        # 钟面圆徽（立式贴墙）
+        res = bmesh.ops.create_cone(b.bm, cap_ends=True, segments=20,
+                                    radius1=1.25, radius2=1.25, depth=0.18)
+        for v in res["verts"]:
+            x, y, z = v.co.x, v.co.y, v.co.z
+            v.co.x = x + mid2.x + nrm2.x * 5.5
+            v.co.y = y + mid2.y + nrm2.y * 5.5
+            v.co.z = z + z_total + 5.8
+        for fc in {fc for v in res["verts"] for fc in v.link_faces}:
+            fc.material_index = b.idx["教学_白窗框"]
     if spec.get("zone_mode") == "anchor":
         for zname, edges in zone_edges.items():
             if zname != "G":

@@ -173,13 +173,16 @@ SINGLES = {
 
 
 # ------------------------------------------------------------------ facades
+_ROOF_PYRAMID = False   # 梅园端塔绿瓦金字塔顶开关（群集构建时置 True）
+
+
 def facade_dorm(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
-    """宿舍：米白板楼 + 连续窗带 + 红褐楼梯塔（短边端墙）。"""
+    """宿舍：米白板楼 + 连续窗带 + 赤陶鲑鱼粉楼梯塔（短边端墙，梅园/榕园实拍色）。"""
     is_end = L < 15.0
     if is_end:
-        # 端墙楼梯塔：红砖 + 窄条窗
+        # 端墙楼梯塔：赤陶鲑鱼粉 + 窄条窗
         b.box(a + u * (L * 0.5) + nrm * (wall_t * 0.5), u, nrm, L, wall_t, fh_f, fz,
-              "教学_红褐砖PBR")
+              "教学_赤陶塔PBR")
         mid = a + u * (L * 0.5)
         win_z0 = fz + 1.0
         win_h = min(1.6, fh_f - 1.75)
@@ -188,6 +191,17 @@ def facade_dorm(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
                   win_h, win_z0, "教学_玻璃")
             b.box(mid + nrm * (wall_t * 0.5 - 0.10), u, nrm, min(1.8, L - 1.0), 0.16,
                   win_h + 0.2, win_z0 - 0.1, "教学_深灰铝框")
+        # 绿瓦金字塔顶（梅园实拍标志性中式绿顶，仅顶层一次性生成）
+        if _ROOF_PYRAMID and f == floors - 1:
+            base_r = max(3.2, L * 0.42)
+            res = bmesh.ops.create_cone(b.bm, cap_ends=True, segments=4,
+                                        radius1=base_r, radius2=0.02, depth=2.6)
+            for v in res["verts"]:
+                v.co.x += mid.x + nrm.x * (wall_t * 0.5)
+                v.co.y += mid.y + nrm.y * (wall_t * 0.5)
+                v.co.z += fz + fh_f + 1.28
+            for fc in {fc for v in res["verts"] for fc in v.link_faces}:
+                fc.material_index = b.idx["教学_绿瓦"]
         return
     _wall_ribbon(b, a, u, nrm, L, fz, fh_f, wall_t, "教学_米白涂料PBR",
                  win_z_off=1.00, win_h_off=1.75, recess=0.20)
@@ -198,11 +212,11 @@ def facade_dorm(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
 
 
 def facade_brick_ribbon(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
-    """敏学楼：红褐砖墙 + 白色横带窗（白窗套凹进）。"""
-    win_z0 = fz + 1.05
-    win_h = fh_f - 1.80
-    _wall_ribbon(b, a, u, nrm, L, fz, fh_f, wall_t, "教学_红褐砖PBR",
-                 win_z_off=1.05, win_h_off=1.80, recess=0.16)
+    """敏学楼：亮橙陶土主墙（#C87528）+ 白色横带窗 + 薄荷绿入口段。"""
+    win_z0 = fz + 1.35
+    win_h = fh_f - 2.35
+    _wall_ribbon(b, a, u, nrm, L, fz, fh_f, wall_t, "教学_橙陶土PBR",
+                 win_z_off=1.35, win_h_off=2.35, recess=0.16)
     if win_h > 0.7:
         mid = a + u * (L * 0.5)
         bays = max(2, int(round(L / 2.8)))
@@ -214,6 +228,14 @@ def facade_brick_ribbon(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
               0.30, win_z0 - 0.42, "教学_白窗框", bevel=0.02)
         b.box(mid + nrm * (wall_t * 0.5 + 0.02), u, nrm, L - 0.12, 0.26,
               0.30, win_z0 + win_h + 0.10, "教学_白窗框", bevel=0.02)
+    # 薄荷绿入口段（长边中段约 9 m，实拍标志性浅绿）
+    if L > 22.0:
+        mid = a + u * (L * 0.5)
+        bw2 = min(9.0, L * 0.32)
+        b.box(mid + nrm * (wall_t * 0.5 + 0.06), u, nrm, bw2, 0.22,
+              fh_f - 0.35, fz + 0.18, "教学_薄荷绿", bevel=0.02)
+        b.box(mid + nrm * (wall_t * 0.5 - 0.12), u, nrm, bw2 - 0.6, 0.06,
+              fh_f - 1.10, fz + 0.55, "教学_玻璃")
     if f == 0:
         col_n = max(2, int(round(L / 5.5)))
         for k in range(col_n + 1):
@@ -362,11 +384,18 @@ def facade_courtyard(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
 
 
 def facade_huide(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf):
-    """怀德楼：橙红砖 + 白框高窗 + 薄荷绿入口带。"""
-    _punched_windows(b, a, u, nrm, L, fz, fh_f, wall_t, "教学_红褐面砖",
+    """怀德楼：珊瑚赤陶粉墙（#D08868 实拍）+ 白框高窗 + 白色阳台栏板 + 玻璃中庭。"""
+    _punched_windows(b, a, u, nrm, L, fz, fh_f, wall_t, "教学_赤陶塔PBR",
                      bay=3.0, win_z_off=1.05, win_h_off=1.80)
-    if f == 0:  # 薄荷绿入口幕墙带
+    # 白色阳台栏板（实拍左翼白色敞廊栏杆，每层外挑）
+    if L > 18.0 and f >= 1:
         mid = a + u * (L * 0.5)
+        b.box(mid + nrm * (wall_t * 0.5 + 0.62), u, nrm, L * 0.42, 0.18,
+              1.05, fz + 0.18, "教学_白窗框", bevel=0.02)
+    if f == 0:  # 玻璃入口 + 白色雨棚
+        mid = a + u * (L * 0.5)
+        b.box(mid + nrm * (wall_t * 0.5 - 0.30), u, nrm, min(6.8, L - 2.0), 0.06,
+              fh_f - 0.75, fz + 0.38, "教学_玻璃")
         b.box(mid + nrm * (wall_t * 0.5 + 0.10), u, nrm, min(7.5, L - 1.0), 1.35,
               0.38, fz + fh_f - 0.55, "教学_白窗框", bevel=0.02)
 
@@ -918,6 +947,7 @@ def main() -> None:
         mats = build_pbr_materials(6)
         b = Builder(mats)
         cxs, cys = [], []
+        globals()["_ROOF_PYRAMID"] = (ck == "meiyuan")   # 梅园端塔绿瓦金字塔顶
         for m in cl["members"]:
             rings = polygon_for(m["osm_id"], nodes, ways, data)
             cx, cy, _ = build_one(m, b, rings, z_gf=4.2, fh=3.4)
