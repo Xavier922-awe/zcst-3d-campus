@@ -912,6 +912,258 @@ function startGame(gl) {
       heroGroup: null,
       heroBodies: [],
       state: "idle"
+    },
+    {
+      id: "mingde",
+      url: "assets/buildings/mingde_building.glb",
+      centerX: 0,
+      centerZ: 358,
+      loadRadius: 340,
+      unloadRadius: 480,
+      lod0Match: /^明德楼/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "bowen",
+      url: "assets/buildings/bowen_building.glb",
+      centerX: 63,
+      centerZ: 116,
+      loadRadius: 340,
+      unloadRadius: 480,
+      lod0Match: /^博文楼/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "zhishan",
+      url: "assets/buildings/zhishan_building.glb",
+      centerX: 147,
+      centerZ: 369,
+      loadRadius: 340,
+      unloadRadius: 480,
+      lod0Match: /^至善楼/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "minxue-shiyan",
+      url: "assets/buildings/minxue_building.glb",
+      centerX: 232,
+      centerZ: -159,
+      loadRadius: 340,
+      unloadRadius: 480,
+      lod0Match: /1306620025/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "yayun-yinyue",
+      url: "assets/buildings/yayun_building.glb",
+      centerX: -338,
+      centerZ: 1208,
+      loadRadius: 340,
+      unloadRadius: 480,
+      lod0Match: /^雅韵楼/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "wuhuan-gym",
+      url: "assets/buildings/wuhuan_gym.glb",
+      centerX: -205,
+      centerZ: 1011,
+      loadRadius: 340,
+      unloadRadius: 480,
+      lod0Match: /^五环体育馆/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "jiufan-canteen",
+      url: "assets/buildings/jiufan_canteen.glb",
+      centerX: -495,
+      centerZ: 767,
+      loadRadius: 300,
+      unloadRadius: 440,
+      lod0Match: /^第一饭堂/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "shanxiang-canteen",
+      url: "assets/buildings/shanxiang_canteen.glb",
+      centerX: 328,
+      centerZ: -564,
+      loadRadius: 300,
+      unloadRadius: 440,
+      lod0Match: /^新饭/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "huide-west",
+      url: "assets/buildings/huide_west.glb",
+      centerX: 8,
+      centerZ: -288,
+      loadRadius: 300,
+      unloadRadius: 440,
+      lod0Match: /怀德楼.*西段/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "huide-east",
+      url: "assets/buildings/huide_east.glb",
+      centerX: 62,
+      centerZ: -326,
+      loadRadius: 300,
+      unloadRadius: 440,
+      lod0Match: /怀德楼.*东翼/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "youyong-guan",
+      url: "assets/buildings/youyong_guan.glb",
+      centerX: -664,
+      centerZ: 887,
+      loadRadius: 300,
+      unloadRadius: 440,
+      lod0Match: /^游泳馆/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "meiyuan-dorms",
+      url: "assets/buildings/meiyuan_dorms.glb",
+      centerX: -209,
+      centerZ: 108,
+      loadRadius: 360,
+      unloadRadius: 500,
+      lod0Match: /^梅园\d+栋/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "guiyuan-dorms",
+      url: "assets/buildings/guiyuan_dorms.glb",
+      centerX: -422,
+      centerZ: 443,
+      loadRadius: 360,
+      unloadRadius: 500,
+      lod0Match: /^桂园\d+栋/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "rongyuan-west-dorms",
+      url: "assets/buildings/rongyuan_west_dorms.glb",
+      centerX: 310,
+      centerZ: -482,
+      loadRadius: 380,
+      unloadRadius: 520,
+      lod0Match: /^榕园([1-9]|10)栋/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "rongyuan-east-dorms",
+      url: "assets/buildings/rongyuan_east_dorms.glb",
+      centerX: 187,
+      centerZ: -455,
+      loadRadius: 360,
+      unloadRadius: 500,
+      lod0Match: /^榕园1[1-4]栋/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "zhuyuan-dorms",
+      url: "assets/buildings/zhuyuan_dorms.glb",
+      centerX: -508,
+      centerZ: 1008,
+      loadRadius: 380,
+      unloadRadius: 520,
+      lod0Match: /^(竹园|康园)\d+栋/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "fengyu-pitch",
+      url: "assets/buildings/fengyu_pitch.glb",
+      centerX: -723,
+      centerZ: 753,
+      loadRadius: 320,
+      unloadRadius: 460,
+      lod0Match: /风雨足球场/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
+    },
+    {
+      id: "golf-center",
+      url: "assets/buildings/golf_center.glb",
+      centerX: -60,
+      centerZ: 955,
+      loadRadius: 340,
+      unloadRadius: 480,
+      lod0Match: /^高尔夫教学中心/,
+      lod0Nodes: [],
+      lod0Bodies: [],
+      heroGroup: null,
+      heroBodies: [],
+      state: "idle"
     }
   ];
   const envMaps = { morning: null, sunset: null };
@@ -1185,6 +1437,7 @@ function startGame(gl) {
   // --- Byte-level Asset Loading Progress ---
   const assetProgress = {
     campus: { loaded: 0, total: 7311904, done: false },
+    street: { loaded: 0, total: 2200000, done: false },
     hero: { loaded: 0, total: 1523000, done: false },
     hdrMorning: { loaded: 0, total: 1118343, done: false },
     hdrSunset: { loaded: 0, total: 1061624, done: false }
@@ -4111,10 +4364,11 @@ float macroFbm(vec2 p) {
 
   Promise.all([
     loader.loadAsync("assets/campus-exterior.glb", trackProgress("campus")).then(r => { markAssetDone("campus"); return r; }),
+    loader.loadAsync("assets/buildings/street_furniture.glb", trackProgress("street")).then(r => { markAssetDone("street"); return r; }),
     loader.loadAsync("assets/zhuxiaoke.glb", trackProgress("hero")).then(r => { markAssetDone("hero"); return r; }),
     hdrLoader.loadAsync("assets/env/qwantani_morning_puresky_1k.hdr", trackProgress("hdrMorning")).then(t => { markAssetDone("hdrMorning"); return t; }),
     hdrLoader.loadAsync("assets/env/qwantani_sunset_puresky_1k.hdr", trackProgress("hdrSunset")).then(t => { markAssetDone("hdrSunset"); return t; })
-  ]).then(([campus, hero, hdrMorning, hdrSunset]) => {
+  ]).then(([campus, street, hero, hdrMorning, hdrSunset]) => {
     refreshLoadProgress("正在构建校园光影与水体…");
 
     hdrMorning.mapping = THREE.EquirectangularReflectionMapping;
@@ -4126,6 +4380,7 @@ float macroFbm(vec2 p) {
     pmrem.dispose();
 
     scene.add(campus.scene);
+    scene.add(street.scene);
     campus.scene.updateMatrixWorld(true);
 
     const seenWindowMats = new Set();
