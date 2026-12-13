@@ -445,3 +445,27 @@
 - `campus-exterior.glb` 体积：**`16.42 MB`**（`17,218,936` 字节，满足 ≤ 25 MB 红线）；
 - 网格与实例：`5,083` 网格对象、`19` 组 GPU Instancing、`2,855` 植被实例、`1,260,749` 独立三角面（含实例 `2,363,609`）；
 - 完整性：`no_uv_meshes: 0`、`bad_building_solids: []`、`blender_glb_reimport: "passed"`。
+
+---
+
+## 选择性合并 PR #1 全校 Hero 资产与实拍对比取舍（2026-12-13）
+
+### 1. 合入内容（基于 `quark838-debug:main` PR #1）
+- **新增 19 个独立 `.glb` 资产**（均通过 `glTF` 二进制头与体积校验）：
+  - 教学楼群（3）：`mingde_building.glb`（明德楼）、`bowen_building.glb`（博文楼）、`zhishan_building.glb`（至善楼）；
+  - 核心单体与运动场（10）：`minxue_building.glb`（敏学楼）、`yayun_building.glb`（雅韵楼）、`wuhuan_gym.glb`（五环体育馆）、`jiufan_canteen.glb`（知味园/旧饭堂）、`shanxiang_canteen.glb`（膳香园/新饭堂）、`huide_west.glb` & `huide_east.glb`（怀德楼东西翼）、`youyong_guan.glb`（游泳馆露天泳池配套）、`fengyu_pitch.glb`（风雨足球场）、`golf_center.glb`（高尔夫教学中心）；
+  - 宿舍群（5，共 39 栋）：`meiyuan_dorms.glb`、`guiyuan_dorms.glb`、`rongyuan_west_dorms.glb`、`rongyuan_east_dorms.glb`、`zhuyuan_dorms.glb`；
+  - 街道家具（1）：`street_furniture.glb`（树撑、蓝灯杆、红砖步道、德园广场等）。
+- **新增 4 个构建脚本与前端流式挂载**：
+  - `build_teach_hero.py`、`build_extra_hero.py`、`build_street_furniture.py`、`fix_bench_orientation.py`；
+  - `game.js` `heroZones` 扩充至 `21` 条按需流式加载，并随底盘加载 `street_furniture.glb`。
+
+### 2. 重叠建筑实拍还原度对比取舍
+- **图书馆（`library_building.glb`）**：**保留本地版**（`414 KB`，完整保留 1.8m 镂空中央 8 层玻璃中庭、屋顶白色花架、门廊与迎新红毯台阶；PR #1 版丢失中庭与花架且左翼内院上方存在异常 `65.8m` 灰色高薄板）。
+- **弘毅楼/六教（`hongyi_building.glb`）**：**采纳 PR #1 版**（在本地版主立面基础上新增屋顶绿化草坪、端部玻璃楼梯塔、双庭院草坪与 2 座白色花架桥，已同步合入 `build_hongyi_hero.py`）。
+- **国学院片区（`guoxue_building.glb`）**：**保留本地版**（`feat/guoxue-campus-web` 为独立单页 Demo，不做分支覆盖）。
+- **全校底座（`campus-exterior.glb`）**：**采纳 PR #1 版**（`17.49 MB`，修复 32 个 `Proto_Bench` 长椅朝向，各绕自身中心旋转 180°）。
+
+### 3. 验收结果
+- `node --check game.js` 与 `python -m py_compile`（6 个 Hero/街道脚本）全部通过；
+- 浏览器实机验收（`http://127.0.0.1:8788/game/?v=compare_local_1`，晴朗上午 + 高画质）：`50` 次网络请求、`0` 失败、`0` 控制台报错，已实机核验图书馆、弘毅楼、国学院、明德楼与膳香园正面全景。

@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import math
 import struct
+import sys
 from pathlib import Path
 
 import bpy
@@ -291,6 +292,8 @@ def build_pbr_materials() -> dict[str, bpy.types.Material]:
     wire_pbr("弘毅_空调外机", None, base_color=(0.76, 0.76, 0.74, 1.0), roughness=0.55, metallic=0.15)
     # I. Courtyard Lawn
     wire_pbr("弘毅_庭院草坪", None, base_color=(0.24, 0.42, 0.20, 1.0), roughness=0.92, metallic=0.0)
+    # 屋顶绿化面层（比庭院草坪稍亮、带一点黄绿，航拍图上屋面草坪更抢眼）
+    wire_pbr("弘毅_屋顶绿植", None, base_color=(0.31, 0.50, 0.24, 1.0), roughness=0.88, metallic=0.0)
     # J. Signage Material
     if SIGN_PATH.exists():
         s_img = bpy.data.images.load(str(SIGN_PATH))
@@ -575,6 +578,10 @@ def build_hongyi_hero() -> None:
 
     # Rooftop Coping & White Open-Beam Pergola on NW Spine
     arch.add_box(nw_spine, lj_u, lj_n, 148.0, 17.8, 0.34, 19.95, "弘毅_清水米白PBR", bevel=0.02)
+    # 屋顶绿化：中庭两侧翼楼屋面（航拍图上最强识别特征，白压顶留边）
+    for side_u in (-44.5, 44.5):
+        arch.add_box(nw_spine + lj_u * side_u, lj_u, lj_n, 51.0, 14.6, 0.22, 20.14, "弘毅_庭院草坪")
+        arch.add_box(nw_spine + lj_u * side_u, lj_u, lj_n, 51.0, 14.6, 0.10, 20.30, "弘毅_屋顶绿植")
     for px in (-5.5, 0.0, 5.5):
         arch.add_box(nw_spine + lj_n * px, lj_u, lj_n, 142.0, 0.38, 1.75, 20.28, "弘毅_清水米白PBR", bevel=0.02)
     for py in range(-66, 67, 11):
@@ -585,10 +592,24 @@ def build_hongyi_hero() -> None:
         wc = lj_ctr + lj_u * wx + lj_n * 8.5
         arch.add_box(wc, lj_u, lj_n, 26.0, 69.0, 19.6, 0.40, "弘毅_红砖PBR", bevel=0.04)
         arch.add_box(wc, lj_u, lj_n, 26.4, 69.4, 0.32, 19.95, "弘毅_清水米白PBR", bevel=0.02)
+        # 屋顶绿化：三条翼楼屋面各铺一块草坪
+        arch.add_box(wc, lj_u, lj_n, 22.6, 65.8, 0.22, 20.14, "弘毅_庭院草坪")
+        arch.add_box(wc, lj_u, lj_n, 22.6, 65.8, 0.10, 20.30, "弘毅_屋顶绿植")
         for px in (-9.0, 0.0, 9.0):
             arch.add_box(wc + lj_u * px, lj_n, lj_u, 62.0, 0.38, 1.75, 20.27, "弘毅_清水米白PBR", bevel=0.02)
         for py in (-24.0, -12.0, 0.0, 12.0, 24.0):
             arch.add_box(wc + lj_n * py, lj_u, lj_n, 20.0, 0.36, 0.34, 22.02, "弘毅_清水米白PBR", bevel=0.02)
+
+    # 端部通高玻璃楼梯塔（效果图右端竖向玻璃条）
+    tower_p = lj_ctr + lj_u * 71.5 + lj_n * 8.5
+    arch.add_box(tower_p, lj_u, lj_n, 6.2, 22.0, 21.6, 0.40, "弘毅_清水米白PBR", bevel=0.03)
+    arch.add_box(tower_p + lj_u * 3.16, lj_u, lj_n, 0.10, 19.6, 19.2, 1.10, "外景 · 通透蓝幕墙窗_Emissive_Window")
+    arch.add_box(tower_p - lj_u * 3.16, lj_u, lj_n, 0.10, 19.6, 19.2, 1.10, "外景 · 通透蓝幕墙窗_Emissive_Window")
+    for fz in (4.6, 8.4, 12.2, 16.0, 19.8):
+        arch.add_box(tower_p, lj_u, lj_n, 6.2, 19.8, 0.20, fz, "弘毅_白色金属栏杆")
+    for my in (-9.0, -3.0, 3.0, 9.0):
+        arch.add_box(tower_p + lj_u * 3.22 + lj_n * my, lj_n, lj_u, 0.16, 0.28, 19.4, 1.10, "弘毅_白色金属栏杆")
+        arch.add_box(tower_p - lj_u * 3.22 + lj_n * my, lj_n, lj_u, 0.16, 0.28, 19.4, 1.10, "弘毅_白色金属栏杆")
 
         # Courtyard-facing recessed classroom windows + vertical concrete sun-breaker fins
         for side_s in (-1.0, 1.0):
@@ -619,6 +640,24 @@ def build_hongyi_hero() -> None:
     arch.add_box(lj_ctr - lj_u * 30.5 + lj_n * 31.0, lj_u, lj_n, 35.0, 14.5, 19.6, 0.40, "弘毅_红砖PBR", bevel=0.03)
     arch.add_box(lj_ctr + lj_u * 30.5 - lj_n * 21.0, lj_u, lj_n, 35.0, 4.2, 15.2, 4.2, "弘毅_清水米白PBR", bevel=0.02)
     arch.add_box(lj_ctr + lj_u * 30.5 + lj_n * 9.0, lj_u, lj_n, 33.0, 56.0, 0.06, 0.40, "弘毅_庭院草坪")
+    # 第二庭院草坪（航拍图两片绿地庭院）
+    arch.add_box(lj_ctr - lj_u * 26.0 + lj_n * 12.0, lj_u, lj_n, 28.0, 48.0, 0.06, 0.40, "弘毅_庭院草坪")
+    # 庭院白色花架桥（横跨连接两翼，航拍图屋顶白色构架意象落到底层）
+    for tb in range(2):
+        tp = lj_ctr + lj_u * (18.0 - tb * 36.0) + lj_n * 20.0
+        arch.add_box(tp, lj_u, lj_n, 3.2, 34.0, 0.22, 4.30, "弘毅_清水米白PBR", bevel=0.02)
+        for pk in range(7):
+            pp = tp + lj_n * (-15.0 + pk * 5.0)
+            arch.add_box(pp, lj_u, lj_n, 0.26, 0.26, 4.0, 0.30, "弘毅_清水米白PBR", bevel=0.015)
+        arch.add_box(tp, lj_u, lj_n, 3.4, 34.0, 0.16, 8.30, "弘毅_清水米白PBR", bevel=0.02)
+        for pk in range(9):
+            pp = tp + lj_u * (-1.4 + pk * 0.35)
+            arch.add_box(pp, lj_u, lj_n, 0.10, 34.0, 0.12, 8.46, "弘毅_清水米白PBR", bevel=0.01)
+    # 庭院园路（浅色步道斜穿）
+    arch.add_box(lj_ctr + lj_u * 8.0 + lj_n * 16.0, lj_u, lj_n, 46.0, 2.6, 0.10, 0.46, "弘毅_清水米白PBR", bevel=0.01)
+    arch.add_box(lj_ctr + lj_u * 22.0 + lj_n * 2.0, lj_n, lj_u, 34.0, 2.4, 0.10, 0.46, "弘毅_清水米白PBR", bevel=0.01)
+    # 庭院中心绿岛（航拍图小方块绿地）
+    arch.add_box(lj_ctr + lj_u * 30.5 + lj_n * 22.0, lj_u, lj_n, 6.5, 6.5, 0.34, 0.42, "弘毅_庭院草坪", bevel=0.02)
 
     # 4. SW Wing (-lj_u, facing 实验楼): 7 vertical white louvers at corner + recessed ribbon windows
     sw_face = lj_ctr - lj_u * 74.0 + lj_n * 4.0
@@ -657,6 +696,50 @@ def build_hongyi_hero() -> None:
     arch.add_box(util_p, lj_u, lj_n, 14.5, 8.7, 0.24, 4.04, "弘毅_清水米白PBR", bevel=0.02)
 
     ob = arch.to_object("弘毅楼（第六教学楼）· 高精独立建筑")
+
+    # ---- 预览渲染（按项目规矩：必须肉眼过渲染图）----
+    if "--render" in sys.argv:
+        sc = bpy.context.scene
+        engines = {e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}
+        sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engines else "BLENDER_EEVEE"
+        sc.render.resolution_x = 1400
+        sc.render.resolution_y = 900
+        world = bpy.data.worlds.new("W")
+        sc.world = world
+        world.use_nodes = True
+        world.node_tree.nodes["Background"].inputs[0].default_value = (0.62, 0.68, 0.74, 1.0)
+        world.node_tree.nodes["Background"].inputs[1].default_value = 1.1
+        sd = bpy.data.lights.new("Sun", "SUN")
+        sd.energy = 3.0
+        sd.angle = math.radians(6)
+        sun = bpy.data.objects.new("Sun", sd)
+        sun.rotation_euler = (math.radians(52), 0.0, math.radians(38))
+        sc.collection.objects.link(sun)
+        bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+        xs = [v.x for v in bb]; ys = [v.y for v in bb]; zs = [v.z for v in bb]
+        cx = (min(xs) + max(xs)) / 2.0
+        cy = (min(ys) + max(ys)) / 2.0
+        z_hi = max(zs)
+        r = math.sqrt((max(xs) - min(xs)) ** 2 + (max(ys) - min(ys)) ** 2) * 0.5
+        cd = bpy.data.cameras.new("Cam")
+        cd.lens = 32
+        cam = bpy.data.objects.new("Cam", cd)
+        sc.collection.objects.link(cam)
+        sc.camera = cam
+        rdir = ROOT / "renders"
+        rdir.mkdir(parents=True, exist_ok=True)
+        for name, d, tz, cz, k in (
+            ("34", Vector((0.80, -0.62)), 0.45, 0.72, 1.75),
+            ("street", Vector((0.22, -1.00)), 0.17, 0.045, 1.62),
+            ("aerial", Vector((0.62, -0.78)), 0.30, 1.55, 1.35),
+        ):
+            target = Vector((cx, cy, z_hi * tz))
+            pos = Vector((cx, cy, z_hi * cz)) + Vector((d.x, d.y, 0.0)).normalized() * (r * k)
+            cam.location = pos
+            cam.rotation_euler = (target - pos).to_track_quat("-Z", "Y").to_euler()
+            sc.render.filepath = str(rdir / f"hongyi_{name}.png")
+            bpy.ops.render.render(write_still=True)
+            print(f"[render] {sc.render.filepath}")
 
     # --------------------------------------------------------------------------
     # 5. Strict Road Clearance Verification (ZERO overlap allowed!)
