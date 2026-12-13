@@ -66,8 +66,8 @@ export const MAT = {};
 
 export function buildMaterials() {
   // 广场铺装（花岗岩，湿痕明显 → 粗糙度贴图带低值区）
-  MAT.paving = pbr(TEX.paving, { tile: 4.8, rough: 1.0, env: 0.8 });
-  MAT.paving.color.setHex(0xdcdcd8);
+  MAT.paving = pbr(TEX.paving, { tile: 3.2, rough: 1.0, env: 0.8 });
+  MAT.paving.color.setHex(0xd2d2ce);
   MAT.paving.normalScale.set(0.85, 0.85);
 
   // 台基 / 驳岸石材
@@ -148,8 +148,8 @@ export function buildMaterials() {
 
   // 玻璃（幕墙）
   MAT.glass = new THREE.MeshPhysicalMaterial({
-    color: 0xb9cfd2, metalness: 0.0, roughness: 0.035,
-    transparent: true, opacity: 0.46, envMapIntensity: 2.4,
+    color: 0x33474d, metalness: 0.05, roughness: 0.06,
+    transparent: true, opacity: 0.72, envMapIntensity: 1.6,
     side: THREE.DoubleSide, clearcoat: 1, clearcoatRoughness: 0.03,
     depthWrite: false
   });
@@ -204,11 +204,15 @@ export function buildMaterials() {
   MAT.cream.normalScale.set(0.5, 0.5);
 
   // 绿琉璃瓦
-  MAT.roofGreen = pbr(TEX.greenTile, { tile: 1.25, rough: 1.0, env: 1.15 });
-  MAT.roofGreen.normalScale.set(1.35, 1.35);
+  MAT.roofGreen = pbr(TEX.greenTile, { tile: 1.45, rough: 0.9, env: 1.25 });
+  MAT.roofGreen.normalScale.set(2.2, 2.2);
   // 屋面用双面（自建曲面，避免个别三角面背面剔除）
   MAT.roofGreenDS = MAT.roofGreen.clone();
   MAT.roofGreenDS.side = THREE.DoubleSide;
+
+  // 红色花岗岩（广场分隔带）
+  MAT.stoneRed = pbr(TEX.stone, { tile: 2.6, rough: 1.0, env: 0.55 });
+  MAT.stoneRed.color.setHex(0xb4624a);
 
   // 汉白玉栏板
   MAT.whiteStone = pbr(TEX.whiteStone, { tile: 2.0, rough: 0.85, env: 0.5 });

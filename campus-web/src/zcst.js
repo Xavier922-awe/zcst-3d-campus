@@ -159,19 +159,24 @@ function buildZhengxin(root, meta) {
     for (let b = 0; b < 12; b++) {
       const bx = -W / 2 + 4 + b * 8;
       const w = 6.4;
-      // 窗洞（深色）
-      B(g, MAT.interior, w, h, 0.1, bx, y, frontZ + 0.02, { tile: 1, cast: false });
+      // 窗洞底（深色）
+      B(g, MAT.interior, w, h, 0.08, bx, y, frontZ + 0.01, { tile: 1, cast: false });
       // 玻璃
-      const gl = PLANE(g, MAT.glass, w, h, bx, y, frontZ + 0.1, { tile: 1, cast: false });
+      const gl = PLANE(g, MAT.glass, w, h, bx, y, frontZ + 0.06, { tile: 1, cast: false });
       gl.renderOrder = 1;
       // 窗框
-      B(g, MAT.frame, w + 0.16, 0.12, 0.16, bx, y + h / 2, frontZ + 0.12, { tile: 1, cast: false });
-      B(g, MAT.frame, w + 0.16, 0.12, 0.16, bx, y - h / 2, frontZ + 0.12, { tile: 1, cast: false });
+      B(g, MAT.frame, w + 0.14, 0.1, 0.14, bx, y + h / 2, frontZ + 0.08, { tile: 1, cast: false });
+      B(g, MAT.frame, w + 0.14, 0.1, 0.14, bx, y - h / 2, frontZ + 0.08, { tile: 1, cast: false });
       for (let k = 0; k <= 3; k++) {
-        B(g, MAT.frame, 0.08, h, 0.14, bx - w / 2 + w * k / 3, y, frontZ + 0.12, { tile: 1, cast: false });
+        B(g, MAT.frame, 0.07, h, 0.12, bx - w / 2 + w * k / 3, y, frontZ + 0.08, { tile: 1, cast: false });
       }
-      // 背立面同样
-      B(g, MAT.interior, w, h, 0.1, bx, y, Z0 - D / 2 - 0.02, { tile: 1, cast: false });
+      // 窗套：外凸 0.18，形成真实阴影线
+      B(g, CREAM(), w + 0.5, 0.18, 0.34, bx, y + h / 2 + 0.1, frontZ + 0.05, { tile: 3.0 });
+      B(g, CREAM(), w + 0.5, 0.16, 0.4, bx, y - h / 2 - 0.08, frontZ + 0.05, { tile: 3.0 });
+      B(g, CREAM(), 0.18, h + 0.36, 0.34, bx - w / 2 - 0.16, y, frontZ + 0.05, { tile: 3.0 });
+      B(g, CREAM(), 0.18, h + 0.36, 0.34, bx + w / 2 + 0.16, y, frontZ + 0.05, { tile: 3.0 });
+      // 背立面
+      B(g, MAT.interior, w, h, 0.08, bx, y, Z0 - D / 2 - 0.01, { tile: 1, cast: false });
     }
   }
 
@@ -215,6 +220,12 @@ function buildZhengxin(root, meta) {
   /* ---- 屋面：主脊 + 三段前出山花 ---- */
   const roofBase = topY + 0.2;
   const mainRoof = addRoof(g, gableRoofGeo(W + 3, D + 3, 5.4, 0.2, 0.55, 36, 10), roofBase, ROOF(), 0, Z0);
+  // 檐口封檐板（前后）+ 檐下暗带（模拟挑檐投影）
+  for (const zs of [1, -1]) {
+    const ez = Z0 + zs * (D / 2 + 1.6);
+    B(g, MAT.timber, W + 3.2, 0.34, 0.16, 0, roofBase - 0.16, ez, { tile: TILE.woodDark });
+    B(g, MAT.timber, W + 3.2, 0.5, 0.08, 0, roofBase - 0.58, ez - zs * 0.12, { tile: TILE.woodDark, cast: false });
+  }
   ridgeCap(g, W + 3.4, roofBase + 5.4, Z0, 0.5);
 
   // 前出抱厦（十字脊）：沿立面 4 处，米色山花 + 深木交叉撑
@@ -421,12 +432,14 @@ function buildOffice(root, meta) {
     for (let b = 0; b < 10; b++) {
       const bx = -W / 2 + 3.4 + b * 4.6;
       const w = 3.4, h = fh * 0.6;
-      B(g, MAT.interior, w, h, 0.1, bx, y, D / 2 + 0.02, { tile: 1, cast: false });
-      const gl = PLANE(g, MAT.glass, w, h, bx, y, D / 2 + 0.1, { tile: 1, cast: false });
+      B(g, MAT.interior, w, h, 0.08, bx, y, D / 2 + 0.01, { tile: 1, cast: false });
+      const gl = PLANE(g, MAT.glass, w, h, bx, y, D / 2 + 0.06, { tile: 1, cast: false });
       gl.renderOrder = 1;
-      B(g, MAT.frame, w + 0.14, 0.1, 0.14, bx, y + h / 2, D / 2 + 0.12, { tile: 1, cast: false });
-      B(g, MAT.frame, w + 0.14, 0.1, 0.14, bx, y - h / 2, D / 2 + 0.12, { tile: 1, cast: false });
-      B(g, MAT.frame, 0.08, h, 0.12, bx, y, D / 2 + 0.12, { tile: 1, cast: false });
+      B(g, MAT.frame, w + 0.12, 0.09, 0.12, bx, y + h / 2, D / 2 + 0.08, { tile: 1, cast: false });
+      B(g, MAT.frame, w + 0.12, 0.09, 0.12, bx, y - h / 2, D / 2 + 0.08, { tile: 1, cast: false });
+      B(g, MAT.frame, 0.07, h, 0.1, bx, y, D / 2 + 0.08, { tile: 1, cast: false });
+      B(g, CREAM(), w + 0.44, 0.16, 0.3, bx, y + h / 2 + 0.09, D / 2 + 0.05, { tile: 3.0 });
+      B(g, CREAM(), w + 0.44, 0.14, 0.36, bx, y - h / 2 - 0.07, D / 2 + 0.05, { tile: 3.0 });
     }
   }
   // 屋面
@@ -492,8 +505,8 @@ function buildSite(root, meta) {
     B(site, MAT.stone, 14, 0.15, 0.8, 0, 0.075 + i * 0.15, -14.2 - i * 0.8, { tile: TILE.stone });
   }
   // 广场石材分隔带（对照实景的深浅铺装）
-  for (let i = 0; i < 5; i++) {
-    B(site, MAT.stone, 120, 0.02, 0.5, 0, 0.012, -8 + i * 7.2, { tile: TILE.stone, cast: false });
+  for (let i = 0; i < 6; i++) {
+    B(site, MAT.stoneRed, 120, 0.02, 0.9, 0, 0.012, -10 + i * 7.2, { tile: TILE.stone, cast: false });
   }
 
   meta.pondSpec = { PW, PD, PCX, PCZ };
@@ -649,9 +662,9 @@ function buildVegetation(root, meta) {
     const p = ring[i];
     // 南侧（正对主楼）留出视线通廊，仅两侧密植
     const southGap = p.y > PD * 0.18 && Math.abs(p.x) < PW * 0.42;
-    const n = southGap ? 3 : 7 + Math.floor(rnd() * 5);
+    const n = southGap ? 2 : 7 + Math.floor(rnd() * 5);
     buildBambooCluster(PCX + p.x * 1.02, PCZ + p.y * 1.02, n, rnd, culms, leaves,
-      { baseR: southGap ? 1.0 : 1.6, hMin: southGap ? 4.2 : 5.5, hMax: southGap ? 6.5 : 9.0 });
+      { baseR: southGap ? 0.8 : 1.6, hMin: southGap ? 3.2 : 5.5, hMax: southGap ? 4.6 : 9.0 });
   }
   // 建筑两侧竹林
   buildBambooCluster(-58, 16, 22, rnd, culms, leaves, { baseR: 3.4, hMin: 6, hMax: 9.5 });

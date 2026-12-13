@@ -42,7 +42,7 @@ const SKY_FRAG = /* glsl */`
     float glow1 = pow(sd, 900.0) * 0.55;
     float glow2 = pow(sd, 40.0) * 0.30;
     float glow3 = pow(sd, 5.0) * 0.10;
-    col += uSunColor * (disc * 6.0 + (glow1 + glow2 + glow3) * uSunGlow);
+    col += uSunColor * (disc * 3.2 + (glow1 + glow2 + glow3) * uSunGlow);
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -122,11 +122,11 @@ export const TIMES = {
   },
   afternoon: {
     label: '午后 16:10', elevation: 32, azimuth: 26,
-    top: 0x3d7ec9, horizon: 0xd9e2e8, ground: 0x5b5a52, haze: 0.34,
-    sunColor: 0xffdcb0, sunGlow: 1.35, sunDisc: 1.0,
-    exposure: 0.62, sunIntensity: 4.0,
+    top: 0x2f6cb8, horizon: 0xcfdae2, ground: 0x4e4d46, haze: 0.20,
+    sunColor: 0xffdcb0, sunGlow: 1.0, sunDisc: 0.55,
+    exposure: 0.54, sunIntensity: 4.4,
     ambient: 0.22, hemiSky: 0xa9c6e4, hemiGround: 0x6a6152,
-    fog: 0xc2ccd4, fogDensity: 0.0030, envInt: 0.55,
+    fog: 0xbfc9d2, fogDensity: 0.0016, envInt: 0.5,
     cloudTint: 0xfff2df, cloudOpacity: 0.46, lamps: 0.08, stars: 0
   },
   dusk: {
@@ -142,8 +142,8 @@ export const TIMES = {
     label: '夜 20:40', elevation: -9, azimuth: 20,
     top: 0x091221, horizon: 0x1c2a3c, ground: 0x101216, haze: 0.3,
     sunColor: 0x9fb4dc, sunGlow: 0.3, sunDisc: 0.35,
-    exposure: 0.95, sunIntensity: 0.05,
-    ambient: 0.1, hemiSky: 0x2b3a52, hemiGround: 0x1a1a1c,
+    exposure: 1.05, sunIntensity: 0.08,
+    ambient: 0.2, hemiSky: 0x3d5470, hemiGround: 0x22242a,
     fog: 0x0d141d, fogDensity: 0.005, envInt: 0.3,
     cloudTint: 0x33415c, cloudOpacity: 0.3, lamps: 1.0, stars: 1
   }

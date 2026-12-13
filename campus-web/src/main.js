@@ -6,6 +6,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
+import { SSAOPass } from 'three/addons/postprocessing/SSAOPass.js';
 
 import { buildTextures, buildMaterials, MAT, TEX } from './materials.js';
 import { buildZcst } from './zcst.js';
@@ -31,7 +32,7 @@ const state = {
   time: 'afternoon'
 };
 
-let renderer, scene, camera, controls, composer, env, water, campus, props, gradePass, bloomPass;
+let renderer, scene, camera, controls, composer, env, water, campus, props, gradePass, bloomPass, ssaoPass;
 let clock, lamps = [], windMats = [];
 let camTween = null;
 const matRecords = [];
@@ -217,7 +218,17 @@ function initPost() {
 
   composer.addPass(new RenderPass(scene, camera));
 
-  bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.24, 0.62, 0.92);
+  if (!LOWQ) {
+    ssaoPass = new SSAOPass(scene, camera, w, h);
+    ssaoPass.kernelRadius = 0.55;
+    ssaoPass.minDistance = 0.0015;
+    ssaoPass.maxDistance = 0.16;
+    ssaoPass.kernelSize = 24;
+    ssaoPass.enabled = false;
+    composer.addPass(ssaoPass);
+  }
+
+  bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.12, 0.45, 1.05);
   bloomPass.enabled = !LOWQ;
   composer.addPass(bloomPass);
 
@@ -356,6 +367,7 @@ function setTime(name) {
   const lampOn = t.lamps;
   MAT.lampGlass.emissiveIntensity = 0.15 + lampOn * 3.2;
   MAT.interiorLit.emissiveIntensity = lampOn * 1.6;
+  if (MAT.paper) MAT.paper.emissiveIntensity = lampOn * 0.75;
   scene.traverse((o) => {
     if (o.isPointLight && o.userData.isLamp) o.intensity = lampOn * 9;
     if (o.isSpotLight && o.userData.isEntry) o.intensity = lampOn * 40;

@@ -577,10 +577,10 @@ export function bambooLeafCard(size = 512) {
     ctx.restore();
   };
 
-  for (let i = 0; i < 46; i++) {
-    const cx = size * (0.08 + rnd() * 0.8);
+  for (let i = 0; i < 78; i++) {
+    const cx = size * (0.06 + rnd() * 0.84);
     const cy = size * (0.08 + rnd() * 0.84);
-    const len = size * (0.10 + rnd() * 0.15);
+    const len = size * (0.12 + rnd() * 0.17);
     const ang = rnd() * Math.PI * 2;
     const curve = (rnd() - 0.5) * len * 0.4;
     const green = [
@@ -1149,21 +1149,21 @@ export function greenGlazedTile(size = 512) {
 
   const cols = 8, rows = 8;
   const cw = size / cols, rh = size / rows;
-  cctx.fillStyle = '#2c4a34';
+  cctx.fillStyle = '#2b4a36';
   cctx.fillRect(0, 0, size, size);
 
   for (let c = 0; c < cols; c++) {
     for (let r = 0; r < rows; r++) {
       const x = c * cw, y = r * rh;
       const t = rnd();
-      const g = Math.round(lerp(58, 92, t));
+      const g = Math.round(lerp(62, 86, t));
       // 筒瓦：横向圆弧，中间亮、两侧暗
       const grd = cctx.createLinearGradient(x, 0, x + cw, 0);
-      grd.addColorStop(0, `rgb(${g * 0.55},${g * 1.25},${g * 0.72})`);
-      grd.addColorStop(0.28, `rgb(${g * 0.95},${g * 1.75},${g * 1.05})`);
-      grd.addColorStop(0.5, `rgb(${g * 1.15},${g * 2.0},${g * 1.2})`);
-      grd.addColorStop(0.75, `rgb(${g * 0.8},${g * 1.5},${g * 0.9})`);
-      grd.addColorStop(1, `rgb(${g * 0.5},${g * 1.15},${g * 0.66})`);
+      grd.addColorStop(0, `rgb(${g * 0.62},${g * 1.12},${g * 0.78})`);
+      grd.addColorStop(0.28, `rgb(${g * 0.86},${g * 1.42},${g * 1.0})`);
+      grd.addColorStop(0.5, `rgb(${g * 0.98},${g * 1.56},${g * 1.08})`);
+      grd.addColorStop(0.75, `rgb(${g * 0.8},${g * 1.3},${g * 0.92})`);
+      grd.addColorStop(1, `rgb(${g * 0.58},${g * 1.06},${g * 0.74})`);
       cctx.fillStyle = grd;
       cctx.fillRect(x, y, cw, rh);
       // 瓦当搭接阴影

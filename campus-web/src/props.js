@@ -63,10 +63,10 @@ export function buildBambooCluster(x, z, count, rnd, culms, leaves, opts = {}) {
     }
 
     // 竹叶：沿上部 5-7 张交叉卡片
-    const nLeaf = 5 + Math.floor(rnd() * 3);
+    const nLeaf = 9 + Math.floor(rnd() * 4);
     for (let k = 0; k < nLeaf; k++) {
-      const s = 0.55 + rnd() * 0.75;
-      const lg = new THREE.PlaneGeometry(1.5 * s, 1.5 * s);
+      const s = 0.7 + rnd() * 0.8;
+      const lg = new THREE.PlaneGeometry(1.9 * s, 1.9 * s);
       lg.rotateX((rnd() - 0.5) * 0.7);
       lg.rotateY(rnd() * Math.PI * 2);
       lg.rotateZ((rnd() - 0.5) * 0.5);
