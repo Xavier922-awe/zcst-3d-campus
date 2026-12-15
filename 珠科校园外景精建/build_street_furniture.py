@@ -230,6 +230,21 @@ def main():
     roads = road_polylines(nodes, data)
     n_tree = n_lamp = 0
 
+    # Load actual tree positions exported by refine_campus.py so stakes never spawn without a tree
+    tree_pos_path = HERE / "tree_positions.json"
+    tree_pts = json.loads(tree_pos_path.read_text(encoding="utf-8")) if tree_pos_path.exists() else None
+
+    def find_matching_tree(qx: float, qy: float, max_dist: float = 3.2):
+        if tree_pts is None:
+            return (qx, qy)
+        best_p, best_d2 = None, max_dist * max_dist
+        for tx, ty in tree_pts:
+            d2 = (tx - qx) ** 2 + (ty - qy) ** 2
+            if d2 < best_d2:
+                best_d2 = d2
+                best_p = (tx, ty)
+        return best_p
+
     for name, pts in roads:
         pts = dedupe(pts, 1.2)
         if len(pts) < 2:
@@ -285,9 +300,12 @@ def main():
                         y = p0[1] + (p1[1] - p0[1]) * t
                         ux, uy = (p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L
                         nx, ny = -uy * sgn, ux * sgn
-                        support_fn(b, x + nx * off, y + ny * off,
-                                   math.atan2(ny, nx))
-                        n_tree += 1
+                        sx, sy = x + nx * off, y + ny * off
+                        matched = find_matching_tree(sx, sy)
+                        if matched is not None:
+                            support_fn(b, matched[0], matched[1],
+                                       math.atan2(ny, nx))
+                            n_tree += 1
                         break
             s += tree_step
 
@@ -378,8 +396,11 @@ def main():
     paver_strip(b, ring, 7.0)
     for k in range(6):
         a = k * math.pi / 3 + 0.26
-        tree_support(b, gcx + 22.0 * math.cos(a), gcy + 22.0 * math.sin(a), a)
-        n_tree += 1
+        sx, sy = gcx + 22.0 * math.cos(a), gcy + 22.0 * math.sin(a)
+        matched = find_matching_tree(sx, sy)
+        if matched is not None:
+            tree_support(b, matched[0], matched[1], a)
+            n_tree += 1
 
     # 南二门：绿色钢管树撑 + 透水砖（吉林大路南端，实拍特写）
     sx, sy = -281.0, -918.0
@@ -387,8 +408,11 @@ def main():
         t = k / 7.0
         px, py = sx + 26.0 * t, sy + 30.0 * t
         for sgn in (1, -1):
-            tree_support(b, px + sgn * 6.5, py - sgn * 1.2, math.atan2(1.2, -6.5 * sgn))
-            n_tree += 1
+            qx, qy = px + sgn * 6.5, py - sgn * 1.2
+            matched = find_matching_tree(qx, qy)
+            if matched is not None:
+                tree_support(b, matched[0], matched[1], math.atan2(1.2, -6.5 * sgn))
+                n_tree += 1
     paver_strip(b, [(sx + 26 * k / 6, sy + 30 * k / 6 + 8.0) for k in range(7)], 2.8)
 
     print(f"[street] trees={n_tree} lamps={n_lamp}")

@@ -1138,20 +1138,6 @@ function startGame(gl) {
       state: "idle"
     },
     {
-      id: "fengyu-pitch",
-      url: "assets/buildings/fengyu_pitch.glb",
-      centerX: -723,
-      centerZ: 753,
-      loadRadius: 320,
-      unloadRadius: 460,
-      lod0Match: /风雨足球场/,
-      lod0Nodes: [],
-      lod0Bodies: [],
-      heroGroup: null,
-      heroBodies: [],
-      state: "idle"
-    },
-    {
       id: "golf-center",
       url: "assets/buildings/golf_center.glb",
       centerX: -60,

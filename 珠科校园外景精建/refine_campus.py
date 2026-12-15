@@ -2790,6 +2790,16 @@ class CampusClearance:
         p3 = tuple(c - ax * (w * 0.5) + tg * (d * 0.5))
         self.hardscape.add_quad(p0, p1, p2, p3)
 
+    def add_sports_box(self, center, u, w, d):
+        ax = Vector((u[0], u[1])).normalized()
+        tg = Vector((-ax.y, ax.x))
+        c = Vector((center[0], center[1]))
+        p0 = tuple(c - ax * (w * 0.5) - tg * (d * 0.5))
+        p1 = tuple(c + ax * (w * 0.5) - tg * (d * 0.5))
+        p2 = tuple(c + ax * (w * 0.5) + tg * (d * 0.5))
+        p3 = tuple(c - ax * (w * 0.5) + tg * (d * 0.5))
+        self.sports.add_quad(p0, p1, p2, p3)
+
     def add_hardscape_strip(self, a, b, width):
         va, vb = Vector((a[0], a[1])), Vector((b[0], b[1]))
         if (vb - va).length < 0.05:
@@ -2869,6 +2879,10 @@ clearance = CampusClearance()
 clearance.add_hardscape_box(Vector((402.0, 386.0)), Vector((0.737, 0.676)), 122.0, 86.0)
 clearance.add_hardscape_box(Vector((372.0, 446.0)), Vector((0.737, 0.676)), 20.0, 14.0)
 clearance.add_hardscape_box(Vector((588.0, 256.0)), Vector((0.866, -0.500)), 36.0, 24.0)
+# Reserve footprints + 2m buffer for the 3 blue basketball courts NW of 吉林大路
+_sw_court_u = Vector((0.740, 0.673)).normalized()
+for _cx, _cy in ((248.0, 390.0), (263.5, 404.0), (279.0, 418.0)):
+    clearance.add_sports_box(Vector((_cx, _cy)), _sw_court_u, 19.0, 34.0)
 is_on_road = clearance.is_on_road
 
 
@@ -2971,16 +2985,20 @@ def find_clear_spot(target_xy, r=12.0, step=8.0, rings=5):
 # 4) 6 Campus Surface Parking Lots (asphalt pad, curbs, white stall lines, wheel stops, instanced cars)
 car_spawns = []  # (Vector(x,y,z), yaw)
 parking_candidates = [
-    ("五环体育馆旁停车场", (-110.0, -935.0), Vector((1.0, 0.0)), 28.0, 15.5),
+    ("五环体育馆旁停车场", (-265.0, -1065.0), Vector((0.866, 0.5)), 28.0, 15.5),
     ("明德至善外侧停车场", (100.0, -525.0), Vector((0.866, 0.5)), 30.0, 15.5),
     ("实验楼外侧停车场", (390.0, 180.0), Vector((0.0, 1.0)), 28.0, 15.5),
-    ("新饭北侧停车场", (245.0, 565.0), Vector((1.0, 0.0)), 26.0, 15.5),
+    ("新饭门前停车场", (327.0, 446.5), Vector((0.74, 0.67)), 42.0, 15.5),
     ("国学院外侧停车场", (-575.0, -285.0), Vector((0.5, 0.866)), 26.0, 15.5),
-    ("第一饭堂兰园旁停车场", (-565.0, -830.0), Vector((0.0, 1.0)), 26.0, 15.5),
+    ("第一饭堂兰园旁停车场", (-535.0, -825.0), Vector((0.0, 1.0)), 26.0, 15.5),
 ]
 lot_rng = random.Random(3301)
 for pname, cand_xy, axis_u, lot_w, lot_d in parking_candidates:
-    spot = find_clear_spot(cand_xy, r=max(lot_w, lot_d) * 0.45, step=9.0, rings=6)
+    # 新饭门前停车场 sits in a tight corridor between 膳香园 and 吉林大路; keep exact placement if clear or use tighter search
+    if pname == "新饭门前停车场":
+        spot = Vector(cand_xy)
+    else:
+        spot = find_clear_spot(cand_xy, r=max(lot_w, lot_d) * 0.45, step=9.0, rings=6)
     if spot is None:
         continue
     u = axis_u.normalized()
@@ -2992,6 +3010,11 @@ for pname, cand_xy, axis_u, lot_w, lot_d in parking_candidates:
         paving_b.block(spot + n * (s_side * (lot_d * 0.5 + 0.12)), u, lot_w + 0.4, 0.24, 0.10, 0.015, "混凝土路缘")
         paving_b.block(spot + u * (s_side * (lot_w * 0.5 + 0.12)), n, lot_d + 0.4, 0.24, 0.10, 0.015, "混凝土路缘")
     clearance.add_hardscape_box(spot, u, lot_w + 1.5, lot_d + 1.5)
+    # Driveway apron connecting parking lot to nearest road so no lot floats in grass
+    p_lot_road = find_nearest_road_pt(spot, max_dist=65.0)
+    if p_lot_road is not None and 4.0 < (p_lot_road - spot).length < 65.0:
+        paving_b.strip(spot, p_lot_road, 6.2, 0.030, "水泥台基")
+        clearance.add_hardscape_strip(spot, p_lot_road, 6.4)
 
     # Double-row stalls (2.6m wide x 5.0m deep) with center aisle
     n_stalls = int((lot_w - 2.0) // 2.7)
@@ -3092,6 +3115,17 @@ for cname, cand_xy, axis_u, cw, cd in dorm_courtyards:
         paving_b.block(plp, u, 2.2, 2.2, 0.30, 0.05, "混凝土路缘")
         paving_b.block(plp, u, 1.85, 1.85, 0.25, 0.12, "花坛草")
         plaza_planters.append((Vector((plp.x, plp.y, 0.26)), True))
+
+# 6) Road-network & plaza connectors: 新饭-榕园支路 + 图书馆-紫荆路-风荷湖中轴步道
+for a_c, b_c, w_c, mat_c in (
+    (Vector((348.0, 452.0)), Vector((300.0, 495.0)), 5.4, "水泥台基"),
+    (Vector((300.0, 495.0)), Vector((245.0, 520.0)), 4.8, "石板路"),
+    (Vector((398.0, 498.0)), Vector((432.0, 545.0)), 5.4, "水泥台基"),
+    (Vector((215.0, -85.0)), Vector((252.0, -126.0)), 6.5, "石板路"),
+    (Vector((265.0, -142.0)), Vector((312.0, -175.0)), 7.5, "水磨石"),
+):
+    paving_b.strip(a_c, b_c, w_c, 0.032, mat_c)
+    clearance.add_hardscape_strip(a_c, b_c, w_c + 0.4)
 
 paving_b.finish("全校建筑散水广场支路停车场与宿舍院落", grounds)
 
@@ -5278,7 +5312,12 @@ stadium_b.finish("田径场看台 · 中央张拉膜主席台", entrances)
 col_04_sp = next((c for c in campus.children if c.name.startswith("04 ·")), None)
 if col_04_sp:
     for ob in list(col_04_sp.objects):
-        if ob.type != "MESH" or not ob.name.startswith("场地 ·"):
+        if ob.type != "MESH":
+            continue
+        if ob.name.startswith(("场地边线 ·", "场地中线 ·")):
+            bpy.data.objects.remove(ob, do_unlink=True)
+            continue
+        if not ob.name.startswith("场地 ·"):
             continue
         # Keep the red running track (170277503), remove flat green court/pitch/pool blocks to avoid z-fighting
         if ob.data.materials and ob.data.materials[0] == M["场道红"]:
@@ -5368,9 +5407,9 @@ for py in (-703.0, -693.0, -683.0):
 for bx, by in ((-610.8, -795.0), (-626.5, -794.8), (-650.5, -831.1), (-630.0, -823.6), (-607.6, -827.4)):
     add_basketball_court(Vector((bx, by)), ns_u, outer_mat="场道红", inner_mat="球场绿")
 
-# 3) 新饭东南 / 敏学楼东北侧沿路区域：严格按最新高德卫星图仅保留 3 片并排蓝色篮球全场（彻底清理 1306711840/1315249027 及六教周边旧球场）
-sw_u = Vector((0.870, -0.492)).normalized()
-for cx, cy in ((310.1, 307.4), (325.7, 298.5), (341.6, 289.6)):
+# 3) 新饭东南 / 敏学楼东北侧沿路区域（吉林大路西北侧）：严格按最新高德卫星图仅保留 3 片并排蓝色篮球全场（彻底移出六教侧）
+sw_u = Vector((0.740, 0.673)).normalized()
+for cx, cy in ((248.0, 390.0), (263.5, 404.0), (279.0, 418.0)):
     add_basketball_court(Vector((cx, cy)), sw_u, outer_mat="球场绿", inner_mat="奥运蓝")
 
 # 4) 吉林大学研究生院 (1306711839) 东侧弧形小广场（按最新高德卫星图，不再虚构红蓝大球场）
@@ -5600,6 +5639,14 @@ for col_prefix in ("01 ·", "02 ·", "03 ·", "04 ·", "06 ·"):
         else:
             apply_metric_tangent_uv(ob)
 
+
+# Export actual spawned tree coordinates so build_street_furniture.py only places stakes on existing trees
+_tree_pts = [
+    [round(ob.location.x, 2), round(ob.location.y, 2)]
+    for ob in veg_col.objects
+    if ob.type == "MESH" and any(k in ob.name for k in ("大王椰", "榕树", "椰树"))
+]
+(ROOT / "tree_positions.json").write_text(json.dumps(_tree_pts, ensure_ascii=False), encoding="utf-8")
 
 # ==============================================================================
 # Cameras & Save Master Blend
