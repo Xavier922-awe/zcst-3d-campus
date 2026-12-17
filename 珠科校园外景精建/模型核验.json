@@ -28,15 +28,15 @@
     "field check (1 floor)": 1,
     "field check (open-air pool + north annex)": 1
   },
-  "glb_bytes": 17197872,
-  "glb_mb": 16.4,
+  "glb_bytes": 17180204,
+  "glb_mb": 16.38,
   "glb_gpu_instance_groups": 19,
   "glb_vegetation_instances": 2855,
   "glb_nodes": 720,
   "glb_meshes": 719,
   "glb_materials": 111,
   "glb_images": 86,
-  "glb_triangles_unique": 1260409,
-  "glb_triangles_with_instances": 2362337,
+  "glb_triangles_unique": 1255801,
+  "glb_triangles_with_instances": 2357729,
   "blender_glb_reimport": "passed"
 }

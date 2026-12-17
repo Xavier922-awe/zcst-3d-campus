@@ -19,11 +19,23 @@
 
 # 排除大体积本地参考视频与临时备份（保留官方来源 JSON 与代码/贴图/模型）
 珠科校园外景精建/参考资料/*.mp4
+珠科校园外景精建/参考资料/实景视频/*.mp4
 珠科校园外景精建/*_v*_backup.py
 珠小科迎新问答/game/_backup_v*/
 珠小科迎新问答/game/assets/campus-exterior-v*-backup.glb
 珠小科迎新问答/game/assets/raw_zhuxiaoke.glb
 3D珠科.glb
+
+# 排除大体积离线体检原始转储与中间渲染图（保留文字交接报告与门禁 JSON）
+珠科校园外景精建/renders_audit_hero/*
+!珠科校园外景精建/renders_audit_hero/阶段0交接.md
+!珠科校园外景精建/renders_audit_hero/table.md
+!珠科校园外景精建/renders_audit_hero/hero_audit.json
+珠科校园外景精建/renders_stage1/*
+!珠科校园外景精建/renders_stage1/library_building_gate.json
+!珠科校园外景精建/renders_stage1/shanxiang_canteen_gate.json
+!珠科校园外景精建/renders_stage1/library_hero_report.json
+!珠科校园外景精建/renders_stage1/west_comparison.png
 
 # 系统与临时文件
 *.blend1

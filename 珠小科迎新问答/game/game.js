@@ -870,6 +870,12 @@ function startGame(gl) {
   const lampMaterials = [];
   const nightAccentMaterials = [];
   const bikeAnchors = [];
+  function matchesLowDetail(zone, node) {
+    const id = node.userData.osm_id;
+    if (id != null && zone.osmIds) return zone.osmIds.includes(Number(id));
+    return !!node.name && zone.lod0Match.test(node.name);
+  }
+
   const heroZones = [
     {
       id: "hongyi-liujiao",
@@ -887,6 +893,7 @@ function startGame(gl) {
     },
     {
       id: "library",
+      osmIds: [20125294],
       url: "assets/buildings/library_building.glb",
       centerX: 256,
       centerZ: 126,
@@ -901,6 +908,7 @@ function startGame(gl) {
     },
     {
       id: "guoxue",
+      osmIds: [20125195, 20125186],
       url: "assets/buildings/guoxue_building.glb",
       centerX: -505,
       centerZ: 340,
@@ -915,6 +923,7 @@ function startGame(gl) {
     },
     {
       id: "mingde",
+      osmIds: [9241371],
       url: "assets/buildings/mingde_building.glb",
       centerX: 0,
       centerZ: 358,
@@ -929,6 +938,7 @@ function startGame(gl) {
     },
     {
       id: "bowen",
+      osmIds: [633679400],
       url: "assets/buildings/bowen_building.glb",
       centerX: 63,
       centerZ: 116,
@@ -943,6 +953,7 @@ function startGame(gl) {
     },
     {
       id: "zhishan",
+      osmIds: [1306620026],
       url: "assets/buildings/zhishan_building.glb",
       centerX: 147,
       centerZ: 369,
@@ -957,6 +968,7 @@ function startGame(gl) {
     },
     {
       id: "minxue-shiyan",
+      osmIds: [1306620025],
       url: "assets/buildings/minxue_building.glb",
       centerX: 232,
       centerZ: -159,
@@ -971,6 +983,7 @@ function startGame(gl) {
     },
     {
       id: "yayun-yinyue",
+      osmIds: [1306711849],
       url: "assets/buildings/yayun_building.glb",
       centerX: -338,
       centerZ: 1208,
@@ -985,6 +998,7 @@ function startGame(gl) {
     },
     {
       id: "wuhuan-gym",
+      osmIds: [170277511],
       url: "assets/buildings/wuhuan_gym.glb",
       centerX: -205,
       centerZ: 1011,
@@ -999,6 +1013,7 @@ function startGame(gl) {
     },
     {
       id: "jiufan-canteen",
+      osmIds: [170640776],
       url: "assets/buildings/jiufan_canteen.glb",
       centerX: -495,
       centerZ: 767,
@@ -1013,6 +1028,7 @@ function startGame(gl) {
     },
     {
       id: "shanxiang-canteen",
+      osmIds: [1306711848],
       url: "assets/buildings/shanxiang_canteen.glb",
       centerX: 328,
       centerZ: -564,
@@ -1027,6 +1043,7 @@ function startGame(gl) {
     },
     {
       id: "huide-west",
+      osmIds: [1469350840],
       url: "assets/buildings/huide_west.glb",
       centerX: 8,
       centerZ: -288,
@@ -1041,6 +1058,7 @@ function startGame(gl) {
     },
     {
       id: "huide-east",
+      osmIds: [1469350841],
       url: "assets/buildings/huide_east.glb",
       centerX: 62,
       centerZ: -326,
@@ -1054,21 +1072,8 @@ function startGame(gl) {
       state: "idle"
     },
     {
-      id: "youyong-guan",
-      url: "assets/buildings/youyong_guan.glb",
-      centerX: -664,
-      centerZ: 887,
-      loadRadius: 300,
-      unloadRadius: 440,
-      lod0Match: /^游泳馆/,
-      lod0Nodes: [],
-      lod0Bodies: [],
-      heroGroup: null,
-      heroBodies: [],
-      state: "idle"
-    },
-    {
       id: "meiyuan-dorms",
+      osmIds: [665161073, 665161074, 665161075, 665161076, 665161077, 665161078],
       url: "assets/buildings/meiyuan_dorms.glb",
       centerX: -209,
       centerZ: 108,
@@ -1083,6 +1088,7 @@ function startGame(gl) {
     },
     {
       id: "guiyuan-dorms",
+      osmIds: [635574388, 665161065, 665161066, 665161068, 665161069, 665161071, 665161072],
       url: "assets/buildings/guiyuan_dorms.glb",
       centerX: -422,
       centerZ: 443,
@@ -1097,9 +1103,12 @@ function startGame(gl) {
     },
     {
       id: "rongyuan-west-dorms",
+      osmIds: [20125282, 20125283, 20125284, 20125285, 20125286, 20125287, 665161079, 665161080, 665161081, 665161082],
       url: "assets/buildings/rongyuan_west_dorms.glb",
-      centerX: 310,
-      centerZ: -482,
+      // One GLB, two groups of dorms with separate approach zones.
+      centerX: -6,
+      centerZ: -138,
+      secondCenter: [525, -710],
       loadRadius: 380,
       unloadRadius: 520,
       lod0Match: /^榕园([1-9]|10)栋/,
@@ -1111,6 +1120,7 @@ function startGame(gl) {
     },
     {
       id: "rongyuan-east-dorms",
+      osmIds: [665161086, 665161087, 665161088, 665161089],
       url: "assets/buildings/rongyuan_east_dorms.glb",
       centerX: 187,
       centerZ: -455,
@@ -1125,6 +1135,7 @@ function startGame(gl) {
     },
     {
       id: "zhuyuan-dorms",
+      osmIds: [1015267948, 1015267949, 1015267950, 1015267951, 1314976404, 1314976405, 1314976406, 1314976407, 1314976408, 1314976409, 1314976410, 1469350845],
       url: "assets/buildings/zhuyuan_dorms.glb",
       centerX: -508,
       centerZ: 1008,
@@ -4397,7 +4408,7 @@ float macroFbm(vec2 p) {
         }
       }
       for (const hz of heroZones) {
-        if (node.name && hz.lod0Match.test(node.name)) {
+        if (matchesLowDetail(hz, node)) {
           hz.lod0Nodes.push(node);
         }
       }
@@ -4419,7 +4430,7 @@ float macroFbm(vec2 p) {
         const bEntry = { mesh: node, box: new THREE.Box3().setFromObject(node) };
         bodies.push(bEntry);
         for (const hz of heroZones) {
-          if (node.name && hz.lod0Match.test(node.name)) {
+          if (matchesLowDetail(hz, node)) {
             hz.lod0Bodies.push(bEntry);
           }
         }
@@ -4610,11 +4621,29 @@ float macroFbm(vec2 p) {
     }
   };
 
+  function heroDistance(zone) {
+    const { x, z } = player.position;
+    const primary = Math.hypot(x - zone.centerX, z - zone.centerZ);
+    if (!zone.secondCenter) return primary;
+    const [cx, cz] = zone.secondCenter;
+    return Math.min(primary, Math.hypot(x - cx, z - cz));
+  }
+
+  function setHeroActive(zone, active) {
+    zone.heroGroup.visible = active;
+    for (const node of zone.lod0Nodes) node.visible = !active;
+    const remove = active ? zone.lod0Bodies : zone.heroBodies;
+    const add = active ? zone.heroBodies : zone.lod0Bodies;
+    for (const entry of remove) {
+      const idx = bodies.indexOf(entry);
+      if (idx >= 0) bodies.splice(idx, 1);
+    }
+    for (const entry of add) if (!bodies.includes(entry)) bodies.push(entry);
+  }
+
   function updateHeroStreaming() {
-    const px = player.position.x;
-    const pz = player.position.z;
     for (const hz of heroZones) {
-      const dist = Math.hypot(px - hz.centerX, pz - hz.centerZ);
+      const dist = heroDistance(hz);
       if (hz.state === "idle" && dist <= hz.loadRadius) {
         hz.state = "loading";
         loader.loadAsync(hz.url).then(gltf => {
@@ -4648,16 +4677,12 @@ float macroFbm(vec2 p) {
             }
             if (!/竹林|植被/.test(n.name || "")) {
               const bEntry = { mesh: n, box: new THREE.Box3().setFromObject(n) };
-              bodies.push(bEntry);
               hz.heroBodies.push(bEntry);
             }
           });
           scene.add(hz.heroGroup);
-          for (const ln of hz.lod0Nodes) ln.visible = false;
-          for (const lb of hz.lod0Bodies) {
-            const idx = bodies.indexOf(lb);
-            if (idx !== -1) bodies.splice(idx, 1);
-          }
+          // The player may already have left while the request was in flight.
+          setHeroActive(hz, heroDistance(hz) <= hz.unloadRadius);
           hz.state = "ready";
           applyTimeOfDay(currentTod);
         }).catch(err => {
@@ -4665,13 +4690,8 @@ float macroFbm(vec2 p) {
           hz.state = "error";
         });
       } else if (hz.state === "ready" && hz.heroGroup) {
-        if (dist <= hz.unloadRadius && !hz.heroGroup.visible) {
-          hz.heroGroup.visible = true;
-          for (const ln of hz.lod0Nodes) ln.visible = false;
-        } else if (dist > hz.unloadRadius && hz.heroGroup.visible) {
-          hz.heroGroup.visible = false;
-          for (const ln of hz.lod0Nodes) ln.visible = true;
-        }
+        const active = dist <= hz.unloadRadius;
+        if (active !== hz.heroGroup.visible) setHeroActive(hz, active);
       }
     }
   }

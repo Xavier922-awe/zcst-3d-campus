@@ -32,7 +32,7 @@ def build_street_materials():
     def wire(name, base_color, roughness=0.6, metallic=0.0):
         m = bpy.data.materials.new(name)
         m.use_nodes = True
-        bsdf = m.node_tree.nodes.get("Principled BSDF")
+        bsdf = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
         bsdf.inputs["Base Color"].default_value = base_color
         bsdf.inputs["Roughness"].default_value = roughness
         bsdf.inputs["Metallic"].default_value = metallic
@@ -74,7 +74,7 @@ def build_street_materials():
         m = bpy.data.materials.new(name)
         m.use_nodes = True
         nt = m.node_tree
-        bsdf = nt.nodes.get("Principled BSDF")
+        bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
         tc = nt.nodes.new("ShaderNodeTexCoord")
         mp = nt.nodes.new("ShaderNodeMapping")
         mp.inputs["Scale"].default_value = (uv_scale, uv_scale, uv_scale)

@@ -496,3 +496,31 @@
 ### 3. 待跟进项（下一阶段：路线 A 实拍立面贴图精建）
 1. **待补拍实景视频**：`01_新饭堂与周边道路.mp4`、`02_东门至图书馆中轴.mp4`、`03_体育区与西南角.mp4` 等（存入 `珠科校园外景精建\参考资料\实景视频\`）。
 2. **路线 A 样板启动**：优先以**图书馆**或**新饭堂（膳香园）**做第一批「实拍立面透视裁正 + PBR 贴皮」样板。
+
+---
+
+## Stage 0 全量 Hero 体检与 Stage 1 路线 A 首战样板验收（2026-12-17 ~ 2026-12-18）
+
+> 采用「总控规划与五维验收 + codex 6.3astra 本地 3D 执行」双端闸门模式，Stage 1–4 采取**本地极致还原优先、不卡单文件体积上限**策略，Stage 5 统一做 Web 轻量化压缩。
+
+### 1. Stage 0：17 栋 PR #1 Hero 只读体检与在线补查
+- **体检结论（`renders_audit_hero\阶段0交接.md`、`table.md`、`hero_audit.json`）**：
+  - 检出 `youyong_guan.glb` 为 `REJECT`（3 层封闭体量 100% 遮盖露天双泳池），16 栋为 `FIX`；
+  - 精准定位 `game.js` 名称正则导致雅韵、怀德两翼及 5 个宿舍群共 43 栋低模未隐藏重影、`榕园西` 跨度超触发半径，以及五环体育馆西南角残留细白线实为 `refine_campus.py` 4599–4633 行合批的旧球场金属围栏；
+  - 检出 `shanxiang_canteen.glb`（`-2.45m`）与 `wuhuan_gym.glb`（`-0.93m`）两处上部挑檐越路，以及多栋凹多边形教学楼屋顶跨院黑三角问题。
+- **在线补查归档（`参考资料\在线补查\`）**：合规归档 18 张公开实拍与航拍参考图（含 `15.86 MB` 沿海纵向航拍、图书馆正面广场与侧翼、膳香园 `1080×607` 高清同视角图、高尔夫打位四视图、露天泳池比赛实拍及 2024 宿舍标注航拍），附 `sources.json` 来源登记。
+
+### 2. Stage 1：止血修复与路线 A 首批极致样板（图书馆 + 膳香园）
+- **底座与前端止血**：
+  - `game.js`：从 `heroZones` 摘除 `youyong_guan.glb` 恢复露天双蓝泳池；升级低模隐藏逻辑为按 `osm_id` 精确匹配消除 43 栋重影，修复远近碰撞恢复与 `榕园西` 覆盖拆分；
+  - `refine_campus.py`：按包围盒精准过滤五环体育馆西南角两圈旧围栏（`west_comparison.png` 差分确认 100% 剔除、零误伤）；
+  - `build_street_furniture.py`：Principled BSDF 改为按 `node.type` 查找，兼容中文界面 Blender 无参运行。
+- **路线 A 管线与样板落盘**：
+  - 新建 `prepare_hero_facades.py`（实拍透视裁正与 BaseColor/Normal/Roughness/AO/ORM 分离）与独立门禁脚本 `verify_hero_clearance.py`；
+  - **图书馆**（`build_library_hero.py` → `library_building.glb`，`8.51 MB` / `36,260` 三角）：实拍红砖与 8 层镂空玻璃中庭/室内楼板、左右行政翼、白色屋顶花架与红毯大台阶，最近道路净距 `52.78m`（`library_building_gate.json` `pass: true`）；
+  - **膳香园/新饭堂**（`build_extra_hero.py` → `shanxiang_canteen.glb`，`11.06 MB` / `22,604` 三角）：消除 `-2.45m` 越路违例至 **`+9.75m` 净空**（距停车场 `23.20m`、距支路 `14.03m`），宽体白色贴砖斜柱外廊、深红砖黑框凹窗与「膳香园」门头（`shanxiang_canteen_gate.json` `pass: true`）。
+
+### 3. 总控五维验收结果
+- **语法与门禁**：7 个 Python 脚本 `py_compile` 与 `node --check game.js` 全通过；`模型核验.json`：`[RoadGate]` 0 违例、`glb_mb: 16.38`（`17,180,204 B`）、`no_uv_meshes: 0`、`bad_building_solids: []`、`blender_glb_reimport: "passed"`。
+- **浏览器实机验收（`http://127.0.0.1:8788/game/?v=stage1_qa`）**：`49` 次请求 `0` 失败、`0` 控制台报错；实机确认图书馆无闪面、膳香园外廊招牌清晰、双蓝泳池完全恢复露天。
+- **带入 Stage 2 的遗留项**：① 膳香园屋顶上方底座旧牌匾与 Hero 门头重复（上下两块「膳香园」）；② `build_teach_hero.py` 凹角黑三角封院；③ 抖音同款电影级光影大气雾、地面大尺度斑驳粗糙度与 8 大地标一键自动巡游模式。

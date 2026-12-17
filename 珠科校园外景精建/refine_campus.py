@@ -4619,7 +4619,15 @@ if col_04:
             Vector((min_x - pad, max_y + pad)),
         ]
         fence_h = 3.2 if w_s < 40.0 else 2.2
-        for ci in range(4):
+        # Obsolete SW court fences. Match all four padded edges, keep lights.
+        bounds = (min_x-pad, max_x+pad, min_y-pad, max_y+pad)
+        obsolete = any(all(abs(a-b) < 0.03 for a,b in zip(bounds, ref)) for ref in (
+            (-367.95, -234.39, -1154.64, -1001.08),
+            (-290.01, -172.52, -1172.78, -1044.11),
+        ))
+        if obsolete:
+            print("[FenceFilter]", s_ob.name, bounds)
+        for ci in range(0 if obsolete else 4):
             ca, cb = corners[ci], corners[(ci + 1) % 4]
             edge_l = (cb - ca).length
             u_f = (cb - ca).normalized()

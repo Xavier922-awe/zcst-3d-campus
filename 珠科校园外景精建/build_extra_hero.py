@@ -1004,6 +1004,104 @@ def signed_area_poly(pts):
 
 
 # ---------------------------------------------------------------------- main
+def build_shanxiang_photo():
+    """Recess the hall behind the surveyed SE edge. Do not translate the lot or roads."""
+    import sys
+    sys.path.insert(0, str(HERE))
+    import build_library_hero as lib
+    import prepare_hero_facades as facade
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    data,nodes,ways = load_osm()
+    ring = [Vector((x,y,0)) for x,y in polygon_for(1306711848,nodes,ways,data)[0]]
+    if (ring[0]-ring[-1]).length < .01:
+        ring.pop()
+    start = min(range(len(ring)),key=lambda i:ring[i].y)
+    ring = ring[start:]+ring[:start]
+    a,b = ring[:2]
+    u = (b-a).normalized()
+    n = Vector((u.y,-u.x,0))
+    length = (b-a).length
+    assert 105 < length < 110 and n.x > .8
+    arch = lib.ArchMeshBuilder(facade.materials())
+    box = arch.add_box
+    frame,glass = '图馆_深灰铝框','外景 · 通透蓝幕墙窗_Emissive_Window'
+    stone,shadow = '图馆_花岗岩台基PBR','图馆_室内暗影'
+    # Trim both side edges at the recessed facade without moving rear OSM corners.
+    def trim(p,q):
+        return p+(q-p)*(-8.4/(q-p).dot(n))
+    hall = [trim(a,ring[-1]),trim(b,ring[2]),*ring[2:]]
+    def slab(poly,z,h,material):
+        # Ear clipping keeps roof triangles inside the notches of the surveyed outline.
+        bm = arch.bm
+        rows = [[bm.verts.new((p.x,p.y,height)) for p in poly] for height in (z,z+h)]
+        lo,hi=rows
+        faces=[bm.faces.new(lo[::-1]),bm.faces.new(hi)]
+        for i in range(len(poly)):
+            faces.append(bm.faces.new((lo[i-1],lo[i],hi[i],hi[i-1])))
+        for face in faces:
+            face.material_index=arch.mat_idx[material]
+        bm.normal_update()
+        bmesh.ops.triangulate(bm,faces=faces[:2],ngon_method='EAR_CLIP')
+        for face in bm.faces:
+            if all(abs(v.co.z-z-h) < 1e-4 for v in face.verts):
+                assert face.normal.z > .99, "Roof triangulation folded across a notch"
+    slab(hall,0,.51,stone)
+    slab(hall,6.32,.46,'图馆_退台屋面')
+    # One continuous shaded porch. The roof edge stays inside the original parcel.
+    mid=(a+b)*.5
+    box(mid-n*4.13,u,n,length+.6,9.35,.42,6.00,'图馆_清水混凝土PBR')
+    box(mid+n*.39,u,n,length+.6,.39,1.18,5.98,'tile')
+    for i in range(12):
+        box(a+u*((i+.5)*length/12)+n*.596,u,n,length/12,.025,1.18,5.98,'fascia')
+    box(mid-n*4.65,u,n,length,8.2,.51,0,stone)
+    for i in range(3):
+        box(mid+n*(.52-i*.43),u,n,length,.44,(i+1)*.165,0,stone)
+    box(mid-n*4.20,u,n,length,6.95,.022,.51,'图馆_清水混凝土PBR')
+    for i in range(12):
+        p=a+u*(1.2+i*(length-2.4)/11)
+        # Shift the head back along the facade, leaving a broad tiled reveal.
+        first=len(arch.bm.verts)
+        box(p-n*1.62,u,n,.96,1.48,5.5,.52,'tile')
+        arch.bm.verts.ensure_lookup_table()
+        for j in range(first,len(arch.bm.verts)):
+            v=arch.bm.verts[j]
+            v.co += (n*.47-u*.63)*((v.co.z-.52)/5.5)
+        box(p-n*1.62,u,n,1.02,1.54,.18,.52,stone)
+        box(p-n*4.63-u*.63,u,n,.98,7.58,.28,5.74,'图馆_清水混凝土PBR')
+    for edge,p in enumerate(hall):
+        q=hall[(edge+1)%len(hall)]
+        axis=(q-p).normalized()
+        normal=Vector((axis.y,-axis.x,0))
+        size=(q-p).length
+        bays=max(1,round(size/2.65))
+        pitch=size/bays
+        box((p+q)/2-normal*.95,axis,normal,size,.16,5.82,.51,shadow)
+        box((p+q)/2,axis,normal,size,.46,1.57,4.86,'brick')
+        box((p+q)/2,axis,normal,size,.56,.20,6.43,'tile')
+        for j in range(bays):
+            center=p+axis*((j+.5)*pitch)
+            door=edge==0 and any(abs((j+.5)/bays-frac)<.034 for frac in (.22,.5,.78))
+            width=pitch*(.95 if door else .58)
+            sill=.53 if door else 1.42
+            if not door:
+                box(center,axis,normal,pitch,.46,.91,.51,'brick')
+                box(center+normal*.09,axis,normal,pitch,.48,.08,1.37,'brick')
+            for side in (-1,1):
+                box(center+axis*side*(width+pitch)/4,axis,normal,(pitch-width)/2,.46,4.86-sill,sill,'brick')
+                box(center+axis*side*width/2,axis,normal,.086,.15,4.86-sill,sill,frame)
+            box(center-normal*.09,axis,normal,width,.046,4.86-sill,sill,glass)
+            box(center,axis,normal,.065,.11,3.96-sill,sill,frame)
+            for h in (sill,3.02,3.96,4.78):
+                box(center,axis,normal,width,.14,.087,h,frame)
+            if door:
+                for side in (-1,1):
+                    box(center+axis*side*.13+normal*.155,axis,normal,.048,.08,.78,1.35,'bronze')
+    box(mid-n*7.73,u,n,7.24,.28,1.41,4.02,'bronze')
+    box(mid-n*7.54,u,n,7.10,.13,1.29,4.08,'sign')
+    arch.to_object('膳香园 · 实拍外廊')
+    facade.export_glb(OUT_DIR/'shanxiang_canteen.glb')
+
+
 def main() -> None:
     argv = sys.argv
     only = None
@@ -1018,6 +1116,9 @@ def main() -> None:
         if "--render" in rest:
             do_render = True
 
+    if only == ["shanxiang"]:
+        build_shanxiang_photo()
+        return
     data, nodes, ways = load_osm()
     reports = []
     mats = _add_extra_materials(build_pbr_materials(6))
@@ -1025,6 +1126,9 @@ def main() -> None:
     # ---- singles ----
     keys = [k for k in (only or list(SINGLES)) if k in SINGLES]
     for k in keys:
+        if k == "shanxiang":
+            build_shanxiang_photo()
+            continue
         spec = SINGLES[k]
         bpy.ops.wm.read_factory_settings(use_empty=True)
         mats = _add_extra_materials(build_pbr_materials(spec["floors"]))
