@@ -6,7 +6,7 @@ import json, sys, math, tempfile, subprocess, os
 import numpy as np
 
 ROOT=Path(__file__).resolve().parent
-OUT=ROOT/'renders_stage2'
+OUT=ROOT/'renders_stage3'
 BLENDER=os.environ.get('BLENDER_EXE',r'D:\华为长征星火\Blender准备\blender-4.5.16-windows-x64\blender.exe')
 
 
@@ -16,6 +16,7 @@ def extract(path,tmp):
     bpy.ops.import_scene.gltf(filepath=path)
     verts,faces,normals,uv,missing=[],[],[],[],[]
     roof_material=[]
+    caps=[]
     offset=0
     for obj in bpy.context.scene.objects:
         if obj.type!='MESH': continue
@@ -27,12 +28,14 @@ def extract(path,tmp):
         if not mesh.uv_layers: missing.append(obj.name)
         m=np.linalg.inv(mat[:3,:3])
         for t in mesh.loop_triangles:
+            name=mesh.materials[t.material_index].name if mesh.materials else ''
+            caps.append(name[7:].split('.')[0] if name.startswith('S3_Cap_') else '')
             roof_material.append(bool(mesh.materials) and "退台屋面" in mesh.materials[t.material_index].name)
             faces.append([offset+i for i in t.vertices])
             normals.append(np.array(t.split_normals)@m)
             uv.append([list(mesh.uv_layers.active.data[j].uv) for j in t.loops] if mesh.uv_layers else [[0,0]]*3)
         offset+=len(mesh.vertices)
-    np.savez(tmp,v=np.vstack(verts),f=faces,n=normals,uv=uv,missing=missing,roof=roof_material)
+    np.savez(tmp,v=np.vstack(verts),f=faces,n=normals,uv=uv,missing=missing,roof=roof_material,caps=caps)
 
 
 def roads():
@@ -76,6 +79,7 @@ def verify(path,network,voids):
                         '-P',str(Path(__file__).resolve()),'--',str(path),file],check=True,stdout=subprocess.DEVNULL)
         with np.load(file) as d:
             roof_material=d['roof']
+            cap_ids=d['caps']
             v,f,n,uv,missing=[d[k] for k in ('v','f','n','uv','missing')]
     xyz=v[f]
     cross=np.cross(xyz[:,1]-xyz[:,0],xyz[:,2]-xyz[:,0])
@@ -144,6 +148,47 @@ def verify(path,network,voids):
         gaps=poly.convex_hull.difference(poly).buffer(-.01)
         voids.extend(list(sh.get_parts(gaps)))
         overlap+=float(cap_union.intersection(gaps).area)
+    from prepare_hero_facades import S3_IDS,CULTURE,s3_ground,site_masks
+    extra={}
+    if path.stem in S3_IDS or path.stem=='guoxue_building':
+        plans=dict(s3_ground())
+        keys=CULTURE if path.stem=='guoxue_building' else (path.stem,)
+        details={}
+        for part in keys:
+            mask=(cap_ids==part)
+            assert mask.any(), 'Missing roof '+part
+            reversed_top+=int(np.sum(cross[mask,2]<=0))
+            union=sh.union_all(tri[mask])
+            expected=plans[part]
+            if part=='pavilion':
+                # Square tower on a smaller footprint within the pavilion parcel.
+                expected=sh.box(-335.0,-149.5,-325.0,-139.5)
+            gaps=expected.convex_hull.difference(expected).buffer(-.003)
+            voids.extend(list(sh.get_parts(gaps)))
+            crossarea=union.intersection(gaps).area
+            excess=union.difference(expected.buffer(.002)).area
+            missing_area=expected.buffer(-.002).difference(union).area
+            spill+=excess
+            overlap+=crossarea
+            uncovered+=missing_area
+            details[part]=dict(cap_triangles=int(mask.sum()),area_m2=union.area,spill_m2=excess,
+                               uncovered_m2=missing_area,cross_void_area_m2=crossarea)
+        extra['roofs']=details
+        if path.stem=='youyong_guan':
+            pools=[sh.box(x-12.5,-933.7,x+12.5,-883.7) for x in (-681.2,-645.8)]
+            projection=sh.union_all(tri[abs(cross[:,2])>1e-9])
+            extra['pool_all_m2']=[projection.intersection(pool).area for pool in pools]
+            extra['pool_roof_m2']=[union.intersection(pool).area for pool in pools]
+            extra['pool_gap_m']=[union.distance(pool) for pool in pools]
+            overlap+=sum(extra['pool_all_m2'])
+        if path.stem=='guoxue_building':
+            walk,bamboo=site_masks()
+            extra['boardwalk_gap_m']=float(sh.distance(tri,walk).min())
+            extra['bamboo_gap_m']=float(sh.distance(tri,bamboo).min())
+        if path.stem=='wuhuan_gym':
+            for rid,w,line in network:
+                if rid==170646996:
+                    extra['road_170646996_m']=float(sh.distance(tri,line).min()-w)
     checks=winding(v,f)
     result=dict(uncovered_m2=uncovered,reversed_roof=reversed_top,roof_spill_m2=spill,file=str(path),bytes=path.stat().st_size,vertices=len(v),triangles=len(f),no_uv_meshes=len(missing),
         missing=missing.tolist(),invalid_uv=int((~np.isfinite(uv)).sum()),zero_uv_triangles=int((abs(uv_area)<1e-12).sum()),
@@ -151,7 +196,8 @@ def verify(path,network,voids):
         nearest_road=closest,nearest_xy=xy,vertex_m=vertex,triangle_m=best,road_665161090_m=specified,
         parking_m=lot,branch_m=side,void_masks=len(voids),cross_void_area_m2=overlap,
         large_downward_faces_review=large.tolist(),roof_review='geometry only; inspect top render for material artifacts')
-    result['pass']=bool(min(vertex,best,lot,side)>=.5 and uncovered<1e-6 and spill<1e-6 and not reversed_top and overlap<1e-6 and not any(result[k] for k in
+    result.update(extra)
+    result['pass']=bool(min(extra.get('boardwalk_gap_m',1),extra.get('bamboo_gap_m',1))>0 and min(vertex,best,lot,side)>=.5 and uncovered<1e-6 and spill<1e-6 and not reversed_top and overlap<1e-6 and not any(result[k] for k in
         ['no_uv_meshes','invalid_uv','zero_uv_triangles','degenerate','opposed_normals','unbalanced_edges','inverted_components']))
     return result
 

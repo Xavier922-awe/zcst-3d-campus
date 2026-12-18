@@ -240,7 +240,15 @@ dialog #close{white-space:nowrap}
 }
 #cinema button:hover { background: #ffffff2b; }
 #take-bar button[aria-pressed=true] { color: #162f37; background: #fff2d4; }
-@media(max-width: 1250px) {
+#take-bar { scroll-behavior: smooth; }
+#cinema #take-bar button { flex: 0 0 auto; }
+@media(min-width: 1280px) and (max-width: 1450px) {
+  #cinema #take-bar button {
+    font-size: clamp(12px, .94vw, 13px);
+    padding-inline: clamp(6px, calc(3vw - 32px), 11px);
+  }
+}
+@media(max-width: 1279px) {
   #take-bar { left: 2vw; transform: none; max-width: calc(96vw - 190px); }
 }
 @media(max-width: 760px) {

@@ -180,10 +180,10 @@ def prepare_teaching():
     (TEACH_DIR/'sources.json').write_text(json.dumps(log,indent=2),encoding='utf8')
 
 
-def materials(teaching=None):
+def materials(teaching=None,stage3=None):
     import bpy
     result={}
-    folder=TEACH_DIR if teaching else OUT
+    folder=S3/"facades" if stage3 else TEACH_DIR if teaching else OUT
     def flat(key,color,rough=.7,metal=0):
         m=bpy.data.materials.new(key)
         result[key]=m
@@ -201,7 +201,7 @@ def materials(teaching=None):
             node.image.colorspace_settings.name='Non-Color'
         return node.outputs['Color']
 
-    for key in ([teaching,'ivory','tower'] if teaching else [*SCALE,'pier','fascia']):
+    for key in (stage3[1] if stage3 else [teaching,'ivory','tower'] if teaching else [*SCALE,'pier','fascia']):
         source={'pier':'library','fascia':'tile'}.get(key,key)
         tree,bs=flat(key,(1,1,1))
         link=tree.links.new
@@ -220,7 +220,16 @@ def materials(teaching=None):
         g=tree.nodes.new('ShaderNodeGroup')
         g.node_tree=group
         link(split.outputs[0],g.inputs['Occlusion'])
-    if not teaching:
+    if stage3:
+        if (folder/(stage3[0]+'_sign.png')).exists():
+            tree,bs=flat('sign',(1,1,1))
+            tree.links.new(texture(tree,stage3[0]+'_sign'),bs.inputs['Base Color'])
+        for name,rgb in {'ivory':(.89,.84,.74),'white':(.93,.94,.93),'oak':(.33,.095,.034),
+                         'timber':(.17,.052,.024),'green':(.041,.245,.113),'jade':(.049,.14,.14),
+                         'gold':(.94,.57,.046),'cobalt':(.016,.24,.72),'black':(.014,.018,.024),
+                         'scarlet':(.79,.027,.019),'leaf':(.026,.40,.085),'grey':(.31,.36,.39)}.items():
+            flat(name,rgb,.62)
+    elif not teaching:
         tree,bs=flat('sign',(1,1,1))
         tree.links.new(texture(tree,'sign'),bs.inputs['Base Color'])
     for key,color,rough,metal in [
@@ -232,7 +241,9 @@ def materials(teaching=None):
     _,glass=flat('外景 · 通透蓝幕墙窗_Emissive_Window',(.135,.235,.265),.11,.12)
     glass.inputs['Transmission Weight'].default_value=.45
     glass.inputs['IOR'].default_value=1.48
-    if teaching:
+    if stage3:
+        glass.inputs['Transmission Weight'].default_value=.15
+    elif teaching:
         glass.inputs['Transmission Weight'].default_value=.13
         glass.inputs['Base Color'].default_value=(.09,.165,.215,1)
         if teaching in ('mingde','bowen','zhishan'):
@@ -253,6 +264,130 @@ def export_glb(path):
         export_animations=False,export_extras=True,export_tangents=True)=={'FINISHED'}
 
 
+S3=ROOT/'renders_stage3'
+S3_IDS={'wuhuan_gym':170277511,'jiufan_canteen':170640776,'yayun_building':1306711849,
+        'huide_west':1469350840,'huide_east':1469350841,'golf_center':0,'youyong_guan':0,
+        'zhengxin':20125195,'exchange':20125186,'health':20125182,'pavilion':1469345056}
+CULTURE=('zhengxin','exchange','health','pavilion')
+
+def site_masks():
+    import shapely as sh
+    data=json.loads((S3/'site.json').read_text())
+    return (sh.union_all([sh.Polygon(t) for t in data['walk'] if sh.Polygon(t).area>1e-9]),
+            sh.union_all([sh.Point(x,y).buffer(r) for x,y,r in data['bamboo']]))
+
+def s3_ground():
+    import shapely as sh,math
+    from verify_hero_clearance import roads
+    data=json.loads((ROOT.parent/'珠科校园3D初版/campus-osm.json').read_text('utf8'))['elements']
+    sx=111319.49*math.cos(math.radians(22.055417480487804))
+    nodes={r['id']:((r['lon']-113.39896452439022)*sx,(r['lat']-22.055417480487804)*110747) for r in data if r['type']=='node'}
+    ways={r['id']:r for r in data if r['type']=='way'}
+    network=list(roads())
+    walk,bamboo=site_masks()
+    for key,oid in S3_IDS.items():
+        def line(i):return sh.LineString([nodes[j] for j in ways[i]['nodes']])
+        if key=='youyong_guan':
+            p=sh.box(-681.8,-880.1,-642.6,-862.5)
+        elif key=='golf_center':
+            u=np.array([.94,.34]);u/=np.linalg.norm(u)
+            v=np.array([-u[1],u[0]])
+            p=sh.Polygon([(-92,-1085)+u*t+v*(104+h) for t,h in [(-8.4,-3.64),(29.4,-3.64),(29.4,4.25),(-8.4,4.25)]])
+        elif oid in ways:
+            p=sh.Polygon(line(oid))
+        else:
+            members=next(r for r in data if r['type']=='relation' and r['id']==oid)['members']
+            def rings(role):
+                joined=sh.line_merge(sh.MultiLineString([line(m['ref']) for m in members if m['role']==role]))
+                return [l.coords for l in sh.get_parts(joined)]
+            p=sh.Polygon(rings('outer')[0],rings('inner'))
+        if key in CULTURE:
+            for _,width,road in network:
+                if p.distance(road)<width+2.3:
+                    p=p.difference(road.buffer(width+2.3,quad_segs=24))
+            p=p.difference(walk.buffer(1.45)).difference(bamboo.buffer(1.35))
+            p=max(sh.get_parts(p),key=lambda q:q.area).simplify(.07)
+        yield key,sh.orient_polygons(p)
+
+def prepare_stage3():
+    import shapely as sh
+    from PIL import Image,ImageOps,ImageDraw,ImageFont
+    out=S3/'facades'
+    out.mkdir(exist_ok=True,parents=True)
+    golf=REF/'在线补查/高尔夫教学中心'
+    sports=REF/'在线补查/体育片区'
+    # Native pixels, clockwise. Sample only unobscured portions of the material.
+    samples={
+        'gym':(REF/'28.jpg',[(223,245),(265,248),(265,268),(223,266)]),
+        'orange':(REF/'28.jpg',[(179,252),(198,253),(198,295),(177,296)]),
+        'sand':(REF/'27.jpg',[(883,143),(956,162),(955,182),(883,163)]),
+        'red':(REF/'25.jpg',[(510,253),(557,250),(557,260),(510,264)]),
+        'clay':(REF/'24.jpg',[(103,221),(215,221),(215,234),(103,235)]),
+        'cream':(golf/'廊下梁柱与绿裙近景.jpg',[(272,86),(330,87),(330,148),(272,146)]),
+        'blue':(sports/'游泳比赛_出发台与池边围网.jpg',[(510,139),(609,129),(609,142),(510,153)]),
+        'stone':(REF/'08.jpg',[(828,922),(958,923),(958,1145),(828,1147)]),
+        'brick':(REF/'21.jpg',[(1085,360),(1162,383),(1162,534),(1085,511)]),
+        'tile':(REF/'07.jpg',[(1671,908),(1998,924),(1958,1005),(1640,984)])}
+    sources={}
+    for i,(key,(path,quad)) in enumerate(samples.items()):
+        patch,h=rectify(ImageOps.exif_transpose(Image.open(path)).convert('RGB'),quad)
+        patch.save(out/(key+'_sample.png'))
+        # White-balance the shaded golf colonnade and the aerial roof sample.
+        if key in ('cream','tile','red'):
+            median=np.median(np.asarray(patch),axis=(0,1))
+            target={'cream':[229,196,134],'tile':[73,103,105],'red':[156,71,51]}[key]
+            patch=Image.fromarray(np.clip(np.asarray(patch)-median+target,0,255).astype('uint8'))
+        sheet(key,patch,1.,i+84,out)
+        sources[key]=dict(source=str(path.relative_to(REF)),quad=quad,inverse_h=h)
+    board=golf/'入口景墙与校徽.jpg'
+    quad=[(108,57),(939,46),(939,275),(108,280)]
+    panel,h=rectify(Image.open(board).convert('RGB'),quad)
+    panel.save(out/'golf_center_sign.png')
+    sources['golf_center_sign']=dict(source=str(board.relative_to(REF)),quad=quad,inverse_h=h)
+    for key,txt,vertical in [('jiufan_canteen','知味园',False),('yayun_building','音乐舞蹈学院',True)]:
+        w,h=(360,2250) if vertical else (1600,436)
+        im=Image.new('RGB',(w,h),'#813626' if vertical else '#473026')
+        d=ImageDraw.Draw(im)
+        font=ImageFont.truetype('C:/Windows/Fonts/msyhbd.ttc',260 if vertical else 310)
+        for i,ch in enumerate(txt):
+            xy=(w*.5,(i+.5)*h/len(txt)) if vertical else ((i+.5)*w/len(txt),h*.46)
+            d.text(xy,ch,anchor='mm',font=font,fill='#ffcf40' if vertical else '#ffe09a')
+        im.save(out/(key+'_sign.png'))
+        sources[key+'_sign']=dict(text=txt,method='typeset')
+    (out/'sources.json').write_text(json.dumps(sources,ensure_ascii=False,indent=2),'utf8')
+    plans={}
+    for key,p in s3_ground():
+        assert p.is_valid
+        rings=[list(r.coords)[:-1] for r in [p.exterior,*p.interiors]]
+        cells=[p]
+        # Cut the cultural roofs into continuous pitched strips before triangulation.
+        if key in CULTURE and key!='pavilion':
+            dx,dy={'zhengxin':(.43,.903),'exchange':(.55,-.835),'health':(.61,.792)}[key]
+            u=np.array([dx,dy]);u/=np.linalg.norm(u)
+            v=np.array([-u[1],u[0]])
+            bounds=np.array(rings[0])@v
+            low,high=min(bounds),max(bounds)
+            count=2*{'exchange':3,'zhengxin':3,'health':1}[key]
+            div=np.linspace(low,high,count+1)
+            cells=[]
+            for a,b in zip(div,div[1:]):
+                strip=sh.Polygon([u*t+v*s for t,s in [(-2000,a),(2000,a),(2000,b),(-2000,b)]])
+                cells.extend(q for q in sh.get_parts(p.intersection(strip)) if q.area>1e-6)
+            def rise(x,y):
+                t=(np.array([x,y])@v-low)/(high-low)*count
+                return round(3.2*(1-abs(t%2-1)),6)
+        else:
+            def rise(x,y):return 0.
+        tris=[]
+        for cell in cells:
+            for t in sh.constrained_delaunay_triangles(cell).geoms:
+                if t.area>1e-6:
+                    tris.append([(x,y,rise(x,y)) for x,y in sh.orient_polygons(t).exterior.coords[:-1]])
+        assert sh.union_all([sh.Polygon(q) for q in tris]).symmetric_difference(p).area<.001
+        plans[key]=dict(rings=rings,triangles=tris)
+    (S3/'plans.json').write_text(json.dumps(plans),'utf8')
+
+
 if __name__=='__main__':
     import sys
-    prepare_teaching() if '--teach' in sys.argv else main()
+    prepare_stage3() if '--stage3' in sys.argv else prepare_teaching() if '--teach' in sys.argv else main()

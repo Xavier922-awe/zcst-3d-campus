@@ -1,0 +1,461 @@
+[
+  {
+    "uncovered_m2": 0.0,
+    "reversed_roof": 0,
+    "roof_spill_m2": 0.0,
+    "file": "D:\\珠海科技学院\\人工智能导论\\珠小科迎新问答\\game\\assets\\buildings\\wuhuan_gym.glb",
+    "bytes": 9455244,
+    "vertices": 27744,
+    "triangles": 13868,
+    "no_uv_meshes": 0,
+    "missing": [],
+    "invalid_uv": 0,
+    "zero_uv_triangles": 0,
+    "degenerate": 0,
+    "opposed_normals": 0,
+    "components": 520,
+    "unbalanced_edges": 0,
+    "inverted_components": 0,
+    "nearest_road": 170646997,
+    "nearest_xy": [
+      -138.49188232421875,
+      -1029.1490478515625
+    ],
+    "vertex_m": 2.397433426893163,
+    "triangle_m": 2.397433426893163,
+    "road_665161090_m": 76.30761687633446,
+    "parking_m": 1488.9797113115712,
+    "branch_m": 1521.4540446761557,
+    "void_masks": 1,
+    "cross_void_area_m2": 0.0,
+    "large_downward_faces_review": [
+      972,
+      979,
+      994,
+      995,
+      1798,
+      1799
+    ],
+    "roof_review": "geometry only; inspect top render for material artifacts",
+    "roofs": {
+      "wuhuan_gym": {
+        "cap_triangles": 2,
+        "area_m2": 5841.906350190751,
+        "spill_m2": 0.0,
+        "uncovered_m2": 0.0,
+        "cross_void_area_m2": 0.0
+      }
+    },
+    "road_170646996_m": 4.799053882463269,
+    "pass": true,
+    "sha256": "0dc17037fdc35d2a2d8abc55ce13412fea93ffa1c32300a3823a23817b199cb3"
+  },
+  {
+    "uncovered_m2": 0.0,
+    "reversed_roof": 0,
+    "roof_spill_m2": 0.0,
+    "file": "D:\\珠海科技学院\\人工智能导论\\珠小科迎新问答\\game\\assets\\buildings\\jiufan_canteen.glb",
+    "bytes": 5204648,
+    "vertices": 16896,
+    "triangles": 8424,
+    "no_uv_meshes": 0,
+    "missing": [],
+    "invalid_uv": 0,
+    "zero_uv_triangles": 0,
+    "degenerate": 0,
+    "opposed_normals": 0,
+    "components": 688,
+    "unbalanced_edges": 0,
+    "inverted_components": 0,
+    "nearest_road": 170561554,
+    "nearest_xy": [
+      -444.2983093261719,
+      -828.3206787109375
+    ],
+    "vertex_m": 25.805682053439714,
+    "triangle_m": 25.805682053439714,
+    "road_665161090_m": 127.38765557891637,
+    "parking_m": 1350.5467627312412,
+    "branch_m": 1386.5799739005795,
+    "void_masks": 1,
+    "cross_void_area_m2": 0.0,
+    "large_downward_faces_review": [
+      2232,
+      2239,
+      2246,
+      2253,
+      2260,
+      2267,
+      2274,
+      2281,
+      2288,
+      2295,
+      2302,
+      2309
+    ],
+    "roof_review": "geometry only; inspect top render for material artifacts",
+    "roofs": {
+      "jiufan_canteen": {
+        "cap_triangles": 12,
+        "area_m2": 9225.668215660378,
+        "spill_m2": 0.0,
+        "uncovered_m2": 0.0,
+        "cross_void_area_m2": 0.0
+      }
+    },
+    "pass": true,
+    "sha256": "9e250e847f86f60d7fe205d3610271706a62bac4b27cf585453c4bca9f32e7dd"
+  },
+  {
+    "uncovered_m2": 0.0,
+    "reversed_roof": 0,
+    "roof_spill_m2": 0.0,
+    "file": "D:\\珠海科技学院\\人工智能导论\\珠小科迎新问答\\game\\assets\\buildings\\yayun_building.glb",
+    "bytes": 6799084,
+    "vertices": 30912,
+    "triangles": 15444,
+    "no_uv_meshes": 0,
+    "missing": [],
+    "invalid_uv": 0,
+    "zero_uv_triangles": 0,
+    "degenerate": 0,
+    "opposed_normals": 0,
+    "components": 1281,
+    "unbalanced_edges": 0,
+    "inverted_components": 0,
+    "nearest_road": 170646997,
+    "nearest_xy": [
+      -281.9600524902344,
+      -1268.3594970703125
+    ],
+    "vertex_m": 8.766835860597183,
+    "triangle_m": 8.766835860597183,
+    "road_665161090_m": 270.55888376867864,
+    "parking_m": 1738.3839298478263,
+    "branch_m": 1771.1616023047977,
+    "void_masks": 2,
+    "cross_void_area_m2": 0.0,
+    "large_downward_faces_review": [
+      1620,
+      1634,
+      1641,
+      1648,
+      1655
+    ],
+    "roof_review": "geometry only; inspect top render for material artifacts",
+    "roofs": {
+      "yayun_building": {
+        "cap_triangles": 6,
+        "area_m2": 5160.755890544504,
+        "spill_m2": 0.0,
+        "uncovered_m2": 0.0,
+        "cross_void_area_m2": 0.0
+      }
+    },
+    "pass": true,
+    "sha256": "583508cdeb9edda48764640fce50cb64462a8bee7b535277e3a55ae8517626e4"
+  },
+  {
+    "uncovered_m2": 0.0,
+    "reversed_roof": 0,
+    "roof_spill_m2": 0.0,
+    "file": "D:\\珠海科技学院\\人工智能导论\\珠小科迎新问答\\game\\assets\\buildings\\huide_west.glb",
+    "bytes": 4857992,
+    "vertices": 3144,
+    "triangles": 1564,
+    "no_uv_meshes": 0,
+    "missing": [],
+    "invalid_uv": 0,
+    "zero_uv_triangles": 0,
+    "degenerate": 0,
+    "opposed_normals": 0,
+    "components": 127,
+    "unbalanced_edges": 0,
+    "inverted_components": 0,
+    "nearest_road": 665161085,
+    "nearest_xy": [
+      -1.2918611764907837,
+      265.4674377441406
+    ],
+    "vertex_m": 1.735308511152697,
+    "triangle_m": 1.735308511152697,
+    "road_665161090_m": 117.37502503878494,
+    "parking_m": 317.58537821346744,
+    "branch_m": 308.9785159443919,
+    "void_masks": 1,
+    "cross_void_area_m2": 0.0,
+    "large_downward_faces_review": [
+      504,
+      518,
+      525
+    ],
+    "roof_review": "geometry only; inspect top render for material artifacts",
+    "roofs": {
+      "huide_west": {
+        "cap_triangles": 4,
+        "area_m2": 479.66242664713536,
+        "spill_m2": 0.0,
+        "uncovered_m2": 0.0,
+        "cross_void_area_m2": 0.0
+      }
+    },
+    "pass": true,
+    "sha256": "189388ffc1260da26436c46e3bc120aa9231e8573f20e3c73dd3997fbf93f5a3"
+  },
+  {
+    "uncovered_m2": 0.0,
+    "reversed_roof": 0,
+    "roof_spill_m2": 0.0,
+    "file": "D:\\珠海科技学院\\人工智能导论\\珠小科迎新问答\\game\\assets\\buildings\\huide_east.glb",
+    "bytes": 5230052,
+    "vertices": 10440,
+    "triangles": 5200,
+    "no_uv_meshes": 0,
+    "missing": [],
+    "invalid_uv": 0,
+    "zero_uv_triangles": 0,
+    "degenerate": 0,
+    "opposed_normals": 0,
+    "components": 422,
+    "unbalanced_edges": 0,
+    "inverted_components": 0,
+    "nearest_road": 665161085,
+    "nearest_xy": [
+      58.14851379394531,
+      264.08038330078125
+    ],
+    "vertex_m": 1.5645431519859665,
+    "triangle_m": 1.5645431519859665,
+    "road_665161090_m": 66.3145913277357,
+    "parking_m": 233.03140921987054,
+    "branch_m": 217.94230928159826,
+    "void_masks": 3,
+    "cross_void_area_m2": 0.0,
+    "large_downward_faces_review": [
+      1656,
+      1663,
+      1670,
+      1677,
+      1684,
+      1691,
+      1698,
+      1705,
+      1712,
+      1719
+    ],
+    "roof_review": "geometry only; inspect top render for material artifacts",
+    "roofs": {
+      "huide_east": {
+        "cap_triangles": 10,
+        "area_m2": 3949.5544780530035,
+        "spill_m2": 0.0,
+        "uncovered_m2": 0.0,
+        "cross_void_area_m2": 0.0
+      }
+    },
+    "pass": true,
+    "sha256": "d1f0451858bf458aa56d7dc8bd181ce6ed50ee038e95125a83276ed2e791fef0"
+  },
+  {
+    "uncovered_m2": 0.0,
+    "reversed_roof": 0,
+    "roof_spill_m2": 0.0,
+    "file": "D:\\珠海科技学院\\人工智能导论\\珠小科迎新问答\\game\\assets\\buildings\\golf_center.glb",
+    "bytes": 3874000,
+    "vertices": 4140,
+    "triangles": 2068,
+    "no_uv_meshes": 0,
+    "missing": [],
+    "invalid_uv": 0,
+    "zero_uv_triangles": 0,
+    "degenerate": 0,
+    "opposed_normals": 0,
+    "components": 172,
+    "unbalanced_edges": 0,
+    "inverted_components": 0,
+    "nearest_road": 170646997,
+    "nearest_xy": [
+      -134.03521728515625,
+      -993.48095703125
+    ],
+    "vertex_m": 1.225440968348039,
+    "triangle_m": 1.225440968348039,
+    "road_665161090_m": 167.91260175918282,
+    "parking_m": 1460.8844633513042,
+    "branch_m": 1491.6103222305421,
+    "void_masks": 1,
+    "cross_void_area_m2": 0.0,
+    "large_downward_faces_review": [
+      720,
+      727
+    ],
+    "roof_review": "geometry only; inspect top render for material artifacts",
+    "roofs": {
+      "golf_center": {
+        "cap_triangles": 2,
+        "area_m2": 298.241408505477,
+        "spill_m2": 0.0,
+        "uncovered_m2": 0.0,
+        "cross_void_area_m2": 0.0
+      }
+    },
+    "pass": true,
+    "sha256": "6bcd50461926114716701d04fb4c2623bc3e74ff17303a0276537a3ee4e9746a"
+  },
+  {
+    "uncovered_m2": 0.0,
+    "reversed_roof": 0,
+    "roof_spill_m2": 0.0,
+    "file": "D:\\珠海科技学院\\人工智能导论\\珠小科迎新问答\\game\\assets\\buildings\\youyong_guan.glb",
+    "bytes": 4766264,
+    "vertices": 20208,
+    "triangles": 10100,
+    "no_uv_meshes": 0,
+    "missing": [],
+    "invalid_uv": 0,
+    "zero_uv_triangles": 0,
+    "degenerate": 0,
+    "opposed_normals": 0,
+    "components": 793,
+    "unbalanced_edges": 0,
+    "inverted_components": 0,
+    "nearest_road": 170561554,
+    "nearest_xy": [
+      -628.4000244140625,
+      -938.1000366210938
+    ],
+    "vertex_m": 12.962070934229814,
+    "triangle_m": 12.962070934229814,
+    "road_665161090_m": 325.0236278629422,
+    "parking_m": 1606.6276956487106,
+    "branch_m": 1640.2408871497769,
+    "void_masks": 1,
+    "cross_void_area_m2": 0.0,
+    "large_downward_faces_review": [
+      876,
+      883
+    ],
+    "roof_review": "geometry only; inspect top render for material artifacts",
+    "roofs": {
+      "youyong_guan": {
+        "cap_triangles": 2,
+        "area_m2": 689.919257812202,
+        "spill_m2": 0.0,
+        "uncovered_m2": 0.0,
+        "cross_void_area_m2": 0.0
+      }
+    },
+    "pool_all_m2": [
+      0.0,
+      0.0
+    ],
+    "pool_roof_m2": [
+      0.0,
+      0.0
+    ],
+    "pool_gap_m": [
+      3.6000244140625455,
+      3.6000244140625455
+    ],
+    "pass": true,
+    "sha256": "4be27a336827dbf29248cae74e0929368b82cdd3824620150ffd3bbaf4771b31"
+  },
+  {
+    "uncovered_m2": 0.0,
+    "reversed_roof": 0,
+    "roof_spill_m2": 0.0,
+    "file": "D:\\珠海科技学院\\人工智能导论\\珠小科迎新问答\\game\\assets\\buildings\\guoxue_building.glb",
+    "bytes": 28755644,
+    "vertices": 289320,
+    "triangles": 144020,
+    "no_uv_meshes": 0,
+    "missing": [],
+    "invalid_uv": 0,
+    "zero_uv_triangles": 0,
+    "degenerate": 0,
+    "opposed_normals": 0,
+    "components": 10864,
+    "unbalanced_edges": 0,
+    "inverted_components": 0,
+    "nearest_road": 170568200,
+    "nearest_xy": [
+      -353.28392263960626,
+      -192.95186496496962
+    ],
+    "vertex_m": 1.1061490626162787,
+    "triangle_m": 1.0944222991167125,
+    "road_665161090_m": 168.16123322810398,
+    "parking_m": 855.172336621033,
+    "branch_m": 868.824035234932,
+    "void_masks": 14,
+    "cross_void_area_m2": 0.0,
+    "large_downward_faces_review": [
+      4152,
+      4166,
+      4180,
+      4194,
+      4222,
+      4257,
+      4264,
+      4306,
+      4327,
+      4348,
+      4355,
+      4362,
+      4369,
+      4383,
+      4390,
+      63274,
+      63281,
+      63302,
+      63309,
+      63351,
+      63449,
+      63477,
+      63526,
+      63533,
+      63554,
+      63561,
+      82385,
+      82420,
+      82455,
+      82462,
+      82469
+    ],
+    "roof_review": "geometry only; inspect top render for material artifacts",
+    "roofs": {
+      "zhengxin": {
+        "cap_triangles": 35,
+        "area_m2": 2888.0077320639975,
+        "spill_m2": 0.0,
+        "uncovered_m2": 0.0,
+        "cross_void_area_m2": 0.0
+      },
+      "exchange": {
+        "cap_triangles": 45,
+        "area_m2": 2047.0928581086919,
+        "spill_m2": 0.0,
+        "uncovered_m2": 0.0,
+        "cross_void_area_m2": 0.0
+      },
+      "health": {
+        "cap_triangles": 16,
+        "area_m2": 1088.2799745753873,
+        "spill_m2": 0.0,
+        "uncovered_m2": 0.0,
+        "cross_void_area_m2": 0.0
+      },
+      "pavilion": {
+        "cap_triangles": 64,
+        "area_m2": 100.0,
+        "spill_m2": 0.0,
+        "uncovered_m2": 0.0,
+        "cross_void_area_m2": 0.0
+      }
+    },
+    "boardwalk_gap_m": 0.6825772671373995,
+    "bamboo_gap_m": 1.4971311876287996,
+    "pass": true,
+    "sha256": "11d18468dc1ccf850fbe75f7f9efb081bbc94f1fcd96ec6a01d0b81c5a390c24"
+  }
+]

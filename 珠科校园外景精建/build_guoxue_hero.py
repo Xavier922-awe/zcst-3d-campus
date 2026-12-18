@@ -817,5 +817,123 @@ def build_guoxue_hero() -> None:
     print("[GuoxueHero] Exported:", json.dumps(report, ensure_ascii=False))
 
 
+def build_cultural_stage3():
+    """Run after prepare_hero_facades.py --stage3. Preserve the existing site vegetation."""
+    import sys
+    sys.path.insert(0,str(ROOT))
+    import prepare_hero_facades as photo
+    from build_extra_hero import new_builder,edge_frames,GLASS,FRAME,BASE,X,Y,Z
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    plans=json.loads((photo.S3/'plans.json').read_text('utf8'))
+    names={'zhengxin':'正心楼','exchange':'国际交流中心','health':'健康学院','pavilion':'国学院景观阁'}
+    for key in photo.CULTURE:
+        arch=new_builder(key,['brick','stone','tile'],'tile')
+        box=arch.add_box
+        if key=='pavilion':
+            c=Vector((-330,-144.5,0))
+            # Seven open galleries. Each roof sector pitches down and rises at its corners.
+            for floor in range(7):
+                z=.38+floor*3.26
+                radius=4.18-.12*floor
+                box(c,X,Y,2*radius,2*radius,.32,z,'stone')
+                box(c,X,Y,2*radius-2.15,2*radius-2.15,2.78,z+.31,'brick')
+                for side in range(4):
+                    u=[X,Y,-X,-Y][side]
+                    n=u.cross(Z)
+                    for j in range(-2,3):
+                        box(c+n*(radius-.28)+u*j*(radius-.38)/2,u,n,.22,.22,2.68,z+.31,'oak')
+                    box(c+n*(radius-1.02),u,n,2*radius-2.65,.16,1.84,z+.7,GLASS)
+                    for j in range(19):
+                        box(c+n*(radius-.09)+u*((j-9)*(radius-.13)/9),u,n,.065,.075,.91,z+.32,'timber')
+                    box(c+n*(radius-.09),u,n,2*radius,.12,.11,z+1.19,'oak')
+                    for j in range(13):
+                        box(c+n*(radius-.97)+u*((j-6)*(radius-1.37)/6),u,n,.075,.08,1.94,z+.67,'timber')
+                    box(c+n*(radius-.26),u,n,2*radius+.48,.58,.27,z+2.69,'oak')
+                    eave=5 if floor==6 else radius+.76
+                    for j in range(16):
+                        def point(t):
+                            p=c+n*eave+u*(eave*t)
+                            return (p.x,p.y,.07+.52*abs(t)**4)
+                        p,q=point(j/8-1),point((j+1)/8-1)
+                        arch.prism([p,q,(c.x,c.y,3.58 if floor==6 else 1.48)],z+2.91,.14,'tile',
+                                   'cap' if floor==6 else 'tile')
+                        arch.beam(Vector(p)+Z*(z+2.91),Vector(q)+Z*(z+2.91),.095,.115,'jade')
+                    tip=c+(n+u)*eave+Z*(z+3.56)
+                    arch.beam(tip,tip+(u+n)*.29+Z*.39,.145,.145,'jade')
+            box(c,X,Y,.22,.22,1.27,26.34,'gold')
+        else:
+            plan=plans[key]
+            floors={'zhengxin':4,'health':5,'exchange':2}[key]
+            top=.53+floors*3.86
+            for tri in plan['triangles']:
+                arch.prism([(x,y,0.) for x,y,_ in tri],.53,.49,BASE)
+                arch.prism(tri,top,.23,'tile','cap')
+                # Raised seams along opposing roof crests.
+                for p,q in zip(tri,tri[1:]+tri[:1]):
+                    if min(p[2],q[2])>3.19 and p<q and (Vector(p)-Vector(q)).length>.15:
+                        arch.beam(Vector(p)+Z*top,Vector(q)+Z*top,.23,.22,'jade')
+            for ring,i,a,u,n,L in edge_frames(plan):
+                def put(t,y,w,d,h,z,m):
+                    box(a+u*t+n*y,u,n,w,d,h,z,m)
+                put(L/2,0,L,.39,.42,top-.54,'timber')
+                put(L/2,.25,L+.19,.91,.12,top-.15,'jade')
+                if L<5.5:
+                    put(L/2,0,L,.35,top-.74,.53,'brick')
+                    continue
+                for side in (-1,1):
+                    corner=a+u*(0 if side==-1 else L)+n*.64+Z*top
+                    arch.beam(corner-u*side*1.75,corner+u*side*.32+Z*.4,.16,.19,'jade')
+                count=max(1,round(L/4.75))
+                w=L/count
+                for f in range(floors):
+                    z=.53+f*3.86
+                    put(L/2,0,L,.52,.83,z,'brick' if f else 'stone')
+                    put(L/2,0,L,.42,.66,z+3.2,'stone')
+                    put(L/2,.28,L,.42,.14,z+3.24,'timber')
+                    for j in range(count):
+                        t=(j+.5)*w
+                        if j%5==0 and count>3:
+                            put(t,0,w,.49,2.37,z+.83,'brick')
+                            continue
+                        put(t,-.21,w,.14,2.37,z+.83,GLASS)
+                        for k in range(1,7):
+                            put(t+w*(k/7-.5),-.095,.064,.11,2.37,z+.83,'timber')
+                        for h in (1.28,2.69,2.98):
+                            put(t,-.08,w,.12,.061,z+h,'oak')
+                for j in range(count+1):
+                    put(j*w,.12,.45,.72,top-.77,.53,'brick' if j%3==0 else 'stone')
+                    if not ring and L>19:
+                        put(j*w,.86,.24,.23,top-.29,.02,'oak')
+                        put(j*w,.86,.37,.36,.61,.04,BASE)
+                        put(j*w,.81,.61,.7,.29,top-.72,'timber')
+                if L>19 and not ring:
+                    for f in range(1,floors):
+                        z=.53+3.86*f
+                        put(L/2,.58,L,1.17,.15,z,'stone')
+                        put(L/2,1.06,L,.11,.14,z+1.16,'oak')
+                        for j in range(count*7):
+                            put((j+.5)*w/7,1.06,.054,.07,1.14,z+.07,'timber')
+                # Two gable returns and the projecting orange timber gatehouse.
+                if key=='exchange' and i==25:
+                    for centre,span,rise in [(L*.25,13.,3.7),(L*.75,13.,3.7),(L*.5,16.,4.2)]:
+                        portal=centre==L*.5
+                        z=6.32 if portal else top
+                        for side in (-1,1):
+                            put(centre+side*span*.39,.95,.67,.68,z,.05,'stone')
+                            p=a+u*centre+n*.86+Z*(z+rise)
+                            q=a+u*(centre+side*span*.5)+n*.86+Z*z
+                            arch.beam(p,q,.28,.98,'oak' if portal else 'jade')
+                            arch.beam(p-Z*.43,q-Z*.43,.19,.77,'timber')
+                            for j in range(18):
+                                put(centre+side*span*(j+.5)/36,.46,span/36,.52,
+                                    rise*(1-(j+.5)/18),z,'oak' if portal else 'stone')
+                        put(centre,.87,span,.67,.4,z-.24,'timber')
+                        if portal:
+                            put(centre,.59,8.5,.22,5.5,.53,GLASS)
+                            for j in range(9):put(centre+(j-4)*1.03,.76,.12,.12,5.4,.53,'oak')
+        ob=arch.finish(names[key]+' · 湖畔精建')
+        ob['osm_id']=photo.S3_IDS[key]
+    photo.export_glb(OUT_GLB)
+
 if __name__ == "__main__":
-    build_guoxue_hero()
+    build_cultural_stage3()

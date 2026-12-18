@@ -1102,6 +1102,264 @@ def build_shanxiang_photo():
     facade.export_glb(OUT_DIR/'shanxiang_canteen.glb')
 
 
+# Stage 3. Keep the previous batch and its accepted canteen/dorm assets isolated.
+sys.path.insert(0,str(HERE))
+import prepare_hero_facades as photo3
+from build_library_hero import ArchMeshBuilder as MetricBuilder
+from mathutils import Matrix
+
+STAGE3={
+    'wuhuan_gym': ('五环体育馆',14.8,['gym','orange']),
+    'jiufan_canteen': ('知味园',14.4,['sand']),
+    'yayun_building': ('雅韵楼',16.2,['red']),
+    'huide_west': ('怀德西翼',14.8,['clay']),
+    'huide_east': ('怀德东翼',13.6,['clay']),
+    'golf_center': ('高尔夫教学中心',4.6,['cream']),
+    'youyong_guan': ('游泳馆北附楼',6.7,['blue'])}
+X=Vector((1,0,0));Y=Vector((0,1,0));Z=Vector((0,0,1))
+GLASS='外景 · 通透蓝幕墙窗_Emissive_Window'
+FRAME='图馆_深灰铝框'
+BASE='图馆_花岗岩台基PBR'
+ROOF='图馆_退台屋面'
+
+class Architecture(MetricBuilder):
+    def beam(self,a,b,w,d,mat):
+        axis=(b-a).normalized()
+        side=axis.cross(Z if abs(axis.z)<.95 else X).normalized()
+        rot=Matrix((side,axis.cross(side),axis)).transposed()
+        cube=bmesh.ops.create_cube(self.bm,size=1.)['verts']
+        for v in cube:
+            v.co=(a+b)*.5+rot@Vector((v.co.x*w,v.co.y*d,v.co.z*(b-a).length))
+            for face in v.link_faces:face.material_index=self.mat_idx[mat]
+
+    def prism(self,tri,z,thick,material,cap=None):
+        # Directed triangle prism, with separate cap material for independent readback.
+        high=[self.bm.verts.new((x,y,z+h)) for x,y,h in tri]
+        low=[self.bm.verts.new((x,y,z-thick)) for x,y,h in tri]
+        def face(verts,mat):
+            self.bm.faces.new(verts).material_index=self.mat_idx[mat]
+        face(high,cap or material)
+        face(low[::-1],material)
+        for i in range(3):
+            j=(i+1)%3
+            face([low[i],low[j],high[j],high[i]],material)
+
+    def ring(self,c,u,n,r,mat):
+        # Continuous tube with a real hole, facing along n.
+        circles=[]
+        for i in range(64):
+            a=math.tau*i/64
+            radial=u*math.cos(a)+Z*math.sin(a)
+            circles.append([self.bm.verts.new(c+radial*(r+.107*math.cos(t))+n*.107*math.sin(t))
+                            for t in (math.tau*j/12 for j in range(12))])
+        for i,row in enumerate(circles):
+            prev=circles[i-1]
+            for j in range(12):
+                face=self.bm.faces.new([prev[j-1],row[j-1],row[j],prev[j]])
+                face.material_index=self.mat_idx[mat]
+
+    def finish(self,name):
+        self.bm.normal_update()
+        self.bake_vertex_ao=lambda **kwargs:None
+        return self.to_object(name)
+
+def edge_frames(plan):
+    for ringno,r in enumerate(plan['rings']):
+        for i,(s,t) in enumerate(zip(r,r[1:]+r[:1])):
+            a=Vector((*s,0))
+            diff=Vector((*t,0))-a
+            u=diff.normalized()
+            yield ringno,i,a,u,Vector((u.y,-u.x,0)),diff.length
+
+def new_builder(key,samples,cap=ROOF):
+    mats=photo3.materials(stage3=(key,samples))
+    mats['cap']=mats[cap].copy()
+    mats['cap'].name='S3_Cap_'+key
+    return Architecture(mats)
+
+def build_sports(key,plan):
+    title,h,samples=STAGE3[key]
+    arch=new_builder(key,samples)
+    box=arch.add_box
+    for tri in plan['triangles']:
+        arch.prism(tri,h,.31,'white','cap')
+        if key!='golf_center':
+            arch.prism(tri,.42,.39,BASE)
+    for ringno,i,a,u,n,L in edge_frames(plan):
+        def put(x,y,w,d,height,z,mat):
+            box(a+u*x+n*y,u,n,w,d,height,z,mat)
+        def wallgrid(x,w,z,H,cols,rows,depth=-.27,frame=FRAME):
+            put(x,depth,w,.16,H,z,GLASS)
+            for j in range(cols+1):
+                put(x-w/2+w*j/cols,depth+.12,.086,.105,H,z,frame)
+            for f in range(rows+1):
+                put(x,depth+.13,w,.12,.095,z+H*f/rows,frame)
+        if key=='golf_center':
+            if i==0:
+                for j in range(10):
+                    for offset in (-.23,-6.92):
+                        put(.22+j*(L-.44)/9,offset,.36,.4,4.2,.17,'cream')
+                        put(.22+j*(L-.44)/9,offset,.39,.43,1.22,.17,'green')
+                    put(.22+j*(L-.44)/9,-3.91,.26,7.76,.37,3.91,'cream')
+                for y in (-.24,-6.92):
+                    put(L/2,y,L,.32,.4,3.9,'cream')
+                for j in range(9):
+                    put((j+.5)*L/9,-3.65,2.32,.21,.088,4.11,'white')
+                    # Deck and pads register with the 4.2 m tee grid of the base.
+                    t=(j+.5)*L/9
+                    put(t,-3.04,1.76,1.56,.024,.232,'green')
+                    for end in (-1,1):
+                        put(t+end*.82,-3.04,.043,1.54,.009,.256,'ivory')
+                    put(t+1.37,-3.36,.54,.98,.09,.185,'grey')
+                    for m in range(5):
+                        put(t+1.37,-3.74+m*.19,.49,.035,.03,.28,'white')
+                    put(t,-5.8,1.91,.16,.085,3.84,'grey')
+                for j in range(1,9):
+                    put(j*L/9,-4.81,.08,2.36,.96,.19,'green')
+                    put(j*L/9,-4.81,.095,2.39,.048,1.14,'ivory')
+                put(L/2,-6.98,L,1.55,.15,.035,BASE)
+            if i==2:
+                put(4,-.64,7.95,.55,3.95,.17,'cream')
+                put(4,-.35,7.27,.055,1.94,1.78,'sign')
+                put(4,-.34,7.9,.10,.43,.15,BASE)
+            continue
+        if key=='wuhuan_gym':
+            put(L/2,.1,L+2.18,1.9,.61,h-.33+.016*(i%2),'white')
+            if i==0:
+                # Shallow standing seams and folded flashing.
+                for k in range(1,64):
+                    put(k*L/64,-26.65,.055,52.05,.073,h,'white')
+            for k in range(round(L/4)):
+                put((k+.5)*L/round(L/4),.45,.125,1.16,.26,h-.56,'grey')
+            put(L/2,.08,L,.69,h-.77,.42,'gym')
+            put(L/2,.43,L,.16,.26,10.9,'orange')
+            count=round(L/6)
+            for j in range(count):
+                t=(j+.5)*L/count
+                put(t,.51,.33,.41,10.52,.42,'ivory')
+                put(t,.48,4.62,.15,2.27,7.42,GLASS)
+                for k in (-1,0,1):
+                    put(t+k*1.17,.61,.095,.15,2.29,7.42,FRAME)
+                if j%3==0:
+                    arch.beam(a+u*(t-1.8)+n*.66+Z*.5,a+u*(t+2.12)+n*.66+Z*10.85,.54,.6,'orange')
+            if i in (0,1,2):
+                span=26 if i!=1 else 23
+                wallgrid(L/2,span,.43,6.2,16,3,.81)
+                put(L/2,1.12,span+1.1,1.65,.26,6.69,'white')
+                if i!=1:continue
+                put(L*.5,.76,12,.24,4.65,7.08,'gym')
+                for j,(x,z,col) in enumerate([(-2.53,10,'cobalt'),(0,10,'black'),(2.53,10,'scarlet'),(-1.27,8.77,'gold'),(1.27,8.77,'leaf')]):
+                    arch.ring(a+u*(L/2+x)+n*(1.13+.24*(j>=3))+Z*z,u,n,1.15,col)
+        elif key=='jiufan_canteen':
+            wallgrid(L/2,L,.45,h-.8,max(2,round(L/2.25)),12)
+            for z in (4.74,9.32,13.76):
+                put(L/2,.014,L,.43,.41,z,FRAME)
+            for j in range(round(L/5)+1):
+                put(j*L/round(L/5),.09,.35,.49,h-.66,.4,'sand')
+            if i in (0,13,4):
+                # Timber toned deep open coffers, kept away from the inner notch.
+                for j in range(15):
+                    put((j+.25)*L/14.5,3.46,.33,7.14,.57,h-.74,'sand')
+                for y in (1.5,4.18,6.85):
+                    put(L/2,y,L,.34,.56,h-.82,'sand')
+                for j in range(6):
+                    put((j+.36)*L/5.72,6.48,.58,.61,h-.62,.04,'sand')
+                put(L/2,.47,L,.36,1.12,3.27,FRAME)
+                for j in range(9):
+                    put((j+.5)*L/9,.72,L/9-.45,.22,.19,3.85,'gold')
+                if i==0:
+                    put(L*.5,.92,12.4,.18,3.34,3.02,'sign')
+        elif key=='yayun_building':
+            if L<6:
+                put(L/2,0,L,.61,h-.72,.42,'red')
+                continue
+            for f in range(4):
+                z=.42+f*3.86
+                put(L/2,0,L,.58,1.24,z,'red')
+                put(L/2,.24,L,.32,.135,z+1.22,'white')
+                wallgrid(L/2,L,z+1.24,2.63,round(L/1.6),2)
+            bays=max(2,round(L/3.9))
+            for j in range(bays+1):
+                put(j*L/bays,.02,.59,.67,h-.64,.4,'red')
+            if i in (2,3,5):
+                wallgrid(4,7.8,.57,h-1.14,5,8,.54)
+                put(10,.47,3.88,.5,h-.72,.42,'red')
+            if i==3:
+                put(10,.76,2.06,.092,12.86,1.84,'sign')
+        elif key.startswith('huide'):
+            put(L/2,-.08,L,.47,h-.67,.4,'clay')
+            put(L/2,.12,L,.26,.27,h-1.23,'white')
+            if L>24:
+                put(L*.3,-1.44,6.6,4.24,h+3.2,.41,'clay')
+                put(L*.3,-1.44,6.85,4.38,.14,h+3.61,'ivory')
+                for f in range(4):
+                    for side in (-1,1):
+                        put(L*.3+side*2.35,.715,.35,.17,.43,2.84+f*3.7,FRAME)
+                wallgrid(L*.3,2.46,1,h+1.2,2,7,.73)
+                wallgrid(L*.67,L*.37,.42,h*.68,round(L*.18),5,.29)
+                put(L*.67,.55,L*.4,.95,.28,h*.68+.49,'ivory')
+                for side in (-1,1):
+                    put(L*.67+side*2.2,.51,.19,.22,3.56,.42,'ivory')
+                put(L*.67,.69,5.7,.85,.17,3.96,'ivory')
+                for j in range(4):
+                    put(L*.67+(j-1.5)*1.04,.51,.066,.105,3.47,.42,FRAME)
+                # Shallow bowed brick return, inside the verified eave envelope.
+                for j in range(12):
+                    x=L*(.02+.19*j/12)
+                    y=.19+.51*math.sin(math.pi*j/12)
+                    q=a+u*x+n*y
+                    t=(u*(.19*L/12)+n*(.51*math.sin(math.pi*(j+1)/12)+.19-y))
+                    box(q+t*.5,t,t.cross(Z),t.length+.016,.17,h-2,.46,'clay')
+        elif key=='youyong_guan':
+            put(L/2,0,L,.54,.63,.4,'white')
+            wallgrid(L/2,L,1.,4.76,round(L/2),3,-.21,'grey')
+            put(L/2,0,L,.63,.81,5.65,'white')
+            for j in range(1,round(L/4)):
+                put(j*L/round(L/4),.12,.33,.52,6.21,.33,'white')
+            if i==1:
+                put(L/2,1.4,15,3,.24,4.7,'blue')
+                for x in (-6,-2,2,6):put(L/2+x,2.5,.34,.34,4.7,.04,'white')
+    if key=='youyong_guan':
+        # The shipped base has the water planes but no sp_deck mesh. Use separate
+        # strips outside conservative 25 x 50 m masks; never span a pool with a quad.
+        def deck(x0,x1,y0,y1):
+            box(Vector(((x0+x1)/2,(y0+y1)/2,0)),X,Y,x1-x0,y1-y0,.203,.037,BASE)
+        deck(-698.6,-628.4,-938.1,-933.71)
+        deck(-698.6,-628.4,-883.69,-880.11)
+        for left,right in [(-698.6,-693.71),(-668.69,-658.31),(-633.29,-628.4)]:
+            deck(left,right,-933.71,-883.69)
+            for j in range(25):
+                box(Vector(((left+right)/2,-932.7+2*j,0)),X,Y,right-left,.024,.008,.24,'grey')
+        for x in (-681.2,-645.8):
+            for side in (-1,1):
+                box(Vector((x+side*12.75,-908.7,0)),X,Y,.46,50,.075,.24,'ivory')
+                box(Vector((x,-908.7+side*25.24,0)),X,Y,25.95,.44,.075,.24,'ivory')
+                for j in range(100):
+                    box(Vector((x+side*13.08,-933.45+j*.5,0)),X,Y,.18,.436,.02,.24,'grey')
+            for side in (-1,1):
+                for j in range(8):
+                    # Eight independent starts per end aligned with the base lane pitch.
+                    p=Vector((x+(j-3.5)*3.05,-908.7+side*25.47,0))
+                    box(p,X,Y,.61,.58,.46,.24,'ivory')
+                    box(p,X,Y,.52,.39,.22,.7,'grey')
+                    box(p,X,Y,.73,.75,.12,.92,'blue')
+                    box(p+Y*side*.29,X,Y,.58,.08,.12,1.04,'white')
+                for j in range(13):
+                    p=Vector((x+(j-6)*2.,-908.7+side*26.8,0))
+                    if abs(j-6)<2:continue
+                    box(p,X,Y,.06,.06,1.15,.24,'grey')
+                    if j not in (4,12):
+                        for z in (.62,1.37):box(p+X,X,Y,2.,.04,.045,z,'grey')
+    arch.finish(title+' · 实拍精建')
+
+def run_stage3(keys):
+    plans=json.loads((photo3.S3/'plans.json').read_text('utf8'))
+    for key in keys:
+        assert key in STAGE3
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        build_sports(key,plans[key])
+        photo3.export_glb(OUT_DIR/(key+'.glb'))
+
 def main() -> None:
     argv = sys.argv
     only = None
@@ -1116,6 +1374,14 @@ def main() -> None:
         if "--render" in rest:
             do_render = True
 
+    if not only or only==['stage3']:
+        return run_stage3(STAGE3)
+    lookup={spec['out'][:-4]:k for k,spec in SINGLES.items()}
+    selected=[key for key in STAGE3 if key in only or lookup[key] in only]
+    if selected:
+        if len(selected)!=len(only):
+            raise ValueError('Run Stage 3 assets separately from legacy batches')
+        return run_stage3(selected)
     if only == ["shanxiang"]:
         build_shanxiang_photo()
         return

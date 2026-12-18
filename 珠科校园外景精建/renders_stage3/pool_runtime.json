@@ -1,0 +1,148 @@
+{
+  "pool": [
+    {
+      "id": "hongyi-liujiao",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "library",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "guoxue",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "mingde",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "bowen",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "zhishan",
+      "state": "ready",
+      "visible": false
+    },
+    {
+      "id": "minxue-shiyan",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "yayun-yinyue",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "wuhuan-gym",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "jiufan-canteen",
+      "state": "ready",
+      "visible": true
+    },
+    {
+      "id": "shanxiang-canteen",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "huide-west",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "huide-east",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "meiyuan-dorms",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "guiyuan-dorms",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "rongyuan-west-dorms",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "rongyuan-east-dorms",
+      "state": "idle",
+      "visible": false
+    },
+    {
+      "id": "zhuyuan-dorms",
+      "state": "ready",
+      "visible": true
+    },
+    {
+      "id": "youyong-guan",
+      "state": "ready",
+      "visible": true
+    },
+    {
+      "id": "golf-center",
+      "state": "idle",
+      "visible": false
+    }
+  ],
+  "water": [
+    {
+      "name": "水体_·_天鹅湖",
+      "x": -43,
+      "z": 112.7
+    },
+    {
+      "name": "水体_·_165468928",
+      "x": 134.7,
+      "z": -167.8
+    },
+    {
+      "name": "水体_·_水滴湖",
+      "x": -180.8,
+      "z": 759.9
+    },
+    {
+      "name": "水体_·_莲花湖",
+      "x": -167.2,
+      "z": 435.3
+    },
+    {
+      "name": "水体_·_226149975",
+      "x": -814.8,
+      "z": 1072
+    },
+    {
+      "name": "水体_·_1469350842",
+      "x": -397.9,
+      "z": 204.2
+    },
+    {
+      "name": "水体_·_图书馆荷花池",
+      "x": 367.4,
+      "z": 193.5
+    },
+    {
+      "name": "水体_·_游泳馆双泳池",
+      "x": -663.5,
+      "z": 908.7
+    }
+  ],
+  "errors": [],
+  "requests": 152
+}
