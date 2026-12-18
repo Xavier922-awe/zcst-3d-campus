@@ -1,0 +1,22 @@
+{
+  "base_signs": [],
+  "hero_signs": [
+    [
+      "膳香园 · 实拍外廊",
+      "sign",
+      12
+    ]
+  ],
+  "axis": [
+    "东门中轴 · 花岗岩广场与弧形路缘"
+  ],
+  "gate": [
+    "[RoadGate] Campus-wide zero-road-overlap gate PASSED (0 violations)"
+  ],
+  "no_uv_meshes": 0,
+  "buildings": 92,
+  "glb_bytes": 17257780,
+  "glb_vegetation_instances": 2925,
+  "bad_building_solids": [],
+  "synced": true
+}

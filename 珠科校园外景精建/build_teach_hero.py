@@ -769,180 +769,180 @@ STYLE_FN.update({
 })
 
 
-def build_teach(spec: dict, mats, do_ao: bool):
-    data, nodes, ways = load_osm()
-    rings = polygon_for(spec["osm_id"], nodes, ways, data)
-    b = Builder(mats)
+def build_teach(key, spec, mats, do_ao):
+    """Keep every surveyed notch and inner loop. Closed slabs share directed boundary edges."""
+    from build_library_hero import ArchMeshBuilder
+    from prepare_hero_facades import TEACH_DIR
+    plan=json.loads((TEACH_DIR/(key+'.json')).read_text('utf8'))
+    b=ArchMeshBuilder(mats)
+    box=b.add_box
+    pale, light, metal = 'ivory','porcelain','balustrade'
+    dark, roof, stone = '图馆_深灰铝框','图馆_退台屋面','图馆_花岗岩台基PBR'
+    glass='外景 · 通透蓝幕墙窗_Emissive_Window'
+    floors=spec['floors']
+    top=5.5+3.7*(floors-1)
 
-    floors = spec["floors"]
-    fh = 3.7
-    z_gf = 4.6          # 底层较高
-    z_base = 0.90       # 台基顶面
-    z_total = z_base + z_gf + (floors - 1) * fh
-    wall_t = 0.40
+    def slab(z,depth,mat):
+        points={}
+        def point(p,high):
+            tag=(*p,high)
+            if tag not in points:
+                points[tag]=b.bm.verts.new((*p,z if high else z-depth))
+            return points[tag]
+        def face(vs):
+            b.bm.faces.new(vs).material_index=b.mat_idx[mat]
+        for tri in plan['triangles']:
+            for high in (True,False):
+                face([point(p,high) for p in (tri if high else tri[::-1])])
+        for ring in plan['rings']:
+            for p,q in zip(ring,ring[1:]+ring[:1]):
+                face([point(p,False),point(q,False),point(q,True),point(p,True)])
+    slab(.89,.85,stone)
+    slab(top,.32,roof)
 
-    all_pts = [p for r in rings for p in dedupe(r, 0.35)]
-    zone_mode = spec.get("zone_mode", "axis")
-    if zone_mode == "axis":
-        ax = ring_axis(all_pts)
-        cxy = ring_centroid(all_pts)
-        projs = [(p[0] - cxy[0]) * ax[0] + (p[1] - cxy[1]) * ax[1] for p in all_pts]
-        pmin, pmax = min(projs), max(projs)
-        span = max(pmax - pmin, 1e-6)
-        anchor_pt = None
-    else:
-        anchor_pt = spec.get("anchor_pt") or ring_centroid(all_pts)
-        ax = cxy = pmin = span = None
+    def tower(p,u,n,width,extra,wall,glazed=True):
+        h=top+extra
+        box(p-n*3.12,u,n,width,7.4,h,.02,wall)
+        box(p-n*3.12,u,n,width+.26,7.68,.22,h,light)
+        if glazed:
+            box(p+n*.64,u,n,width*.62,.23,h-6,1.2,'stairwell')
+            for j in range(7):
+                box(p+n*.79+u*((j-3)*width*.1),u,n,.085,.12,h-6,1.2,light)
+            for j in range(floors+1):
+                box(p+n*.79,u,n,width*.63,.15,.15,1.5+j*3.55,light)
+        else:
+            for j in range(floors):
+                box(p+n*.62+u*(width*.29),u,n,1.18,.16,1.23,2.2+j*3.7,dark)
 
-    info = {"osm_id": spec["osm_id"], "name": spec["name"], "rings": [],
-            "floors": floors, "zones": []}
-    zone_edges: dict[str, list] = {}
-
-    for ring in rings:
-        pts = dedupe(ring, 0.35)
-        if len(pts) < 3:
-            continue
-        pts = ccw(pts)
-        n = len(pts)
-
-        cx = sum(p[0] for p in pts) / n
-        cy = sum(p[1] for p in pts) / n
-        xs = [p[0] for p in pts]
-        ys = [p[1] for p in pts]
-        info["rings"].append({
-            "pts": n, "cx": round(cx, 2), "cy": round(cy, 2),
-            "w": round(max(xs) - min(xs), 2), "d": round(max(ys) - min(ys), 2),
-        })
-
-        for i in range(n):
-            a = Vector((*pts[i], 0.0))
-            bb = Vector((*pts[(i + 1) % n], 0.0))
-            d = bb - a
-            L = d.length
-            if L < 1.2:
+    for ring_i,ring in enumerate(plan['rings']):
+        for edge,(start,end) in enumerate(zip(ring,ring[1:]+ring[:1])):
+            a,q=Vector((*start,0)),Vector((*end,0))
+            L=(q-a).length
+            u=(q-a).normalized()
+            n=Vector((u.y,-u.x,0))
+            mid=(q+a)/2
+            def block(t,out,w,d,h,z,mat):
+                box(a+u*t+n*out,u,n,w,d,h,z,mat)
+            court=ring_i>0
+            endwall=L<13 or (key=='mingde' and L<25) or (key=='zhishan' and edge==10)
+            gallery=not court and L>36 and key in ('mingde','bowen')
+            fins=key=='zhishan' and edge==12
+            connector=key=='minxue' and edge in (3,5)
+            wall=pale if key in ('mingde','bowen') else key
+            block(L/2,0,L+.04,.55,.87,.03,stone)
+            block(L/2,0,L+.02,.34,.86,top-.015,light if key!='minxue' else key)
+            block(L/2,0,L+.07,.51,.10,top+.845,metal)
+            bays=max(1,round(L/(4.35 if gallery else 3.45)))
+            pitch=L/bays
+            if not court and key=='mingde' and edge==12:
+                block(L*.46,.28,8.9,.09,7.55,top-8.2,'sign')
+            if not court and key=='zhishan' and edge==10:
+                block(L*.66,.30,6.1,.13,3.84,top-4.6,'sign')
+            if endwall:
+                block(L/2,0,L,.42,top-.9,.9,wall)
+                for f in range(floors):
+                    block(.34*L,.22,min(1.4,L*.3),.08,1.48,2.24+f*3.7,dark)
                 continue
-            u = d.normalized()
-            nrm = Vector((u.y, -u.x, 0.0))  # outward for CCW
-            mid = (a + bb) * 0.5
-
-            # ---- 分区归类 ----
-            if zone_mode == "axis":
-                t = ((mid.x - cxy[0]) * ax[0] + (mid.y - cxy[1]) * ax[1] - pmin) / span
-                zname, style = zone_by_axis(t, spec["zones"])
-            else:
-                zname, style = zone_by_anchor((mid.x, mid.y), anchor_pt, spec["zones"])
-            zone_edges.setdefault(zname, []).append((mid.copy(), u.copy(), nrm.copy(), L))
-            fn = STYLE_FN[style]
-
-            # 台基
-            b.box(mid + nrm * (wall_t * 0.5), u, nrm, L + 0.30, wall_t + 1.10, 0.90, 0.0,
-                  "教学_花岗岩PBR", bevel=0.03)
-            # 墙体主体（分楼层按风格生成）
-            z = z_base
+            # Shadowed wall returns, true recessed window openings, lintels and aluminium reveals.
             for f in range(floors):
-                fz = z
-                fh_f = z_gf if f == 0 else fh
-                fn(b, a, u, nrm, L, fz, fh_f, f, floors, wall_t, z_gf)
-                z = fz + fh_f
-
-            # 女儿墙 + 压顶
-            b.box(mid + nrm * (wall_t * 0.5), u, nrm, L + 0.10, wall_t + 0.10, 1.30, z_total,
-                  "教学_米白涂料PBR", bevel=0.02)
-            b.box(mid + nrm * (wall_t * 0.5), u, nrm, L + 0.34, wall_t + 0.44, 0.14,
-                  z_total + 1.30, "教学_深灰铝框", bevel=0.02)
-
-    # ---- 竖向体量：博文白色楼梯塔（带竖缝窗）+ 砖钟楼 ----
-    if spec.get("zone_mode") == "axis" and spec["name"] == "博文楼":
-        # 白塔（实拍：白色竖向体量 + 竖缝窗，取 E 区最长边）
-        best = None
-        for zname, edges in zone_edges.items():
-            mid, u, nrm, L = max(edges, key=lambda e: e[3])
-            if best is None or L > best[3]:
-                best = (mid, u, nrm, L, zname)
-        mid, u, nrm, L, zname = best
-        b.box(mid + nrm * 2.2, u, nrm, 8.6, 6.4, z_total + 7.2, 0.0,
-              "教学_米白涂料PBR", bevel=0.04)
-        # 竖缝窗（5 条竖向玻璃带，通高）
-        for k in range(5):
-            p = mid + nrm * 2.2 + u * ((k - 2) * 1.42)
-            b.box(p + nrm * 3.22, u, nrm, 0.86, 0.06, z_total + 5.4, 1.6,
-                  "教学_玻璃")
-            b.box(p + nrm * 3.16, u, nrm, 0.96, 0.12, z_total + 5.6, 1.4,
-                  "教学_深灰铝框")
-        b.box(mid + nrm * 2.2, u, nrm, 9.1, 6.9, 0.30, z_total + 7.2,
-              "教学_深灰铝框", bevel=0.02)
-        # 砖钟楼（另一区最长边，橙红砖 + 圆徽）
-        z2 = min(zone_edges.items(), key=lambda kv: max(e[3] for e in kv[1]))
-        mid2, u2, nrm2, L2 = max(z2[1], key=lambda e: e[3])
-        b.box(mid2 + nrm2 * 1.8, u2, nrm2, 8.2, 7.2, z_total + 8.5, 0.0,
-              "教学_红褐砖PBR", bevel=0.04)
-        b.box(mid2 + nrm2 * 1.8, u2, nrm2, 8.7, 7.7, 0.28, z_total + 8.5,
-              "教学_白窗框", bevel=0.02)
-        # 钟面圆徽（立式贴墙）
-        res = bmesh.ops.create_cone(b.bm, cap_ends=True, segments=20,
-                                    radius1=1.25, radius2=1.25, depth=0.18)
-        for v in res["verts"]:
-            x, y, z = v.co.x, v.co.y, v.co.z
-            v.co.x = x + mid2.x + nrm2.x * 5.5
-            v.co.y = y + mid2.y + nrm2.y * 5.5
-            v.co.z = z + z_total + 5.8
-        for fc in {fc for v in res["verts"] for fc in v.link_faces}:
-            fc.material_index = b.idx["教学_白窗框"]
-    if spec.get("zone_mode") == "anchor":
-        for zname, edges in zone_edges.items():
-            if zname != "G":
-                continue
-            mid, u, nrm, L = max(edges, key=lambda e: e[3])
-            b.box(mid - nrm * 1.2, u, nrm, 7.2, 6.4, z_total + 7.6, 0.0,
-                  "教学_灰白挂板", bevel=0.04)
-            # 塔楼竖条纹玻璃
-            for k in range(5):
-                p = mid - nrm * 1.2 + u * ((k - 2) * 1.28)
-                b.box(p - nrm * 3.05, u, nrm, 0.82, 0.06, z_total + 6.2, 1.2,
-                      "教学_玻璃")
-            b.box(mid - nrm * 1.2, u, nrm, 7.6, 6.8, 0.26, z_total + 7.6,
-                  "教学_深灰铝框", bevel=0.02)
-
-    # ---- 屋面板（按外轮廓拉平）----
-    outer = ccw(dedupe(max(rings, key=lambda r: abs(signed_area(dedupe(r)))), 0.35))
-    verts = [b.bm.verts.new((p[0], p[1], z_total + 0.02)) for p in outer]
-    try:
-        face = b.bm.faces.new(verts)
-        face.material_index = b.idx["教学_屋面"]
-        bmesh.ops.triangulate(b.bm, faces=[face])
-    except ValueError:
-        pass
-
-    # 屋顶出屋面体块 + 水箱
-    npts = len(outer)
-    for k in (0, max(1, npts // 3), max(2, 2 * npts // 3)):
-        p = outer[k % npts]
-        q = outer[(k + 1) % npts]
-        u = Vector((q[0] - p[0], q[1] - p[1], 0.0))
-        L = u.length
-        if L < 6:
-            continue
-        u.normalize()
-        nrm = Vector((u.y, -u.x, 0.0))
-        c = Vector((p[0], p[1], 0.0)) + u * (L * 0.5) - nrm * 3.2
-        b.box(c, u, nrm, 4.6, 4.0, 3.2, z_total, "教学_白色出屋面", bevel=0.03)
-        b.box(c - nrm * 4.2, u, nrm, 2.4, 2.4, 2.6, z_total, "教学_不锈钢水箱", bevel=0.04)
-        b.box(c, u, nrm, 4.8, 4.2, 0.18, z_total + 3.2, "教学_深灰铝框", bevel=0.02)
-
-    info["zones"] = sorted(zone_edges.keys())
-    ob = b.to_object(f"teaching_{spec['osm_id']}", do_ao=do_ao)
-
-    # ---- 整体平移对齐《全校地图与实拍对齐总表》----
-    if info["rings"]:
-        rc = info["rings"][0]
-        dx = spec["center"][0] - rc["cx"]
-        dy = spec["center"][1] - rc["cy"]
-        for v in ob.data.vertices:
-            v.co.x += dx
-            v.co.y += dy
-        info["offset_applied"] = (round(dx, 2), round(dy, 2))
-        print(f"[align] {spec['name']} translated by ({dx:.2f}, {dy:.2f})")
-    return info, ob
+                z=.9 if f==0 else 5.5+(f-1)*3.7
+                h=4.6 if not f else 3.7
+                sill=.22 if connector else .94
+                head=.24 if connector else .58
+                band=light if fins or connector else wall
+                block(L/2,0,L,.52,sill,z,band)
+                block(L/2,.10,L,.65,head,z+h-head,band)
+                block(L/2,-.42,L,.09,h-sill-head,z+sill,glass)
+                block(L/2,-.32,L,.10,.085,z+h-.98,metal)
+                block(L/2,.18,L,.39,.075,z+sill,light)
+                for j in range(bays):
+                    t=(j+.5)*pitch
+                    block(t,-.29,.078,.15,h-sill-head,z+sill,dark)
+                    if connector or j%2==0:
+                        for side in (-1,1):
+                            block(t+side*pitch*.20,-.31,.053,.12,h-sill-head,z+sill,metal)
+                if gallery:
+                    block(L/2,1.23,L,2.64,.21,z-.08,light)
+                    block(L/2,2.50,L,.20,.63,z-.12,key if f<floors-1 else pale)
+                    if f:
+                        block(L/2,2.47,L,.09,.079,z+1.13,metal)
+                        block(L/2,2.47,L,.07,.042,z+.81,metal)
+                        for j in range(bays*3):
+                            block((j+.5)*pitch/3,2.47,.047,.068,.71,z+.43,metal)
+                if key=='minxue' and not connector:
+                    block(L/2,.32,L,.55,.15,z+sill,light)
+                    block(L/2,.27,L,.42,.12,z+h-head,light)
+            for j in range(bays+1):
+                t=j*pitch
+                block(t,-.04,.16 if connector else .52,.83,top-.86,.89,
+                      metal if connector else wall)
+                if gallery:
+                    block(t,2.35,.39,.46,top-.92,.9,key if j%5 else pale)
+                elif fins:
+                    block(t,.97,.39,2.15,top-.14,.92,light)
+                elif key=='minxue' and not connector and j%4==0:
+                    block(t,.49,1.17,1.14,top+.04,.89,'tower')
+                elif key=='zhishan':
+                    block(t,.36,.24,.64,top-1.04,1.0,light)
+            if gallery:
+                block(L/2,1.25,L,2.75,.20,top-.18,light)
+            if key=='bowen' and edge==8:
+                # Campus road side, 70bfd2 / 3_10. Offset stair void, split
+                # landings, four columns of square openings and bilingual name.
+                t=L*.50
+                h=top+6.25
+                block(t,2.84,15.6,.36,h,.03,key)
+                block(t,4.04,15.6,2.12,3.89,h-3.86,key)
+                block(t,5.135,14.32,.06,2.58,h-3.18,'sign')
+                block(t-6.31,4.02,2.98,2.14,h-3.86,.03,key)
+                block(t+3.89,4.02,7.82,2.14,h-3.86,.03,key)
+                block(t-2.42,3.08,4.8,.09,h-4.6,.77,'stairwell')
+                for level in range(6):
+                    z=.59+level*3.65
+                    block(t-2.42,4.12,4.80,2.12,.42,z,light)
+                    if level:
+                        block(t-2.42,5.03,4.80,.09,.086,z+1.49,metal)
+                        for j in range(20):
+                            block(t-4.70+j*.24,5.03,.035,.043,1.09,z+.42,metal)
+                for group in range(3):
+                    for row in range(3):
+                        for col in range(4):
+                            block(t+1.77+col*1.24,5.10,.42,.095,.46,2.04+group*6.82+row*1.72,dark)
+            if key=='bowen' and edge==16:
+                tower(a+u*(L*.68)+n*2.45,u,n,10.5,8.1,key)
+                tower(a+u*(L*.94)+n*2.58,u,n,13.1,7.35,light,False)
+                for j in range(3):
+                    block(L*.68-3.8,3.09,2.2,.1,.13,top+4.9+j*.54,light)
+            if key=='minxue' and connector:
+                for j in (1.9,L-1.9):
+                    tower(a+u*j+n*.56,u,n,5.5,2.74,'tower')
+                block(L/2,.84,L,1.9,.34,top+1,light)
+            if key=='zhishan' and edge==13:
+                # Corner loggia and four inclined terracotta blades, leaning in elevation.
+                center=14
+                block(center,1.16,22,3.42,1.18,5.23,key)
+                block(center,1.1,19,.13,4.17,.92,'stairwell')
+                for j in range(14):
+                    block(center-8.7+j*1.34,1.26,.12,.22,4.26,.94,light)
+                for j in range(4):
+                    first=len(b.bm.verts)
+                    block(center-6+j*3.55,1.3,1.05,1.90,top-6.42,6.42,key)
+                    b.bm.verts.ensure_lookup_table()
+                    for k in range(first,len(b.bm.verts)):
+                        v=b.bm.verts[k]
+                        v.co+=u*((v.co.z-6.42)*.29)
+                for j in range(6):
+                    block(center,1.54+j*.54,21,.55,.147*(6-j),0,stone)
+            if L>60 and not court:
+                # Access enclosures set back from the parapet.
+                block(.44*L,-4.1,5.6,4.6,2.58,top,wall)
+                block(.44*L,-4.1,5.88,4.87,.16,top+2.58,light)
+    b.bm.normal_update()
+    if not do_ao:
+        b.bake_vertex_ao=lambda **kw:None
+    ob=b.to_object(spec["name"]+" · 临湖实拍精建")
+    return dict(osm_id=spec["osm_id"],name=spec["name"],rings=len(plan['rings']),
+                roof_height=top,roof_triangles=len(plan['triangles'])),ob
 
 
 def export_glb(ob: bpy.types.Object, path: Path) -> None:
@@ -1046,18 +1046,21 @@ def main() -> None:
         if "--render" in rest:
             do_render = True
 
+    sys.path.insert(0,str(HERE))
+    import prepare_hero_facades as photo
+    BUILDINGS['minxue']=dict(osm_id=1306620025,name='敏学楼',floors=5,out='minxue_building.glb')
     keys = [only] if only else list(BUILDINGS)
     reports = []
     for k in keys:
         spec = BUILDINGS[k]
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        mats = build_pbr_materials(spec["floors"])
-        info, ob = build_teach(spec, mats, do_ao)
+        mats = photo.materials(k)
+        info, ob = build_teach(k, spec, mats, do_ao)
         out = OUT_DIR / spec["out"]
         out.parent.mkdir(parents=True, exist_ok=True)
-        export_glb(ob, out)
+        photo.export_glb(out)
         if do_render:
-            render_preview(ob, k, HERE / "renders")
+            render_preview(ob, k, HERE / "renders_stage2")
         me = ob.data
         info.update({
             "out": str(out),
@@ -1068,7 +1071,7 @@ def main() -> None:
         reports.append(info)
         print("[report]", json.dumps(info, ensure_ascii=False))
 
-    (HERE / "teach_hero_report.json").write_text(
+    (HERE / "renders_stage2" / "teach_hero_report.json").write_text(
         json.dumps(reports, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

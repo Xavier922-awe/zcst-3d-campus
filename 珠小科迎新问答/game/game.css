@@ -210,3 +210,39 @@ dialog #close{white-space:nowrap}
  .bottom{left:auto;right:17px;bottom:62px;transform:none}
  #minimap-widget{bottom:112px;right:14px}
 }
+
+.cinematic main > :not(#viewport):not(#cinema), .cinematic .game-hud > * {
+  opacity: 0 !important; visibility: hidden; pointer-events: none !important;
+  transition: opacity .42s, visibility 0s .42s;
+}
+#cinema:not([hidden]) {
+  position: absolute; inset: 0; z-index: 150; color: white;
+  background: linear-gradient(#081b2855, transparent 23%, transparent 72%, #081b286b);
+}
+#cinema::before { content: ""; position: absolute; inset: 0; background: #071924; opacity: var(--fade); }
+#cinema h1 {
+  position: absolute; margin: 0; left: 3vw; top: 5vh; font: 500 clamp(17px,1.7vw,32px) SimSun,serif;
+  letter-spacing: .15em; text-shadow: 0 2px 8px #071924;
+}
+#cinema h1::after {
+  content: ""; display: block; height: 1px; margin-top: 12px;
+  background: #ffe8b9; transform-origin: left; transform: scaleX(var(--progress));
+}
+#take-bar, .tour-controls {
+  position: absolute; bottom: max(4vh,env(safe-area-inset-bottom)); display: flex; padding: 5px;
+  gap: 2px; background: #102635ad; border: 1px solid #ffffff47; border-radius: 40px; backdrop-filter: blur(15px);
+}
+#take-bar { left: 50%; transform: translateX(-50%); max-width: calc(100% - 424px); overflow-x: auto; scrollbar-width: none; }
+.tour-controls { right: 2vw; }
+#cinema button {
+  color: #fff; font: 500 13px/1.5 system-ui; cursor: pointer; white-space: nowrap;
+  border: none; border-radius: 24px; padding: 9px 12px; background: transparent; transition: background .3s;
+}
+#cinema button:hover { background: #ffffff2b; }
+#take-bar button[aria-pressed=true] { color: #162f37; background: #fff2d4; }
+@media(max-width: 1250px) {
+  #take-bar { left: 2vw; transform: none; max-width: calc(96vw - 190px); }
+}
+@media(max-width: 760px) {
+  #take-bar { max-width: 96vw; bottom: calc(max(4vh,env(safe-area-inset-bottom)) + 58px); }
+}

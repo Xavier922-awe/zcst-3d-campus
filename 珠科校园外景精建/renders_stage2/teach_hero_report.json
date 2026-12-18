@@ -1,0 +1,46 @@
+[
+ {
+  "osm_id": 9241371,
+  "name": "明德楼",
+  "rings": 2,
+  "roof_height": 24.0,
+  "roof_triangles": 22,
+  "out": "D:\\珠海科技学院\\人工智能导论\\珠小科迎新问答\\game\\assets\\buildings\\mingde_building.glb",
+  "glb_mb": 15.755,
+  "verts": 35056,
+  "faces": 26358
+ },
+ {
+  "osm_id": 633679400,
+  "name": "博文楼",
+  "rings": 1,
+  "roof_height": 20.3,
+  "roof_triangles": 22,
+  "out": "D:\\珠海科技学院\\人工智能导论\\珠小科迎新问答\\game\\assets\\buildings\\bowen_building.glb",
+  "glb_mb": 12.871,
+  "verts": 31264,
+  "faces": 23512
+ },
+ {
+  "osm_id": 1306620026,
+  "name": "至善楼",
+  "rings": 1,
+  "roof_height": 16.6,
+  "roof_triangles": 12,
+  "out": "D:\\珠海科技学院\\人工智能导论\\珠小科迎新问答\\game\\assets\\buildings\\zhishan_building.glb",
+  "glb_mb": 7.421,
+  "verts": 15248,
+  "faces": 11470
+ },
+ {
+  "osm_id": 1306620025,
+  "name": "敏学楼",
+  "rings": 1,
+  "roof_height": 20.3,
+  "roof_triangles": 6,
+  "out": "D:\\珠海科技学院\\人工智能导论\\珠小科迎新问答\\game\\assets\\buildings\\minxue_building.glb",
+  "glb_mb": 11.114,
+  "verts": 18424,
+  "faces": 13834
+ }
+]

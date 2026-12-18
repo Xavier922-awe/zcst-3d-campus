@@ -638,21 +638,21 @@ const TOD_PRESETS = {
   morning: {
     label: "晴朗上午",
     skyVisible: true,
-    sunElev: 34,
+    sunElev: 25,
     sunAzim: 142,
-    sky: { turbidity: 1.8, rayleigh: 1.45, mieCoefficient: 0.0038, mieDirectionalG: 0.80, cloudCoverage: 0.28, cloudDensity: 0.38, showSunDisc: 1 },
-    sunColor: "#fff5e2",
-    sunIntensity: 2.35,
+    sky: { turbidity: 2.6, rayleigh: 1.32, mieCoefficient: 0.0038, mieDirectionalG: 0.80, cloudCoverage: 0.28, cloudDensity: 0.38, showSunDisc: 1 },
+    sunColor: "#ffebd0",
+    sunIntensity: 2.18,
     hemiSky: "#c5e2ff",
-    hemiGround: "#62735c",
-    hemiIntensity: 1.08,
-    fogColor: "#b8d4ea",
-    fogDensity: 0.00042,
+    hemiGround: "#776e63",
+    hemiIntensity: 1.22,
+    fogColor: "#c4d2db",
+    fogDensity: 0.00086,
     bgColor: "#9cc9e6",
     exposure: 0.96,
     envKey: "morning",
     envIntensity: 0.80,
-    bloomStrength: 0.20,
+    bloomStrength: 0.14,
     bloomThreshold: 1.65,
     water: { skyZenith: "#2f78c4", skyHorizon: "#b8d4ea", shallow: "#258484", deep: "#0b374d", sun: "#fff4d9" },
     windowGlow: 0,
@@ -663,22 +663,22 @@ const TOD_PRESETS = {
   sunset: {
     label: "黄金日落",
     skyVisible: true,
-    sunElev: 6.5,
+    sunElev: 9,
     sunAzim: 245,
     sky: { turbidity: 8.5, rayleigh: 3.1, mieCoefficient: 0.008, mieDirectionalG: 0.86, cloudCoverage: 0.42, cloudDensity: 0.46, showSunDisc: 1 },
     sunColor: "#ff9e58",
     sunIntensity: 2.15,
     hemiSky: "#ffd3a8",
     hemiGround: "#594f47",
-    hemiIntensity: 0.98,
+    hemiIntensity: 1.12,
     fogColor: "#dca783",
-    fogDensity: 0.00052,
+    fogDensity: 0.00112,
     bgColor: "#d69d78",
     exposure: 0.94,
     envKey: "sunset",
     envIntensity: 0.68,
     bloomStrength: 0.10,
-    bloomThreshold: 1.85,
+    bloomThreshold: 1.4,
     water: { skyZenith: "#5a6ea8", skyHorizon: "#efaa78", shallow: "#266e72", deep: "#102e42", sun: "#ffb06a" },
     windowGlow: 0.35,
     lampGlow: 0.95,
@@ -2029,9 +2029,10 @@ function startGame(gl) {
     _sunRight.crossVectors(ref, sunDir).normalize();
     _sunUp.crossVectors(sunDir, _sunRight).normalize();
 
-    const rx = Math.round(player.position.dot(_sunRight) / texel) * texel;
-    const ry = Math.round(player.position.dot(_sunUp) / texel) * texel;
-    const rz = player.position.dot(sunDir);
+    const focus = cinema.active ? takes[cinema.index].target : player.position;
+    const rx = Math.round(focus.dot(_sunRight) / texel) * texel;
+    const ry = Math.round(focus.dot(_sunUp) / texel) * texel;
+    const rz = focus.dot(sunDir);
 
     _snappedTarget.copy(_sunRight).multiplyScalar(rx)
       .addScaledVector(_sunUp, ry)
@@ -4084,10 +4085,123 @@ function startGame(gl) {
   }
 
   // --- Input & UI Events ---
+  // Each take is a short dolly on its own side of the buildings. Cut under a
+  // short fade rather than interpolating through campus geometry between sites.
+  const takes = [
+    ["东门广场", [318, 7.2, 627], [309, 4.4, 611], [286, 4.6, 600], 46],
+    ["风荷湖与图书馆", [408, 20, 221], [369, 10, 182], [244, 13, 118], 48],
+    ["明德楼与致远湖", [-161, 13, 396], [-125, 8, 343], [-18, 11, 361], 48],
+    ["博文楼", [-79, 14, 83], [-44, 9, 52], [42, 12, 94], 46],
+    ["敏学楼", [274, 25, -42], [306, 15, -85], [229, 10, -165], 49],
+    ["膳香园（新饭）", [425, 6.4, -492], [406, 2.6, -518], [382, 3.6, -530], 48],
+    ["弘毅楼（六教）", [271, 18, -455], [320, 10, -463], [385, 10, -387], 50],
+    ["国学院天鹅湖", [-423, 15, 163], [-380, 7.5, 151], [-330, 10, 144], 48]
+  ].map(([name, a, b, target, fov]) => ({
+    name, a: new THREE.Vector3(...a), b: new THREE.Vector3(...b),
+    target: new THREE.Vector3(...target), fov
+  }));
+  const cinema = { active: false, paused: false, index: 0, elapsed: 0, duration: 14 };
+  const tourPanel = $("cinema"), takeBar = $("take-bar"), tourButton = $("toggle-cinema");
+  const pauseButton = $("pause-tour");
+  const shotButtons = takes.map((take, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = String(i + 1).padStart(2, "0") + " " + take.name;
+    btn.addEventListener("click", () => selectTake(i));
+    takeBar.append(btn);
+    return btn;
+  });
+  function positionShot() {
+    const take = takes[cinema.index];
+    const t = cinema.elapsed / cinema.duration;
+    const smooth = t*t*(3-2*t);
+    camera.position.lerpVectors(take.a, take.b, smooth);
+    camera.lookAt(take.target);
+    tourPanel.style.setProperty("--progress", String(t));
+    tourPanel.style.setProperty("--fade", String(cinema.paused ? 0 :
+      Math.max(0, 1 - Math.min(cinema.fadeIn ? t : 1, 1-t)*24)));
+  }
+  function selectTake(i) {
+    cinema.index = (i + takes.length) % takes.length;
+    cinema.last = null;
+    cinema.fadeIn = !cinema.paused;
+    cinema.elapsed = cinema.paused ? 0 : .12;
+    shotButtons.forEach((btn, j) => btn.setAttribute("aria-pressed", String(j === cinema.index)));
+    shotButtons[cinema.index].scrollIntoView({block:"nearest", inline:"center", behavior:"smooth"});
+    camera.fov = takes[cinema.index].fov;
+    camera.updateProjectionMatrix();
+    positionShot();
+    updateHeroStreaming();
+    updateSunShadow();
+  }
+  function pauseTour() {
+    cinema.paused = !cinema.paused;
+    cinema.fadeIn = false;
+    cinema.last = null;
+    pauseButton.textContent = cinema.paused ? "继续巡游" : "暂停巡游";
+    pauseButton.setAttribute("aria-pressed", String(cinema.paused));
+    positionShot();
+  }
+  function toggleCinema() {
+    if (!loaded) return;
+    keys.clear();
+    drag = null;
+    cinema.active = !cinema.active;
+    document.body.classList.toggle("cinematic", cinema.active);
+    tourButton.setAttribute("aria-pressed", String(cinema.active));
+    tourPanel.hidden = !cinema.active;
+    for (const el of document.querySelectorAll("main > :not(#cinema)")) el.inert = cinema.active;
+    if (cinema.active) {
+      cinema.saved = {
+        position: camera.position.clone(), quaternion: camera.quaternion.clone(), fov: camera.fov,
+        objects: [player, marker, navState.mesh, rideBikeGroup].filter(Boolean).map(o => [o,o.visible]),
+        zones: new Map(heroZones.map(zone => [zone,zone.heroGroup?.visible]))
+      };
+      for (const [o] of cinema.saved.objects) o.visible = false;
+      cinema.paused = false;
+      pauseButton.textContent = "暂停巡游";
+      pauseButton.setAttribute("aria-pressed","false");
+      selectTake(0);
+      pauseButton.focus({preventScroll:true});
+    } else {
+      const saved = cinema.saved;
+      camera.position.copy(saved.position);
+      camera.quaternion.copy(saved.quaternion);
+      camera.fov = saved.fov;
+      camera.updateProjectionMatrix();
+      for (const [o,visible] of saved.objects) o.visible = visible;
+      for (const [zone,wasVisible] of saved.zones) {
+        if (zone.state === "ready") setHeroActive(zone, wasVisible ?? (heroDistance(zone)<=zone.loadRadius));
+      }
+      cinema.saved = null;
+      updateSunShadow();
+      drawMinimap();
+      tourButton.focus({preventScroll:true});
+    }
+  }
+  tourButton.addEventListener("click",toggleCinema);
+  $("exit-tour").addEventListener("click",toggleCinema);
+  pauseButton.addEventListener("click",pauseTour);
+
   const permitted = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight"]);
   addEventListener("keydown", event => {
     if (dialog.open || locationsDialog.open || collegeDialog.open || cardDialog.open
       || event.altKey || event.ctrlKey || event.metaKey || event.target instanceof HTMLInputElement) return;
+    if (event.code === "KeyV" || (cinema.active && event.code === "Escape")) {
+      event.preventDefault();
+      if (!event.repeat) toggleCinema();
+      return;
+    }
+    if (cinema.active) {
+      if (["Space","ArrowRight","ArrowLeft"].includes(event.code)) {
+        event.preventDefault();
+        if (!event.repeat) {
+          if (event.code === "Space") pauseTour();
+          else selectTake(cinema.index + (event.code === "ArrowRight" ? 1 : -1));
+        }
+      }
+      return;
+    }
     if (permitted.has(event.code)) { event.preventDefault(); keys.add(event.code); }
     if (event.repeat) return;
     if (event.code === "KeyE") interact();
@@ -4095,7 +4209,6 @@ function startGame(gl) {
     if (event.code === "KeyQ") openKnowledge();
     if (event.code === "KeyM") openLocations();
     if (event.code === "KeyN") setLabelsEnabled(!labelsEnabled);
-    if (event.code === "KeyV" && loaded) yaw += Math.PI;
     if (event.code === "KeyC" && loaded) setCameraMode(cameraMode === "third" ? "first" : "third");
   });
   addEventListener("keyup", event => keys.delete(event.code));
@@ -4286,8 +4399,8 @@ function startGame(gl) {
   const lampPattern = /(路灯|streetlamp|emissive_streetlamp)/i;
   const nightAccentPattern = /emissive_night/i;
   const grassMacroPattern = /(华南草坪|花坛草|草坪底|grass|低地绿|远山)/i;
-  const roadMacroPattern = /(道路|road|asphalt)/i;
-  const masonryMacroPattern = /(红砖|深砖|浅赭砖|松园粉砖|石板路|水磨石|混凝土路缘|水泥台基|水岸石|walk|shore|trim)/i;
+  const roadMacroPattern = /(沥青|道路|road|asphalt)/i;
+  const masonryMacroPattern = /(红砖|深砖|浅赭砖|松园粉砖|花岗岩|石板路|水磨石|混凝土路缘|水泥台基|水岸石|walk|shore|trim)/i;
 
   function injectMacroVariation(mat, kind) {
     if (!mat || mat.userData?._macroInjected) return;
@@ -4322,12 +4435,28 @@ diffuseColor.rgb *= warmGrass;`;
 float m1 = macroFbm(vMacroWorldPos.xz * 0.075);
 float m2 = macroFbm(vMacroWorldPos.xz * 0.28 + vec2(-11.4, 23.7));
 float mComb = (m1 * 0.6 + m2 * 0.4) - 0.5;
-diffuseColor.rgb *= (1.0 + mComb * 0.16);`;
+// Warm aggregate and patchy wear on the gate approach (344627, 759c90).
+float gateMix = 1.0 - smoothstep(24., 130., distance(vMacroWorldPos.xz, vec2(287.,601.)));
+float aggregate = macroNoise(vMacroWorldPos.xz*45.) - .5;
+float nearDetail = 1.0 - smoothstep(2.,15.,length(vViewPosition));
+diffuseColor.rgb *= mix(vec3(1.),vec3(1.18,1.04,.97),gateMix)
+  * (1.0 + mComb * .25 + aggregate * nearDetail * .24);`;
       } else {
         macroLogic = `
 float m1 = macroFbm(vMacroWorldPos.xz * 0.16 + vec2(vMacroWorldPos.y * 0.25, 0.0));
 float mComb = m1 - 0.5;
 diffuseColor.rgb *= vec3(1.0 + mComb * 0.12, 1.0 + mComb * 0.10, 1.0 + mComb * 0.08);`;
+      }
+      if (kind === "granite") {
+        // Metre-scale joints and mineral flecks fade out before they alias.
+        macroLogic += `
+vec2 slab = vMacroWorldPos.xz / vec2(1.2, .6);
+vec2 footprint = max(fwidth(slab), vec2(.0001));
+vec2 edge = .5 - abs(fract(slab) - .5);
+vec2 joints = 1.0 - smoothstep(vec2(0.), vec2(.004,.008) + footprint, edge);
+float joint = max(joints.x,joints.y) * (1.0 - smoothstep(.01,.1,max(footprint.x,footprint.y)));
+float grain = (macroNoise(vMacroWorldPos.xz * 95.) - .5) * (1.0 - smoothstep(2.,12.,length(vViewPosition)));
+diffuseColor.rgb *= vec3(.95,.98,1.03) * (.96 + .08 * macroHash(floor(slab)) + .38 * grain - .20 * joint);`;
       }
       shader.fragmentShader = shader.fragmentShader
         .replace(
@@ -4353,8 +4482,20 @@ float macroFbm(vec2 p) {
         )
         .replace(
           "#include <map_fragment>",
-          `#include <map_fragment>${macroLogic}`
-        );
+          `#include <map_fragment>${macroLogic}
+float surfaceLuma = dot(diffuseColor.rgb, vec3(.2126,.7152,.0722));
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(surfaceLuma), ${kind === "grass" ? "0.22" : "0.085"});`
+        )
+        .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+float wet = smoothstep(-.31,.21,mComb);
+roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kind === "grass" ? "0.07" : "0.18"}, .32, 1.);`)
+        .replace("#include <fog_fragment>", `
+#ifdef USE_FOG
+  float coastDepth = vFogDepth * (1.0 + .32 * exp(-max(vMacroWorldPos.y,0.) / 9.));
+  float coastFog = 1.0 - exp(-fogDensity * fogDensity * coastDepth * coastDepth);
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, coastFog);
+#endif`);
+
     };
     mat.needsUpdate = true;
   }
@@ -4452,7 +4593,7 @@ float macroFbm(vec2 p) {
             seenWindowMats.add(mat);
             if ("roughness" in mat) mat.roughness = 0.08;
             if ("metalness" in mat) mat.metalness = 0.18;
-            if ("envMapIntensity" in mat) mat.envMapIntensity = 1.65;
+            if ("envMapIntensity" in mat) mat.envMapIntensity = 1.78;
             mat.needsUpdate = true;
             windowMaterials.push({
               mat,
@@ -4479,16 +4620,13 @@ float macroFbm(vec2 p) {
           }
           if (mat.name) {
             if (/(水磨石|水岸石|石灰白)/i.test(mat.name) && "roughness" in mat) {
-              mat.roughness = 0.96;
-              if ("metalness" in mat) mat.metalness = 0.0;
-              if ("envMapIntensity" in mat) mat.envMapIntensity = 0.22;
-              if ("roughnessMap" in mat && mat.roughnessMap) {
-                mat.roughnessMap = null;
-                mat.needsUpdate = true;
-              }
+              mat.roughness = 0.82;
+              mat.metalness = 0;
+              mat.envMapIntensity = 0.55;
             }
             if (grassMacroPattern.test(mat.name)) injectMacroVariation(mat, "grass");
             else if (roadMacroPattern.test(mat.name)) injectMacroVariation(mat, "road");
+            else if (/水磨石|石板路|花岗岩/.test(mat.name) && mat.isMeshStandardMaterial) injectMacroVariation(mat, "granite");
             else if (masonryMacroPattern.test(mat.name)) injectMacroVariation(mat, "masonry");
           }
         }
@@ -4532,6 +4670,7 @@ float macroFbm(vec2 p) {
     player.add(hero.scene);
 
     loaded = true;
+    tourButton.disabled = false;
     openLocationsButton.disabled = false;
     rebuildStreetlamps(navGraph);
     applyTimeOfDay(currentTod);
@@ -4567,6 +4706,8 @@ float macroFbm(vec2 p) {
     get state() {
       return {
         loaded,
+        cinema: { active: cinema.active, paused: cinema.paused, index: cinema.index,
+          elapsed: cinema.elapsed, eye: camera.position.toArray() },
         tod: currentTod,
         qualityMode,
         cameraMode,
@@ -4622,7 +4763,7 @@ float macroFbm(vec2 p) {
   };
 
   function heroDistance(zone) {
-    const { x, z } = player.position;
+    const { x, z } = cinema.active ? camera.position : player.position;
     const primary = Math.hypot(x - zone.centerX, z - zone.centerZ);
     if (!zone.secondCenter) return primary;
     const [cx, cz] = zone.secondCenter;
@@ -4662,11 +4803,14 @@ float macroFbm(vec2 p) {
                 m.side = THREE.DoubleSide;
                 m.needsUpdate = true;
               }
+              if (/砖|brick|mingde|bowen|zhishan|minxue/i.test(m.name) && !windowPattern.test(m.name)) {
+                injectMacroVariation(m, "masonry");
+              }
               if (m.name && windowPattern.test(m.name) && !localSeenWin.has(m) && "emissive" in m) {
                 localSeenWin.add(m);
                 if ("roughness" in m) m.roughness = 0.08;
                 if ("metalness" in m) m.metalness = 0.18;
-                if ("envMapIntensity" in m) m.envMapIntensity = 1.65;
+                if ("envMapIntensity" in m) m.envMapIntensity = 1.78;
                 m.needsUpdate = true;
                 windowMaterials.push({
                   mat: m,
@@ -4708,7 +4852,15 @@ float macroFbm(vec2 p) {
     if (navState.material) {
       navState.material.uniforms.uTime.value = time;
     }
-    if (loaded) {
+    if (loaded && cinema.active) {
+      if (!cinema.paused) {
+        cinema.elapsed += Math.min(.25, (timestamp - (cinema.last ?? timestamp)) / 1000);
+        cinema.last = timestamp;
+        if (cinema.elapsed >= cinema.duration) selectTake(cinema.index + 1);
+        else positionShot();
+        if ((minimapFrameTick++ & 15) === 0) updateHeroStreaming();
+      }
+    } else if (loaded) {
       if (!dialog.open && !locationsDialog.open && !collegeDialog.open && !cardDialog.open) walk(dt);
       if (rig?.mixer) rig.mixer.update(dt);
       refreshProximity();

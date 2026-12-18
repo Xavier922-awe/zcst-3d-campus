@@ -6,7 +6,7 @@ import json, sys, math, tempfile, subprocess, os
 import numpy as np
 
 ROOT=Path(__file__).resolve().parent
-OUT=ROOT/'renders_stage1'
+OUT=ROOT/'renders_stage2'
 BLENDER=os.environ.get('BLENDER_EXE',r'D:\华为长征星火\Blender准备\blender-4.5.16-windows-x64\blender.exe')
 
 
@@ -15,6 +15,7 @@ def extract(path,tmp):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=path)
     verts,faces,normals,uv,missing=[],[],[],[],[]
+    roof_material=[]
     offset=0
     for obj in bpy.context.scene.objects:
         if obj.type!='MESH': continue
@@ -26,11 +27,12 @@ def extract(path,tmp):
         if not mesh.uv_layers: missing.append(obj.name)
         m=np.linalg.inv(mat[:3,:3])
         for t in mesh.loop_triangles:
+            roof_material.append(bool(mesh.materials) and "退台屋面" in mesh.materials[t.material_index].name)
             faces.append([offset+i for i in t.vertices])
             normals.append(np.array(t.split_normals)@m)
             uv.append([list(mesh.uv_layers.active.data[j].uv) for j in t.loops] if mesh.uv_layers else [[0,0]]*3)
         offset+=len(mesh.vertices)
-    np.savez(tmp,v=np.vstack(verts),f=faces,n=normals,uv=uv,missing=missing)
+    np.savez(tmp,v=np.vstack(verts),f=faces,n=normals,uv=uv,missing=missing,roof=roof_material)
 
 
 def roads():
@@ -73,6 +75,7 @@ def verify(path,network,voids):
         subprocess.run([BLENDER,'-b','--factory-startup','--disable-autoexec','--python-exit-code','1',
                         '-P',str(Path(__file__).resolve()),'--',str(path),file],check=True,stdout=subprocess.DEVNULL)
         with np.load(file) as d:
+            roof_material=d['roof']
             v,f,n,uv,missing=[d[k] for k in ('v','f','n','uv','missing')]
     xyz=v[f]
     cross=np.cross(xyz[:,1]-xyz[:,0],xyz[:,2]-xyz[:,0])
@@ -124,14 +127,31 @@ def verify(path,network,voids):
         assert roof.any(), 'Missing main roof'
         reversed_top+=int((roof & (cross[:,2]<-1e-5)).sum())
         spill=float(sh.area(sh.difference(tri[roof],parcel.buffer(.01))).sum())
+    from prepare_hero_facades import TEACH, footprint
+    key=path.stem.removesuffix('_building')
+    uncovered=0.
+    if key in TEACH:
+        poly=footprint(key)
+        z=5.50+3.70*(TEACH[key][1]-1)
+        # Identify the slab separately from parapets. Derive courtyard and notch
+        # masks independently from the OSM file, never from the exported cap.
+        cap=roof_material & np.isclose(xyz[:,:,2],z,atol=.002).all(1) & (abs(cross[:,2])>1e-7)
+        assert cap.any(), 'Missing teaching roof'
+        reversed_top+=int((cap & (cross[:,2]<0)).sum())
+        cap_union=sh.union_all(tri[cap])
+        spill=float(cap_union.difference(poly.buffer(.002)).area)
+        uncovered=float(poly.buffer(-.002).difference(cap_union).area)
+        gaps=poly.convex_hull.difference(poly).buffer(-.01)
+        voids.extend(list(sh.get_parts(gaps)))
+        overlap+=float(cap_union.intersection(gaps).area)
     checks=winding(v,f)
-    result=dict(reversed_roof=reversed_top,roof_spill_m2=spill,file=str(path),bytes=path.stat().st_size,vertices=len(v),triangles=len(f),no_uv_meshes=len(missing),
+    result=dict(uncovered_m2=uncovered,reversed_roof=reversed_top,roof_spill_m2=spill,file=str(path),bytes=path.stat().st_size,vertices=len(v),triangles=len(f),no_uv_meshes=len(missing),
         missing=missing.tolist(),invalid_uv=int((~np.isfinite(uv)).sum()),zero_uv_triangles=int((abs(uv_area)<1e-12).sum()),
         degenerate=int((area<1e-10).sum()),opposed_normals=int((dots.min(1)<-1e-8).sum()),**checks,
         nearest_road=closest,nearest_xy=xy,vertex_m=vertex,triangle_m=best,road_665161090_m=specified,
         parking_m=lot,branch_m=side,void_masks=len(voids),cross_void_area_m2=overlap,
         large_downward_faces_review=large.tolist(),roof_review='geometry only; inspect top render for material artifacts')
-    result['pass']=bool(min(vertex,best,lot,side)>=.5 and spill<1e-6 and not reversed_top and overlap<1e-6 and not any(result[k] for k in
+    result['pass']=bool(min(vertex,best,lot,side)>=.5 and uncovered<1e-6 and spill<1e-6 and not reversed_top and overlap<1e-6 and not any(result[k] for k in
         ['no_uv_meshes','invalid_uv','zero_uv_triangles','degenerate','opposed_normals','unbalanced_edges','inverted_components']))
     return result
 

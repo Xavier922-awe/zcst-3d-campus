@@ -1643,9 +1643,7 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
             for pk in range(4):
                 additions.circular(ramp_p + wu * (-2.1 + pk * 1.4) + wn * r_s, 0.03, 0.40, 0.88, "冷灰金属", 6)
             additions.block(ramp_p + wn * r_s, wu, 4.6, 0.05, 0.05, 1.24, "冷灰金属")
-        # PIL high-res signage: 「膳香园」header + 「益百家超市」 & 「爆蔗甘蔗茶」shop lightboxes
-        sx_top = wm + wn * 9.22
-        sign_b.add_sign(Vector((sx_top.x, sx_top.y, roofz + 0.05)), wn, 7.2, 1.35, SIGN_MATS["canteen_shanxiangyuan"], double_sided=False, depth=0.12)
+        # The independent Hero owns the entrance name. Keep adjacent shop lightboxes.
         for sh_off, sh_key in ((-wl * 0.28, "shop_yibaijia"), (wl * 0.28, "shop_baozhe")):
             sh_p = wm + wu * sh_off + wn * 0.32
             sign_b.add_sign(Vector((sh_p.x, sh_p.y, 4.95)), wn, 5.4, 0.96, SIGN_MATS[sh_key], double_sided=False, depth=0.10)
@@ -3126,6 +3124,96 @@ for a_c, b_c, w_c, mat_c in (
 ):
     paving_b.strip(a_c, b_c, w_c, 0.032, mat_c)
     clearance.add_hardscape_strip(a_c, b_c, w_c + 0.4)
+
+# East gate promenade, world XY. Bend around the SW shore instead of crossing the water.
+# Use 09 ground surfaces below road decks; no change to road or building geometry.
+axis_paving = Batch()
+axis_paving.orig = Vector((0,0,0))
+axis_palms = []
+def stone_walk(coords, width, level, palms=False):
+    import math
+    pts = [Vector(p) for p in coords]
+    # Round each interior corner with a quadratic arc, with a shared section at each joint.
+    path = pts[:1]
+    for p,q,r in zip(pts,pts[1:],pts[2:]):
+        a,b = q.lerp(p,.22),q.lerp(r,.22)
+        for j in range(9):
+            t=j/8
+            path.append(a*(1-t)**2+q*(2*t*(1-t))+b*t*t)
+    path.append(pts[-1])
+    distance = 0
+    for a,b in zip(path,path[1:]):
+        d=b-a
+        length=d.length
+        u=d.normalized()
+        v=Vector((-u.y,u.x))
+        axis_paving.strip(a-u*.08,b+u*.08,width,level,"水磨石")
+        clearance.add_hardscape_strip(a,b,width+.6)
+        for side in (-1,1):
+            for off,w,mat,dz in ((width/2,.42,"混凝土路缘",.009),(width/2-.62,.32,"石板路",.006)):
+                shift=v*off*side
+                axis_paving.strip(a+shift-u*.10,b+shift+u*.10,w,level+dz,mat)
+        for j in range(math.ceil(distance/3),math.ceil((distance+length)/3)):
+            p=a+u*(j*3-distance)
+            axis_paving.strip(p-v*(width/2-.24),p+v*(width/2-.24),.055,level+.003,"石板路")
+            if palms and j%4==2:
+                for side in (-1,1):
+                    loc=p+v*side*(width/2+2.35)
+                    if clearance.is_area_clear(loc.x,loc.y,1.35,allow_hardscape=True):
+                        axis_palms.append(loc)
+        distance+=length
+
+stone_walk([(277,-594),(265,-567),(282,-506),(303,-421),(317,-345),
+            (309,-288),(284,-231),(278,-188),(290,-156)],14,.073,True)
+stone_walk([(244,-589),(265,-567),(308,-579)],8,.067)
+# A symmetrical fan of granite paving from the foot of the library steps.
+axis_u=Vector((.5,.8660254))
+axis_s=Vector((.8660254,-.5))
+axis_c=Vector((255.774,-125.566))
+for side in (-1,1):
+    def apron(x,y):
+        return axis_c+axis_u*(side*x)+axis_s*y
+    stone_walk([apron(0,50),apron(37,50),apron(66,58),apron(96,76),apron(121,86)],9,.083)
+    for k in range(7):
+        center=apron(34+k*5,45)
+        axis_paving.block(center,axis_u,5.01,14,.055,.023,"石板路")
+        axis_paving.strip(center-axis_s*7,center+axis_s*7,.095,.081,"水磨石")
+stone_walk([(309,-288),(331,-279),(362,-268)],6,.064)
+stone_walk([(303,-421),(264,-410),(224,-389)],6,.061)
+# 759c90 / 344627 and WX 81: segmented curb, clipped planting and
+# diagonal approach markings. Keep the island within the existing 9.7 m bed.
+island=Vector((287,-601))
+toward_gate=Vector((39,-25)).normalized()
+across=Vector((-toward_gate.y,toward_gate.x))
+for j in range(96):
+    ang=j*2*pi/96
+    radial=Vector((cos(ang),sin(ang)))
+    tangent=Vector((-radial.y,radial.x))
+    axis_paving.block(island+radial*9.48,tangent,.609,.38,.32,.224,"混凝土路缘")
+    axis_paving.block(island+radial*8.02,tangent,.553,2.43,.34,.56,"花坛草")
+    if j%8==0:
+        loc=island+radial*9.47
+        axis_paving.circular(loc,.18,.52,.49,"水岸石",12)
+        for layer,radius in enumerate((.166,.211,.214,.182,.119)):
+            axis_paving.circular(loc,radius,1.01+layer*.069,.07,"混凝土路缘",16)
+for side in (-1,1):
+    for j in range(5):
+        centre=island+toward_gate*(10.45+j*1.42)
+        axis_paving.strip(centre,centre+toward_gate*1.24+across*side*2.45,.27,.232,"标线白")
+    axis_paving.strip(island+toward_gate*10+across*side*2.5,
+                      island+toward_gate*17.7+across*side*2.5,.18,.233,"标线白")
+# Brick edge bands and planted buffers along the approach, interrupted at crossings.
+for a0,b0 in [((282,-506),(303,-421)),((303,-421),(317,-345))]:
+    a,b=Vector(a0),Vector(b0)
+    u=(b-a).normalized()
+    v=Vector((-u.y,u.x))
+    for side in (-1,1):
+        axis_paving.strip(a+u*5+v*side*5.81,b-u*5+v*side*5.81,1.48,.086,"红砖")
+        for j in range(6,int((b-a).length)-5,2):
+            loc=a+u*j+v*side*7.9
+            if clearance.is_area_clear(loc.x,loc.y,1.1,allow_hardscape=True):
+                axis_paving.block(loc,u,1.98,1.06,.59,.044,"花坛草")
+axis_paving.finish("东门中轴 · 花岗岩广场与弧形路缘",grounds)
 
 paving_b.finish("全校建筑散水广场支路停车场与宿舍院落", grounds)
 
@@ -5647,6 +5735,12 @@ for col_prefix in ("01 ·", "02 ·", "03 ·", "04 ·", "06 ·"):
         else:
             apply_metric_tangent_uv(ob)
 
+
+# Dedicated placements after the seeded vegetation passes keep unrelated trees unchanged.
+for j,p in enumerate(axis_palms):
+    spawn_instance(f"中轴广场_大王椰_{j:03d}",proto_palm,grp_palm,(p.x,p.y,.04),
+                   (.93,.93,.94+.05*(j%4)),(j*2.39996)%(2*pi),veg_col)
+print("[Promenade] palms",len(axis_palms))
 
 # Export actual spawned tree coordinates so build_street_furniture.py only places stakes on existing trees
 _tree_pts = [

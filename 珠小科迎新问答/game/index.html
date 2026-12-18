@@ -24,6 +24,7 @@
           <button type="button" data-tod="sunset" aria-pressed="false">黄金日落</button>
           <button type="button" data-tod="night" aria-pressed="false">校园夜景</button>
         </div>
+        <button type="button" id="toggle-cinema" aria-pressed="false" disabled>电影漫游 <kbd>V</kbd></button>
         <button type="button" id="toggle-camera" aria-pressed="false">视角 <kbd>C</kbd></button>
         <button type="button" id="toggle-labels" aria-pressed="true">3D名牌 <kbd>N</kbd></button>
         <button type="button" id="toggle-quality" aria-pressed="true">画质: 高画质</button>
@@ -91,6 +92,14 @@
       <button data-move="KeyS" aria-label="向后">↓</button>
       <button data-move="KeyD" aria-label="向右">→</button>
     </div>
+    <section id="cinema" hidden aria-label="电影漫游">
+      <h1>珠海科技学院 · 3D 实景漫游</h1>
+      <nav id="take-bar" aria-label="地标机位"></nav>
+      <div class="tour-controls">
+        <button type="button" id="pause-tour" aria-pressed="false">暂停巡游</button>
+        <button type="button" id="exit-tour">退出漫游</button>
+      </div>
+    </section>
     <footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · 校园外景原型</footer>
   </main>
 
