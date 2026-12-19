@@ -269,8 +269,74 @@ def materials(teaching=None,stage3=None,dorm=False,p0=False):
         tree.links.new(tex.outputs[0],bs.inputs['Base Color'])
     if stage3 and stage3[0]=='huide_east':
         flat('sage',(.28,.68,.48),.68)
+    if not teaching and not dorm and (not stage3 or stage3[0]=='jiufan_canteen'):
+        flat('踏面',(.61,.576,.51))
+        flat('踢面',(.25,.23,.206))
+        flat('防滑',(.048,.045,.042))
+        flat('拉丝钢',(.6,.63,.65),.27,.78)
     return result
 
+
+def entry_flight(arch,origin,u,n,width,count,run,high,low,carpet=False,ramp=0):
+    # Origin is the upper landing edge. Use one rake for parapets and rails.
+    import bmesh
+    from mathutils import Vector
+    box=arch.add_box
+    span=count*run
+    fall=(high-low)/count
+    def rake(p,w,d,z0,z1,h,mat):
+        verts=bmesh.ops.create_cube(arch.bm,size=1)['verts']
+        for v in verts:
+            x,y,z=v.co
+            v.co=p+u*(w*x)+n*(d*y)+Vector((0,0,z0+(z1-z0)*(y+.5)+h*(z+.5)))
+            for f in v.link_faces:f.material_index=arch.mat_idx[mat]
+        if u.cross(n).z<0:
+            for f in {f for v in verts for f in v.link_faces}:f.normal_flip()
+    for j in range(count):
+        z=high-j*fall
+        p=origin+n*((j+.5)*run)
+        box(p,u,n,width,run,z-.023,0,'踢面')
+        box(p,u,n,width,run,.023,z-.023,'踏面')
+        box(p+n*(run/2-.0225),u,n,width,.045,.02,z-.013,'防滑',.006)
+        if carpet:
+            box(p,u,n,6.2,run,.013,z+.008,'图馆_迎新红毯')
+            box(p+n*(run/2+.003),u,n,6.2,.008,fall+.002,z-fall+.019,'图馆_迎新红毯')
+    for side in (-1,1):
+        p=origin+u*(side*(width/2-.16))+n*span/2
+        rake(p,.3,span,high-.25,low-.25,.46,'踢面')
+        rake(p,.34,span,high+.21,low+.21,.055,'踏面')
+        for h in (.68,.99):rake(p,.055,span,high+h,low+h,.05,'拉丝钢')
+        num=max(2,int(span/1.25)+1)
+        for j in range(num+1):
+            t=.04+.92*j/num
+            box(p+n*(span*(t-.5)),u,n,.052,.052,.76,high+(low-high)*t+.26,'拉丝钢')
+    if ramp:
+        # Ramp parallel to the shopfront, inside the surveyed parcel.
+        center=origin+u*ramp+n*(span+.94)
+        u,n=n,u
+        length=max(5,(high-low)*14)
+        rake(center,1.82,length,low-.08,high-.08,.08,'踏面')
+        # Closed side skirts and a level turning platform back to the doorway.
+        for side in (-1,1):
+            wall=center+u*side*.87
+            verts=bmesh.ops.create_cube(arch.bm,size=1)['verts']
+            for v in verts:
+                x,y,z=v.co
+                level=low+(high-low)*(y+.5)
+                v.co=wall+u*(x*.08)+n*(length*y)+Vector((0,0,level*(z+.5)))
+                for f in v.link_faces:f.material_index=arch.mat_idx['踢面']
+            if u.cross(n).z<0:
+                for f in {f for v in verts for f in v.link_faces}:f.normal_flip()
+        landing=center+n*(length/2+.93)-u*(span/2+.015)
+        box(landing,u,n,span+1.85,1.86,high-.024,0,'踢面')
+        box(landing,u,n,span+1.85,1.86,.024,high-.001,'踏面')
+        for side in (-1,1):
+            p=center+u*side*.86
+            rake(p,.09,length,low,high,.08,'防滑')
+            for h in (.68,.96):rake(p,.055,length,low+h,high+h,.05,'拉丝钢')
+            for j in range(6):
+                t=.02+.96*j/5
+                box(p+n*(length*(t-.5)),u,n,.05,.05,.98,low+(high-low)*t,'拉丝钢')
 
 def export_glb(path):
     import bpy

@@ -1,0 +1,89 @@
+{
+  "library_building": {
+    "same": [
+      "pier",
+      "图馆_清水混凝土PBR",
+      "图馆_深灰铝框",
+      "图馆_银灰幕墙框",
+      "图馆_室内暗影",
+      "图馆_退台屋面",
+      "外景 · 通透蓝幕墙窗_Emissive_Window",
+      "library"
+    ],
+    "changed": {
+      "图馆_花岗岩台基PBR": [
+        784,
+        628
+      ],
+      "图馆_迎新红毯": [
+        192,
+        408
+      ]
+    },
+    "new": [
+      "拉丝钢",
+      "踏面",
+      "踢面",
+      "防滑"
+    ]
+  },
+  "shanxiang_canteen": {
+    "same": [
+      "brick",
+      "tile",
+      "fascia",
+      "sign",
+      "图馆_清水混凝土PBR",
+      "图馆_深灰铝框",
+      "图馆_室内暗影",
+      "图馆_退台屋面",
+      "bronze",
+      "外景 · 通透蓝幕墙窗_Emissive_Window"
+    ],
+    "changed": {
+      "图馆_花岗岩台基PBR": [
+        244,
+        208
+      ]
+    },
+    "new": [
+      "拉丝钢",
+      "踏面",
+      "踢面",
+      "防滑"
+    ]
+  },
+  "jiufan_canteen": {
+    "same": [
+      "sand",
+      "sign",
+      "ivory",
+      "white",
+      "gold",
+      "black",
+      "图馆_深灰铝框",
+      "外景 · 通透蓝幕墙窗_Emissive_Window",
+      "mahogany",
+      "soffit",
+      "mint_glass",
+      "shop",
+      "S3_Cap_jiufan_canteen"
+    ],
+    "changed": {
+      "grey": [
+        240,
+        0
+      ],
+      "图馆_花岗岩台基PBR": [
+        648,
+        264
+      ]
+    },
+    "new": [
+      "拉丝钢",
+      "踏面",
+      "踢面",
+      "防滑"
+    ]
+  }
+}

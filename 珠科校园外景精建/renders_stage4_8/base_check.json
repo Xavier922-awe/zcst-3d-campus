@@ -1,0 +1,211 @@
+{
+  "sports": 17,
+  "roads": 104,
+  "water": 6,
+  "buildings": 92,
+  "relation_blocks": 12,
+  "courtyards": 14,
+  "type estimate": 34,
+  "OSM height": 9,
+  "OSM levels, estimated metres": 47,
+  "official 8 floors, estimated metres": 1,
+  "estimated exterior envelope": 1,
+  "trees": 1033,
+  "exterior": {
+    "建筑外墙施工": 92,
+    "外观照片已匹配": 24
+  },
+  "blender": "4.5.16 LTS",
+  "mesh_objects": 4812,
+  "no_uv_meshes": 0,
+  "bad_building_solids": [],
+  "height_bases": {
+    "type estimate": 33,
+    "OSM height": 8,
+    "OSM levels, estimated metres": 47,
+    "official 8 floors, estimated metres": 1,
+    "estimated exterior envelope": 1,
+    "field check (1 floor)": 1,
+    "field check (open-air pool + north annex)": 1
+  },
+  "glb_bytes": 23989384,
+  "glb_mb": 22.88,
+  "glb_gpu_instance_groups": 18,
+  "glb_vegetation_instances": 2931,
+  "glb_nodes": 528,
+  "glb_meshes": 527,
+  "glb_materials": 130,
+  "glb_images": 87,
+  "glb_triangles_unique": 2275403,
+  "glb_triangles_with_instances": 3707719,
+  "blender_glb_reimport": "passed",
+  "landings": {
+    "west-1": {
+      "area_m2": 239.972,
+      "trees_inside": 0
+    },
+    "west1": {
+      "area_m2": 275.136,
+      "trees_inside": 0
+    },
+    "dining": {
+      "area_m2": 3783.644,
+      "trees_inside": 5
+    },
+    "gym": {
+      "area_m2": 1312.592,
+      "trees_inside": 3
+    },
+    "pool": {
+      "area_m2": 58.419,
+      "trees_inside": 0
+    },
+    "axis": {
+      "area_m2": 4791.628,
+      "trees_inside": 7
+    },
+    "parking": {
+      "area_m2": 71.488,
+      "trees_inside": 0
+    },
+    "courts": {
+      "area_m2": 190.085,
+      "trees_inside": 1
+    },
+    "hongyi": {
+      "area_m2": 75.788,
+      "trees_inside": 0
+    },
+    "returns": {
+      "area_m2": 314.04,
+      "trees_inside": 0
+    }
+  },
+  "tree_positions_unchanged": true,
+  "palette": {
+    "外景 · 草坪底": {
+      "linearY": 0.2583,
+      "Lstar": 57.88
+    },
+    "外景 · 华南草坪": {
+      "linearY": 0.2583,
+      "Lstar": 57.88
+    },
+    "沥青 · 校道": {
+      "linearY": 0.0866,
+      "Lstar": 35.32
+    },
+    "沥青 · 支路": {
+      "linearY": 0.0866,
+      "Lstar": 35.32
+    },
+    "沥青 · 主干": {
+      "linearY": 0.0866,
+      "Lstar": 35.32
+    },
+    "缘侧": {
+      "linearY": 0.3031,
+      "Lstar": 61.92
+    },
+    "缘顶": {
+      "linearY": 0.6999,
+      "Lstar": 86.99
+    },
+    "广场浅灰板": {
+      "linearY": 0.1937,
+      "Lstar": 51.12
+    },
+    "土缝": {
+      "linearY": 0.0651,
+      "Lstar": 30.66
+    },
+    "暖灰方砖": {
+      "linearY": 0.19,
+      "Lstar": 50.68
+    },
+    "陶红步砖": {
+      "linearY": 0.1915,
+      "Lstar": 50.86
+    },
+    "踏面": {
+      "linearY": 0.5785,
+      "Lstar": 80.65
+    },
+    "踢面": {
+      "linearY": 0.2325,
+      "Lstar": 55.33
+    },
+    "防滑": {
+      "linearY": 0.0454,
+      "Lstar": 25.39
+    }
+  },
+  "guarded_heroes": 18,
+  "RoadGate": 0,
+  "road_detail": {
+    "street_overlap_m2": 0.0,
+    "street_gap_m": 1.031670717799147,
+    "base_lamps": 613,
+    "street_lamps": 0,
+    "base_on_road": 0,
+    "base_junction": 0,
+    "median_road_intersection_m2": 0.0,
+    "plaza_road_intersection_m2": 0.0,
+    "landing_overlap_m2": 0.0,
+    "walk_overlap_m2": 0.0,
+    "curb_overlap_m2": 0.0,
+    "plaza_edges_overlap_m2": 0.0,
+    "heights": [
+      11.860526084899902,
+      13.389432907104492
+    ],
+    "whitewash": [
+      1.1288793774000538,
+      1.2743999939918496
+    ],
+    "avenue_palms": 28
+  },
+  "street_overlap_m2": 0.0,
+  "base_junction": 0,
+  "minimap": {
+    "centerX": -18.7593994140625,
+    "centerZ": 177.7855224609375,
+    "span": 2398.73,
+    "minX": -1218.1243994140625,
+    "maxX": 1180.6056005859375,
+    "minZ": -1021.5794775390625,
+    "maxZ": 1377.1505224609375,
+    "width": 2048,
+    "height": 2048
+  },
+  "render": "CPU Cycles",
+  "crossings": 17,
+  "unchanged": {
+    "bowen_building.glb": "701659fdb7d204f4b11ff2c9c587bff48613b51707ca77b166443027de1561e0",
+    "fengyu_pitch.glb": "7923be653c992b0cb583636cf864e789e2fd8579a8cb08b0f8f304dc05caf9bf",
+    "golf_center.glb": "6bcd50461926114716701d04fb4c2623bc3e74ff17303a0276537a3ee4e9746a",
+    "guiyuan_dorms.glb": "151a4a36be83cb8b9191d5ac1d04fe79af51f629aff7cb324407b36857dab403",
+    "guoxue_building.glb": "c39926088a9ce1d6e13713f73813ad9c2b945dfcf303cb272496d76826b72795",
+    "hongyi_building.glb": "79498911757345a7330055dc505708e0f64030bc65568e9f35765429299c2ebe",
+    "huide_east.glb": "d64241f92753e0b1a6afc9194841b71d4a55dbd4aa70eb34e9f1ae903d99e128",
+    "huide_west.glb": "189388ffc1260da26436c46e3bc120aa9231e8573f20e3c73dd3997fbf93f5a3",
+    "meiyuan_dorms.glb": "9ae420bdab47bd14d3c98765f148ce03d8f40aa555223185098ae5b48e9da8cf",
+    "mingde_building.glb": "508d03623abf32249df70aae724b71d61b19c71b0e13b895f5a0f0247b04b68c",
+    "minxue_building.glb": "85468075a6d78e2fcecf08d35adaafcd9f33fce7af4ebf455bd6aaa11ea169b2",
+    "rongyuan_east_dorms.glb": "6f9bc0379c6716fad0039a73e9a064152418486bcc6af03dbb038c4e946157a2",
+    "rongyuan_west_dorms.glb": "be970ddf09a487de6619fcc6675872cb557189ec1a8c5a7e85522aa4cd1ef039",
+    "street_furniture.glb": "e855acbb279748056da12e2d1080c4a1fc4a80976ca576db629c249b4b0960d1",
+    "wuhuan_gym.glb": "cd573b34fb9f00f03029929f9559d7422ff1cec83533e536e190a75504dc3a15",
+    "yayun_building.glb": "583508cdeb9edda48764640fce50cb64462a8bee7b535277e3a55ae8517626e4",
+    "youyong_guan.glb": "4be27a336827dbf29248cae74e0929368b82cdd3824620150ffd3bbaf4771b31",
+    "zhishan_building.glb": "146efad4105af57289ddad3a6a139694e87da1bebf3cf5ea436f5ed94098af52",
+    "zhuyuan_dorms.glb": "163e75ddfe11db76618f2f3d7dfaec449897556de2e366e0c83f8184acf0365e"
+  },
+  "historic_nodes": [
+    "场地 · 全校运动场地精建",
+    "田径场看台 · 中央张拉膜主席台",
+    "水体 · 游泳馆双泳池"
+  ],
+  "sports_builder_unchanged": true,
+  "glb_sha256": "091bde19e84caa040b15c0433503f61908449686d236217a24bd6a3829062103"
+}

@@ -1054,8 +1054,7 @@ def build_shanxiang_photo():
     for i in range(12):
         box(a+u*((i+.5)*length/12)+n*.596,u,n,length/12,.025,1.18,5.98,'fascia')
     box(mid-n*4.65,u,n,length,8.2,.51,0,stone)
-    for i in range(3):
-        box(mid+n*(.52-i*.43),u,n,length,.44,(i+1)*.165,0,stone)
+    facade.entry_flight(arch,mid-n*.55,u,n,length,4,.32,.51,.07,ramp=-length*.34)
     box(mid-n*4.20,u,n,length,6.95,.022,.51,'图馆_清水混凝土PBR')
     for i in range(12):
         p=a+u*(1.2+i*(length-2.4)/11)
@@ -1309,6 +1308,7 @@ def build_sports(key,plan):
             for j in range(bays+1):
                 put(j*L/bays,.04,.29,.49,h-.66,.4,'sand')
             if i in (0,4):
+                photo3.entry_flight(arch,a+u*(L/2)+n*.35,u,n,L-.4,3,.41,.42,.115,ramp=-L*.23 if i==4 else 0)
                 # Seven uprights per wing with a 5.8 m projection from the glazing.
                 for j in range(7):
                     t=1.96+(L-3.92)*j/6
@@ -1356,13 +1356,6 @@ def build_sports(key,plan):
                                 arch.beam(pt(j*math.pi/16),pt((j+1)*math.pi/16),.145*scale,.15*scale,'gold')
                     arches(L-1.39,3.48,.87)
                     arches(L-5.8,.64,1.56)
-                    # Solid wedge with a handrail on the street side.
-                    for j in range(32):
-                        put(9+.36*j,2.16,.36,2.64,.085+j*.026,.025,BASE)
-                    for y in (.89,3.43):
-                        for j in range(9):
-                            put(8.9+j*1.4,y,.068,.068,.96,.13+j*.099,'grey')
-                        arch.beam(a+u*8.9+n*y+Z*1.09,a+u*20.1+n*y+Z*1.882,.077,.077,'grey')
             elif i in (5,13):
                 for row in range(3):
                     for j in range(6):

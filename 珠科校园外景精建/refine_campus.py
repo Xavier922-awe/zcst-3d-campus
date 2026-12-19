@@ -9,7 +9,7 @@ import bmesh
 from mathutils import Vector, Matrix
 
 ROOT = Path(__file__).parent
-(ROOT/"renders_stage4_7").mkdir(exist_ok=True)
+(ROOT/"renders_stage4_8").mkdir(exist_ok=True)
 BASE = ROOT.parent / "珠科校园3D初版" / "珠海科技学院全校园初版.blend"
 OUT = ROOT / "珠海科技学院全校园外景精建.blend"
 TEX = ROOT / "textures"
@@ -458,10 +458,11 @@ def campus_paving(key,rgb,rows,tile,stagger=False):
     MAT_TILE_M[m.name]=tile
 
 campus_paving('暖灰方砖',(.51,.477,.42),8,2.8)
-campus_paving('陶红步砖',(.42,.162,.105),16,2.56,True)
+campus_paving('陶红步砖',(.721,.392,.283),16,2.56,True)
 campus_paving('广场浅灰板',(.49,.48,.456),5,4.5)
 campus_paving('升旗台红石',(.35,.105,.078),5,3.2)
-for key,rgb in [('石灰涂白',(.86,.85,.76)),('王椰灰干',(.235,.201,.158)),('环纹',(.145,.128,.11)),('嫩叶球',(.34,.49,.065))]:
+for key,rgb in [('缘顶',(.74,.697,.61)),('缘侧',(.33,.30,.255)),('土缝',(.085,.062,.037)),
+                ('踏石',(.61,.576,.51)),('踢石',(.25,.23,.206)),('阶沿',(.048,.045,.042)),('石灰涂白',(.86,.85,.76)),('王椰灰干',(.235,.201,.158)),('环纹',(.145,.128,.11)),('嫩叶球',(.34,.49,.065))]:
     m=bpy.data.materials.new(key)
     wire_pbr(m,None,tint=rgb)
     M[key]=m
@@ -491,12 +492,28 @@ def warm_asphalt():
         img=node.image.copy()
         pix=np.empty(len(img.pixels),np.float32)
         img.pixels.foreach_get(pix)
-        pix.reshape(-1,4)[:,:3]+=(.062,.049,.037)
+        pix.reshape(-1,4)[:,:3]+=(.025,.018,.012)
         img.pixels.foreach_set(pix)
         img.update()
         img.pack()
         node.image=img
 warm_asphalt()
+
+def sunny_lawn():
+    import numpy as np
+    for mat in (M['华南草坪'],M['草坪底']):
+        for node in mat.node_tree.nodes:
+            if node.type!='TEX_IMAGE' or not node.image or 'lawn_natural' not in node.image.name:continue
+            img=node.image.copy()
+            pix=np.empty(len(img.pixels),np.float32)
+            img.pixels.foreach_get(pix)
+            lawn=pix.reshape(-1,4)[:,:3]
+            lawn[:]=(.69*lawn+.31*lawn.mean(axis=0))*(1.055,1.315,1.09)
+            img.pixels.foreach_set(pix)
+            img.update()
+            img.pack()
+            node.image=img
+sunny_lawn()
 
 def apply_metric_tangent_uv(obj):
     me = obj.data
@@ -602,6 +619,11 @@ class Batch:
             for x, y in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2))
         ]
         self.append(vecs, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], mat)
+
+    def step(self,p,u,n,w,d,top,base=.02):
+        self.block(p,u,w,d,top-base-.023,base,'踢石')
+        self.block(p,u,w,d,.023,top-.023,'踏石')
+        self.block(p+n*(d/2-.0225),u,w,.045,.014,top-.008,'阶沿')
 
     def slanted_column(self, p_bot, p_top, axis, w, d, mat):
         """Build a column slanted from p_bot (x,y,z) to p_top (x,y,z) with rectangular cross section (w along axis, d along tangent)."""
@@ -1103,21 +1125,21 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
     for p_x in (-6.8, -2.4, 2.4, 6.8):
         ext.block(rear_portal + u * p_x + n_dir * 3.6, u, 0.46, 0.46, 4.0, 0.90, "石灰白")
     ext.block(rear_portal + n_dir * 4.5, u, 34.0, 9.0, 0.90, 0.03, "水磨石")
-    for st_i in range(7):
-        st_z = 0.03 + (6 - st_i) * 0.13
-        ext.block(rear_portal + n_dir * (9.5 + st_i * 1.35), u, 26.0, 1.45, st_z, 0.03, "水岸石")
-    for side_s in (-13.6, 13.6):
-        ext.block(rear_portal + n_dir * 13.5 + u * side_s, u, 1.0, 9.5, 1.02, 0.03, "水岸石")
+    for j in range(7):
+        ext.step(rear_portal+n_dir*(9.675+j*1.35),u,n_dir,26,1.35,.93-j*.112)
+    for side in (-1,1):
+        p=rear_portal+u*(side*13.2)
+        for k in range(7):
+            ext.block(p+n_dir*(9.675+k*1.35),u,.4,1.35,1.08-k*.112,.025,'缘侧')
+            ext.block(p+n_dir*(9.675+k*1.35),u,.43,1.35,.06,1.105-k*.112,'缘顶')
 
     plaza = Batch()
     plaza.orig = c.copy()
-    plaza.block(c + s_dir * 14.0, u, 68.0, 37.0, 0.90, 0.03, "水磨石")
-    for st_i in range(7):
-        st_z = 0.03 + (6 - st_i) * 0.13
-        plaza.block(c + s_dir * (33.5 + st_i * 1.4), u, 54.0, 1.5, st_z, 0.03, "水岸石")
-    for side_s in (-27.6, 27.6):
-        plaza.block(c + s_dir * 37.7 + u * side_s, u, 1.2, 10.6, 1.05, 0.03, "水岸石")
-    plaza.block(c + s_dir * 55.0, u, 62.0, 26.0, 0.14, 0.02, "水磨石")
+    plaza.block(c + s_dir * 14.0, u, 68.0, 37.0, 0.90, 0.03, "广场浅灰板")
+    # Far LOD is hidden with the library exterior, not baked into the permanent plaza.
+    for j in range(16):
+        ext.step(c+s_dir*(32.8+j*.6),u,s_dir,55,.6,.966-j*.050375)
+    plaza.block(c + s_dir * 55.0, u, 62.0, 26.0, 0.14, 0.02, "广场浅灰板")
     def site(x,y):return c+u*x+s_dir*y
     # The west plaza ends before the first edge of Zijin Road.
     plaza.block(site(0,-67.7),u,152,51,.115,.03,'广场浅灰板')
@@ -1129,10 +1151,12 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
             for j in (-1,1):
                 plaza.strip(site(side*12,y+j*2.7),site(side*62.35,y+j*2.7),.09,.155,'标线白')
         for tier in range(3):
-            p=site(side*41,-87.2-tier*1.35)
-            plaza.block(p,u,63,1.33,.28+tier*.16,.14,'华南草坪')
-            plaza.block(p,u,62.8,1.14,.46,.41+tier*.16,'花坛草')
+            for lo,hi in ((9.5,20),(33,72.5)) if side>0 else ((9.5,33),(46,72.5)):
+                p=site(side*(lo+hi)*.5,-87.2-tier*1.35)
+                plaza.block(p,u,hi-lo,1.33,.28+tier*.16,.14,'华南草坪')
+                plaza.block(p,u,hi-lo-.2,1.14,.46,.41+tier*.16,'花坛草')
         for j in range(5):
+            if j==(1 if side>0 else 2):continue
             start=7+13*j
             for z in (.29,1.26):
                 plaza.block(site(side*(start+6),-92),u,12,.069,.075,z,'石灰涂白')
@@ -1150,7 +1174,13 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
         for j in range(7):
             plaza.circular(site(5.16*side,54.3+.56*j),.043,.48,1.11,'镜面不锈钢',10)
         for z in (1.18,1.56):plaza.block(site(5.16*side,56),s_dir,3.58,.072,.075,z,'镜面不锈钢')
-    for j in range(3):plaza.block(site(0,56),u,12-j*.72,6.1-j*.72,.15,.16+j*.15,'升旗台红石')
+    for j in range(3):
+        w,d,z=12-j*.72,6.1-j*.72,.16+j*.15
+        plaza.block(site(0,56),u,w,d,.12,z,'升旗台红石')
+        plaza.block(site(0,56),u,w,d,.03,z+.12,'踏石')
+        for sign in (-1,1):
+            plaza.block(site(0,56+sign*(d/2-.023)),u,w,.045,.013,z+.143,'阶沿')
+            plaza.block(site(sign*(w/2-.023),56),u,.045,d-.1,.013,z+.143,'阶沿')
     for fp_i, fp_h in ((-1, 13.0), (0, 14.8), (1, 13.0)):
         fp_pos = c + s_dir * 56.0 + u * (fp_i * 2.8)
         plaza.circular(fp_pos, 0.55, 0.61, 0.35, "混凝土路缘", 12)
@@ -1659,7 +1689,7 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
             # Granite base terrace + 3 steps + stainless-handrail accessibility ramp
             additions.block(cm + cn * (roof_d * 0.55), cu, cl + 2.4, roof_d + 1.6, 0.26, 0.04, "水磨石")
             for st_i in range(3):
-                additions.block(cm + cn * (roof_d + 0.85 + st_i * 0.36), cu, cl + 2.4, 0.40, 0.24 - st_i * 0.06, 0.04, "水岸石")
+                additions.step(cm+cn*(roof_d+.85+st_i*.36),cu,cn,cl+2.4,.36,.28-st_i*.06)
             ramp_c = cm + cu * (cl * 0.28 if is_south_wing else -cl * 0.28) + cn * (roof_d + 1.4)
             additions.block(ramp_c, cu, 6.2, 1.45, 0.22, 0.04, "水磨石")
             for r_s in (-0.65, 0.65):
@@ -1738,7 +1768,7 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
         # 4 full-width dark-grey granite steps + right-side accessibility ramp with stainless handrails (26.jpg)
         additions.block(wm + wn * 4.7, wu, wl + 3.2, 9.6, 0.48, 0.04, "水磨石")
         for st_i in range(4):
-            additions.block(wm + wn * (9.55 + st_i * 0.42), wu, wl + 3.2, 0.46, 0.44 - st_i * 0.10, 0.04, "水岸石")
+            additions.step(wm+wn*(9.55+st_i*.42),wu,wn,wl+3.2,.42,.48-st_i*.1)
         ramp_p = wq - wu * 2.6 + wn * 7.8
         additions.block(ramp_p, wu, 5.2, 1.55, 0.36, 0.04, "水磨石")
         for r_s in (-0.70, 0.70):
@@ -2727,7 +2757,7 @@ for body in build:
             for cx in (-2.9, 2.9):
                 additions.circular(mint_pos + fu * cx + f_n * 3.95, 0.12, 0.30, 3.45, "冷灰金属", 8)
             for st_i in range(2):
-                additions.block(mint_pos + f_n * (2.8 + st_i * 0.55), fu, 7.4, 1.3 - st_i * 0.5, 0.16, 0.04 + (1 - st_i) * 0.16, "水岸石")
+                additions.step(mint_pos+f_n*(2.8+st_i*.55),fu,f_n,7.4,.55,.36-st_i*.16)
 
     add_landmark_details(key, body, b, additions, sign_batch, front)
 
@@ -3124,7 +3154,7 @@ for key, (body, front, edges, style, bname) in building_fronts.items():
         plaza_d -= 1.2
     if plaza_d >= 3.0:
         plaza_c = fmid + fn * (apron_w * 0.5 + plaza_d * 0.5)
-        paving_b.block(plaza_c, fu, plaza_w, plaza_d, 0.045, 0.018, "水磨石")
+        paving_b.block(plaza_c, fu, plaza_w, plaza_d, 0.045, 0.018, "广场浅灰板")
         paving_b.block(fmid + fn * (apron_w * 0.5 + plaza_d + 0.12), fu, plaza_w + 0.4, 0.24, 0.07, 0.018, "混凝土路缘")
         clearance.add_hardscape_box(plaza_c, fu, plaza_w + 0.5, plaza_d + 0.4)
 
@@ -3186,7 +3216,11 @@ for pname, cand_xy, axis_u, lot_w, lot_d in parking_candidates:
     # Asphalt base + curb border
     paving_b.block(spot, u, lot_w, lot_d, 0.035, 0.015, "水泥台基")
     for s_side in (-1, 1):
-        paving_b.block(spot + n * (s_side * (lot_d * 0.5 + 0.12)), u, lot_w + 0.4, 0.24, 0.10, 0.015, "混凝土路缘")
+        if pname=='新饭门前停车场' and s_side==-1:
+            for sign in (-1,1):
+                paving_b.block(spot-n*(lot_d*.5+.12)+u*sign*13.25,u,15.5,.24,.10,.015,'混凝土路缘')
+        else:
+            paving_b.block(spot + n * (s_side * (lot_d * 0.5 + 0.12)), u, lot_w + 0.4, 0.24, 0.10, 0.015, "混凝土路缘")
         paving_b.block(spot + u * (s_side * (lot_w * 0.5 + 0.12)), n, lot_d + 0.4, 0.24, 0.10, 0.015, "混凝土路缘")
     clearance.add_hardscape_box(spot, u, lot_w + 1.5, lot_d + 1.5)
     # Driveway apron connecting parking lot to nearest road so no lot floats in grass
@@ -3202,10 +3236,15 @@ for pname, cand_xy, axis_u, lot_w, lot_d in parking_candidates:
         row_c = spot + n * (row_s * (lot_d * 0.5 - 2.65))
         for si in range(n_stalls + 1):
             line_u = start_u + (si - 0.5) * 2.7
+            if pname=='新饭门前停车场' and row_s<0 and abs(line_u)<5.3:continue
             p_line = row_c + u * line_u
             paving_b.block(p_line, n, 4.9, 0.12, 0.015, 0.048, "标线白")
         for si in range(n_stalls):
             stall_c = row_c + u * (start_u + si * 2.7)
+            if pname=='新饭门前停车场' and row_s<0 and abs(start_u+si*2.7)<5.4:
+                # Advance the seeded parking sequence without populating the driveway.
+                if lot_rng.random()<.68:lot_rng.uniform(-.04,.04)
+                continue
             stop_p = stall_c + n * (row_s * 1.85)
             paving_b.block(stop_p, u, 1.75, 0.16, 0.12, 0.048, "混凝土路缘")
             if lot_rng.random() < 0.68:
@@ -3260,7 +3299,7 @@ for cname, cand_xy, axis_u, cw, cd in dorm_courtyards:
         continue
     u = axis_u.normalized()
     n = Vector((-u.y, u.x))
-    paving_b.block(spot, u, cw, cd, 0.04, 0.018, "水磨石")
+    paving_b.block(spot, u, cw, cd, 0.04, 0.018, "广场浅灰板")
     paving_b.block(spot + n * (cd * 0.5 + 0.10), u, cw + 0.3, 0.20, 0.07, 0.018, "混凝土路缘")
     paving_b.block(spot - n * (cd * 0.5 + 0.10), u, cw + 0.3, 0.20, 0.07, 0.018, "混凝土路缘")
     clearance.add_hardscape_box(spot, u, cw + 0.8, cd + 0.8)
@@ -3328,7 +3367,7 @@ def stone_walk(coords, width, level, palms=False):
         length=d.length
         u=d.normalized()
         v=Vector((-u.y,u.x))
-        axis_paving.strip(a-u*.08,b+u*.08,width,level,"水磨石")
+        axis_paving.strip(a-u*.08,b+u*.08,width,level,"广场浅灰板")
         clearance.add_hardscape_strip(a,b,width+.6)
         for side in (-1,1):
             for off,w,mat,dz in ((width/2,.42,"混凝土路缘",.009),(width/2-.62,.32,"石板路",.006)):
@@ -4896,15 +4935,19 @@ if col_04:
             ca, cb = corners[ci], corners[(ci + 1) % 4]
             edge_l = (cb - ca).length
             u_f = (cb - ca).normalized()
-            n_posts = max(3, int(edge_l // 5.0) + 1)
-            for pi_f in range(n_posts):
-                pp = ca + u_f * (pi_f * edge_l / (n_posts - 1))
-                env_b.circular(pp, 0.045, 0.02, fence_h, "冷灰金属", 6)
-            # Top, mid, and bottom horizontal rails (keeping view transparent)
-            mid_f = (ca + cb) * 0.5
-            env_b.block(mid_f, u_f, edge_l, 0.05, 0.05, fence_h, "冷灰金属")
-            env_b.block(mid_f, u_f, edge_l, 0.05, 0.05, fence_h * 0.5, "冷灰金属")
-            env_b.block(mid_f, u_f, edge_l, 0.14, 0.16, 0.02, "混凝土路缘")
+            spans=[(ca,cb)]
+            if ci==3 and abs(ca.x+702.8)<.12 and cb.y<-884<ca.y:
+                spans=[(ca,Vector((ca.x,-879.5))),(Vector((ca.x,-883.55)),cb)]
+            for start,end in spans:
+                edge_l=(end-start).length
+                n_posts=max(2,int(edge_l//5)+1)
+                for pi_f in range(n_posts):
+                    pp=start.lerp(end,pi_f/(n_posts-1))
+                    env_b.circular(pp,.045,.02,fence_h,"冷灰金属",6)
+                mid_f=(start+end)*.5
+                for z in (fence_h,fence_h*.5):
+                    env_b.block(mid_f,u_f,edge_l,.05,.05,z,"冷灰金属")
+                env_b.block(mid_f,u_f,edge_l,.14,.16,.02,"混凝土路缘")
         # 4 corner high-mast floodlights for main courts
         for lc in corners:
             yaw_l = atan2((min_y + max_y) * 0.5 - lc.y, (min_x + max_x) * 0.5 - lc.x) - pi * 0.5
@@ -5079,6 +5122,149 @@ for target in targets:
                 paint.block(c,n,pitch-.01,.36,.052,z,"标线黄" if k%2 else "黑灰立柱")
         audit.append(dict(road=name,center=list(p),width=w,z=z,stripes=count))
         break
+
+# Construct the landing footprints outside Blender with the same Shapely
+# interpreter as the standalone clearance checks. Clip against actual road faces.
+def build_landings():
+    import subprocess,shutil
+    program=r'''
+import sys,json,math
+import shapely as sh
+from shapely.ops import nearest_points
+roads,water=json.load(sys.stdin)
+road=sh.union_all([sh.Polygon(t) for t in roads]).buffer(0)
+pond=sh.union_all([sh.Polygon(t) for t in water])
+def site(x,y):
+    return (255.774+.5*x+.8660254*y,-125.566+.8660254*x-.5*y)
+def strip(coords,w):
+    return sh.LineString(coords).buffer(w*.5,quad_segs=5)
+def outlet(p,w):
+    q=nearest_points(sh.Point(p),road)[1]
+    return sh.union_all([strip([p,q.coords[0]],w),q.buffer(w*.71,quad_segs=6)])
+parts={}
+for side in (-1,1):
+    parts['west'+str(side)]=outlet(site(26.5 if side>0 else -39.5,-84.4),10)
+# Twin wings and inner passage, forecourt between parallel lanes.
+parts['dining']=sh.union_all([sh.Polygon([(-445,-821),(-458.9,-684.8),(-435,-678),(-419,-815)]),
+    sh.Polygon([(-491,-768),(-447,-763),(-450,-740),(-493,-745)]),
+    strip([(-485,-686),(-451,-681)],9)])
+parts['gym']=sh.union_all([strip([(-232,-1023),(-172,-1057)],10),
+    strip([(-159,-1061),(-134,-1016)],8),outlet((-204,-1037),15),outlet((-146,-1038),14)])
+# Enter north of the spectator rows, through the gate at the west edge.
+parts['pool']=outlet((-700.8,-881.48),3.45)
+parts['axis']=sh.union_all([strip([(286,-232),(309,-288),(317,-344)],15),
+    strip([(310,-288),(292,-302),(263,-319),(238,-330)],7),
+    strip([(278,-190),(292,-156),(305,-133)],15),
+    strip([(245,-590),(265,-567),(277,-594)],11),
+    strip([(303,-421),(264,-410),(224,-389)],7)])
+parts['parking']=outlet((331.7,441.3),9)
+parts['courts']=sh.union_all([strip([(261,377),(292,405)],3.8),outlet((276,391),4.5)])
+parts['hongyi']=outlet((327,396),5)
+# Concave road corners only. Exclude long narrow medians by area and aspect.
+corners=road.buffer(2.1,quad_segs=4).buffer(-2.1,quad_segs=4).difference(road)
+fillets=[x for x in sh.get_parts(corners) if .43<x.area<7 and x.length<15]
+parts['returns']=sh.union_all(fillets)
+out={}
+for k,g in parts.items():
+    if k!='returns':
+        g=g.buffer(3,quad_segs=4).buffer(-3,quad_segs=4).buffer(-.62).buffer(.62,quad_segs=3)
+    g=g.difference(road.buffer(.001,quad_segs=2)).difference(pond).simplify(.0002)
+    g=sh.make_valid(g)
+    triangles=[];edges=[]
+    def height(x,y):
+        d=sh.Point(x,y).distance(road)
+        level={'west1':.145,'west-1':.145,'dining':.115,'gym':.128,'parking':.05,'axis':.09,'courts':.105}.get(k,.14)
+        if k=='pool':return .167+.074*max(0,min(1,(x+712)/10.4))
+        return .167+(level-.167)*min(1,d/2.8)
+    for poly in sh.get_parts(g):
+        if poly.area<(.04 if k=='returns' else 25):continue
+        if k=='gym' and poly.area<100:continue
+        if k=='dining' and poly.area<150:continue
+        for tri in sh.get_parts(sh.constrained_delaunay_triangles(poly)):
+            triangles.append([(x,y,height(x,y)) for x,y in sh.orient_polygons(tri).exterior.coords[:3]])
+        for a,b in zip(poly.exterior.coords,list(poly.exterior.coords)[1:]):
+            line=sh.LineString([a,b])
+            if line.length<.15 or k=='returns' or line.distance(road)<.32:continue
+            if k.startswith('west') and line.distance(sh.Point(site(26.5 if k=='west1' else -39.5,-84.4)))<6:continue
+            if k=='dining' and (line.length<2 or abs(a[0]-b[0])>abs(a[1]-b[1])):continue
+            if k=='dining' and (a[0]<-458 or abs(a[0]+445+(a[1]+821)*.096)<2):continue
+            if k=='gym' and line.distance(sh.Polygon([(-253,-1008),(-159,-1062),(-133,-1015),(-227,-961)]))<1:continue
+            if k in ('parking','hongyi','courts','pool','axis') and line.length<3:continue
+            edges.append([[x,y,height(x,y)] for x,y in (a,b)])
+    out[k]=dict(triangles=triangles,edges=edges)
+json.dump(out,sys.stdout)
+'''
+    inputs=[clearance.roads.tris,clearance.water.tris]
+    result=subprocess.run([shutil.which('python') or 'python','-B','-c',program],
+                          input=json.dumps(inputs),text=True,capture_output=True)
+    if result.returncode:raise RuntimeError(result.stderr)
+    parts=json.loads(result.stdout)
+    (ROOT/'renders_stage4_8'/'landings.json').write_text(result.stdout,'utf8')
+    mask=_TriGrid2D()
+    paving=Batch()
+    paving.orig=Vector((0,0,0))
+    for key,part in parts.items():
+        for tri in part['triangles']:
+            mask.add_tri(*(v[:2] for v in tri))
+            paving.append(tri,[(0,1,2)],'暖灰方砖' if key=='returns' else '广场浅灰板')
+        for a,b in part['edges']:
+            p,q=Vector(a),Vector(b)
+            u=(q-p).xy.normalized()
+            outside=Vector((-u.y,u.x))
+            mid=(p+q).xy*.5
+            if mask.contains(*(mid+outside*.25)):outside=-outside
+            if obstructed(mid) or clearance.roads.contains(*mid,margin=.45):continue
+            length=(p-q).xy.length
+            edge_course(paving,mid,u,outside,length,(a[2]+b[2])*.5,1)
+    # Open-ended edges keep the stair run, footpaths and parking mouths accessible.
+    for sign in (-1,1):
+        def lib(x,y):return axis_c+axis_u*(sign*x)+axis_s*y
+        for lo,hi in ((8,19),(34,75)) if sign>0 else ((8,32),(47,75)):
+            edge_course(paving,lib((lo+hi)/2,-93.2),axis_u,-axis_s,hi-lo,.145,1)
+        edge_course(paving,lib(76,-69),axis_s,axis_u*sign,39,.145,1)
+        edge_course(paving,lib(31,60),axis_s,axis_u*sign,12,.16,1)
+    # Flush tree wells around retained avenue trees, without moving fixed stakes.
+    for tree in veg_col.objects:
+        if tree.type!='MESH' or not tree.parent or not any(s in tree.name for s in ('大王椰','榕树','椰树')):continue
+        p=tree.location.xy
+        if not mask.contains(*p) or clearance.roads.contains(*p,margin=.9):continue
+        surface=.09
+        for part in parts.values():
+            for tri in part['triangles']:
+                if _pt_in_tri(*p,*tri):
+                    surface=max(q[2] for q in tri)
+                    break
+        paving.circular(p,.82,surface-.065,.075,'缘侧',16)
+        paving.circular(p,.72,surface+.01,.009,'土缝',16)
+    paving.finish('步道 · 广场接驳与圆角落坡',grounds)
+    return mask
+
+def edge_course(batch,c,u,outside,length,z,scale):
+    # Paired end heights form a dropped kerb at pedestrian crossings.
+    def profile(offset):
+        if scale==1:return z+.15
+        p=c+u*offset
+        d=min(((p-q).length for q in placed_crossings),default=99)
+        if approach(p,3.1):d=0
+        return z+.018+.132*min(1,max(0,(d-3.5)/2.85))
+    def course(w,h,mat):
+        for sign in (-1,1):
+            x=sign*length*.5
+            top=profile(x)
+            bottom=max(.003,top-h)
+            q=c+u*x
+            if sign<0:v=[]
+            v.extend([(p.x,p.y,k) for p in (q-Vector((-u.y,u.x))*w/2,q+Vector((-u.y,u.x))*w/2) for k in (bottom,top)])
+        batch.append(v,[(0,2,6,4),(1,5,7,3),(0,4,5,1),(2,3,7,6),(0,1,3,2),(4,6,7,5)],mat)
+    course(.235,.5,'缘侧')
+    # Reassign the horizontal face instead of stacking coincident caps.
+    batch.materials[-5]='缘顶'
+    batch.block(c+outside*.226,u,length,.212,.078,.002,'土缝')
+
+landing_mask=build_landings()
+def approach(c,margin):
+    return landing_mask.contains(c.x,c.y,margin=margin)
+
 for seg in street_segments:
     a,u,n,L,w,z,name=seg
     if L<2:continue
@@ -5110,11 +5296,15 @@ for seg in street_segments:
             c=p+n*side*(w/2+.13)
             if gap<4 or near_other(c,seg,1.8) or obstructed(c):continue
             if clearance.roads.contains(c.x,c.y,margin=0):continue
-            paint.block(c,u,b-j-.012,.24,z+.115,.01,"水岸石")
+            if approach(c,1.56) or any(clearance.roads.contains(*q,margin=.116) for q in (c-u*(b-j)*.5,c+u*(b-j)*.5)):continue
+            scale=.32 if approach(c,4.6) or gap<7 else 1
+            edge_course(paint,c,u,n*side,b-j-.012,z,scale)
             foot=c+n*side*.87
-            if not obstructed(foot) and not near_other(foot,seg,1.1):
+            if not obstructed(foot) and not near_other(foot,seg,1.1) and not approach(foot,1.62) and not any(
+                    clearance.roads.contains(*(foot+u*dx+n*side*.75),margin=.25) for dx in (-(b-j)*.5,0,(b-j)*.5)):
                 red_walk=(foot.x < -315 or foot.y>510 or (-290<foot.x<70 and -280<foot.y<190)) and "吉林大路" not in name
-                paint.block(foot,u,b-j-.018,1.5,.105,.115,"陶红步砖" if red_walk else "暖灰方砖")
+                paint.block(foot,u,b-j-.018,1.5,z+.117*scale-.02,.02,"陶红步砖" if red_walk else "暖灰方砖")
+                paint.block(foot+n*side*.858,u,b-j-.018,.216,.052,.035,'土缝')
 # Paved returns and short pedestrian guard rails beside approaches.
 props=[]
 for seg in street_segments:
@@ -5123,7 +5313,7 @@ for seg in street_segments:
     for side in (-1,1):
         for t in range(9,int(L)-4,31):
             c=a+u*t+n*side*(w/2+2.15)
-            if not clearance.is_inside_campus(c.x,c.y) or obstructed(c) or near_other(c,seg,2):continue
+            if approach(c,.7) or not clearance.is_inside_campus(c.x,c.y) or obstructed(c) or near_other(c,seg,2):continue
             if any((c-q).length<7 for q in props+placed_bs_pts+placed_crossings):continue
             if any((c-o.location.to_2d()).length<1.65 for o in veg_col.objects if o.parent):continue
             props.append(c)
@@ -5133,7 +5323,7 @@ for seg in street_segments:
             paint.block(c-n*side*.9,n,.64,.28,.10,5.75,"标线白")
         for t in (4,L-4):
             c=a+u*t+n*side*(w/2+.25)
-            if obstructed(c) or near_other(c,seg,1.6) or clearance.roads.contains(c.x,c.y):continue
+            if approach(c,2) or obstructed(c) or near_other(c,seg,1.6) or clearance.roads.contains(c.x,c.y):continue
             if any((c-q).length<6 for q in placed_crossings):continue
             # Round off the end of each pavement at the approach.
             toe=c+n*side*.75
@@ -5158,7 +5348,7 @@ for j in range(91):
         clipped_shrub(median,q,1.05,.85,.77,"嫩叶球")
 median.finish('东门大道 · 修剪中分带',grounds)
 paint.finish("步道 · 花岗岩道缘与分级交通设施",grounds)
-(ROOT/'renders_stage4_7'/'crossings.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2),'utf8')
+(ROOT/'renders_stage4_8'/'crossings.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2),'utf8')
 
 # GPU-Instanced Outdoor Canteen Umbrella Tables (外摆遮阳伞餐桌椅) & Smart Insulated Food Lockers (智能保温外卖柜)
 def build_proto_dining_umbrella():
@@ -5493,6 +5683,11 @@ def clamp_buildings_off_roads(min_edge_clearance: float = 0.55):
             r_segs.append((half_w + min_edge_clearance, a_pt, b_pt))
 
     bpy.context.view_layer.update()
+    grid=defaultdict(list)
+    for req,a,b in r_segs:
+        for ix in range(int((min(a.x,b.x)-req-.01)//24),int((max(a.x,b.x)+req+.01)//24)+1):
+            for iy in range(int((min(a.y,b.y)-req-.01)//24),int((max(a.y,b.y)+req+.01)//24)+1):
+                grid[ix,iy].append((req,a,b))
     fixed_verts = 0
     for col_prefix in ("03 ·", "06 ·", "07 ·", "08 ·"):
         col = next((c for c in bpy.data.collections if c.name.startswith(col_prefix)), None)
@@ -5516,7 +5711,7 @@ def clamp_buildings_off_roads(min_edge_clearance: float = 0.55):
                     worst_closest = None
                     worst_ab = None
                     worst_req = 0.0
-                    for req_d, a_pt, b_pt in r_segs:
+                    for req_d, a_pt, b_pt in grid.get((int(p2.x//24),int(p2.y//24)),()):
                         ab = b_pt - a_pt
                         l2 = ab.length_squared
                         t = max(0.0, min(1.0, (p2 - a_pt).dot(ab) / l2)) if l2 > 1e-9 else 0.0
@@ -6075,7 +6270,7 @@ _tree_pts = [
     for ob in veg_col.objects
     if ob.type == "MESH" and any(k in ob.name for k in ("大王椰", "榕树", "椰树"))
 ]
-(ROOT / "renders_stage4_7/tree_positions.json").write_text(json.dumps(_tree_pts, ensure_ascii=False), encoding="utf-8")
+(ROOT / "renders_stage4_8/tree_positions.json").write_text(json.dumps(_tree_pts, ensure_ascii=False), encoding="utf-8")
 
 # ==============================================================================
 # Cameras & Save Master Blend
@@ -6144,7 +6339,7 @@ for screen in bpy.data.screens:
             view.region_3d.view_distance = 3650
             view.shading.color_type = "MATERIAL"
             view.overlay.show_floor = False
-(ROOT / "renders_stage4_7/逐栋外景核对.json").write_text(json.dumps(refs, ensure_ascii=False, indent=2), encoding="utf-8")
+(ROOT / "renders_stage4_8/逐栋外景核对.json").write_text(json.dumps(refs, ensure_ascii=False, indent=2), encoding="utf-8")
 prefs = bpy.context.preferences.filepaths
 save_version = prefs.save_version
 try:

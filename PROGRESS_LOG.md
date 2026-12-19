@@ -644,3 +644,22 @@
 ### 2. 总控验收结果
 - **代码与门禁**：4 个脚本 `py_compile` 通过；`[RoadGate]` 0 违例、`no_uv_meshes: 0`、`bad_building_solids: []`、`blender_glb_reimport: "passed"`；其余 19 个 Hero GLB 与 `street_furniture.glb` 字节级未变；Chrome D3D11 13 机位回归 `54` 请求 `0` 失败、`0` 控制台报错（`renders_stage4_7\web_stage4_7_sm.png`）。
 - **下一阶段（Stage 4.8）**：针对全校俯视与平视检出的「道路/广场/台阶/草坪区分度不足」及「图书馆西广场/知味园/五环/泳池/东门中轴局部道路衔接断口」做最终美学立体收口，通过后直接进入 Stage 5 WebP/Draco 轻量化压缩与公网发布。
+
+---
+
+## Stage 4.8：地面四层明度反差、实体路缘石、阶梯立体化与 5 处道路广场衔接收口（2026-12-19）
+
+> 针对实机与小地图俯视中「道路/台阶/草坪区分度不足」及「多处广场与路网衔接断口」做全校级美学与路网收口，经总控五维严审与独立浏览器实机复验（`50` 请求 `0` 失败、`0` Console Error）全部通过。
+
+### 1. 本阶段交付内容（`refine_campus.py`、`build_library_hero.py`、`build_extra_hero.py`、`prepare_hero_facades.py`）
+- **四层地面明度与质感立体拉开（`campus-exterior.glb`，`22.88 MB`，`renders_stage4_8\palette.json`）**：
+  - 深炭灰沥青主/支干道（`L* = 35.32`）vs 实体抬高浅花岗岩路缘石（顶面 `L* = 86.99` / 侧面 `L* = 61.92`）vs 暖灰方砖/陶红步砖人行道（`L* = 50.68–50.86`）vs 暗色土缝排水边（`L* = 30.66`）vs 自然晴天翠绿草坪（`L* = 57.88`）。
+- **核心建筑阶梯立体清晰化（`renders_stage4_8\body_compare.json` 证实三栋建筑主体零改动，仅升级阶梯与栏杆）**：
+  - 图书馆东/西阶梯（`library_building.glb`，`10.92 MB`，路距 `52.78m`）、升旗台、膳香园四级踏步与无障碍坡道（`shanxiang_canteen.glb`，`10.63 MB`，路距 `9.75m`）、知味园入口阶梯（`jiufan_canteen.glb`，`5.84 MB`，路距 `29.95m`）全部采用浅灰踏面（`L* = 80.65`）+ 深灰踢面（`L* = 55.33`）+ 深色防滑条（`L* = 25.39`）+ 拉丝钢扶手，远近逐级清晰可读。
+- **全校 5 处道路—广场衔接断口全线贯通（`renders_stage4_8\connections_overview_sm.png`、`campus-minimap.webp`）**：
+  - 图书馆西广场双口平滑接博文楼侧主路；知味园前石板集散广场齐平接主干道；五环体育馆 SE 广场接主路、双泳池西侧铺石连廊穿栅栏接西路；东门—风荷湖—至善楼中轴路缘顺滑转角；新饭停车场、三片蓝球场与弘毅楼侧路路口倒角与降坡收口。
+
+### 2. 总控五维验收结果
+- **代码与门禁**：4 个脚本 `py_compile` 与 `git diff --check` 通过；`[RoadGate]` 0 违例、`no_uv_meshes: 0`、`bad_building_solids: []`、`blender_glb_reimport: "passed"`、`street_overlap_m2 = 0.0`、`base_junction = 0`、`plaza_road_intersection_m2 = 0.0`、`landing_overlap_m2 = 0.0`、`curb_overlap_m2 = 0.0`；其余 18 栋受保护 Hero GLB + `street_furniture.glb` 字节级未变。
+- **双路实机验证**：Codex 50 机位定点 + 正常动画页（`live.json` `136` 请求 `0` 失败 `0` 错）及总控独立浏览器实机复验（`50` 请求 `0` 失败、`0` 外链、`0` Console Error）。
+- **下一阶段（Stage 4.9 专项精修，然后再入 Stage 5）**：响应用户最新实景反馈，将集中攻克：① **方案 B 真实草坪升级**（缩回 `3–4m` 高清草皮 UV、恢复微纹理反差 + 双尺度 Shader + 树下/路缘暗影 + `game.js` GPU `InstancedMesh` 镜头周边 3D 风吹立体草簇）；② **游泳馆二楼架空露天双泳池 1:1 重建**；③ **南 1 门及西南片区未建完细节补齐**。

@@ -32,7 +32,7 @@ ROOT = Path(__file__).parent
 OSM_PATH = ROOT.parent / "珠科校园3D初版" / "campus-osm.json"
 OUT_DIR = ROOT.parent / "珠小科迎新问答" / "game" / "assets" / "buildings"
 OUT_GLB = OUT_DIR / "library_building.glb"
-REPORT_JSON = ROOT / "renders_stage4_6b" / "library_hero_report.json"
+REPORT_JSON = ROOT / "renders_stage4_8" / "library_hero_report.json"
 
 ORIGIN_LON = 113.39896452439022
 ORIGIN_LAT = 22.055417480487804
@@ -346,7 +346,7 @@ def build_library_hero() -> None:
     rear(0,-.74,22,2.58,.34,30.59,dark)
     rear(0,-.46,11,2.74,.22,4.21,concrete)
     for j in range(-4,5):rear(j*1.23,-1.51,.092,.18,3.2,1,concrete)
-    for j in range(6):rear(0,.23+.45*j,12,.45,1-j*.16,0,"图馆_花岗岩台基PBR")
+    facade.entry_flight(arch,rear_c,u,n_dir,12,6,.45,1,.145)
     arch.add_fin_curtain_wall(
         c + u * (u1 - 0.5) + s_dir * s_back,
         c + u * (u_mid + 11.86) + s_dir * s_back,
@@ -453,15 +453,8 @@ def build_library_hero() -> None:
         u, s_dir, 6.2, terrace_len + 0.4, 0.035, 0.945, "图馆_迎新红毯",
     )
 
-    # Outermost 7-step grand staircase carpet runner (s=33.5..41.9, matching plaza outer steps)
-    for st_i in range(7):
-        st_top_z = 0.06 + (6 - st_i) * 0.13
-        sc = c + u * u_mid + s_dir * (33.5 + st_i * 1.4)
-        arch.add_box(sc,u,s_dir,55,1.40,st_top_z,0,"图馆_花岗岩台基PBR")
-        arch.add_box(sc, u, s_dir, 6.2, 1.40, 0.015, st_top_z + 0.002, "图馆_迎新红毯")
-        arch.add_box(sc+s_dir*.697, u,s_dir,6.2,.012,.134,max(.001,st_top_z-.129),"图馆_迎新红毯")
-    # Lower plaza welcome carpet apron at foot of grand steps
-    arch.add_box(c + u * u_mid + s_dir * 44.0, u, s_dir, 6.2, 3.6, 0.018, 0.006, "图馆_迎新红毯")
+    facade.entry_flight(arch,c+u*u_mid+s_dir*32.5,u,s_dir,55,16,.6,.966,.16,True)
+    arch.add_box(c+u*u_mid+s_dir*43.9,u,s_dir,6.2,3.6,.018,.162,"图馆_迎新红毯")
 
     ob = arch.to_object("珠海科技学院图书馆 · 高精独立建筑")
 

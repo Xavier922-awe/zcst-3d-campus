@@ -1,0 +1,23 @@
+{
+  "street_overlap_m2": 0.0,
+  "street_gap_m": 1.031670717799147,
+  "base_lamps": 613,
+  "street_lamps": 0,
+  "base_on_road": 0,
+  "base_junction": 0,
+  "median_road_intersection_m2": 0.0,
+  "plaza_road_intersection_m2": 0.0,
+  "landing_overlap_m2": 0.0,
+  "walk_overlap_m2": 0.0,
+  "curb_overlap_m2": 0.0,
+  "plaza_edges_overlap_m2": 0.0,
+  "heights": [
+    11.860526084899902,
+    13.389432907104492
+  ],
+  "whitewash": [
+    1.1288793774000538,
+    1.2743999939918496
+  ],
+  "avenue_palms": 28
+}
