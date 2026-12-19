@@ -196,7 +196,8 @@ def materials(teaching=None,stage3=None,dorm=False,p0=False):
 
     def texture(tree,name,data=False):
         node=tree.nodes.new('ShaderNodeTexImage')
-        node.image=bpy.data.images.load(str(folder/(name+'.png')),check_existing=True)
+        p1=(teaching=='mingde' and name=='mingde_BaseColor') or (stage3 and stage3[0]=='huide_east' and name=='clay_BaseColor')
+        node.image=bpy.data.images.load(str((P1 if p1 else folder)/(name+'.png')),check_existing=True)
         if data:
             node.image.colorspace_settings.name='Non-Color'
         return node.outputs['Color']
@@ -254,6 +255,20 @@ def materials(teaching=None,stage3=None,dorm=False,p0=False):
         flat('stairwell',(.06,.125,.18),.14,.18)
     else:
         result['图馆_红砖PBR']=result.pop('library')
+    if stage3 and stage3[0]=='jiufan_canteen':
+        flat('mahogany',(.185,.055,.029),.57)
+        flat('soffit',(.46,.32,.235),.62)
+        _,bs=flat('mint_glass',(.18,.73,.60),.19)
+        bs.inputs['Alpha'].default_value=.60
+        bs.inputs['Transmission Weight'].default_value=.24
+        result['mint_glass'].surface_render_method='BLENDED'
+        glass.inputs['Base Color'].default_value=(.046,.188,.205,1)
+        tree,bs=flat('shop',(1,1,1))
+        tex=tree.nodes.new('ShaderNodeTexImage')
+        tex.image=bpy.data.images.load(str(P1/'mcdonalds_sign.png'),check_existing=True)
+        tree.links.new(tex.outputs[0],bs.inputs['Base Color'])
+    if stage3 and stage3[0]=='huide_east':
+        flat('sage',(.28,.68,.48),.68)
     return result
 
 
@@ -551,6 +566,22 @@ def prepare_gables():
         draw.text((128,342+i*214),char,anchor='mm',fill='#a21e1c',font=face)
     board.save(P0B/'inscription.png')
 
+P1=ROOT/'renders_stage4_7'
+
+def prepare_p1():
+    from PIL import Image,ImageDraw,ImageFont
+    P1.mkdir(exist_ok=True)
+    board=Image.new('RGB',(2048,384),(24,23,22))
+    draw=ImageDraw.Draw(board)
+    draw.text((1024,166),"McDonald's",anchor='mm',fill='#fffdf6',
+              font=ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf',296))
+    board.save(P1/'mcdonalds_sign.png')
+    # Calibrate the masonry samples in sRGB while retaining the existing joint maps.
+    for key,source,target in [('clay',S3/'facades',(174,81,34)),('mingde',TEACH_DIR,(203,76,32))]:
+        patch=np.asarray(Image.open(source/(key+'_BaseColor.png')).convert('RGB'),dtype=np.float32)
+        patch+=np.array(target)-np.median(patch,axis=(0,1))
+        Image.fromarray(np.clip(patch,0,255).astype('uint8')).save(P1/(key+'_BaseColor.png'))
+
 if __name__=='__main__':
     import sys
-    prepare_gables() if "--gables" in sys.argv else prepare_hongyi() if "--p0" in sys.argv else prepare_stage4() if "--stage4" in sys.argv else prepare_stage3() if '--stage3' in sys.argv else prepare_teaching() if '--teach' in sys.argv else main()
+    prepare_p1() if "--p1" in sys.argv else prepare_gables() if "--gables" in sys.argv else prepare_hongyi() if "--p0" in sys.argv else prepare_stage4() if "--stage4" in sys.argv else prepare_stage3() if '--stage3' in sys.argv else prepare_teaching() if '--teach' in sys.argv else main()

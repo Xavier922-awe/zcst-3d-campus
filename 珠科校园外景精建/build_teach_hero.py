@@ -834,6 +834,37 @@ def build_teach(key, spec, mats, do_ao):
             block(L/2,0,L+.07,.51,.10,top+.845,metal)
             bays=max(1,round(L/(4.35 if gallery else 3.45)))
             pitch=L/bays
+            if key=='mingde' and not court and edge in (0,3,8):
+                # The orange loggia ends before the pale return along the lakeside.
+                split=L*(.74 if edge==0 else .54 if edge==8 else 0)
+                for f in range(floors):
+                    z=.9 if f==0 else 5.5+(f-1)*3.7
+                    height=4.6 if not f else 3.7
+                    block(L/2,-.53,L,.17,height,z,glass)
+                    block(L/2,-.12,L,.68,1.21,z,pale)
+                    block(L/2,-.12,L,.64,height-2.85,z+2.85,pale)
+                    block(L/2,-.22,L,.14,.073,z+2.1,metal)
+                    if split and f<5:
+                        block(split/2,1.62,split,3.68,.21,z,light)
+                        block(split/2,3.33,split,.56,.86,z,key)
+                        block(split/2,3.30,split,.11,.091,z+1.17,dark)
+                        for j in range(round(split/1.12)):
+                            block(.52+1.12*j,3.31,.058,.09,.37,z+.82,metal)
+                for j in range(1,round(L/1.83)):
+                    block(L*j/round(L/1.83),-.25,.105,.48,top-1,.9,light)
+                for t in [split+2.55,L-3.05]:
+                    block(t,.08,5.1,.95,top+.01,.89,pale)
+                for fraction in (.32,.71):
+                    block(split+(L-split)*fraction,.02,1.21,.73,top-.9,.89,pale)
+                if split:
+                    count=round(split/6.35)
+                    for j in range(count+1):
+                        block(.38+j*(split-.76)/count,3.27,.75,.76,19.47,.89,key)
+                    block(split/2,1.65,split,3.91,.3,20.02,light)
+                    block(split/2,3.34,split,.7,.89,19.62,key)
+                    for d in (.32,split-.32):
+                        block(d,1.58,.68,3.55,19.48,.89,key)
+                continue
             if not court and key=='mingde' and edge==12:
                 block(L*.46,.28,8.9,.09,7.55,top-8.2,'sign')
             if not court and key=='zhishan' and edge==10:
@@ -1071,7 +1102,7 @@ def main() -> None:
         reports.append(info)
         print("[report]", json.dumps(info, ensure_ascii=False))
 
-    (HERE / "renders_stage2" / "teach_hero_report.json").write_text(
+    (HERE / ("renders_stage4_7" if only=="mingde" else "renders_stage2") / "teach_hero_report.json").write_text(
         json.dumps(reports, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

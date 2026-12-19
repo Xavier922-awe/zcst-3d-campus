@@ -1,0 +1,480 @@
+{
+  "active": {
+    "east": [
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/zhishan_building.glb"
+    ],
+    "back": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "back_high": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "flag": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "junction": [
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/guiyuan_dorms.glb"
+    ],
+    "main": [
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/wuhuan_gym.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/guiyuan_dorms.glb",
+      "assets/buildings/zhuyuan_dorms.glb",
+      "assets/buildings/golf_center.glb"
+    ],
+    "canteen": [
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/wuhuan_gym.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/guiyuan_dorms.glb",
+      "assets/buildings/zhuyuan_dorms.glb",
+      "assets/buildings/youyong_guan.glb",
+      "assets/buildings/golf_center.glb"
+    ],
+    "shop": [
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/wuhuan_gym.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/guiyuan_dorms.glb",
+      "assets/buildings/zhuyuan_dorms.glb",
+      "assets/buildings/youyong_guan.glb",
+      "assets/buildings/golf_center.glb"
+    ],
+    "vault": [
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/wuhuan_gym.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/guiyuan_dorms.glb",
+      "assets/buildings/zhuyuan_dorms.glb",
+      "assets/buildings/youyong_guan.glb",
+      "assets/buildings/golf_center.glb"
+    ],
+    "huide": [
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/huide_west.glb",
+      "assets/buildings/huide_east.glb",
+      "assets/buildings/rongyuan_west_dorms.glb",
+      "assets/buildings/rongyuan_east_dorms.glb"
+    ],
+    "mingde": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb",
+      "assets/buildings/meiyuan_dorms.glb",
+      "assets/buildings/guiyuan_dorms.glb"
+    ],
+    "sign": [
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/wuhuan_gym.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/guiyuan_dorms.glb",
+      "assets/buildings/zhuyuan_dorms.glb",
+      "assets/buildings/youyong_guan.glb",
+      "assets/buildings/golf_center.glb"
+    ],
+    "median": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb"
+    ]
+  },
+  "requests": 54,
+  "failures": [],
+  "console": [],
+  "page_errors": [],
+  "state": {
+    "loaded": true,
+    "cinema": {
+      "active": false,
+      "paused": false,
+      "index": 0,
+      "elapsed": 0,
+      "eye": [
+        222,
+        5,
+        555.5
+      ]
+    },
+    "tod": "morning",
+    "qualityMode": "smooth",
+    "cameraMode": "third",
+    "labelsEnabled": true,
+    "visibleLabelCount": 0,
+    "minimapReady": true,
+    "minimapImageLoaded": true,
+    "selectedCollege": null,
+    "selectedCollegeBatch": null,
+    "onboardingStep": 1,
+    "onboardingComplete": false,
+    "stage": "step-1",
+    "bodiesCount": 126,
+    "roadMeshesCount": 89,
+    "waterCount": 8,
+    "waterCenters": [
+      {
+        "name": "水体_·_天鹅湖",
+        "x": -43,
+        "z": 112.7
+      },
+      {
+        "name": "水体_·_165468928",
+        "x": 134.7,
+        "z": -167.8
+      },
+      {
+        "name": "水体_·_水滴湖",
+        "x": -180.8,
+        "z": 759.9
+      },
+      {
+        "name": "水体_·_莲花湖",
+        "x": -167.2,
+        "z": 435.3
+      },
+      {
+        "name": "水体_·_226149975",
+        "x": -814.8,
+        "z": 1072
+      },
+      {
+        "name": "水体_·_1469350842",
+        "x": -397.9,
+        "z": 204.2
+      },
+      {
+        "name": "水体_·_图书馆荷花池",
+        "x": 367.4,
+        "z": 193.5
+      },
+      {
+        "name": "水体_·_游泳馆双泳池",
+        "x": -663.5,
+        "z": 908.7
+      }
+    ],
+    "windowMatCount": 26,
+    "lampCount": 300,
+    "roadLampCollisions": 0,
+    "bikeCount": 160,
+    "isRidingBike": false,
+    "nearBike": false,
+    "hasNavGraph": true,
+    "navActive": false,
+    "navTarget": "",
+    "lastQaMode": "local",
+    "lastQaActionCount": 0,
+    "playerPos": [
+      141,
+      1.65,
+      509
+    ],
+    "cameraPos": [
+      222,
+      5,
+      555.5
+    ],
+    "heroVisible": true,
+    "heroAnim": "Idle",
+    "heroAnimNames": [
+      "Idle",
+      "Run",
+      "Walk",
+      "Wave"
+    ],
+    "pixelRatio": 1,
+    "shadowEnabled": true,
+    "shadowMapRes": 1024,
+    "postProcessingEnabled": false,
+    "gtaoEnabled": false,
+    "bloomEnabled": false,
+    "fogType": "FogExp2",
+    "heroStreaming": [
+      {
+        "id": "hongyi-liujiao",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "library",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "guoxue",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "mingde",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "bowen",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "zhishan",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "minxue-shiyan",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "yayun-yinyue",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "wuhuan-gym",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "jiufan-canteen",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "shanxiang-canteen",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "huide-west",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "huide-east",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "meiyuan-dorms",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "guiyuan-dorms",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "rongyuan-west-dorms",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "rongyuan-east-dorms",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "zhuyuan-dorms",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "youyong-guan",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "golf-center",
+        "state": "ready",
+        "visible": false
+      }
+    ]
+  },
+  "shots": {
+    "east": [
+      [
+        262,
+        -586,
+        8
+      ],
+      [
+        145,
+        -519,
+        4.4
+      ]
+    ],
+    "back": [
+      [
+        156,
+        -93,
+        4.1
+      ],
+      [
+        222,
+        -109,
+        9
+      ]
+    ],
+    "back_high": [
+      [
+        150,
+        -98,
+        27
+      ],
+      [
+        205,
+        -102,
+        2
+      ]
+    ],
+    "flag": [
+      [
+        328,
+        -160,
+        9
+      ],
+      [
+        289,
+        -145,
+        1
+      ]
+    ],
+    "junction": [
+      [
+        -327,
+        -648,
+        28
+      ],
+      [
+        -299,
+        -626,
+        0
+      ]
+    ],
+    "main": [
+      [
+        -298.5,
+        -757,
+        6
+      ],
+      [
+        -298,
+        -719,
+        0
+      ]
+    ],
+    "canteen": [
+      [
+        -379,
+        -748,
+        13
+      ],
+      [
+        -452,
+        -753,
+        6
+      ]
+    ],
+    "shop": [
+      [
+        -433,
+        -677,
+        2
+      ],
+      [
+        -457,
+        -705,
+        6
+      ]
+    ],
+    "vault": [
+      [
+        -412,
+        -746,
+        21
+      ],
+      [
+        -462,
+        -755,
+        8
+      ]
+    ],
+    "huide": [
+      [
+        3,
+        316,
+        4.8
+      ],
+      [
+        34,
+        324,
+        7
+      ]
+    ],
+    "mingde": [
+      [
+        -124,
+        -467,
+        7
+      ],
+      [
+        -37,
+        -393,
+        12
+      ]
+    ],
+    "sign": [
+      [
+        -447,
+        -685,
+        2.2
+      ],
+      [
+        -458,
+        -692,
+        4
+      ]
+    ],
+    "median": [
+      [
+        222,
+        -555.5,
+        5
+      ],
+      [
+        141,
+        -509,
+        3.1
+      ]
+    ]
+  },
+  "failed": 0,
+  "console_errors": 0,
+  "capture": "Chrome headless D3D11 smooth, 1200x750, simulation paused after load; camera placed manually"
+}

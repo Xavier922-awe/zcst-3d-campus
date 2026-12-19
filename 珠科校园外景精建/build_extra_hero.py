@@ -1302,24 +1302,74 @@ def build_sports(key,plan):
                 for j,(x,z,col) in enumerate([(-2.53,10,'cobalt'),(0,10,'black'),(2.53,10,'scarlet'),(-1.27,8.77,'gold'),(1.27,8.77,'leaf')]):
                     arch.ring(a+u*(L/2+x)+n*(1.13+.24*(j>=3))+Z*z,u,n,1.15,col)
         elif key=='jiufan_canteen':
-            wallgrid(L/2,L,.45,h-.8,max(2,round(L/2.25)),12)
+            wallgrid(L/2,L,.45,h-.86,max(2,round(L/2.42)),9,-.24)
             for z in (4.74,9.32,13.76):
                 put(L/2,.014,L,.43,.41,z,FRAME)
-            for j in range(round(L/5)+1):
-                put(j*L/round(L/5),.09,.35,.49,h-.66,.4,'sand')
-            if i in (0,13,4):
-                # Timber toned deep open coffers, kept away from the inner notch.
-                for j in range(15):
-                    put((j+.25)*L/14.5,3.46,.33,7.14,.57,h-.74,'sand')
-                for y in (1.5,4.18,6.85):
-                    put(L/2,y,L,.34,.56,h-.82,'sand')
-                for j in range(6):
-                    put((j+.36)*L/5.72,6.48,.58,.61,h-.62,.04,'sand')
-                put(L/2,.47,L,.36,1.12,3.27,FRAME)
-                for j in range(9):
-                    put((j+.5)*L/9,.72,L/9-.45,.22,.19,3.85,'gold')
+            bays=max(1,round(L/5))
+            for j in range(bays+1):
+                put(j*L/bays,.04,.29,.49,h-.66,.4,'sand')
+            if i in (0,4):
+                # Seven uprights per wing with a 5.8 m projection from the glazing.
+                for j in range(7):
+                    t=1.96+(L-3.92)*j/6
+                    put(t,4.62,1.14,1.12,13.37,.12,'mahogany')
+                    put(t,4.62,1.35,1.32,.53,.02,BASE)
+                    put(t,4.62,1.49,1.46,.63,12.74,'mahogany')
+                    put(t,2.51,.57,6.26,.84,13.05,'mahogany')
+                for j in range(21):
+                    put(.23+j*(L-.46)/20,2.62,.24,5.91,.52,13.48,'mahogany')
+                for y in (.24,1.51,2.78,4.05,5.42):
+                    put(L/2,y,L+.2,.31,.64,13.32,'mahogany')
+                put(L/2,2.71,L+.54,5.79,.24,13.97,'soffit')
+                put(L/2,5.6,L+.56,.23,.46,13.79,'ivory')
+                for j in range(1,15):
+                    put(j*L/15,.11,.077,.17,11.5,.44,FRAME)
+                for j in range(1,9):
+                    put(L/2,.17,L,.11,.079,4.1+j*1.09,'ivory')
                 if i==0:
-                    put(L*.5,.92,12.4,.18,3.34,3.02,'sign')
+                    put(L*.59,.32,12.4,.18,3.34,3.02,'sign')
+                    # Barrel vault follows the clear span between the surveyed returns.
+                    left=a+u*L
+                    right=Vector((*plan['rings'][0][4],0))
+                    axis=(right-left).normalized()
+                    length=(right-left).length
+                    def arc(t,y):
+                        return left+axis*(t*length)+n*y+Z*(12.75+3.2*math.sin(math.pi*t))
+                    for j in range(36):
+                        t=j/36
+                        p=arc(t,-11)
+                        q=arc(t+1/36,-11)
+                        arch.beam(p,q,31.7,.079,'mint_glass')
+                        for y in (-26.8,-21.5,-16.2,-10.9,-5.6,-.3,4.8):
+                            arch.beam(arc(t,y)+Z*.095,arc(t+1/36,y)+Z*.095,.146,.15,'ivory')
+                        if j%4==0:arch.beam(arc(t,-26.8),arc(t,4.8),.13,.17,'ivory')
+                else:
+                    put(L-10,.24,19.8,.21,4.19,.42,'black')
+                    put(L-10,.41,19,.09,2.86,.52,GLASS)
+                    for j in range(9):put(L-19+j*2.3,.49,.094,.1,2.92,.49,FRAME)
+                    put(L-7.3,.43,6.95,.09,1.24,3.43,'shop')
+                    def arches(x,z,scale):
+                        for side in (-1,1):
+                            def pt(t):
+                                return a+u*(x+scale*(side*.44+.44*math.cos(t)))+n*.63+Z*(z+scale*1.34*math.sin(t))
+                            for j in range(16):
+                                arch.beam(pt(j*math.pi/16),pt((j+1)*math.pi/16),.145*scale,.15*scale,'gold')
+                    arches(L-1.39,3.48,.87)
+                    arches(L-5.8,.64,1.56)
+                    # Solid wedge with a handrail on the street side.
+                    for j in range(32):
+                        put(9+.36*j,2.16,.36,2.64,.085+j*.026,.025,BASE)
+                    for y in (.89,3.43):
+                        for j in range(9):
+                            put(8.9+j*1.4,y,.068,.068,.96,.13+j*.099,'grey')
+                        arch.beam(a+u*8.9+n*y+Z*1.09,a+u*20.1+n*y+Z*1.882,.077,.077,'grey')
+            elif i in (5,13):
+                for row in range(3):
+                    for j in range(6):
+                        t=2.1+2*j if i==5 else L-2.1-2*j
+                        z=1.3+row*4.24
+                        put(t,.42,1.16,.52,.77,z,'ivory')
+                        for k in range(6):put(t,.7,.85,.045,.045,z+.12+k*.102,FRAME)
         elif key=='yayun_building':
             if L<6:
                 put(L/2,0,L,.61,h-.72,.42,'red')
@@ -1337,6 +1387,27 @@ def build_sports(key,plan):
                 put(10,.47,3.88,.5,h-.72,.42,'red')
             if i==3:
                 put(10,.76,2.06,.092,12.86,1.84,'sign')
+        elif key=='huide_east' and i==0:
+            put(L/2,-.17,L,.48,h-.45,.42,'clay')
+            put(L/2,.16,L+.33,.52,.43,h-.36,'white')
+            tower=L*.371
+            put(tower,.27,13.7,1.65,h+3.34,.36,'clay')
+            put(tower,.25,13.94,1.85,.22,h+3.69,'ivory')
+            wallgrid(tower+.35,2.44,.73,h+2.34,3,9,1.16)
+            for j in range(4):
+                for k in range(3):
+                    put(tower+2.91+k*1.11,1.15,.48,.11,.48,6.22+j*3.05,'white')
+                    put(tower+2.91+k*1.11,1.24,.29,.09,.29,6.31+j*3.05,FRAME)
+            put(L*.724,.21,L*.436,.58,8.31,.39,'ivory')
+            for j in range(8):
+                wallgrid(L*.614+j*3.03,2.65,5.48,2.31,4,2,.56)
+            t=L*.537
+            put(t,.52,9.53,.76,9.43,.38,'sage')
+            wallgrid(t,7.91,5.22,3.24,10,3,.96,'white')
+            for j in range(4):put(t+(j-1.5)*2.14,1.12,.21,.28,3.47,5.14,'sage')
+            wallgrid(t,6.9,.43,3.96,6,2,.95)
+            put(t,1.2,8.62,1.28,.32,4.21,'sage')
+            for j in range(3):put(t,1.14+j*.51,8.2,.53,.41-.12*j,.02,BASE)
         elif key.startswith('huide'):
             put(L/2,-.08,L,.47,h-.67,.4,'clay')
             put(L/2,.12,L,.26,.27,h-1.23,'white')
@@ -1401,7 +1472,15 @@ def build_sports(key,plan):
                     box(p,X,Y,.06,.06,1.15,.24,'grey')
                     if j not in (4,12):
                         for z in (.62,1.37):box(p+X,X,Y,2.,.04,.045,z,'grey')
-    arch.finish(title+' · 实拍精建')
+    ob=arch.finish(title+' · 实拍精建')
+    if key=='jiufan_canteen':
+        uv=ob.data.uv_layers.active.data
+        for face in ob.data.polygons:
+            if face.material_index!=arch.mat_idx['shop'] or abs(face.normal.z)>.5:continue
+            for d in (0,1):
+                values=[uv[j].uv[d] for j in face.loop_indices]
+                for j,v in zip(face.loop_indices,values):
+                    uv[j].uv[d]=(v-min(values))/max(1e-7,max(values)-min(values))
 
 def run_stage3(keys):
     plans=json.loads((photo3.S3/'plans.json').read_text('utf8'))

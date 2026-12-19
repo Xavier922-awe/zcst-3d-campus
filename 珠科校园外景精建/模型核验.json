@@ -16,7 +16,7 @@
     "外观照片已匹配": 24
   },
   "blender": "4.5.16 LTS",
-  "mesh_objects": 4806,
+  "mesh_objects": 4813,
   "no_uv_meshes": 0,
   "bad_building_solids": [],
   "height_bases": {
@@ -28,15 +28,15 @@
     "field check (1 floor)": 1,
     "field check (open-air pool + north annex)": 1
   },
-  "glb_bytes": 21281100,
-  "glb_mb": 20.3,
+  "glb_bytes": 21390540,
+  "glb_mb": 20.4,
   "glb_gpu_instance_groups": 18,
-  "glb_vegetation_instances": 2925,
-  "glb_nodes": 526,
-  "glb_meshes": 525,
-  "glb_materials": 117,
-  "glb_images": 85,
-  "glb_triangles_unique": 1915491,
-  "glb_triangles_with_instances": 2999655,
+  "glb_vegetation_instances": 2931,
+  "glb_nodes": 527,
+  "glb_meshes": 526,
+  "glb_materials": 124,
+  "glb_images": 86,
+  "glb_triangles_unique": 1934131,
+  "glb_triangles_with_instances": 3366591,
   "blender_glb_reimport": "passed"
 }

@@ -9,6 +9,7 @@ import bmesh
 from mathutils import Vector, Matrix
 
 ROOT = Path(__file__).parent
+(ROOT/"renders_stage4_7").mkdir(exist_ok=True)
 BASE = ROOT.parent / "珠科校园3D初版" / "珠海科技学院全校园初版.blend"
 OUT = ROOT / "珠海科技学院全校园外景精建.blend"
 TEX = ROOT / "textures"
@@ -428,6 +429,74 @@ MAT_TILE_M = {
     "concrete": 2.8, "trim": 2.4, "steel": 3.0, "water": 16.0,
 }
 
+
+def campus_paving(key,rgb,rows,tile,stagger=False):
+    import numpy as np
+    size=512
+    y,x=np.indices((size,size))
+    cell=size/rows
+    if stagger:x=x+((y//cell)%2)*cell
+    w=cell*(2 if stagger else 1)
+    gap=(x%w<1.8)|(y%cell<1.8)
+    rng=np.random.default_rng(rows)
+    value=1+rng.normal(0,.009,x.shape)+rng.normal(0,.026,(rows+1,rows+1))[(y//cell).astype(int),(x//w).astype(int)]
+    value[gap]*=.81
+    pixels=np.ones((size,size,4),np.float32)
+    pixels[:,:,:3]=value[:,:,None]*rgb
+    img=bpy.data.images.new(key,size,size,alpha=False)
+    img.pixels.foreach_set(pixels.ravel())
+    img.pack()
+    m=bpy.data.materials.new(key)
+    m.use_nodes=True
+    nt=m.node_tree
+    shader=next(node for node in nt.nodes if node.type=='BSDF_PRINCIPLED')
+    tex=nt.nodes.new('ShaderNodeTexImage')
+    tex.image=img
+    nt.links.new(tex.outputs[0],shader.inputs['Base Color'])
+    shader.inputs['Roughness'].default_value=.78
+    M[key]=m
+    MAT_TILE_M[m.name]=tile
+
+campus_paving('暖灰方砖',(.51,.477,.42),8,2.8)
+campus_paving('陶红步砖',(.42,.162,.105),16,2.56,True)
+campus_paving('广场浅灰板',(.49,.48,.456),5,4.5)
+campus_paving('升旗台红石',(.35,.105,.078),5,3.2)
+for key,rgb in [('石灰涂白',(.86,.85,.76)),('王椰灰干',(.235,.201,.158)),('环纹',(.145,.128,.11)),('嫩叶球',(.34,.49,.065))]:
+    m=bpy.data.materials.new(key)
+    wire_pbr(m,None,tint=rgb)
+    M[key]=m
+
+def clipped_shrub(batch,p,z,r,h,mat):
+    rows=9
+    verts=[]
+    faces=[]
+    for i in range(rows+1):
+        t=-1.43+i*2.86/rows
+        for j in range(16):
+            a=j*pi/8
+            verts.append((p.x+r*cos(t)*cos(a),p.y+r*cos(t)*sin(a),z+h*sin(t)))
+            if i:
+                b=(i-1)*16
+                k=(j+1)%16
+                faces.append((b+j,b+k,b+k+16,b+j+16))
+    faces.extend([tuple(reversed(range(16))),tuple(range(rows*16,rows*16+16))])
+    batch.append(verts,faces,mat)
+
+def warm_asphalt():
+    import numpy as np
+    mat=bpy.data.materials.get("road")
+    if not mat or not mat.use_nodes:return
+    for node in mat.node_tree.nodes:
+        if node.type!='TEX_IMAGE' or not node.image or 'asphalt_02_diff' not in node.image.name:continue
+        img=node.image.copy()
+        pix=np.empty(len(img.pixels),np.float32)
+        img.pixels.foreach_get(pix)
+        pix.reshape(-1,4)[:,:3]+=(.062,.049,.037)
+        img.pixels.foreach_set(pix)
+        img.update()
+        img.pack()
+        node.image=img
+warm_asphalt()
 
 def apply_metric_tangent_uv(obj):
     me = obj.data
@@ -1049,10 +1118,43 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
     for side_s in (-27.6, 27.6):
         plaza.block(c + s_dir * 37.7 + u * side_s, u, 1.2, 10.6, 1.05, 0.03, "水岸石")
     plaza.block(c + s_dir * 55.0, u, 62.0, 26.0, 0.14, 0.02, "水磨石")
+    def site(x,y):return c+u*x+s_dir*y
+    # The west plaza ends before the first edge of Zijin Road.
+    plaza.block(site(0,-67.7),u,152,51,.115,.03,'广场浅灰板')
+    for side in (-1,1):
+        for y in (-58,-80):
+            for j in range(20):
+                p=site(side*(12+2.65*j),y)
+                plaza.strip(p-s_dir*2.7,p+s_dir*2.7,.095,.155,'标线白')
+            for j in (-1,1):
+                plaza.strip(site(side*12,y+j*2.7),site(side*62.35,y+j*2.7),.09,.155,'标线白')
+        for tier in range(3):
+            p=site(side*41,-87.2-tier*1.35)
+            plaza.block(p,u,63,1.33,.28+tier*.16,.14,'华南草坪')
+            plaza.block(p,u,62.8,1.14,.46,.41+tier*.16,'花坛草')
+        for j in range(5):
+            start=7+13*j
+            for z in (.29,1.26):
+                plaza.block(site(side*(start+6),-92),u,12,.069,.075,z,'石灰涂白')
+            for k in range(49):
+                p=site(side*(start+k*.25),-92)
+                major=k%12==0
+                plaza.block(p,u,.093 if major else .038,.067,1.17,.146,'石灰涂白')
+                if major:plaza.block(p+n_dir*.041,u,.065,.022,.66,.46,'奥运蓝')
+        for y in (14,26):
+            p=site(19*side,y)
+            plaza.block(p,u,4.4,4.4,.47,.93,'水岸石')
+            plaza.block(p,u,3.89,3.89,.05,1.4,'树池泥土')
+            plaza.circular(p,.15,1.45,3.1,'王椰灰干',12)
+            clipped_shrub(plaza,p,4.86,2.18,1.85,"花坛草")
+        for j in range(7):
+            plaza.circular(site(5.16*side,54.3+.56*j),.043,.48,1.11,'镜面不锈钢',10)
+        for z in (1.18,1.56):plaza.block(site(5.16*side,56),s_dir,3.58,.072,.075,z,'镜面不锈钢')
+    for j in range(3):plaza.block(site(0,56),u,12-j*.72,6.1-j*.72,.15,.16+j*.15,'升旗台红石')
     for fp_i, fp_h in ((-1, 13.0), (0, 14.8), (1, 13.0)):
         fp_pos = c + s_dir * 56.0 + u * (fp_i * 2.8)
-        plaza.circular(fp_pos, 0.55, 0.14, 0.35, "混凝土路缘", 12)
-        plaza.circular(fp_pos, 0.08, 0.45, fp_h, "镜面不锈钢", 10)
+        plaza.circular(fp_pos, 0.55, 0.61, 0.35, "混凝土路缘", 12)
+        plaza.circular(fp_pos, 0.08, 0.92, fp_h, "镜面不锈钢", 10)
     for seg_i in range(28):
         t0 = -pi * 0.48 + (pi * 0.96) * (seg_i / 28.0)
         t1 = -pi * 0.48 + (pi * 0.96) * ((seg_i + 1) / 28.0)
@@ -3306,15 +3408,11 @@ def build_proto_royal_palm():
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
     n_seg = 12
-    # Subtle natural trunk curve (sway along +X/+Y) with characteristic royal palm bulge & slender crownshaft neck
-    z_levels = [
-        (0.0, 0.27, 0.00, 0.00),
-        (0.9, 0.21, 0.04, 0.02),
-        (2.2, 0.195, 0.11, 0.05),
-        (3.5, 0.165, 0.16, 0.07),
-        (4.5, 0.145, 0.18, 0.08),
-        (5.15, 0.13, 0.19, 0.08),
-    ]
+    z_levels=[(0,.26,0,0),(1.2,.218,0,0)]
+    for band in range(1,26):
+        z=1.2+band*.34
+        r=.184+.033*sin(z*.46)
+        z_levels.extend([(z-.026,r,0,0),(z,r+.005,0,0)])
     rings = []
     for zv, rv, cx, cy in z_levels:
         ring = [
@@ -3328,13 +3426,13 @@ def build_proto_royal_palm():
         for i in range(n_seg):
             j = (i + 1) % n_seg
             f = bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
-            f.material_index = 0
+            f.material_index = 2 if r_i==0 else 3 if z1-z0<.03 else 0
             f.smooth = True
             for lp, (u_c, v_c) in zip(f.loops, ((i / n_seg, z0 * 0.5), ((i + 1) / n_seg, z0 * 0.5), ((i + 1) / n_seg, z1 * 0.5), (i / n_seg, z1 * 0.5))):
                 lp[uv_layer].uv = (u_c, v_c)
 
     # 15 multi-tier 3D V-folded fronds (5 lower drooping, 6 mid arching, 4 upper rising; 3 arched segments per frond)
-    crown_base = Vector((0.19, 0.08, 5.05))
+    crown_base = Vector((0,0,9.58))
     tiers = [
         (5, -0.18, 2.85, 0.12, 0.74, 1.08, 0.92),  # lower drooping skirt
         (6,  0.34, 3.15, 0.45, 1.10, 0.88, 0.96),  # mid arching ring
@@ -3350,7 +3448,7 @@ def build_proto_royal_palm():
             for s_i in range(4):
                 t = s_i / 3.0
                 z_curve = (lift_h + pitch * 0.4) * sin(pi * t * 0.74) - droop_k * (t ** 1.75)
-                spine_p = crown_base + Vector((0, 0, base_z_off)) + d_vec * (reach * t) + Vector((0, 0, z_curve))
+                spine_p = crown_base + Vector((0, 0, base_z_off)) + d_vec * (reach * 1.24 * t) + Vector((0, 0, z_curve))
                 w_t = half_w * (0.48 + 0.64 * sin(pi * min(1.0, t * 0.92 + 0.08)))
                 v_drop = Vector((0, 0, -0.22 * sin(pi * t * 0.9 + 0.1)))
                 v_l = bm.verts.new(spine_p - s_vec * w_t + v_drop)
@@ -3374,8 +3472,10 @@ def build_proto_royal_palm():
     bm.normal_update()
     bm.to_mesh(me)
     bm.free()
-    me.materials.append(FOLIAGE_MATS["palm_bark"])
+    me.materials.append(M["王椰灰干"])
     me.materials.append(FOLIAGE_MATS["palm_frond"])
+    me.materials.append(M["石灰涂白"])
+    me.materials.append(M["环纹"])
     me.update()
     return me
 
@@ -4153,7 +4253,7 @@ treepit_count = 0
 def spawn_instance(name, proto, parent_empty, loc, scale_xyz, yaw, target_col):
     ob = bpy.data.objects.new(name, proto)
     ob.location = loc
-    ob.scale = scale_xyz
+    ob.scale = (*scale_xyz[:2],max(.91,min(1.18,scale_xyz[2]))) if proto is proto_palm else scale_xyz
     ob.rotation_euler = (0.0, 0.0, yaw)
     ob.parent = parent_empty
     target_col.objects.link(ob)
@@ -4273,12 +4373,6 @@ east_detail.finish("东门地球仪 · 花坛与绿篱", entrances)
 
 for i in range(1, 17):
     centerline = e + Vector((-0.866, 0.5)) * (18 + i * 11)
-    # Central median trimmed hedges + spherical shrubs along East Gate Boulevard (16.jpg)
-    if not clearance.roads.contains(centerline.x, centerline.y, margin=0.25) and not clearance.buildings.contains(centerline.x, centerline.y, margin=1.0):
-        if i % 3 == 0:
-            spawn_instance(f"东门大道_中分带球灌木_{i:02d}", proto_flower, grp_flower, (centerline.x, centerline.y, 0.04), (0.95, 0.95, 0.82), veg_rng.uniform(0, 2 * pi), veg_col)
-        else:
-            spawn_instance(f"东门大道_中分带绿篱_{i:02d}", proto_hedge, grp_hedge, (centerline.x, centerline.y, 0.02), (1.35, 1.15, 0.92), atan2(0.5, -0.866), veg_col)
     for side in (-1, 1):
         p_p = centerline + Vector((0.5, 0.866)) * (side * 15.2)
         h_sc = (5.7 + rng.uniform(-0.55, 0.65)) / 5.0
@@ -5019,7 +5113,8 @@ for seg in street_segments:
             paint.block(c,u,b-j-.012,.24,z+.115,.01,"水岸石")
             foot=c+n*side*.87
             if not obstructed(foot) and not near_other(foot,seg,1.1):
-                paint.block(foot,u,b-j-.018,1.5,.105,.115,"石板路")
+                red_walk=(foot.x < -315 or foot.y>510 or (-290<foot.x<70 and -280<foot.y<190)) and "吉林大路" not in name
+                paint.block(foot,u,b-j-.018,1.5,.105,.115,"陶红步砖" if red_walk else "暖灰方砖")
 # Paved returns and short pedestrian guard rails beside approaches.
 props=[]
 for seg in street_segments:
@@ -5043,14 +5138,27 @@ for seg in street_segments:
             # Round off the end of each pavement at the approach.
             toe=c+n*side*.75
             if not near_other(toe,seg,1) and not obstructed(toe):
-                paint.circular(toe,.77,.04,.179,"石板路",20)
+                paint.circular(toe,.77,.04,.179,"暖灰方砖",20)
             paint.circular(c,.22,.04,.24,"水岸石",12)
             if w>=6 and all(not obstructed(c+u*d) and not near_other(c+u*d,seg,.7) for d in (-1.45,1.45)):
                 for dx in (-1.5,0,1.5):paint.circular(c+u*dx,.04,.15,.94,'冷灰金属',8)
                 for h in (.57,1.04):paint.block(c,u,3.05,.06,.06,h,'冷灰金属')
 print('[RoadDetail]',len(audit),len(props))
+median=Batch()
+axis=Vector((-.8660254,.5))
+across=Vector((.5,.8660254))
+for j in range(91):
+    q=e+axis*(23+2*j)
+    if any(abs((q-p).dot(axis))<3.6 and abs((q-p).dot(across))<14 for p in placed_crossings):continue
+    if any(clearance.roads.contains(*(q+across*y),margin=.14) for y in (-2.14,0,2.14)):continue
+    median.block(q,axis,2.01,4.04,.64,.029,'花坛草')
+    for sign in (-1,1):
+        median.block(q+across*sign*2.1,axis,1.995,.18,.24,.035,'升旗台红石' if j%2 else '水岸石')
+    if j%5==0:
+        clipped_shrub(median,q,1.05,.85,.77,"嫩叶球")
+median.finish('东门大道 · 修剪中分带',grounds)
 paint.finish("步道 · 花岗岩道缘与分级交通设施",grounds)
-(ROOT/'renders_stage4_5'/'crossings.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2),'utf8')
+(ROOT/'renders_stage4_7'/'crossings.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2),'utf8')
 
 # GPU-Instanced Outdoor Canteen Umbrella Tables (外摆遮阳伞餐桌椅) & Smart Insulated Food Lockers (智能保温外卖柜)
 def build_proto_dining_umbrella():
@@ -5940,13 +6048,34 @@ for j,p in enumerate(axis_palms):
                    (.93,.93,.94+.05*(j%4)),(j*2.39996)%(2*pi),veg_col)
 print("[Promenade] palms",len(axis_palms))
 
+def align_street_trees():
+    # Six stake locations in the locked street mesh missing from the seeded scatter.
+    parent=bpy.data.objects["植被实例 · 大王椰"]
+    mesh=next(ob.data for ob in parent.children if ob.type=='MESH')
+    vegetation=next(col for col in bpy.data.collections if col.name.startswith('05 ·'))
+    for j,(x,y) in enumerate([(192.4,261.71),(-562.82,-943.49),(-455.74,-1106.98),
+                              (628.27,668.29),(619.12,676.39),(-272.35,-108.88)]):
+        if any(ob.type=='MESH' and ob.parent and ob.parent.name in ('植被实例 · 大王椰','植被实例 · 榕树')
+               and (ob.location.x-x)**2+(ob.location.y-y)**2<.36 for ob in vegetation.objects):continue
+        tree=bpy.data.objects.new(f'护树桩补植_大王椰_{j}',mesh)
+        tree.parent=parent
+        tree.location=(x,y,.04)
+        tree.rotation_euler.z=2.4*j
+        vegetation.objects.link(tree)
+    # Shared trunk UV ring ends near 1.2 m after instance scaling.
+    for vert in mesh.vertices:
+        if abs(vert.co.z-1.20)<.001:vert.co.z=1.08
+    mesh.update()
+
+align_street_trees()
+
 # Export actual spawned tree coordinates so build_street_furniture.py only places stakes on existing trees
 _tree_pts = [
     [round(ob.location.x, 2), round(ob.location.y, 2)]
     for ob in veg_col.objects
     if ob.type == "MESH" and any(k in ob.name for k in ("大王椰", "榕树", "椰树"))
 ]
-(ROOT / "tree_positions.json").write_text(json.dumps(_tree_pts, ensure_ascii=False), encoding="utf-8")
+(ROOT / "renders_stage4_7/tree_positions.json").write_text(json.dumps(_tree_pts, ensure_ascii=False), encoding="utf-8")
 
 # ==============================================================================
 # Cameras & Save Master Blend
@@ -6015,7 +6144,7 @@ for screen in bpy.data.screens:
             view.region_3d.view_distance = 3650
             view.shading.color_type = "MATERIAL"
             view.overlay.show_floor = False
-(ROOT / "逐栋外景核对.json").write_text(json.dumps(refs, ensure_ascii=False, indent=2), encoding="utf-8")
+(ROOT / "renders_stage4_7/逐栋外景核对.json").write_text(json.dumps(refs, ensure_ascii=False, indent=2), encoding="utf-8")
 prefs = bpy.context.preferences.filepaths
 save_version = prefs.save_version
 try:
