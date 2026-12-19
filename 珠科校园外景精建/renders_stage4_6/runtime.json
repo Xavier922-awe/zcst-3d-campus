@@ -1,0 +1,332 @@
+{
+  "active": {
+    "library_bowen": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "hongyi_parking": [
+      "assets/buildings/hongyi_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/shanxiang_canteen.glb",
+      "assets/buildings/rongyuan_west_dorms.glb",
+      "assets/buildings/rongyuan_east_dorms.glb"
+    ],
+    "gym_se": [
+      "assets/buildings/yayun_building.glb",
+      "assets/buildings/wuhuan_gym.glb",
+      "assets/buildings/zhuyuan_dorms.glb",
+      "assets/buildings/golf_center.glb"
+    ],
+    "lake": [
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/guiyuan_dorms.glb"
+    ],
+    "exchange": [
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/meiyuan_dorms.glb",
+      "assets/buildings/guiyuan_dorms.glb"
+    ],
+    "pavilion": [
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/meiyuan_dorms.glb",
+      "assets/buildings/guiyuan_dorms.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ]
+  },
+  "requests": 53,
+  "failures": [],
+  "console": [],
+  "page_errors": [],
+  "state": {
+    "loaded": true,
+    "cinema": {
+      "active": false,
+      "paused": false,
+      "index": 0,
+      "elapsed": 0,
+      "eye": [
+        -369,
+        4,
+        152
+      ]
+    },
+    "tod": "morning",
+    "qualityMode": "high",
+    "cameraMode": "third",
+    "labelsEnabled": true,
+    "visibleLabelCount": 0,
+    "minimapReady": true,
+    "minimapImageLoaded": true,
+    "selectedCollege": null,
+    "selectedCollegeBatch": null,
+    "onboardingStep": 1,
+    "onboardingComplete": false,
+    "stage": "step-1",
+    "bodiesCount": 366,
+    "roadMeshesCount": 89,
+    "waterCount": 8,
+    "waterCenters": [
+      {
+        "name": "水体_·_天鹅湖",
+        "x": -43,
+        "z": 112.7
+      },
+      {
+        "name": "水体_·_165468928",
+        "x": 134.7,
+        "z": -167.8
+      },
+      {
+        "name": "水体_·_水滴湖",
+        "x": -180.8,
+        "z": 759.9
+      },
+      {
+        "name": "水体_·_莲花湖",
+        "x": -167.2,
+        "z": 435.3
+      },
+      {
+        "name": "水体_·_226149975",
+        "x": -814.8,
+        "z": 1072
+      },
+      {
+        "name": "水体_·_1469350842",
+        "x": -397.9,
+        "z": 204.2
+      },
+      {
+        "name": "水体_·_图书馆荷花池",
+        "x": 367.4,
+        "z": 193.5
+      },
+      {
+        "name": "水体_·_游泳馆双泳池",
+        "x": -663.5,
+        "z": 908.7
+      }
+    ],
+    "windowMatCount": 24,
+    "lampCount": 300,
+    "roadLampCollisions": 0,
+    "bikeCount": 160,
+    "isRidingBike": false,
+    "nearBike": false,
+    "hasNavGraph": true,
+    "navActive": false,
+    "navTarget": "",
+    "lastQaMode": "local",
+    "lastQaActionCount": 0,
+    "playerPos": [
+      -330,
+      1.65,
+      144
+    ],
+    "cameraPos": [
+      -369,
+      4,
+      152
+    ],
+    "heroVisible": true,
+    "heroAnim": "Idle",
+    "heroAnimNames": [
+      "Idle",
+      "Run",
+      "Walk",
+      "Wave"
+    ],
+    "pixelRatio": 1,
+    "shadowEnabled": true,
+    "shadowMapRes": 2048,
+    "postProcessingEnabled": true,
+    "gtaoEnabled": true,
+    "bloomEnabled": true,
+    "fogType": "FogExp2",
+    "heroStreaming": [
+      {
+        "id": "hongyi-liujiao",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "library",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "guoxue",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "mingde",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "bowen",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "zhishan",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "minxue-shiyan",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "yayun-yinyue",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "wuhuan-gym",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "jiufan-canteen",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "shanxiang-canteen",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "huide-west",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "huide-east",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "meiyuan-dorms",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "guiyuan-dorms",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "rongyuan-west-dorms",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "rongyuan-east-dorms",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "zhuyuan-dorms",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "youyong-guan",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "golf-center",
+        "state": "ready",
+        "visible": false
+      }
+    ]
+  },
+  "shots": {
+    "library_bowen": [
+      [
+        181,
+        -110,
+        2.4
+      ],
+      [
+        217,
+        -107,
+        14
+      ]
+    ],
+    "hongyi_parking": [
+      [
+        327,
+        446.5,
+        2
+      ],
+      [
+        369,
+        431,
+        10
+      ]
+    ],
+    "gym_se": [
+      [
+        -110,
+        -1092,
+        4
+      ],
+      [
+        -174,
+        -1020,
+        9
+      ]
+    ],
+    "lake": [
+      [
+        -459,
+        -465,
+        6
+      ],
+      [
+        -544,
+        -445,
+        10
+      ]
+    ],
+    "exchange": [
+      [
+        -510,
+        -192,
+        3
+      ],
+      [
+        -479,
+        -238,
+        7
+      ]
+    ],
+    "pavilion": [
+      [
+        -369,
+        -152,
+        4
+      ],
+      [
+        -330,
+        -144,
+        13
+      ]
+    ]
+  },
+  "failed": 0,
+  "console_errors": 0,
+  "camera_note": "按建筑局部轴和照片估算机位，Playwright Chromium 暂停连续动画后加载实际 GLB 并逐机位渲染。"
+}

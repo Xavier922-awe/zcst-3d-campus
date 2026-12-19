@@ -493,325 +493,97 @@ class ArchMeshBuilder:
 # ------------------------------------------------------------------------------
 # 4. Construct 弘毅楼（六教）1:1 Architectural Model
 # ------------------------------------------------------------------------------
-def build_hongyi_hero() -> None:
+def build_hongyi_hero():
+    """Run prepare_hero_facades.py --p0 first. Local y increases into the court."""
+    import sys
+    sys.path.insert(0,str(ROOT))
+    from build_extra_hero import Architecture,GLASS,FRAME,BASE,ROOF
+    import prepare_hero_facades as photo
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    origin_lon, origin_lat = _load_origin_from_blend()
-    road_segs = load_nearby_road_segments(origin_lon, origin_lat)
-    assert len(road_segs) > 0, "No nearby OSM road segments found for clearance check!"
-    mats = build_pbr_materials()
-    arch = ArchMeshBuilder(mats)
-
-    # Shifted safely inside the road-bounded triangle block (min road centerline dist >= 14m for main building)
-    lj_u = Vector((0.737, 0.676)).normalized()   # SW -> NE (parallel to 吉林大路)
-    lj_n = Vector((0.676, -0.737)).normalized()   # NW -> SE (into courtyard wings)
-    lj_ctr = Vector((388.0, 386.0)) - lj_u * 4.0 + lj_n * 2.0
-
-    # 1. Beveled Granite Plinth (152m x 90m) + NW & NE entrance steps
-    arch.add_box(lj_ctr, lj_u, lj_n, 152.0, 90.0, 0.40, 0.0, "弘毅_花岗岩台基PBR", bevel=0.04)
-
-    # 2. NW Long Main Spine along 吉林大路 (150m x 17.6m x 19.6m)
-    nw_spine = lj_ctr - lj_n * 35.0
-    # Core spine brick mass (leave central atrium & flanking open-corridor bays recessed!)
-    # Central Atrium Portal (u in [-15.5, +15.5]):
-    # Ground floor recessed arcade + 4-story recessed curtain wall
-    atrium_back = nw_spine - lj_n * 6.4
-    arch.add_box(atrium_back, lj_u, lj_n, 26.0, 4.8, 19.6, 0.40, "弘毅_室内暗影背板")
-    # Recessed curtain wall glass (z = 4.2..19.2)
-    arch.add_box(nw_spine - lj_n * 8.65, lj_u, lj_n, 23.0, 0.06, 15.0, 4.2, "外景 · 通透蓝幕墙窗_Emissive_Window")
-    # Interior floor slabs visible behind atrium glass
-    for fz in (4.2, 8.0, 11.8, 15.6):
-        arch.add_box(nw_spine - lj_n * 7.6, lj_u, lj_n, 22.8, 2.0, 0.28, fz, "弘毅_清水米白PBR")
-    # Atrium vertical structural mullions + horizontal transoms
-    for mx in (-11.4, -7.6, -3.8, 0.0, 3.8, 7.6, 11.4):
-        arch.add_box(nw_spine + lj_u * mx - lj_n * 8.78, lj_u, lj_n, 0.20, 0.34, 15.2, 4.1, "弘毅_白色金属栏杆")
-    for fz in (4.2, 8.0, 11.8, 15.6, 19.2):
-        arch.add_box(nw_spine - lj_n * 8.78, lj_u, lj_n, 23.0, 0.30, 0.22, fz, "弘毅_白色金属栏杆")
-    # Ground floor entrance arcade (dark glass doors + piers)
-    arch.add_box(nw_spine - lj_n * 8.4, lj_u, lj_n, 23.0, 0.06, 3.6, 0.40, "外景 · 通透蓝幕墙窗_Emissive_Window")
-    for mx in (-11.4, -5.7, 0.0, 5.7, 11.4):
-        arch.add_box(nw_spine + lj_u * mx - lj_n * 8.7, lj_u, lj_n, 0.55, 0.70, 3.8, 0.40, "弘毅_花岗岩台基PBR", bevel=0.03)
-    # Stepped Red-Brick Portal Frame around Atrium (left/right projecting piers + lintel)
-    for sx in (-13.6, 13.6):
-        arch.add_box(nw_spine + lj_u * sx - lj_n * 8.4, lj_u, lj_n, 4.4, 2.4, 20.2, 0.40, "弘毅_红砖PBR", bevel=0.04)
-        for fl_z in (4.5, 8.2, 11.9, 15.6):
-            for slit_x in (-0.9, 0.9):
-                arch.add_recessed_window_bay(
-                    nw_spine + lj_u * (sx + slit_x) - lj_n * 9.60,
-                    lj_u, -lj_n, 0.65, 2.1, fl_z, recess=0.26, mullion_cols=1, sill_band=False
-                )
-    arch.add_box(nw_spine - lj_n * 8.4, lj_u, lj_n, 31.6, 2.4, 1.4, 19.2, "弘毅_红砖PBR", bevel=0.04)
-
-    # Flanking Recessed Open-Corridor Wings (left & right of central atrium: u in [-66..-16] and [+16..+66])
-    # Solid rear half of spine + recessed corridor backwall (1.8m recess behind front face!)
-    for side in (-1.0, 1.0):
-        wing_u = side * 41.0  # spans 50m each side
-        # Solid rear structural mass (back 15.4m of the 17.6m depth)
-        arch.add_box(nw_spine + lj_u * wing_u + lj_n * 1.1, lj_u, lj_n, 50.0, 15.4, 19.6, 0.40, "弘毅_红砖PBR", bevel=0.03)
-        # Central brick pier dividing the two corridor bays at u = side * 41
-        arch.add_box(nw_spine + lj_u * (side * 41.0) - lj_n * 7.6, lj_u, lj_n, 4.6, 2.4, 19.6, 0.40, "弘毅_红砖PBR", bevel=0.04)
-        for fl_z in (4.5, 8.2, 11.9, 15.6):
-            for slit_x in (-1.0, 1.0):
-                arch.add_recessed_window_bay(
-                    nw_spine + lj_u * (side * 41.0 + slit_x) - lj_n * 8.80,
-                    lj_u, -lj_n, 0.65, 2.1, fl_z, recess=0.25, mullion_cols=1, sill_band=False
-                )
-        # Outer end brick pier at u = side * 66
-        arch.add_box(nw_spine + lj_u * (side * 66.0) - lj_n * 7.6, lj_u, lj_n, 4.6, 2.4, 19.6, 0.40, "弘毅_红砖PBR", bevel=0.04)
-
-        # Two deeply recessed open-corridor bays per side (each ~20.5m wide, 1.8m deep)
-        for bay_u in (side * 27.2, side * 53.5):
-            for fl in range(5):
-                fz = 0.40 + fl * 3.80
-                # Projecting concrete floor slab fascia
-                arch.add_box(nw_spine + lj_u * bay_u - lj_n * 7.7, lj_u, lj_n, 20.6, 2.2, 0.26, fz, "弘毅_清水米白PBR", bevel=0.02)
-                if fl >= 1:
-                    # Open white balustrade on upper floors
-                    arch.add_railing(nw_spine + lj_u * bay_u - lj_n * 8.65, lj_u, -lj_n, 20.2, fz + 0.26, height=1.05, post_spacing=1.55)
-                # Recessed classroom windows along the corridor backwall
-                for w_off in (-6.5, 0.0, 6.5):
-                    arch.add_recessed_window_bay(
-                        nw_spine + lj_u * (bay_u + w_off) - lj_n * 6.60,
-                        lj_u, -lj_n, 4.6, 2.25, fz + 0.75, recess=0.24, mullion_cols=3, sill_band=True
-                    )
-        # Top parapet beam across the recessed corridor bays
-        arch.add_box(nw_spine + lj_u * wing_u - lj_n * 7.7, lj_u, lj_n, 50.2, 2.3, 0.55, 19.45, "弘毅_红砖PBR", bevel=0.03)
-
-    # Rooftop Coping & White Open-Beam Pergola on NW Spine
-    arch.add_box(nw_spine, lj_u, lj_n, 148.0, 17.8, 0.34, 19.95, "弘毅_清水米白PBR", bevel=0.02)
-    # 屋顶绿化：中庭两侧翼楼屋面（航拍图上最强识别特征，白压顶留边）
-    for side_u in (-44.5, 44.5):
-        arch.add_box(nw_spine + lj_u * side_u, lj_u, lj_n, 51.0, 14.6, 0.22, 20.14, "弘毅_庭院草坪")
-        arch.add_box(nw_spine + lj_u * side_u, lj_u, lj_n, 51.0, 14.6, 0.10, 20.30, "弘毅_屋顶绿植")
-    for px in (-5.5, 0.0, 5.5):
-        arch.add_box(nw_spine + lj_n * px, lj_u, lj_n, 142.0, 0.38, 1.75, 20.28, "弘毅_清水米白PBR", bevel=0.02)
-    for py in range(-66, 67, 11):
-        arch.add_box(nw_spine + lj_u * float(py), lj_n, lj_u, 13.0, 0.36, 0.34, 22.03, "弘毅_清水米白PBR", bevel=0.02)
-
-    # 3. Three SE Courtyard Wings (E-shape: SW=-61.0, Mid=0.0, NE=+61.0)
-    for w_i, wx in enumerate((-61.0, 0.0, 61.0)):
-        wc = lj_ctr + lj_u * wx + lj_n * 8.5
-        arch.add_box(wc, lj_u, lj_n, 26.0, 69.0, 19.6, 0.40, "弘毅_红砖PBR", bevel=0.04)
-        arch.add_box(wc, lj_u, lj_n, 26.4, 69.4, 0.32, 19.95, "弘毅_清水米白PBR", bevel=0.02)
-        # 屋顶绿化：三条翼楼屋面各铺一块草坪
-        arch.add_box(wc, lj_u, lj_n, 22.6, 65.8, 0.22, 20.14, "弘毅_庭院草坪")
-        arch.add_box(wc, lj_u, lj_n, 22.6, 65.8, 0.10, 20.30, "弘毅_屋顶绿植")
-        for px in (-9.0, 0.0, 9.0):
-            arch.add_box(wc + lj_u * px, lj_n, lj_u, 62.0, 0.38, 1.75, 20.27, "弘毅_清水米白PBR", bevel=0.02)
-        for py in (-24.0, -12.0, 0.0, 12.0, 24.0):
-            arch.add_box(wc + lj_n * py, lj_u, lj_n, 20.0, 0.36, 0.34, 22.02, "弘毅_清水米白PBR", bevel=0.02)
-
-    # 端部通高玻璃楼梯塔（效果图右端竖向玻璃条）
-    tower_p = lj_ctr + lj_u * 71.5 + lj_n * 8.5
-    arch.add_box(tower_p, lj_u, lj_n, 6.2, 22.0, 21.6, 0.40, "弘毅_清水米白PBR", bevel=0.03)
-    arch.add_box(tower_p + lj_u * 3.16, lj_u, lj_n, 0.10, 19.6, 19.2, 1.10, "外景 · 通透蓝幕墙窗_Emissive_Window")
-    arch.add_box(tower_p - lj_u * 3.16, lj_u, lj_n, 0.10, 19.6, 19.2, 1.10, "外景 · 通透蓝幕墙窗_Emissive_Window")
-    for fz in (4.6, 8.4, 12.2, 16.0, 19.8):
-        arch.add_box(tower_p, lj_u, lj_n, 6.2, 19.8, 0.20, fz, "弘毅_白色金属栏杆")
-    for my in (-9.0, -3.0, 3.0, 9.0):
-        arch.add_box(tower_p + lj_u * 3.22 + lj_n * my, lj_n, lj_u, 0.16, 0.28, 19.4, 1.10, "弘毅_白色金属栏杆")
-        arch.add_box(tower_p - lj_u * 3.22 + lj_n * my, lj_n, lj_u, 0.16, 0.28, 19.4, 1.10, "弘毅_白色金属栏杆")
-
-        # Courtyard-facing recessed classroom windows + vertical concrete sun-breaker fins
-        for side_s in (-1.0, 1.0):
-            if (w_i == 0 and side_s < 0) or (w_i == 2 and side_s > 0):
-                continue
-            f_out = lj_u * side_s
-            for fl in range(5):
-                fz = 0.85 + fl * 3.80
-                for b_off in (-22.0, -11.0, 0.0, 11.0, 22.0):
-                    arch.add_recessed_window_bay(
-                        wc + f_out * 13.0 + lj_n * b_off,
-                        lj_n, f_out, 8.6, 2.25, fz, recess=0.28, mullion_cols=4, sill_band=True
-                    )
-            for fin_i in range(7):
-                fy = -27.5 + fin_i * 9.16
-                arch.add_box(wc + f_out * 13.15 + lj_n * fy, lj_n, f_out, 0.28, 0.50, 18.2, 0.65, "弘毅_清水米白PBR", bevel=0.02)
-
-        # SE end facade recessed windows
-        for fl in range(5):
-            fz = 0.85 + fl * 3.80
-            for wx_off in (-6.0, 6.0):
-                arch.add_recessed_window_bay(
-                    wc + lj_n * 34.5 + lj_u * wx_off,
-                    lj_u, lj_n, 8.2, 2.20, fz, recess=0.26, mullion_cols=4, sill_band=True
-                )
-
-    # South enclosed courtyard connecting bar + North courtyard grass & bridge
-    arch.add_box(lj_ctr - lj_u * 30.5 + lj_n * 31.0, lj_u, lj_n, 35.0, 14.5, 19.6, 0.40, "弘毅_红砖PBR", bevel=0.03)
-    arch.add_box(lj_ctr + lj_u * 30.5 - lj_n * 21.0, lj_u, lj_n, 35.0, 4.2, 15.2, 4.2, "弘毅_清水米白PBR", bevel=0.02)
-    arch.add_box(lj_ctr + lj_u * 30.5 + lj_n * 9.0, lj_u, lj_n, 33.0, 56.0, 0.06, 0.40, "弘毅_庭院草坪")
-    # 第二庭院草坪（航拍图两片绿地庭院）
-    arch.add_box(lj_ctr - lj_u * 26.0 + lj_n * 12.0, lj_u, lj_n, 28.0, 48.0, 0.06, 0.40, "弘毅_庭院草坪")
-    # 庭院白色花架桥（横跨连接两翼，航拍图屋顶白色构架意象落到底层）
-    for tb in range(2):
-        tp = lj_ctr + lj_u * (18.0 - tb * 36.0) + lj_n * 20.0
-        arch.add_box(tp, lj_u, lj_n, 3.2, 34.0, 0.22, 4.30, "弘毅_清水米白PBR", bevel=0.02)
-        for pk in range(7):
-            pp = tp + lj_n * (-15.0 + pk * 5.0)
-            arch.add_box(pp, lj_u, lj_n, 0.26, 0.26, 4.0, 0.30, "弘毅_清水米白PBR", bevel=0.015)
-        arch.add_box(tp, lj_u, lj_n, 3.4, 34.0, 0.16, 8.30, "弘毅_清水米白PBR", bevel=0.02)
-        for pk in range(9):
-            pp = tp + lj_u * (-1.4 + pk * 0.35)
-            arch.add_box(pp, lj_u, lj_n, 0.10, 34.0, 0.12, 8.46, "弘毅_清水米白PBR", bevel=0.01)
-    # 庭院园路（浅色步道斜穿）
-    arch.add_box(lj_ctr + lj_u * 8.0 + lj_n * 16.0, lj_u, lj_n, 46.0, 2.6, 0.10, 0.46, "弘毅_清水米白PBR", bevel=0.01)
-    arch.add_box(lj_ctr + lj_u * 22.0 + lj_n * 2.0, lj_n, lj_u, 34.0, 2.4, 0.10, 0.46, "弘毅_清水米白PBR", bevel=0.01)
-    # 庭院中心绿岛（航拍图小方块绿地）
-    arch.add_box(lj_ctr + lj_u * 30.5 + lj_n * 22.0, lj_u, lj_n, 6.5, 6.5, 0.34, 0.42, "弘毅_庭院草坪", bevel=0.02)
-
-    # 4. SW Wing (-lj_u, facing 实验楼): 7 vertical white louvers at corner + recessed ribbon windows
-    sw_face = lj_ctr - lj_u * 74.0 + lj_n * 4.0
-    for lx_i in range(7):
-        arch.add_box(nw_spine - lj_u * 74.6 + lj_n * (-6.0 + lx_i * 2.0), lj_n, -lj_u, 0.30, 0.72, 18.4, 0.60, "弘毅_清水米白PBR", bevel=0.02)
-    for fl in range(5):
-        fz = 0.85 + fl * 3.80
-        for b_off in (-28.0, -14.0, 0.0, 14.0, 28.0):
-            arch.add_recessed_window_bay(
-                sw_face + lj_n * b_off,
-                lj_n, -lj_u, 11.2, 2.30, fz, recess=0.28, mullion_cols=5, sill_band=True
-            )
-
-    # 5. NE Wing (+lj_u, facing 165468929 & 榕五): recessed balconies + AC units + 2-story cream lobby + sign
-    ne_face = lj_ctr + lj_u * 74.0 + lj_n * 4.0
-    for fl in range(1, 5):
-        fz = 0.40 + fl * 3.80
-        arch.add_box(ne_face + lj_u * 0.45, lj_n, lj_u, 68.0, 1.4, 0.26, fz, "弘毅_清水米白PBR", bevel=0.02)
-        arch.add_railing(ne_face + lj_u * 1.10, lj_n, lj_u, 67.0, fz + 0.26, height=1.02, post_spacing=1.8)
-        # Vertical AC condenser columns
-        for ac_y in (-26.0, -8.0, 16.0, 28.0):
-            arch.add_ac_unit(ne_face + lj_u * 0.25 + lj_n * ac_y, lj_n, lj_u, fz + 0.30)
-
-    # 2-story protruding cream entrance lobby
-    lobby_p = ne_face + lj_u * 2.4 - lj_n * 11.0
-    arch.add_box(lobby_p, lj_n, lj_u, 15.0, 4.4, 7.6, 0.40, "弘毅_清水米白PBR", bevel=0.04)
-    arch.add_recessed_window_bay(lobby_p + lj_u * 2.20, lj_n, lj_u, 10.6, 5.4, 0.60, recess=0.32, mullion_cols=4, sill_band=False)
-
-    # Signage plaque on NE facade
-    sign_p = ne_face + lj_u * 0.35 + lj_n * 22.0
-    arch.add_box(sign_p, lj_n, lj_u, 8.4, 0.14, 3.0, 16.2, "弘毅_校徽字牌")
-
-    # 6. NW Road-Corner 1-story Cream Utility House (strictly checked for road clearance!)
-    util_p = lj_ctr - lj_u * 56.0 - lj_n * 49.5
-    arch.add_box(util_p, lj_u, lj_n, 14.0, 8.2, 4.0, 0.04, "弘毅_清水米白PBR", bevel=0.03)
-    arch.add_box(util_p, lj_u, lj_n, 14.5, 8.7, 0.24, 4.04, "弘毅_清水米白PBR", bevel=0.02)
-
-    ob = arch.to_object("弘毅楼（第六教学楼）· 高精独立建筑")
-
-    # ---- 预览渲染（按项目规矩：必须肉眼过渲染图）----
-    if "--render" in sys.argv:
-        sc = bpy.context.scene
-        engines = {e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}
-        sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engines else "BLENDER_EEVEE"
-        sc.render.resolution_x = 1400
-        sc.render.resolution_y = 900
-        world = bpy.data.worlds.new("W")
-        sc.world = world
-        world.use_nodes = True
-        world.node_tree.nodes["Background"].inputs[0].default_value = (0.62, 0.68, 0.74, 1.0)
-        world.node_tree.nodes["Background"].inputs[1].default_value = 1.1
-        sd = bpy.data.lights.new("Sun", "SUN")
-        sd.energy = 3.0
-        sd.angle = math.radians(6)
-        sun = bpy.data.objects.new("Sun", sd)
-        sun.rotation_euler = (math.radians(52), 0.0, math.radians(38))
-        sc.collection.objects.link(sun)
-        bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
-        xs = [v.x for v in bb]; ys = [v.y for v in bb]; zs = [v.z for v in bb]
-        cx = (min(xs) + max(xs)) / 2.0
-        cy = (min(ys) + max(ys)) / 2.0
-        z_hi = max(zs)
-        r = math.sqrt((max(xs) - min(xs)) ** 2 + (max(ys) - min(ys)) ** 2) * 0.5
-        cd = bpy.data.cameras.new("Cam")
-        cd.lens = 32
-        cam = bpy.data.objects.new("Cam", cd)
-        sc.collection.objects.link(cam)
-        sc.camera = cam
-        rdir = ROOT / "renders"
-        rdir.mkdir(parents=True, exist_ok=True)
-        for name, d, tz, cz, k in (
-            ("34", Vector((0.80, -0.62)), 0.45, 0.72, 1.75),
-            ("street", Vector((0.22, -1.00)), 0.17, 0.045, 1.62),
-            ("aerial", Vector((0.62, -0.78)), 0.30, 1.55, 1.35),
-        ):
-            target = Vector((cx, cy, z_hi * tz))
-            pos = Vector((cx, cy, z_hi * cz)) + Vector((d.x, d.y, 0.0)).normalized() * (r * k)
-            cam.location = pos
-            cam.rotation_euler = (target - pos).to_track_quat("-Z", "Y").to_euler()
-            sc.render.filepath = str(rdir / f"hongyi_{name}.png")
-            bpy.ops.render.render(write_still=True)
-            print(f"[render] {sc.render.filepath}")
-
-    # --------------------------------------------------------------------------
-    # 5. Strict Road Clearance Verification (ZERO overlap allowed!)
-    # --------------------------------------------------------------------------
-    mw = ob.matrix_world
-    min_d = 1e9
-    worst_pt = None
-    worst_rid = None
-    violations = 0
-    for v in ob.data.vertices:
-        p = mw @ v.co
-        d, rid = min_dist_to_roads(p.x, p.y, road_segs)
-        if d < min_d:
-            min_d = d
-            worst_pt = (round(p.x, 2), round(p.y, 2))
-            worst_rid = rid
-        if d < 6.5:
-            violations += 1
-
-    print(f"[RoadClearance] min_dist_to_road_centerline={min_d:.2f}m at {worst_pt} (road {worst_rid}), violations(<6.5m)={violations}")
-    assert violations == 0, f"Road clearance violation! {violations} verts within 6.5m of road {worst_rid} (min={min_d:.2f}m)"
-
-    # --------------------------------------------------------------------------
-    # 6. Export Standalone Draco-Compressed WebP GLB
-    # --------------------------------------------------------------------------
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for o in bpy.context.scene.objects:
-        o.select_set(o == ob)
-
-    params = bpy.ops.export_scene.gltf.get_rna_type().properties
-    options = dict(
-        filepath=str(OUT_GLB),
-        export_format="GLB",
-        export_extras=True,
-        export_cameras=False,
-        export_lights=False,
-        export_animations=False,
-        export_apply=True,
-        use_selection=True,
-    )
-    if "export_image_format" in params:
-        options["export_image_format"] = "WEBP"
-    if "export_image_quality" in params:
-        options["export_image_quality"] = 82
-    if "export_draco_mesh_compression_enable" in params:
-        options["export_draco_mesh_compression_enable"] = True
-    if "export_draco_mesh_compression_level" in params:
-        options["export_draco_mesh_compression_level"] = 6
-    if "export_draco_position_quantization" in params:
-        options["export_draco_position_quantization"] = 14
-    if "export_draco_normal_quantization" in params:
-        options["export_draco_normal_quantization"] = 10
-    if "export_draco_texcoord_quantization" in params:
-        options["export_draco_texcoord_quantization"] = 12
-
-    assert bpy.ops.export_scene.gltf(**options) == {"FINISHED"}
-
-    glb_bytes = OUT_GLB.stat().st_size
-    report = {
-        "building": "弘毅楼（第六教学楼）",
-        "glb_path": str(OUT_GLB),
-        "glb_mb": round(glb_bytes / (1024 * 1024), 3),
-        "vertices": len(ob.data.vertices),
-        "faces": len(ob.data.polygons),
-        "materials": len(ob.data.materials),
-        "min_road_centerline_dist_m": round(min_d, 2),
-        "nearest_road_id": worst_rid,
-        "road_violations_under_6_5m": violations,
-    }
-    REPORT_JSON.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("[HongyiHero] Exported:", json.dumps(report, ensure_ascii=False))
+    mats=photo.materials(stage3=('hongyi',['hongyi']),p0=True)
+    mats['cap']=mats[ROOF].copy()
+    mats['cap'].name='S3_Cap_hongyi'
+    arch=Architecture(mats)
+    u=Vector((.737,.676,0)).normalized()
+    n=Vector((u.y,-u.x,0))
+    c=Vector((388,386,0))-u*4+n*2
+    def put(x,y,w,d,h,z,mat):
+        arch.add_box(c+u*x+n*y,u,n,w,d,h,z,mat)
+    brick='hongyi'
+    # Independent stepped roof blocks around two open courts.
+    for l,r,h in [(-75,-44,20),(-44,-17,21.5),(-17,17,23.2),(17,44,21.5),(44,75,20)]:
+        m=(l+r)/2
+        put(m,-35,r-l,18,.39,0,BASE)
+        put(m,-35,r-l+.002,18,.33,h-.33,'cap')
+        for y in (-43.78,-26.22):
+            put(m,y,r-l,.44,h-19.4,19.4,brick)
+        for x in (l+.19,r-.19):put(x,-35,.38,17.1,h-19.4,19.4,brick)
+    for x in (-66,0,66):
+        put(x,9.5,18,71,.4,0,BASE)
+        put(x,9.4995,18,71.001,.31,19.694,'cap')
+        put(x,44.78,18,.44,19.6,.4,brick)
+        for k in range(-5,6):
+            put(x+k*1.37,45.06,1.26,.13,16.5,2,GLASS)
+            put(x+k*1.37+.65,45.39,.21,.86,18.6,.72,'white')
+    def gallery(cx,cy,length,side,along=False):
+        def box(t,d,w,depth,h,z,mat):
+            if along:put(cx+side*d,cy+t,depth,w,h,z,mat)
+            else:put(cx+t,cy+side*d,w,depth,h,z,mat)
+        bays=round(length/5)
+        pitch=length/bays
+        for f in range(5):
+            z=.4+3.83*f
+            box(0,-1.25,length,2.51,.18,z,'white')
+            box(0,-2.51,length,.26,3.83,z,'ivory')
+            for j in range(bays):
+                t=(j+.5)*pitch-length/2
+                box(t,-2.33,pitch-.5,.13,2.13,z+.88,GLASS)
+                box(t,-2.21,.09,.15,2.18,z+.88,FRAME)
+                if f:
+                    for k in range(14):
+                        box(t+pitch*((k+.5)/14-.5),-.12,.04,.055,.95,z+.21,'white')
+            if f:
+                box(0,-.14,length,.14,.087,z+1.15,'white')
+                box(0,-.12,length,.17,.27,z+.16,'white')
+        for j in range(bays+1):
+            box(j*pitch-length/2,0,.39,.63,19.22,.4,brick)
+        box(0,.19,length+.32,.37,.81,19,brick)
+    for side in (-1,1):
+        gallery(side*45,-44,58,-1)
+        gallery(side*33,-26,47,1)
+        for x,d in [(side*75,side),(side*57,-side),(side*9,side)]:
+            gallery(x,9.5,70,d,True)
+        # Hollow rooftop frames and deep stepped brick surrounds
+        for y in (-42,-37):put(46*side,y,46,.27,.38,22.49,'white')
+        for j in range(24):
+            x=side*(23+2*j)
+            put(x,-39.5,.2,5.6,.2,22.7,'white')
+            if j%4==0:put(x,-42,.32,.33,2.54,20,'white')
+        for x in (16,44,73):
+            put(x*side,-44.39,3.4,.87,20.8 if x!=16 else 22.6,.4,brick)
+        put(30*side,-44.38,29,.97,1.37,20.11,brick)
+        put(59*side,-44.36,28,.93,1.19,19.05,brick)
+    put(0,-42,30,.21,22,.4,GLASS)
+    for j in range(-11,12):
+        put(j*1.27,-43.07,.23,1.62,17.5,5.12,'white')
+    for f in range(5):put(0,-42.21,29,.22,.135,4.25+f*3.81,FRAME)
+    put(0,-44.35,32,.99,1.6,21.56,brick)
+    put(0,-44,24,4.4,.33,5.1,'white')
+    for j in range(-5,6):put(2*j,-44,.28,.4,4.8,.35,brick)
+    for j in range(4):put(0,-44.5-j*.56,24,.56,.4-.09*j,0,BASE)
+    # Side lane entrance, stepped returns from the nested portal photograph.
+    for j in range(5):
+        w,h=23-2.48*j,9.5-1.12*j
+        x=79.3-j*.98
+        mat='white' if not j else brick
+        for d in (-1,1):put(x,-4+d*w/2,1.02,1,h,.36,mat)
+        put(x,-4,1.06,w+1,.81,h+.36,mat)
+    put(77,-4,5,24,.4,0,BASE)
+    for j in range(4):put(80+j*.39,-4,.39,24,.38-.09*j,0,BASE)
+    put(73,-44.86,3.22,.07,1.33,19.21,'sign')
+    arch.finish('弘毅楼 · 六教')
+    photo.export_glb(OUT_GLB)
 
 
-if __name__ == "__main__":
+if __name__=='__main__':
     build_hongyi_hero()

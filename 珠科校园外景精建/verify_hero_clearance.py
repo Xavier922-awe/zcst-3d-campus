@@ -232,6 +232,24 @@ def verify(path,network,voids):
                 raw_osm_shift_m=union.centroid.distance(raw[oid].centroid),
                 plan_offset_m=union.centroid.distance(expected.centroid))
         extra['members']=details
+    if path.stem=='hongyi_building':
+        u=np.array([.737,.676]);u/=np.linalg.norm(u)
+        n=np.array([u[1],-u[0]])
+        c=np.array([388,386])-4*u+2*n
+        def rect(l,r,b,t):
+            return sh.Polygon([c+u*x+n*y for x,y in [(l,b),(r,b),(r,t),(l,t)]])
+        expected=sh.union_all([rect(-75,75,-44,-26)]+[rect(x-9,x+9,-26,45) for x in (-66,0,66)])
+        mask=cap_ids=='hongyi'
+        cap=tri[mask & (cross[:,2]>0)]
+        assert len(cap)
+        union=sh.union_all(cap)
+        for z in (20,21.5,23.2):
+            reversed_top+=int((mask & np.isclose(xyz[:,:,2],z,atol=.001).all(1) & (cross[:,2]<0)).sum())
+        spill=union.difference(expected.buffer(.002)).area
+        uncovered=expected.buffer(-.002).difference(union).area
+        for hole in (rect(-57,-9,-26,45),rect(9,57,-26,45)):
+            voids.append(hole)
+            overlap+=union.intersection(hole.buffer(-.002)).area
     checks=winding(v,f)
     result=dict(uncovered_m2=uncovered,reversed_roof=reversed_top,roof_spill_m2=spill,file=str(path),bytes=path.stat().st_size,vertices=len(v),triangles=len(f),no_uv_meshes=len(missing),
         missing=missing.tolist(),invalid_uv=int((~np.isfinite(uv)).sum()),zero_uv_triangles=int((abs(uv_area)<1e-12).sum()),
@@ -242,6 +260,8 @@ def verify(path,network,voids):
     result.update(extra)
     result['pass']=bool(min(extra.get('boardwalk_gap_m',1),extra.get('bamboo_gap_m',1))>0 and min(vertex,best,lot,side)>=.5 and uncovered<1e-6 and spill<1e-6 and not reversed_top and overlap<1e-6 and not any(result[k] for k in
         ['no_uv_meshes','invalid_uv','zero_uv_triangles','degenerate','opposed_normals','unbalanced_edges','inverted_components']))
+    if path.stem=='wuhuan_gym':result['pass'] &= min(vertex,best)>=1.5
+    if path.stem=='guoxue_building':result['pass'] &= min(extra['boardwalk_gap_m'],extra['bamboo_gap_m'])>.5
     return result
 
 
@@ -261,9 +281,10 @@ if __name__=='__main__':
         for p in opts.files:
             polygons=[sh.Polygon(q) for q in json.loads(opts.voids.read_text('utf8'))] if opts.voids else []
             dorm=p.stem.endswith('_dorms')
-            target=ROOT/'renders_stage4' if dorm else OUT
+            p0=p.stem in ('library_building','wuhuan_gym','guoxue_building','hongyi_building')
+            target=ROOT/'renders_stage4_6' if p0 else ROOT/'renders_stage4' if dorm else OUT
             target.mkdir(exist_ok=True)
-            report=verify(p.resolve(),list(roads(True)) if dorm else network,polygons)
+            report=verify(p.resolve(),list(roads(True)) if dorm or p.stem=="hongyi_building" else network,polygons)
             if dorm:
                 dorm_reports[p.stem]=report
                 if len(dorm_reports)==5:

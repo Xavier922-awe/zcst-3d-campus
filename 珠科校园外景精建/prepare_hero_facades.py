@@ -180,10 +180,10 @@ def prepare_teaching():
     (TEACH_DIR/'sources.json').write_text(json.dumps(log,indent=2),encoding='utf8')
 
 
-def materials(teaching=None,stage3=None,dorm=False):
+def materials(teaching=None,stage3=None,dorm=False,p0=False):
     import bpy
     result={}
-    folder=S4/'facades' if dorm else S3/"facades" if stage3 else TEACH_DIR if teaching else OUT
+    folder=P0/'facades' if p0 else S4/'facades' if dorm else S3/"facades" if stage3 else TEACH_DIR if teaching else OUT
     def flat(key,color,rough=.7,metal=0):
         m=bpy.data.materials.new(key)
         result[key]=m
@@ -475,6 +475,82 @@ def prepare_stage4():
         plans.setdefault(key+'_dorms',{})[oid]=dict(title=title,rings=[list(r.coords[:-1]) for r in [p.exterior,*p.interiors]],triangles=tris,center=list(p.centroid.coords[0]))
     (S4/'plans.json').write_text(json.dumps(plans,ensure_ascii=False),'utf8')
 
+P0=ROOT/'renders_stage4_6'
+
+
+def prepare_hongyi():
+    from PIL import Image,ImageOps,ImageDraw,ImageFont
+    folder=P0/'facades'
+    folder.mkdir(parents=True,exist_ok=True)
+    photo=REF/'官方地图与补充实拍/微信图片_20261207100631_113_387.jpg'
+    im=ImageOps.exif_transpose(Image.open(photo)).convert('RGB')
+    # Clear brick panel immediately below the bilingual sign.
+    patch,H=rectify(im,[(719*2,332*2),(751*2,311*2),(751*2,396*2),(719*2,403*2)])
+    patch.save(folder/'hongyi_source.png')
+    sheet('hongyi',patch,1.16,46,folder)
+    sign=Image.new('RGB',(1536,512),(125,72,61))
+    draw=ImageDraw.Draw(sign)
+    for title,y,size in [('弘 毅 楼',158,211),('HONGYI BUILDING',385,123)]:
+        draw.text((768,y),title,font=ImageFont.truetype('C:/Windows/Fonts/msyhbd.ttc',size),anchor='mm',fill='ivory')
+    sign.save(folder/'hongyi_sign.png')
+
+
+P0B=ROOT/'renders_stage4_6b'
+
+def prepare_gables():
+    """Cut cadastral plans into complete ridge-to-eave sections."""
+    import shapely as sh
+    from PIL import Image,ImageDraw,ImageFont
+    P0B.mkdir(exist_ok=True)
+    plans={}
+    for key,p in s3_ground():
+        if key not in ('zhengxin','exchange'):continue
+        i=4 if key=='zhengxin' else 25
+        q=np.array(p.exterior.coords)
+        origin=q[i]
+        u=q[i+1]-origin
+        u/=np.linalg.norm(u)
+        def proj(x,y):return float((np.array([x,y])-origin)@u)
+        limits=(q-origin)@u
+        low,high=min(limits),max(limits)
+        # left, right, storeys, eaves, ridge rise
+        sections=([(low,9,4,15.1,4.1),(9,33,3,12.8,3.1),(33,53,5,18.8,4.7),
+                   (53,75,4,15.2,4.0),(75,high,3,12.8,3.1)]
+                  if key=='zhengxin' else [(low,20.5,4,16.7,5.5),(20.5,38.3,2,8.7,3.2),(38.3,high,3,14.1,4.8)])
+        plans[key]=[]
+        for j,(left,right,floors,h,rise) in enumerate(sections):
+            middle=(left+right)/2
+            def point(t,y):return origin+u*t+np.array([u[1],-u[0]])*y
+            def clip(a,b):
+                region=sh.Polygon([point(t,y) for t,y in ((a,-120),(a,120),(b,120),(b,-120))])
+                return [sh.orient_polygons(g) for g in sh.get_parts(region.intersection(p)) if g.area>.001]
+            def height(pt):return round(max(0,rise*(1-abs(proj(*pt)-middle)*2/(right-left))),6)
+            tris=[]
+            for a,b in ((left-.00001,middle),(middle,right+.00001)):
+                for g in clip(a,b):
+                    for tri in sh.constrained_delaunay_triangles(g).geoms:
+                        if tri.area>.000001:
+                            tris.append([(*pt,height(pt)) for pt in sh.orient_polygons(tri).exterior.coords[:-1]])
+            walls=[]
+            for g in clip(left-1e-7,right+1e-7):
+                coords=list(g.exterior.coords)
+                for a,b in zip(coords,coords[1:]):
+                    if sh.Point(a).distance(sh.Point(b))<.05:continue
+                    exterior=p.boundary.distance(sh.LineString([a,b]).centroid)<.003
+                    walls.append([a,b,exterior])
+            plans[key].append(dict(tris=tris,walls=walls,h=h,floors=floors,left=left,right=right,rise=rise,origin=origin.tolist(),axis=u.tolist()))
+    (P0B/'gables.json').write_text(json.dumps(plans),'utf8')
+    # Crop the official seal and use the inscription visible in 08.jpg.
+    board=Image.new('RGB',(256,1600),(220,192,157))
+    draw=ImageDraw.Draw(board)
+    photo=Image.open(REF/'08.jpg')
+    seal=photo.crop((2513,980,2598,1070)).resize((213,220))
+    board.paste(seal,(21,16))
+    face=ImageFont.truetype('C:/Windows/Fonts/msyhbd.ttc',169)
+    for i,char in enumerate('学术交流中心'):
+        draw.text((128,342+i*214),char,anchor='mm',fill='#a21e1c',font=face)
+    board.save(P0B/'inscription.png')
+
 if __name__=='__main__':
     import sys
-    prepare_stage4() if "--stage4" in sys.argv else prepare_stage3() if '--stage3' in sys.argv else prepare_teaching() if '--teach' in sys.argv else main()
+    prepare_gables() if "--gables" in sys.argv else prepare_hongyi() if "--p0" in sys.argv else prepare_stage4() if "--stage4" in sys.argv else prepare_stage3() if '--stage3' in sys.argv else prepare_teaching() if '--teach' in sys.argv else main()

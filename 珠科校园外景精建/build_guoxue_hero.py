@@ -817,6 +817,147 @@ def build_guoxue_hero() -> None:
     print("[GuoxueHero] Exported:", json.dumps(report, ensure_ascii=False))
 
 
+def build_gabled_group(key,arch,photo,GLASS,FRAME,BASE,Z):
+    sections=json.loads((photo.P0B/'gables.json').read_text('utf8'))[key]
+    def finish(name,rgb):
+        m=bpy.data.materials.new(name)
+        m.use_nodes=True
+        tree=m.node_tree
+        bs=next(node for node in tree.nodes if node.type=='BSDF_PRINCIPLED')
+        bs.inputs['Base Color'].default_value=(*rgb,1)
+        bs.inputs['Roughness'].default_value=.68
+        arch.mat_idx[name]=len(arch.mat_list)
+        arch.mat_list.append(m)
+        return tree,bs
+    finish('vermilion',(.96,.203,.027))
+    finish('clay',(.34,.083,.046))
+    finish('eaves',(.055,.136,.091))
+    finish('plaster',(.89,.735,.526))
+    if key=='exchange':
+        tree,bs=finish('sign',(1,1,1))
+        tex=tree.nodes.new('ShaderNodeTexImage')
+        tex.image=bpy.data.images.load(str(photo.P0B/'inscription.png'))
+        tree.links.new(tex.outputs[0],bs.inputs['Base Color'])
+    def cylinder(center,r,h,material,axis=Z):
+        rot=Z.rotation_difference(axis).to_matrix().to_4x4()
+        vs=bmesh.ops.create_cone(arch.bm,cap_ends=True,cap_tris=True,segments=36,radius1=r,radius2=r,depth=h,
+            matrix=Matrix.Translation(center)@rot)['verts']
+        for v in vs:
+            for face in v.link_faces:face.material_index=arch.mat_idx[material]
+    for group,part in enumerate(sections):
+        h=part['h']
+        rise=part['rise']
+        floors=part['floors']
+        axis=Vector((*part['axis'],0))
+        origin=Vector((*part['origin'],0))
+        mid=(part['left']+part['right'])/2
+        half=part['right']-mid
+        def roof_height(p):
+            return max(0,1-abs((p-origin).dot(axis)-mid)/half)*rise
+        for tri in part['tris']:
+            arch.prism([(x,y,0) for x,y,_ in tri],.51,.47,BASE)
+            arch.prism(tri,h,.25,'plaster','cap')
+            for q,r in zip(tri,tri[1:]+tri[:1]):
+                if min(q[2],r[2])>rise-.001 and q<r:
+                    arch.beam(Vector(q)+Z*h,Vector(r)+Z*h,.37,.29,'eaves')
+        for index,(a,b,external) in enumerate(part['walls']):
+            a=Vector((*a,0));b=Vector((*b,0))
+            L=(b-a).length
+            u=(b-a).normalized()
+            n=u.cross(Z)
+            def p(x,y,z=0):return a+u*x+n*y+Z*z
+            def put(x,y,w,d,height,z,mat):arch.add_box(p(x,y),u,n,w,d,height,z,mat)
+            if not external:
+                # Close vertical steps between adjacent roofs.
+                put(L/2,-.105,L,.19,h-.75,.51,'clay')
+                continue
+            front=n.dot(axis.cross(Z))>.96
+            portal=key=='exchange' and front and group==1 and index==19
+            flank=key=='exchange' and (group,index) in ((0,6),(2,1))
+            # Continuous verge follows the actual ridge intersections.
+            cuts=[0,L]
+            if abs(u.dot(axis))>.01:
+                x=(mid-(a-origin).dot(axis))/u.dot(axis)
+                if .02<x<L-.02:cuts.insert(1,x)
+            for start,end in zip(cuts,cuts[1:]):
+                z0=h+roof_height(p(start,0))
+                z1=h+roof_height(p(end,0))
+                for y,dz,width,thick,m in [(.31,0,.95,.22,'eaves'),(.68,-.22,.25,.17,'oak'),(.46,-.43,.74,.16,'timber')]:
+                    arch.beam(p(start,y,z0+dz),p(end,y,z1+dz),width,thick,m)
+                if max(z0,z1)>h+1.2 and L>6:
+                    arch.beam(p(start,.15,z0-.45),p(end,.15,z1-.45),.22,.28,'timber')
+            if len(cuts)==3 and L>6:
+                for j in range(1,8):
+                    t=L*j/8
+                    height=roof_height(p(t,0))
+                    if height>.4:put(t,.12,.22,.24,height-.22,h-.12,'timber')
+                put(L/2,.17,L,.3,.31,h-.21,'timber')
+                put(L/2,.14,L*.47,.23,.22,h+rise*.45,'timber')
+            if portal:
+                # Recess the entire porch bay to clear the lakeside bamboo.
+                a=a-n*.99
+                put(L/2,-.64,L,.18,h-.65,.52,GLASS)
+                for j in range(11):put(L*j/10,-.49,.16,.18,h-.65,.52,'timber')
+                # Projecting solid timber canopy, true pitched planes and exposed rafters.
+                x=L/2
+                for side in (-1,1):
+                    for y in (-2.8,1.6,3.55):
+                        arch.beam(p(x,y,13.94),p(x+side*10.7,y,8.38),.45,.48,'vermilion')
+                    arch.beam(p(x,.24,14.22),p(x+side*11.1,.24,8.43),7.38,.55,'vermilion')
+                    arch.beam(p(x,3.92,14.48),p(x+side*11.2,3.92,8.66),.25,.23,'ivory')
+                    for j in range(14):
+                        offset=(j+.5)*.75
+                        put(x+side*offset,.33,.19,7.51,.29,13.67-offset*.52,'vermilion')
+                    cx=x+side*6.28
+                    cylinder(p(cx,2.12,4.32),.65,7.52,'white')
+                    cylinder(p(cx,2.12,1),.86,.94,BASE)
+                    for j in range(4):put(cx,2.15,1.36+.52*j,1.39+.29*j,.34,7.54+.34*j,'vermilion')
+                for z,w in ((7.96,18.4),(8.95,16.9),(10.23,13.7),(11.33,8.1)):
+                    put(x,3.19,w,.75,.65,z,'vermilion')
+                put(x,3,.52,.6,5.45,8.16,'vermilion')
+                for j in range(7):put(x,.3+j*.48,16,.49,.72-j*.094,0,BASE)
+                continue
+            if flank:
+                put(L/2,-.13,L,.5,h-.66,.51,'brick')
+                for side in (-1,1):
+                    put(L/2+side*L*.35,.33,L*.30,.81,h-.48,.51,'clay')
+                put(L/2,.17,L*.393,.2,h-.76,.51,'plaster')
+                if group==0:
+                    cylinder(p(L/2,.33,h*.73),1.43,.13,'oak',n)
+                    for k in (-1,0,1):put(L/2+k*.53,.426,.14,.07,1.42 if k else 2.19,h*.73-1.21,'gold')
+                else:
+                    put(L/2,.31,1.48,.058,8.27,h-9.55,'sign')
+                continue
+            if L<4.2:
+                put(L/2,-.05,L,.35,h-.66,.51,'brick')
+                continue
+            heavy=key=='zhengxin' and group in (0,2,3)
+            bays=max(1,round(L/4.3))
+            floor=(h-.51)/floors
+            for j in range(floors):
+                z=.51+floor*j
+                put(L/2,-.04,L,.42,floor*.36,z,'brick' if heavy else 'clay')
+                put(L/2,-.04,L,.39,floor*.15,z+.85*floor,'clay')
+                put(L/2,-.32,L,.14,.49*floor,z+.36*floor,GLASS)
+                put(L/2,.15,L,.46,.13,z+.35*floor,'stone')
+                for k in range(bays*5):
+                    put((k+.5)*L/(bays*5),-.18,.069,.12,.51*floor,z+.35*floor,'timber')
+                if not heavy and j:
+                    put(L/2,.44,L,.87,.13,z,'stone')
+                    put(L/2,.82,L,.1,.16,z+.94,'oak')
+                    for k in range(3*bays):put((k+.5)*L/(3*bays),.82,.07,.08,.95,z,'timber')
+            for k in range(bays+1):
+                w=min(2.72,L*.16) if heavy and k in (0,bays) else .36
+                x=max(w/2,min(L-w/2,k*L/bays))
+                put(x,.14,w,.65,h-.66,.51,'brick' if heavy else 'stone')
+            if heavy:
+                put(L*.72,.28,L*.22,.57,h-.66,.51,'brick')
+            else:
+                put(L/2,.4,L,.95,.23,3.35,'eaves')
+                put(L/2,.64,L,.51,.16,3.12,'timber')
+
+
+
 def build_cultural_stage3():
     """Run after prepare_hero_facades.py --stage3. Preserve the existing site vegetation."""
     import sys
@@ -830,6 +971,12 @@ def build_cultural_stage3():
         arch=new_builder(key,['brick','stone','tile'],'tile')
         box=arch.add_box
         if key=='pavilion':
+            for mat,color in [('tile',(.155,.054,.025,1)),('cap',(.155,.054,.025,1)),('jade',(.26,.074,.024,1)),('oak',(.68,.149,.036,1)),('brick',(.51,.115,.053,1))]:
+                tree=arch.mat_list[arch.mat_idx[mat]].node_tree
+                bs=next(node for node in tree.nodes if node.type=='BSDF_PRINCIPLED')
+                slot=bs.inputs['Base Color']
+                for link in list(slot.links):tree.links.remove(link)
+                slot.default_value=color
             c=Vector((-330,-144.5,0))
             # Seven open galleries. Each roof sector pitches down and rises at its corners.
             for floor in range(7):
@@ -849,6 +996,9 @@ def build_cultural_stage3():
                     for j in range(13):
                         box(c+n*(radius-.97)+u*((j-6)*(radius-1.37)/6),u,n,.075,.08,1.94,z+.67,'timber')
                     box(c+n*(radius-.26),u,n,2*radius+.48,.58,.27,z+2.69,'oak')
+                    for t in (-.76,-.38,0,.38,.76):
+                        for tier in range(3):
+                            box(c+n*(radius-.21+.12*tier)+u*(radius*t),u,n,.31+tier*.19,.52+.13*tier,.13,z+2.35+.13*tier,'oak')
                     eave=5 if floor==6 else radius+.76
                     for j in range(16):
                         def point(t):
@@ -861,10 +1011,12 @@ def build_cultural_stage3():
                     tip=c+(n+u)*eave+Z*(z+3.56)
                     arch.beam(tip,tip+(u+n)*.29+Z*.39,.145,.145,'jade')
             box(c,X,Y,.22,.22,1.27,26.34,'gold')
+        elif key in ('zhengxin','exchange'):
+            build_gabled_group(key,arch,photo,GLASS,FRAME,BASE,Z)
         else:
             plan=plans[key]
             floors={'zhengxin':4,'health':5,'exchange':2}[key]
-            top=.53+floors*3.86
+            top=.53+floors*3.86+(3.24 if key=='exchange' else 0)
             for tri in plan['triangles']:
                 arch.prism([(x,y,0.) for x,y,_ in tri],.53,.49,BASE)
                 arch.prism(tri,top,.23,'tile','cap')
@@ -913,24 +1065,6 @@ def build_cultural_stage3():
                         put(L/2,1.06,L,.11,.14,z+1.16,'oak')
                         for j in range(count*7):
                             put((j+.5)*w/7,1.06,.054,.07,1.14,z+.07,'timber')
-                # Two gable returns and the projecting orange timber gatehouse.
-                if key=='exchange' and i==25:
-                    for centre,span,rise in [(L*.25,13.,3.7),(L*.75,13.,3.7),(L*.5,16.,4.2)]:
-                        portal=centre==L*.5
-                        z=6.32 if portal else top
-                        for side in (-1,1):
-                            put(centre+side*span*.39,.95,.67,.68,z,.05,'stone')
-                            p=a+u*centre+n*.86+Z*(z+rise)
-                            q=a+u*(centre+side*span*.5)+n*.86+Z*z
-                            arch.beam(p,q,.28,.98,'oak' if portal else 'jade')
-                            arch.beam(p-Z*.43,q-Z*.43,.19,.77,'timber')
-                            for j in range(18):
-                                put(centre+side*span*(j+.5)/36,.46,span/36,.52,
-                                    rise*(1-(j+.5)/18),z,'oak' if portal else 'stone')
-                        put(centre,.87,span,.67,.4,z-.24,'timber')
-                        if portal:
-                            put(centre,.59,8.5,.22,5.5,.53,GLASS)
-                            for j in range(9):put(centre+(j-4)*1.03,.76,.12,.12,5.4,.53,'oak')
         ob=arch.finish(names[key]+' · 湖畔精建')
         ob['osm_id']=photo.S3_IDS[key]
     photo.export_glb(OUT_GLB)

@@ -1181,10 +1181,51 @@ def build_sports(key,plan):
     title,h,samples=STAGE3[key]
     arch=new_builder(key,samples)
     box=arch.add_box
+    if key=='wuhuan_gym':
+        for material,color,metal in [('grey',(.49,.53,.57,1),.65),('orange',(1,.119,.006,1),.04),('gym',(.73,.455,.195,1),.01),('black',(.046,.054,.063,1),.23)]:
+            m=arch.mat_list[arch.mat_idx[material]]
+            tree=m.node_tree
+            bs=next(n for n in tree.nodes if n.type=='BSDF_PRINCIPLED')
+            for attr,value in [('Base Color',color),('Metallic',metal)]:
+                for link in list(bs.inputs[attr].links):tree.links.remove(link)
+                bs.inputs[attr].default_value=value
+        corners=[Vector((*pt,0)) for pt in plan['rings'][0]]
+        def roof(t,v):
+            p=corners[0].lerp(corners[1],t).lerp(corners[3].lerp(corners[2],t),v)
+            return p+Z*(h+1.25*(1-(2*t-1)**2)+.86*(1-abs(2*v-1)))
+        def shell(pts,thickness,top,under,edge):
+            verts=[arch.bm.verts.new(p) for p in pts]+[arch.bm.verts.new(p-Z*thickness) for p in pts]
+            def face(ids,m):
+                arch.bm.faces.new([verts[k] for k in ids]).material_index=arch.mat_idx[m]
+            face((0,1,2),top)
+            face((5,4,3),under)
+            for i in range(3):
+                j=(i+1)%3
+                face((i,i+3,j+3,j),edge)
+        for j in range(80):
+            t=j/80
+            for v in (0,.5):
+                p,q,r,s=roof(t,v),roof(t+1/80,v),roof(t+1/80,v+.5),roof(t,v+.5)
+                shell((p,q,r),.61,'cap','black','grey')
+                shell((p,r,s),.61,'cap','black','grey')
+                arch.beam(p+Z*.036,s+Z*.036,.052,.084,'white')
+        for i in range(4):
+            count=80 if i%2==0 else 40
+            def edge(t):
+                return (roof(t,0),roof(1,t),roof(1-t,1),roof(0,1-t))[i]
+            for j in range(count):
+                p,q=edge(j/count),edge((j+1)/count)
+                normal=(q-p).cross(Z).normalized()
+                for dz,offset,w,d,m in ((.06,.18,.48,.11,'white'),(-.72,.06,.36,.12,'black')):
+                    arch.beam(p+Z*dz+normal*offset,q+Z*dz+normal*offset,w,d,m)
+                for f in range(5):
+                    point=p.lerp(q,f/5)
+                    arch.beam(point+normal*.25,point-normal*.015-Z*.69,.066,.057,'white')
+                arch.beam(p-Z*.35+normal*.08,q-Z*.35+normal*.08,.17,.72,'grey')
+        # Recess the wall line without extending the surveyed roof perimeter.
     for tri in plan['triangles']:
-        arch.prism(tri,h,.31,'white','cap')
-        if key!='golf_center':
-            arch.prism(tri,.42,.39,BASE)
+        if key!='wuhuan_gym':arch.prism(tri,h,.31,'white','cap')
+        if key!='golf_center':arch.prism(tri,.42,.39,BASE)
     for ringno,i,a,u,n,L in edge_frames(plan):
         def put(x,y,w,d,height,z,mat):
             box(a+u*x+n*y,u,n,w,d,height,z,mat)
@@ -1224,29 +1265,39 @@ def build_sports(key,plan):
                 put(4,-.34,7.9,.10,.43,.15,BASE)
             continue
         if key=='wuhuan_gym':
-            put(L/2,.1,L+2.18,1.9,.61,h-.33+.016*(i%2),'white')
-            if i==0:
-                # Shallow standing seams and folded flashing.
-                for k in range(1,64):
-                    put(k*L/64,-26.65,.055,52.05,.073,h,'white')
-            for k in range(round(L/4)):
-                put((k+.5)*L/round(L/4),.45,.125,1.16,.26,h-.56,'grey')
-            put(L/2,.08,L,.69,h-.77,.42,'gym')
-            put(L/2,.43,L,.16,.26,10.9,'orange')
-            count=round(L/6)
+            setback=2.03
+            a=a+u*setback-n*setback
+            L-=2*setback
+            count=round(L/5.6)
+            put(L/2,0,L,.57,h-.56,.42,'gym')
             for j in range(count):
-                t=(j+.5)*L/count
-                put(t,.51,.33,.41,10.52,.42,'ivory')
-                put(t,.48,4.62,.15,2.27,7.42,GLASS)
-                for k in (-1,0,1):
-                    put(t+k*1.17,.61,.095,.15,2.29,7.42,FRAME)
-                if j%3==0:
-                    arch.beam(a+u*(t-1.8)+n*.66+Z*.5,a+u*(t+2.12)+n*.66+Z*10.85,.54,.6,'orange')
+                x=(j+.5)*L/count
+                rise=1.25*(1-(2*x/L-1)**2) if i%2==0 else .86*(1-abs(2*x/L-1))
+                put(x,-.065,L/count,.38,.4+rise,h-.53,'black')
+                put(x,.34,L/count-.12,.12,2.26,7.29,GLASS)
+                for k in (-1,0,1):put(x+k*1.14,.43,.074,.09,2.27,7.29,FRAME)
+                put(x,.38,.22,.28,13.26,.42,'ivory')
+            put(L/2,.37,L,.18,.47,11.73,'orange')
+            for side in (-1,1):
+                def loc(d,y,z):return a+u*(L/2+side*(L/2-d))+n*y+Z*z
+                # Extruded battered buttress, continuous sloping inside edge.
+                pts=[loc(d,y,z) for y in (.31,1.16) for d,z in [(-.27,.42),(3.18,.42),(7.36,11.74),(-.27,11.74)]]
+                verts=[arch.bm.verts.new(p) for p in pts]
+                for indices in [(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]:
+                    face=arch.bm.faces.new([verts[k] for k in indices])
+                    if side>0:face.normal_flip()
+                    face.material_index=arch.mat_idx['orange']
+                arch.beam(loc(3.17,1.19,.43),loc(7.35,1.19,11.75),.13,.17,'white')
+                for x1,z1,x2,z2 in [(1,9.8,2.3,8.9),(2.3,8.9,3.9,9.4),(2.3,8.9,1.75,7.61),(1.75,7.61,.8,6.65),(1.75,7.61,3.16,7.02)]:
+                    arch.beam(loc(x1,1.21,z1),loc(x2,1.21,z2),.14,.18,'white')
+                arch.ring(loc(2.5,1.23,9.6),u,n,.195,'white')
+                if i%2==0:
+                    put(L/2+side*(L/2-8.6),.32,2,.06,6.31,.63,GLASS)
             if i in (0,1,2):
-                span=26 if i!=1 else 23
-                wallgrid(L/2,span,.43,6.2,16,3,.81)
-                put(L/2,1.12,span+1.1,1.65,.26,6.69,'white')
-                if i!=1:continue
+                span=30 if i!=1 else 31
+                wallgrid(L/2,span,.43,6.2,20,3,.56)
+                put(L/2,.86,span+.62,1.29,.23,6.69,'grey')
+                if i==0:continue
                 put(L*.5,.76,12,.24,4.65,7.08,'gym')
                 for j,(x,z,col) in enumerate([(-2.53,10,'cobalt'),(0,10,'black'),(2.53,10,'scarlet'),(-1.27,8.77,'gold'),(1.27,8.77,'leaf')]):
                     arch.ring(a+u*(L/2+x)+n*(1.13+.24*(j>=3))+Z*z,u,n,1.15,col)
