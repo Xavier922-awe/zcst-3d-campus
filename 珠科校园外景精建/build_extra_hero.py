@@ -1360,6 +1360,142 @@ def run_stage3(keys):
         build_sports(key,plans[key])
         photo3.export_glb(OUT_DIR/(key+'.glb'))
 
+def build_dorm(oid,plan,mats):
+    title=plan['title']
+    garden=title[0]
+    kang=garden=='康'
+    rose=20125282<=int(oid)<=20125287
+    early=665161079<=int(oid)<=665161082
+    clinic=oid=='665161069'
+    band={'梅':'apricot','桂':'ivory','榕':'rose','竹':'limewash','康':'white'}[garden]
+    tower='apricot' if garden in '梅桂' else 'rose' if garden in '竹榕' else 'limewash'
+    if early:tower=band='terrace'
+    mats=dict(mats)
+    mats['cap']=mats[ROOF].copy()
+    mats['cap'].name='S3_Cap_'+oid
+    def plate(key):
+        m=bpy.data.materials.new('sign')
+        m.use_nodes=True
+        tree=m.node_tree
+        bs=next(n for n in tree.nodes if n.type=='BSDF_PRINCIPLED')
+        t=tree.nodes.new('ShaderNodeTexImage')
+        t.image=bpy.data.images.load(str(photo3.S4/'facades'/(key+'_sign.png')))
+        tree.links.new(t.outputs[0],bs.inputs['Base Color'])
+        mats[key]=m
+    plate(oid)
+    if clinic:plate('clinic')
+    if garden in '梅榕':plate(oid+'_tower')
+    arch=Architecture(mats)
+    H=19.92
+    for t in plan['triangles']:
+        arch.prism(t,H,.25,'white','cap')
+        arch.prism(t,.22,.2,BASE)
+    edges=list(edge_frames(plan))
+    front=max((e for e in edges if not e[0]),key=lambda e:e[-1])
+    end=max((e for e in edges if not e[0] and abs(e[3].dot(front[3]))<.35),key=lambda e:e[-1])
+    for edge in edges:
+        ring,i,a,u,n,L=edge
+        def put(x,y,w,d,h,z,mat):
+            arch.add_box(a+u*x+n*y,u,n,w,d,h,z,mat)
+        mid=L/2
+        put(mid,-.105,L,.21,.43,H,'white')
+        if L<37 or ring:
+            put(mid,-.18,L,.34,H-.48,.22,'limewash')
+            if L>=7:
+                count=max(1,int(L/(4 if ring else 8)))
+                for k in range(count):
+                    x=(k+.5)*L/count
+                    for floor in range(6):
+                        z=1.18+floor*3.26
+                        put(x,.04,1.42,.15,1.54,z,FRAME)
+                        put(x,.13,1.26,.05,1.37,z+.09,GLASS)
+                        put(x,.17,.06,.05,1.41,z+.07,'white')
+                        put(x,.17,1.43,.06,.075,z+1.13,'white')
+            if edge is end:
+                x=min(L-.5,max(2.35,L*.25))
+                put(x,-.79,4.26,2.23,H+1.76,.22,tower)
+                put(x,-.79,4.34,2.33,.18,H+1.98,'white')
+                if garden in '梅榕':
+                    put(x,.38,3.84,.09,2.56,H-1.24,oid+'_tower')
+                else:
+                    put(x,.38,3.72,.09,1.08,H-.55,oid)
+                if early:
+                    step=x+4.02 if x+6<L else x-4.02
+                    put(step,-1.22,3.82,2.06,H+1.48,.22,'terrace')
+                    put(step,-1.22,3.89,2.14,.16,H+1.7,'ivory')
+                    put(step,-.10,1.18,.17,16.2,.93,GLASS)
+                    for level in range(6):
+                        put(step,.014,1.3,.12,.15,.92+level*3.21,'white')
+                for f in range(5):
+                    put(x,.36,1.38,.12,2.43,1.4+3.28*f,GLASS)
+                    put(x,.44,.09,.09,2.43,1.4+3.28*f,FRAME)
+            continue
+        depth={'梅':1.67,'桂':1.56,'竹':1.43,'康':1.9,'榕':1.42}[garden]
+        count=round(L/(3.96 if kang else 3.58))
+        pitch=L/count
+        put(mid,-depth-.14,L,.23,H-.5,.22,'ivory')
+        for j in range(count+1):
+            x=min(L-.16,max(.16,j*pitch))
+            put(x,-.14,.31,.46,H-.25,.22,'white')
+            if j in (0,count):put(x,-depth/2,.29,depth,H-.5,.22,'limewash')
+        for f in range(6):
+            z=.22 if not f else 3.72+3.2*(f-1)
+            put(mid,-depth/2,L,depth+.19,.18,z,'white')
+            if f:
+                put(mid,.02,L,.16,.81,z+.18,band)
+                for h in (1.08,1.29):put(mid,.025,L,.094,.064,z+h,'white')
+            for j in range(count):
+                x=(j+.5)*pitch
+                put(x,-depth+.04,pitch-.46,.16,1.52 if f else 2.71,z+(.98 if f else .19),GLASS)
+                put(x,-depth+.14,.085,.09,2.45,z+.18,FRAME)
+                if f:
+                    put(x-.82,-depth+.12,.81,.14,2.3,z+.19,FRAME)
+                    put(x,.026,.065,.075,.33,z+.97,'white')
+                    put(x+.94,-.39,.74,.44,.49,z+2.45,'grey')
+                    put(x+.94,-.15,.61,.055,.36,z+2.51,FRAME)
+        if edge is front:
+            # Recessed lobby; keep cantilevers away from service road setbacks.
+            width=9 if clinic else 6 if kang else 5
+            put(mid,.21,width,.55,.25,3.34,BASE)
+            put(mid,.51,width-.35,.08,.91,2.55,'clinic' if clinic else oid)
+            for s in (-1,1):put(mid+s*(width/2-.21),.11,.34,.51,3.13,.22,tower)
+            if garden=='竹' and int(title[2:-1])>3:
+                # Wider blocks have paired lobby piers, on a two-bay module.
+                for side in (-1,1):
+                    put(mid+side*pitch,.12,.48,.48,3.14,.22,'rose')
+                put(mid,.18,pitch*2+.54,.52,.16,3.61,'ivory')
+            if garden=='榕' and not early and not rose:
+                for j in range(-3,4):
+                    put(mid+j*.95,.20,.10,.65,.16,3.61,FRAME)
+            if oid=='20125287':
+                put(mid,.17,L-.3,.29,1.03,2.63,'green')
+            if kang:
+                put(mid,.17,width+.29,.38,.23,3.59,'jade')
+    ob=arch.finish(title+' · '+oid)
+    all_plates=[oid]+(['clinic'] if clinic else [])+([oid+'_tower'] if garden in '梅榕' else [])
+    for label in all_plates[1:]:
+        uv=ob.data.uv_layers.active.data
+        for face in ob.data.polygons:
+            if face.material_index==arch.mat_idx[label] and abs(face.normal.z)<.5:
+                for axis in (0,1):
+                    vals=[uv[j].uv[axis] for j in face.loop_indices]
+                    for j,v in zip(face.loop_indices,vals):
+                        uv[j].uv[axis]=(v-min(vals))/(max(vals)-min(vals))
+    ob['osm_id']=int(oid)
+    for k in all_plates:
+        mats[k].name='楼号_'+k
+
+
+def run_dorms(only):
+    plans=json.loads((photo3.S4/'plans.json').read_text('utf8'))
+    for key,group in plans.items():
+        if 'stage4' not in only and key not in only and key[:-6] not in only:continue
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        mats=photo3.materials(stage3=(key,['apricot','limewash','rose','terrace']),dorm=True)
+        for oid,plan in group.items():build_dorm(oid,plan,mats)
+        photo3.export_glb(OUT_DIR/(key+'.glb'))
+
+
 def main() -> None:
     argv = sys.argv
     only = None
@@ -1374,6 +1510,8 @@ def main() -> None:
         if "--render" in rest:
             do_render = True
 
+    if only and all(k.removesuffix('_dorms') in ('stage4','meiyuan','guiyuan','rongyuan_west','rongyuan_east','zhuyuan') for k in only):
+        return run_dorms(only)
     if not only or only==['stage3']:
         return run_stage3(STAGE3)
     lookup={spec['out'][:-4]:k for k,spec in SINGLES.items()}

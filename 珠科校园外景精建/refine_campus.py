@@ -1661,7 +1661,10 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
         pick = max(end_edges, key=lambda ed: ed[2].dot((target_pt - (ed[0] + ed[1]) * 0.5).normalized())) if end_edges else front_edge
         ea, eq, en = pick
         em = (ea + eq) * 0.5
-        sign_b.add_sign(Vector((em.x, em.y, roofz - 2.6)) + en.to_3d() * 0.42, en, 3.6, 1.8, SIGN_MATS[dorm_plate_map[key]])
+        plates = SignBatch()
+        plates.add_sign(Vector((em.x, em.y, roofz - 2.6)) + en.to_3d() * 0.42, en, 3.6, 1.8, SIGN_MATS[dorm_plate_map[key]])
+        plate = plates.finish(f"梅园楼牌 · {key}",entrances)
+        plate["facade_for_osm"] = key
     elif key == 1469345101:
         # 松园 3 栋 1:1 Alignment (图23): dusty-pink brick stair tower + top 松园 3 栋 sign + glass canopy + white slanted bicycle shed
         add_landmark_details._songyuan3_done = True
@@ -1687,6 +1690,8 @@ def add_landmark_details(key: int, body, b: Batch, additions: Batch, sign_b: Sig
 OFFICIAL_NAME_MAP = {
     20125186: "国际交流中心（学术交流中心）",
     20125182: "健康学院",
+    1306711852: "观海亭南", 1306711853: "观海亭北",
+    1469345099: "桂松南连廊", 1469345100: "桂松北连廊",
     1469345085: "教工宿舍（A/B区）",
     1469345086: "教工宿舍（A/B区）",
     1469345087: "教工宿舍（A/B区）",
@@ -1827,9 +1832,31 @@ ac_louver_anchors = []      # (world_pos_3d, yaw_rad) for instanced dorm AC louv
 hvac_anchors = []           # (world_pos_3d, yaw_rad, scale_f) for instanced rooftop HVAC units
 cooling_tower_anchors = []  # (world_pos_3d, yaw_rad) for instanced rooftop cooling towers
 
+DORM_SETBACK = {
+    # road-normal affine setbacks, fixed inland edge; service 435018948/9 and canteen spur
+    20125284: (.995523779,.024916602,.861303322,-16.226655,90.324643),
+    20125283: (.998492519,.009910084,.934851752,-7.112103,46.754507),
+    665161089: (.967873822,-.070677591,.844509300,42.281779,93.019913),
+}
 for body in build:
     key = int(body["osm_id"])
     name = OFFICIAL_NAME_MAP.get(key, body.name.split(" · ")[0])
+    # No individual door numbers inferred for the northeast or A/B groups.
+    corner = (1469350851 <= key <= 1469350860 or 1469345085 <= key <= 1469345090
+              or key in (1469345101,1469345102,1469345103,1306711852,1306711853,1469345099,1469345100))
+    if key in DORM_SETBACK:
+        aa,ab,bb,dx,dy=DORM_SETBACK[key]
+        mw=body.matrix_world.copy()
+        for vert in body.data.vertices:
+            x,y,z=mw @ vert.co
+            vert.co=mw.inverted() @ Vector((aa*x+ab*y+dx,ab*x+bb*y+dy,z))
+        body.data.update()
+    if corner:
+        # Keep the unique key inside Blender 4.5's 63-byte ID limit.
+        label="东北教师公寓" if 1469350851<=key<=1469350860 else name
+        body.name=f"{label} · {key}"
+    dorm_lod = name.startswith(("梅园","桂园","榕园","竹园","康园"))
+    ac_start,hvac_start=len(ac_louver_anchors),len(hvac_anchors)
     note, pics, style = FACADE.get(
         key,
         ("未完成逐栋立面核对", [], "dorm" if (name.startswith(("宿舍", "兰园", "梅", "榕园", "桂园", "松园", "竹园", "康园", "教师公寓")) or "dormitory" in str(body.get("osm_name", ""))) else "generic"),
@@ -2373,7 +2400,33 @@ for body in build:
                     c1 = obb_c + direction * (sx * h_t * 1.14) + tang * (sy * h_t * 1.14)
                     additions.slanted_column((c0.x, c0.y, zt + 0.28), (c1.x, c1.y, zt + 0.28 + 0.55), c1 - c0, 0.22, 0.22, "中式青瓦")
 
-    if style == "shelter":
+    if style == "shelter" and key in (1469345099,1469345100):
+        # Follow the surveyed bends. The old oriented bounding boxes bridged the
+        # green space and extended beyond the actual walkway at both ends.
+        mesh=body.data
+        mesh.calc_loop_triangles()
+        caps=[]
+        for tri in mesh.loop_triangles:
+            if tri.normal.z>.99:
+                caps.append([body.matrix_world @ mesh.vertices[j].co for j in tri.vertices])
+        assert caps
+        for z,thickness,material in ((.20,.17,"水磨石"),(3.62,.19,"灰屋面")):
+            for tri in caps:
+                additions.append([(v.x,v.y,z) for v in tri]+[(v.x,v.y,z-thickness) for v in tri],
+                                 [(0,1,2),(5,4,3)],material)
+            for aa,bb,nn in edges:
+                additions.block((aa+bb)*.5,bb-aa,(bb-aa).length+.02,.14,thickness+.02,z-thickness,"石灰白")
+        for aa,bb,nn in edges:
+            if (bb-aa).length<3:continue
+            bays=max(1,round((bb-aa).length/4.8))
+            for k in range(bays):
+                cp=aa.lerp(bb,(k+.5)/bays)-nn*.26
+                additions.circular(cp,.14,.2,3.25,"暖木橙",10)
+                additions.circular(cp,.22,.2,.32,"水岸石",10)
+        for vertex in mesh.vertices:
+            if vertex.co.z>.4:vertex.co.z=.12
+        mesh.update()
+    elif style == "shelter":
         # Collapse solid OSM prism for covered walkways & plaza pavilions -> open columns + canopy + benches
         for v in body.data.vertices:
             v.co.x = v.co.x * 0.05
@@ -2576,6 +2629,22 @@ for body in build:
 
     add_landmark_details(key, body, b, additions, sign_batch, front)
 
+    if dorm_lod:
+        # Grouped HVAC instances cannot follow a single streamed building.
+        del ac_louver_anchors[ac_start:]
+        del hvac_anchors[hvac_start:]
+    if corner and style=="dorm":
+        # Terminate the stairwell coping and recess the end-wall reveals.
+        for a4,q4,n4 in edges:
+            d4=q4-a4
+            if d4.length<3:continue
+            additions.block((a4+q4)*.5+n4*.045,d4,d4.length,.22,.22,roofz-.08,"石灰白")
+            if 8<d4.length<18:
+                for side4 in (-1,1):
+                    b.block((a4+q4)*.5+d4.normalized()*side4*1.18+n4*.20,d4,.15,.36,
+                            height-.68,.36,"松园粉砖" if key in (1469345101,1469345102,1469345103) else "红砖")
+    if corner:
+        name=label
     named = b.finish(name + " · 窗框与层间线 " + str(key), facades)
     extra = additions.finish(name + " · 屋面和入口外构 " + str(key), entrances)
     for item in (named, extra):
@@ -2625,25 +2694,35 @@ def pos(node):
     return Vector(((e_n["lon"] - lon0) * sx, (e_n["lat"] - lat0) * 110747.0))
 
 
-roadnames = {"椰风路", "丹桂路", "吉林大路", "翠榕路", "金海东路", "安基东路"}
-paints = Batch()
-for record in way_info:
-    tags = record.get("tags", {})
-    if record["type"] != "way" or tags.get("name") not in roadnames or tags.get("highway") not in {"residential", "secondary", "primary", "unclassified"}:
+# Read the actual mitered ribbons (first edge runs across the carriageway).
+street_segments=[]
+for obj in list(scene.objects):
+    if obj.name.startswith("斑马线 ·"):
+        bpy.data.objects.remove(obj,do_unlink=True)
         continue
-    line = [pos(n) for n in record["nodes"] if n in geo]
-    for a_r, b_pt in zip(line, line[1:]):
-        if max(abs(a_r.x), abs(b_pt.x)) > 1100 or min(a_r.y, b_pt.y) < -1520 or max(a_r.y, b_pt.y) > 1020:
-            continue
-        length = (b_pt - a_r).length
-        u_r = (b_pt - a_r).normalized()
-        if length < 12:
-            continue
-        for i in range(4, int(length) - 4, 9):
-            s = a_r + u_r * i
-            end = s + u_r * 4.5
-            paints.strip(s, end, 0.145, 0.219, "标线黄" if tags.get("oneway") != "yes" and tags.get("highway") == "residential" else "标线白")
-paints.finish("主路道路标线 · 场景表达", grounds)
+    if not obj.name.startswith("道路 ·"):continue
+    vs=[obj.matrix_world @ v.co for v in obj.data.vertices]
+    for j in range(0,len(vs)-2,2):
+        l,r,ll,rr=vs[j:j+4]
+        a,b=(l+r)*.5,(ll+rr)*.5
+        d=(b-a).to_2d()
+        if d.length<.25:continue
+        u=d.normalized()
+        n=Vector((-u.y,u.x))
+        w=abs((l-r).to_2d().dot(n))
+        if j==0 and obj.data.materials:
+            tier='主干' if w>=7 else '校道' if w>=4 else '支路'
+            key='沥青 · '+tier
+            asphalt=bpy.data.materials.get(key)
+            if not asphalt:
+                asphalt=obj.data.materials[0].copy()
+                asphalt.name=key
+                for node in asphalt.node_tree.nodes:
+                    if node.type=='NORMAL_MAP':node.inputs['Strength'].default_value={'主干':.42,'校道':.62,'支路':.84}[tier]
+            obj.data.materials[0]=asphalt
+        street_segments.append((a.to_2d(),u,n,d.length,w,a.z,obj.name))
+
+
 
 
 # ==============================================================================
@@ -2754,7 +2833,7 @@ class CampusClearance:
                             v1 = mw @ ob.data.vertices[poly.vertices[1]].co
                             d = Vector((v1.x - v0.x, v1.y - v0.y))
                             if d.length > 0.5:
-                                n = Vector((-d.y, d.x)).normalized()
+                                n = d.normalized()
                                 self.road_edge_samples.append((Vector((c.x, c.y)), n))
 
         if col_01:
@@ -4698,6 +4777,10 @@ if col_04:
         # Skip tiny fragments or the huge golf field
         if w_s < 15.0 or h_s < 15.0 or w_s > 200.0:
             continue
+        # Remove obsolete axis-aligned cages before baking the sports batch.
+        # Includes two former basketball parcels now occupied by the planters.
+        if -665 < (min_x+max_x)/2 < -590 and -850 < (min_y+max_y)/2 < -637 and w_s<32 and h_s<45:
+            continue
         # Perimeter fence 1.2m outside bounding box (skipping open gates on midpoints)
         pad = 1.2
         corners = [
@@ -4837,7 +4920,7 @@ for bs_name, bs_target in bus_stop_targets:
     for sx in (-2.25, 2.25):
         env_b.block(bs_pos + bs_u * sx - bs_n * 0.15, bs_u, 0.06, 1.25, 2.15, 0.28, "通透蓝玻璃")
     env_b.block(bs_pos + bs_n * 0.05, bs_u, 5.2, 2.25, 0.14, 2.62, "黑灰立柱")
-    env_b.block(bs_pos + bs_n * 0.05, bs_u, 4.9, 1.95, 0.06, 2.74, "冷灰金属")
+    env_b.block(bs_pos + bs_n * 0.05, bs_u, 4.9, 1.95, 0.06, 2.74, "奥运蓝")
     spawn_instance(f"智慧校巴候车长椅_{bs_name}", proto_bench, grp_benches, (bs_pos.x, bs_pos.y, 0.10), (1.0, 1.0, 1.0), atan2(bs_u.y, bs_u.x), grounds)
     # High-res《珠科智慧校园巴士站点牌》lightbox on shelter side
     sign_xy = bs_pos + bs_u * 1.95 - bs_n * 0.15
@@ -4846,63 +4929,6 @@ for bs_name, bs_target in bus_stop_targets:
     bus_sign_batch.add_sign(sign_p, bs_u, 1.18, 0.74, SIGN_MATS["bus_stop_board"], double_sided=True, depth=0.16)
 bus_sign_batch.finish("智慧校园巴士站点牌 · 精建贴图", grounds)
 
-# GPU-Instanced 3D Crosswalks (立体斑马线) & Yellow-Black Speed Bumps (黄黑相间减速带)
-def build_proto_crosswalk():
-    me = bpy.data.meshes.new("Proto_Crosswalk")
-    bm = bmesh.new()
-    uv_layer = bm.loops.layers.uv.new("UVMap")
-    for si in range(6):
-        sy = (si - 2.5) * 0.92
-        v0 = bm.verts.new((-1.6, sy - 0.22, 0.0))
-        v1 = bm.verts.new((1.6, sy - 0.22, 0.0))
-        v2 = bm.verts.new((1.6, sy + 0.22, 0.0))
-        v3 = bm.verts.new((-1.6, sy + 0.22, 0.0))
-        v4 = bm.verts.new((-1.6, sy - 0.22, 0.025))
-        v5 = bm.verts.new((1.6, sy - 0.22, 0.025))
-        v6 = bm.verts.new((1.6, sy + 0.22, 0.025))
-        v7 = bm.verts.new((-1.6, sy + 0.22, 0.025))
-        for vs in ((v4, v5, v6, v7), (v0, v1, v5, v4), (v1, v2, v6, v5), (v2, v3, v7, v6), (v3, v0, v4, v7)):
-            f = bm.faces.new(vs)
-            f.material_index = 0
-            for lp in f.loops:
-                lp[uv_layer].uv = (lp.vert.co.x * 0.5, lp.vert.co.y * 0.5)
-    bm.to_mesh(me)
-    bm.free()
-    me.materials.append(M["标线白"])
-    return me
-
-def build_proto_speedbump():
-    me = bpy.data.meshes.new("Proto_SpeedBump")
-    bm = bmesh.new()
-    uv_layer = bm.loops.layers.uv.new("UVMap")
-    n_seg = 12
-    seg_w = 6.6 / n_seg
-    for i in range(n_seg):
-        x0 = -3.3 + i * seg_w
-        x1 = x0 + seg_w
-        mat_idx = i % 2
-        v0 = bm.verts.new((x0, -0.20, 0.0))
-        v1 = bm.verts.new((x1, -0.20, 0.0))
-        v2 = bm.verts.new((x1, 0.20, 0.0))
-        v3 = bm.verts.new((x0, 0.20, 0.0))
-        v4 = bm.verts.new((x0, -0.14, 0.048))
-        v5 = bm.verts.new((x1, -0.14, 0.048))
-        v6 = bm.verts.new((x1, 0.14, 0.048))
-        v7 = bm.verts.new((x0, 0.14, 0.048))
-        for vs in ((v4, v5, v6, v7), (v0, v1, v5, v4), (v1, v2, v6, v5), (v2, v3, v7, v6), (v3, v0, v4, v7)):
-            f = bm.faces.new(vs)
-            f.material_index = mat_idx
-            for lp in f.loops:
-                lp[uv_layer].uv = (lp.vert.co.x, lp.vert.co.y)
-    bm.to_mesh(me)
-    bm.free()
-    me.materials.append(M["标线黄"])
-    me.materials.append(M["黑灰立柱"])
-    return me
-
-proto_crosswalk = build_proto_crosswalk()
-proto_speedbump = build_proto_speedbump()
-grp_markings = make_instance_group("设施实例 · 斑马线与减速带", grounds)
 crossing_targets = [
     Vector((242.0, -575.0)),   # 东门大道 (16.jpg)
     Vector((190.0, -545.0)),   # 东门大道中段
@@ -4915,22 +4941,116 @@ crossing_targets = [
     Vector((-140.0, -450.0)),  # 至善楼/教学区路口
     Vector((110.0, 120.0)),    # 校园北段路口
 ]
-placed_crossings = []
-for ct in crossing_targets:
-    s_pt, s_n = min(clearance.road_edge_samples, key=lambda sn: (sn[0] - ct).length)
-    if not clearance.roads.contains(s_pt.x, s_pt.y, margin=0.0):
-        continue
-    if clearance.buildings.contains(s_pt.x, s_pt.y, margin=2.0) or clearance.water.contains(s_pt.x, s_pt.y, margin=1.5):
-        continue
-    if any((s_pt - prev).length < 22.0 for prev in placed_crossings):
-        continue
-    placed_crossings.append(s_pt)
-    u_r = Vector((-s_n.y, s_n.x)).normalized()
-    yaw_r = atan2(u_r.y, u_r.x)
-    spawn_instance(f"立体斑马线_{len(placed_crossings):02d}", proto_crosswalk, grp_markings, (s_pt.x, s_pt.y, 0.045), (1.0, 1.0, 1.0), yaw_r, grounds)
-    sb_pt = s_pt + u_r * 5.8
-    if clearance.roads.contains(sb_pt.x, sb_pt.y, margin=0.0) and not clearance.buildings.contains(sb_pt.x, sb_pt.y, margin=1.5):
-        spawn_instance(f"黄黑减速带_{len(placed_crossings):02d}", proto_speedbump, grp_markings, (sb_pt.x, sb_pt.y, 0.045), (1.0, 1.0, 1.0), yaw_r, grounds)
+# Anchor the nearest approach to each junction, not the nearest polygon centroid.
+paint=Batch()
+placed_crossings=[]
+audit=[]
+def obstructed(q):
+    return any(mask.contains(q.x,q.y,margin=.35) for mask in (clearance.buildings,clearance.water,clearance.sports))
+def lane_clear(p,seg):
+    return all(not obstructed(p+seg[2]*side*seg[4]*.46) for side in (-1,0,1))
+def near_other(p,seg,pad):
+    for road in street_segments:
+        if road is seg:continue
+        a,u,n,L,w,z,name=road
+        v=p-a
+        if -.35<=v.dot(u)<=L+.35 and abs(v.dot(n))<w*.5+pad:return True
+    return False
+targets=crossing_targets+[Vector(q) for q in [(-298,-680),(-600,-730),(-505,-1050),(490,655),(190,440),(-180,-120),(-430,-555),(350,-355)]]
+for target in targets:
+    options=[]
+    for seg in street_segments:
+        a,u,n,L,w,z,name=seg
+        if w<3.5 or L<17:continue
+        t=min(L-8,max(8,(target-a).dot(u)))
+        p=a+t*u
+        options.append(((target-p).length,p,t,seg))
+    for dist,p,t,seg in sorted(options,key=lambda e:e[0]):
+        a,u,n,L,w,z,name=seg
+        if dist>105:break
+        if any((q-p).length<23 for q in placed_crossings):continue
+        if not all(lane_clear(p+u*dx,seg) and not near_other(p+u*dx,seg,.6) for dx in (-5,0,5)):continue
+        placed_crossings.append(p)
+        count=max(4,round((w-.6)/.72))
+        pitch=(w-.6)/count
+        for k in range(count):
+            c=p+n*((k+.5-count/2)*pitch)
+            paint.strip(c-u*1.65,c+u*1.65,pitch*.57,z+.016,"标线白")
+        for side in (-1,1):
+            c=p+u*side*2.65
+            paint.strip(c+n*side*.18,c+n*side*(w/2-.28),.25,z+.015,"标线白")
+        if w<7:
+            for k in range(count):
+                c=p+u*5+n*((k+.5-count/2)*pitch)
+                paint.block(c,n,pitch-.01,.36,.052,z,"标线黄" if k%2 else "黑灰立柱")
+        audit.append(dict(road=name,center=list(p),width=w,z=z,stripes=count))
+        break
+for seg in street_segments:
+    a,u,n,L,w,z,name=seg
+    if L<2:continue
+    dual=w>=7.8
+    for j in range(0,int(L+.999),3):
+        b=min(j+3,L)
+        if b-j<.05:continue
+        p=a+u*((j+b)/2)
+        if near_other(p,seg,1.5) or not lane_clear(p,seg):continue
+        gap=min(((q-p).length for q in placed_crossings),default=999)
+        def stripe(offset,width,mat):
+            paint.strip(a+u*j+n*offset,a+u*b+n*offset,width,z+.011,mat)
+        if gap>4.8:
+            if dual:
+                for side in (-1,1):stripe(.125*side,.10,"标线黄")
+            elif w>=5 and j%6==0:stripe(0,.105,"标线黄")
+            if w>=4:
+                for side in (-1,1):stripe(side*(w/2-.18),.10,"标线白")
+            if 4.1<w<4.6 and j%6==0 and ('吉林大路' in name or '椰风路' in name):
+                stripe(-w/2+1.13,.09,"标线白")
+            if w>=8.8:
+                for side in (-1,1):stripe(side*(w/2-1.55),.11,"标线白")
+            if w>=4.1 and j%45==12 and b-j>=2.9 and gap>9:
+                for side in ((1,) if w<5 else (-1,1)):
+                    c=p-n*(side*w*.22 if w>=5 else .48)
+                    paint.strip(c-u*side*1.35,c+u*side*.95,.16,z+.014,"标线白")
+                    for d in (-1,1):paint.strip(c+u*side*1.28,c+u*side*.44+n*d*.39,.16,z+.014,"标线白")
+        for side in (-1,1):
+            c=p+n*side*(w/2+.13)
+            if gap<4 or near_other(c,seg,1.8) or obstructed(c):continue
+            if clearance.roads.contains(c.x,c.y,margin=0):continue
+            paint.block(c,u,b-j-.012,.24,z+.115,.01,"水岸石")
+            foot=c+n*side*.87
+            if not obstructed(foot) and not near_other(foot,seg,1.1):
+                paint.block(foot,u,b-j-.018,1.5,.105,.115,"石板路")
+# Paved returns and short pedestrian guard rails beside approaches.
+props=[]
+for seg in street_segments:
+    a,u,n,L,w,z,name=seg
+    if L<18 or w<4:continue
+    for side in (-1,1):
+        for t in range(9,int(L)-4,31):
+            c=a+u*t+n*side*(w/2+2.15)
+            if not clearance.is_inside_campus(c.x,c.y) or obstructed(c) or near_other(c,seg,2):continue
+            if any((c-q).length<7 for q in props+placed_bs_pts+placed_crossings):continue
+            if any((c-o.location.to_2d()).length<1.65 for o in veg_col.objects if o.parent):continue
+            props.append(c)
+            paint.circular(c,.19,.02,.46,"水岸石",8)
+            paint.circular(c,.075,.45,5.45,"黑灰立柱",8)
+            paint.block(c-n*side*.46,n,1.12,.13,.1,5.83,"黑灰立柱")
+            paint.block(c-n*side*.9,n,.64,.28,.10,5.75,"标线白")
+        for t in (4,L-4):
+            c=a+u*t+n*side*(w/2+.25)
+            if obstructed(c) or near_other(c,seg,1.6) or clearance.roads.contains(c.x,c.y):continue
+            if any((c-q).length<6 for q in placed_crossings):continue
+            # Round off the end of each pavement at the approach.
+            toe=c+n*side*.75
+            if not near_other(toe,seg,1) and not obstructed(toe):
+                paint.circular(toe,.77,.04,.179,"石板路",20)
+            paint.circular(c,.22,.04,.24,"水岸石",12)
+            if w>=6 and all(not obstructed(c+u*d) and not near_other(c+u*d,seg,.7) for d in (-1.45,1.45)):
+                for dx in (-1.5,0,1.5):paint.circular(c+u*dx,.04,.15,.94,'冷灰金属',8)
+                for h in (.57,1.04):paint.block(c,u,3.05,.06,.06,h,'冷灰金属')
+print('[RoadDetail]',len(audit),len(props))
+paint.finish("步道 · 花岗岩道缘与分级交通设施",grounds)
+(ROOT/'renders_stage4_5'/'crossings.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2),'utf8')
 
 # GPU-Instanced Outdoor Canteen Umbrella Tables (外摆遮阳伞餐桌椅) & Smart Insulated Food Lockers (智能保温外卖柜)
 def build_proto_dining_umbrella():
@@ -5423,45 +5543,123 @@ if col_04_sp:
 sports_b = Batch()
 sports_b.orig = Vector((0.0, 0.0, 0.0))
 
-def add_basketball_court(ctr_2d: Vector, u_dir: Vector, outer_mat="场道红", inner_mat="球场绿", add_hoops=True, add_fence=True):
-    u = u_dir.normalized()
-    v = Vector((-u.y, u.x))
-    # Outer buffer apron (18m x 32m) + inner court (15m x 28m) + center circle/key
-    sports_b.block(ctr_2d, u, 18.0, 32.0, 0.08, 0.03, outer_mat)
-    sports_b.block(ctr_2d, u, 15.0, 28.0, 0.10, 0.04, inner_mat)
-    # White court lines (perimeter + halfway line + center circle + N/S paint keys)
-    sports_b.block(ctr_2d - u * 7.45, v, 28.0, 0.10, 0.11, 0.04, "标线白")
-    sports_b.block(ctr_2d + u * 7.45, v, 28.0, 0.10, 0.11, 0.04, "标线白")
-    sports_b.block(ctr_2d - v * 13.95, u, 15.0, 0.10, 0.11, 0.04, "标线白")
-    sports_b.block(ctr_2d + v * 13.95, u, 15.0, 0.10, 0.11, 0.04, "标线白")
-    sports_b.block(ctr_2d, u, 15.0, 0.10, 0.11, 0.04, "标线白")
-    sports_b.circular(ctr_2d, 1.8, 0.04, 0.115, "奥运蓝", 16)
-    for end_s in (-1.0, 1.0):
-        sports_b.block(ctr_2d + v * (end_s * 11.1), u, 4.9, 5.8, 0.105, 0.04, "奥运蓝")
-        if add_hoops:
-            hp = ctr_2d + v * (end_s * 14.3)
-            sports_b.circular(hp, 0.10, 0.04, 3.3, "冷灰金属", 8)
-            sports_b.block(hp - v * (end_s * 0.9), u, 1.8, 0.10, 1.05, 2.9, "石灰白")
-            sports_b.block(hp - v * (end_s * 0.5), v, 1.0, 0.14, 0.12, 3.05, "冷灰金属")
-    if add_fence:
-        for fx in (-8.8, 8.8):
-            for fy in (-15.8, 0.0, 15.8):
-                sports_b.block(ctr_2d + u * fx + v * fy, u, 0.10, 0.10, 3.5, 0.03, "冷灰金属")
+def court_material(key,rgb,alpha=1):
+    m=bpy.data.materials.new(key)
+    m.use_nodes=True
+    bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+    bs.inputs['Base Color'].default_value=(*rgb,1)
+    bs.inputs['Alpha'].default_value=alpha
+    bs.inputs['Roughness'].default_value=.23 if alpha<1 else .59
+    m.diffuse_color=(*rgb,alpha)
+    if alpha<1:m.surface_render_method='BLENDED'
+    M[key]=m
+court_material('篮板钢化玻璃',(.52,.8,.87),.29)
+court_material('包塑墨绿',(.016,.126,.081))
+court_material('橙筐',(.98,.106,.009))
+court_material('软垫',(.016,.108,.27))
+court_material('网纱',(.015,.102,.059),.16)
+B=sports_b
+def cage(c,u,v,x,y):
+    for side in (-1,1):
+        def span(p,q):
+            direction=(q-p).normalized()
+            length=(q-p).length
+            for h in (.24,1.88,3.67):
+                B.block((p+q)/2,direction,length,.064,.064,h,'包塑墨绿')
+            for k in range(int(length/3)+2):
+                B.circular(p.lerp(q,k/(int(length/3)+1)),.052,.1,3.62,'包塑墨绿',8)
+            def pt(a,z):return (*a,z)
+            B.quad(pt(p,.3),pt(q,.3),pt(q,3.67),pt(p,3.67),'网纱')
+            # Open lattice with a translucent backing to preserve density at distance.
+            for k in range(1,int(length/.19)):
+                a=p+direction*(k*.19)
+                b=a+direction*.015
+                B.quad(pt(a,.3),pt(b,.3),pt(b,3.67),pt(a,3.67),'包塑墨绿')
+            for k in range(1,17):
+                z=.3+.19*k
+                B.quad(pt(p,z),pt(q,z),pt(q,z+.014),pt(p,z+.014),'包塑墨绿')
+        span(c+v*side*y-u*x,c+v*side*y+u*x)
+        for sign in (-1,1):
+            span(c+u*side*x+v*sign*.98,c+u*side*x+v*sign*y)
+            pole=c+u*side*(x-.13)+v*sign*(y-1.4)
+            B.circular(pole,.107,.12,8.4,'冷灰金属',10)
+            B.block(pole,u,1.28,.18,.12,8.36,'冷灰金属')
+            for d in (-.36,.36):
+                B.block(pole+u*d,u,.58,.43,.17,8.48,'黑灰立柱')
+                B.block(pole+u*(d-side*.06),u,.52,.39,.06,8.41,'标线白')
+        if x>8.35:
+            bench=c+u*side*(x-.44)+v*3
+            for delta in (-.12,.12):B.block(bench+u*delta,v,2.1,.21,.075,.55,'暖木橙')
+            for delta in (-.8,.8):B.block(bench+v*delta,v,.12,.4,.42,.13,'冷灰金属')
 
-def add_tennis_court(ctr_2d: Vector, u_dir: Vector):
-    u = u_dir.normalized()
-    v = Vector((-u.y, u.x))
-    sports_b.block(ctr_2d, u, 17.5, 34.0, 0.08, 0.03, "球场绿")
-    sports_b.block(ctr_2d, u, 11.0, 23.8, 0.10, 0.04, "奥运蓝")
-    sports_b.block(ctr_2d - u * 5.45, v, 23.8, 0.10, 0.11, 0.04, "标线白")
-    sports_b.block(ctr_2d + u * 5.45, v, 23.8, 0.10, 0.11, 0.04, "标线白")
-    sports_b.block(ctr_2d - v * 11.85, u, 11.0, 0.10, 0.11, 0.04, "标线白")
-    sports_b.block(ctr_2d + v * 11.85, u, 11.0, 0.10, 0.11, 0.04, "标线白")
-    # Center tennis net
-    sports_b.block(ctr_2d, u, 12.8, 0.08, 0.95, 0.12, "石灰白")
-    for fx in (-8.5, 8.5):
-        for fy in (-16.8, 0.0, 16.8):
-            sports_b.block(ctr_2d + u * fx + v * fy, u, 0.10, 0.10, 3.4, 0.03, "冷灰金属")
+def add_basketball_court(ctr_2d,u_dir,outer_mat="场道红",inner_mat="球场绿"):
+    from math import asin
+    u=u_dir.normalized()
+    v=Vector((-u.y,u.x))
+    def p(x,y):return ctr_2d+u*x+v*y
+    tight=-800<ctr_2d.y<-790
+    x=7.79 if tight else 8.94
+    y=14.34 if tight or abs(ctr_2d.y+823.6)<.2 else 15.9
+    B.block(ctr_2d,u,2*x,2*y,.08,.05,outer_mat)
+    B.block(ctr_2d,u,15,28,.045,.09,inner_mat)
+    def line(a,b):B.strip(a,b,.05,.143,'标线白')
+    def arc(c,r,start=0,end=2*pi):
+        count=max(32,int(r*21))
+        points=[c+u*(r*cos(t))+v*(r*sin(t)) for t in (start+(end-start)*j/count for j in range(count+1))]
+        for a,b in zip(points,points[1:]):line(a,b)
+    line(p(-7.65,0),p(7.65,0))
+    arc(ctr_2d,1.775)
+    for s in (-1,1):
+        line(p(s*7.525,-14),p(s*7.525,14))
+        line(p(-7.55,s*14.025),p(7.55,s*14.025))
+        t=asin(6.575/6.725)
+        arc(p(0,s*12.425),6.725,-s*pi/2-t,-s*pi/2+t)
+        for d in (-1,1):
+            line(p(d*6.575,14*s),p(d*6.575,s*(12.425-6.725*cos(t))))
+            line(p(d*2.425,14*s),p(d*2.425,s*8.225))
+        line(p(-2.45,s*8.225),p(2.45,s*8.225))
+        arc(p(0,s*8.225),1.775)
+        arc(p(0,s*12.425),1.275,-s*pi/2-pi/2,-s*pi/2+pi/2)
+        base=p(0,s*(y-.67))
+        B.block(base,u,1.29,.98,.76,.13,'软垫')
+        B.block(base,u,.41,.42,1.49,.86,'软垫')
+        B.slanted_column((*base,2.05),(*p(0,s*12.94),3.61),u,.22,.25,'冷灰金属')
+        B.block(p(0,s*12.83),u,1.8,.05,1.05,3.035,'篮板钢化玻璃')
+        for half,lo,hi in ((.89,3.035,4.085),(.27,3.17,3.59)):
+            for d in (-1,1):B.block(p(d*half,s*12.79),u,.045,.04,hi-lo,lo,'标线白')
+            for z in (lo,hi):B.block(p(0,s*12.79),u,half*2,.045,.04,z,'标线白')
+        rim=p(0,s*12.425)
+        B.block(p(0,s*12.72),v,.2,.14,.045,3.15,'橙筐')
+        for j in range(32):
+            a,b=[rim+.235*(cos(t)*u+sin(t)*v) for t in (j*pi/16,(j+1)*pi/16)]
+            B.block((a+b)/2,b-a,(b-a).length+.004,.022,.022,3.164,'橙筐')
+            if j%2==0:
+                for turn in (-.39,.39):
+                    q=rim+.147*(cos(j*pi/16+turn)*u+sin(j*pi/16+turn)*v)
+                    B.slanted_column((*q,2.755),(*a,3.17),u,.009,.009,'标线白')
+    cage(ctr_2d,u,v,x-.06,y-.06)
+
+def add_tennis_court(c,u):
+    v=Vector((-u.y,u.x))
+    B.block(c,u,16.6,33.4,.085,.05,'球场绿')
+    B.block(c,u,10.97,23.77,.05,.09,'奥运蓝')
+    for d in (-1,1):
+        for x in (4.115,5.485):B.strip(c+u*x*d-v*11.885,c+u*x*d+v*11.885,.05,.148,'标线白')
+        for y,x in ((6.4,4.115),(11.885,5.485)):B.strip(c+v*d*y-u*x,c+v*d*y+u*x,.05,.148,'标线白')
+        B.circular(c+u*d*6.4,.045,.14,1.07,'包塑墨绿')
+    B.strip(c-v*6.4,c+v*6.4,.05,.148,'标线白')
+    B.block(c,u,12.8,.026,.92,.14,'网纱')
+    B.block(c,u,12.8,.04,.047,1.06,'标线白')
+    cage(c,u,v,8.22,16.6)
+
+# Keep the two historical teaching-side parcels out of the Hongyi reconstruction.
+for rec in way_info:
+    if rec['type']=='way' and rec['id']==170278526:
+        points=[pos(i) for i in rec['nodes'][:-1]]
+        tc=sum(points,Vector((0,0)))/len(points)
+        if clearance.is_inside_campus(tc.x,tc.y) and not clearance.buildings.contains(tc.x,tc.y,margin=8):
+            print("[Tennis]",tc)
+            add_tennis_court(tc,(points[1]-points[0]).normalized())
 
 # 1) 风雨足球场 & 田径场 (156860389 / 170277503) — 双色草皮条纹 + 蓝D区 + 白线 + 球门
 pit_c = Vector((-718.0, -750.0))

@@ -16,6 +16,7 @@ def extract(path,tmp):
     bpy.ops.import_scene.gltf(filepath=path)
     verts,faces,normals,uv,missing=[],[],[],[],[]
     roof_material=[]
+    owners=[]
     caps=[]
     offset=0
     for obj in bpy.context.scene.objects:
@@ -29,16 +30,17 @@ def extract(path,tmp):
         m=np.linalg.inv(mat[:3,:3])
         for t in mesh.loop_triangles:
             name=mesh.materials[t.material_index].name if mesh.materials else ''
+            owners.append(int(obj.get("osm_id",0)))
             caps.append(name[7:].split('.')[0] if name.startswith('S3_Cap_') else '')
             roof_material.append(bool(mesh.materials) and "退台屋面" in mesh.materials[t.material_index].name)
             faces.append([offset+i for i in t.vertices])
             normals.append(np.array(t.split_normals)@m)
             uv.append([list(mesh.uv_layers.active.data[j].uv) for j in t.loops] if mesh.uv_layers else [[0,0]]*3)
         offset+=len(mesh.vertices)
-    np.savez(tmp,v=np.vstack(verts),f=faces,n=normals,uv=uv,missing=missing,roof=roof_material,caps=caps)
+    np.savez(tmp,v=np.vstack(verts),f=faces,n=normals,uv=uv,missing=missing,roof=roof_material,caps=caps,owners=owners)
 
 
-def roads():
+def roads(service=False):
     import shapely as sh
     data=json.loads((ROOT.parent/'珠科校园3D初版/campus-osm.json').read_text('utf8'))['elements']
     lon,lat=113.39896452439022,22.055417480487804
@@ -46,6 +48,10 @@ def roads():
     nodes={r['id']:((r['lon']-lon)*sx,(r['lat']-lat)*110747) for r in data if r['type']=='node'}
     for r in data:
         hw=r.get('tags',{}).get('highway')
+        if service and r['type']=='way' and hw in ('service','track','tertiary','primary_link','secondary_link'):
+            pts=[nodes[n] for n in r['nodes'] if n in nodes]
+            if len(pts)>1:
+                yield r['id'],{'service':1.8,'track':1.4,'tertiary':3.4}.get(hw,2.25),sh.LineString(pts)
         if r['type']=='way' and hw in ('primary','secondary','residential','unclassified'):
             pts=[nodes[n] for n in r['nodes'] if n in nodes]
             if len(pts)>1:
@@ -80,6 +86,7 @@ def verify(path,network,voids):
         with np.load(file) as d:
             roof_material=d['roof']
             cap_ids=d['caps']
+            owners=d['owners']
             v,f,n,uv,missing=[d[k] for k in ('v','f','n','uv','missing')]
     xyz=v[f]
     cross=np.cross(xyz[:,1]-xyz[:,0],xyz[:,2]-xyz[:,0])
@@ -189,6 +196,42 @@ def verify(path,network,voids):
             for rid,w,line in network:
                 if rid==170646996:
                     extra['road_170646996_m']=float(sh.distance(tri,line).min()-w)
+    if path.stem.endswith('_dorms'):
+        from prepare_hero_facades import dorm_plans,dorm_ground,DORM_NAMES
+        raw=dict(dorm_ground())
+        details={}
+        ids=list(raw)
+        groups=dict(meiyuan=ids[:6],guiyuan=ids[6:13],rongyuan_west=ids[13:23],
+                    rongyuan_east=ids[23:27],zhuyuan=ids[27:])
+        wanted=groups[path.stem[:-6]]
+        assert set(owners)==set(wanted),'Missing or unexpected dormitory'
+        for oid,expected in dorm_plans():
+            if oid not in wanted:continue
+            member=owners==oid
+            cap=member & (cap_ids==str(oid))
+            assert cap.any(),oid
+            reversed_top+=int(np.sum(cross[cap,2]<=0))
+            union=sh.union_all(tri[cap])
+            gaps=expected.convex_hull.difference(expected).buffer(-.003)
+            voids.extend(list(sh.get_parts(gaps)))
+            overlap+=union.intersection(gaps).area
+            spill+=union.difference(expected.buffer(.002)).area
+            uncovered+=expected.buffer(-.002).difference(union).area
+            faces=tri[member]
+            points=sh.points(np.unique(xyz[member,:,:2].reshape(-1,2),axis=0))
+            nearby=sorted((expected.distance(line)-w,i,w,line) for i,w,line in network)
+            vgap=tgap=float('inf')
+            for lower,i,w,line in nearby:
+                if lower>vgap+4:break
+                vgap=min(vgap,float(sh.distance(points,line).min()-w))
+                g=float(sh.distance(faces,line).min()-w)
+                if g<tgap:tgap,road=g,i
+            details[oid]=dict(name=DORM_NAMES[oid],vertex_m=vgap,triangle_m=tgap,road=road,
+                branch_m=min(float(sh.distance(faces,sh.LineString([a,b])).min()-w/2) for a,b,w in branches),
+                parking_m=float(sh.distance(faces,parking).min()),courtyards=len(expected.interiors),
+                raw_osm_shift_m=union.centroid.distance(raw[oid].centroid),
+                plan_offset_m=union.centroid.distance(expected.centroid))
+        extra['members']=details
     checks=winding(v,f)
     result=dict(uncovered_m2=uncovered,reversed_roof=reversed_top,roof_spill_m2=spill,file=str(path),bytes=path.stat().st_size,vertices=len(v),triangles=len(f),no_uv_meshes=len(missing),
         missing=missing.tolist(),invalid_uv=int((~np.isfinite(uv)).sum()),zero_uv_triangles=int((abs(uv_area)<1e-12).sum()),
@@ -214,10 +257,18 @@ if __name__=='__main__':
         OUT.mkdir(exist_ok=True)
         network=list(roads())
         passed=True
+        dorm_reports={}
         for p in opts.files:
             polygons=[sh.Polygon(q) for q in json.loads(opts.voids.read_text('utf8'))] if opts.voids else []
-            report=verify(p.resolve(),network,polygons)
-            (OUT/(p.stem+'_gate.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2),'utf8')
+            dorm=p.stem.endswith('_dorms')
+            target=ROOT/'renders_stage4' if dorm else OUT
+            target.mkdir(exist_ok=True)
+            report=verify(p.resolve(),list(roads(True)) if dorm else network,polygons)
+            if dorm:
+                dorm_reports[p.stem]=report
+                if len(dorm_reports)==5:
+                    (target/'gates.json').write_text(json.dumps(dorm_reports,ensure_ascii=False,indent=2),'utf8')
+            (target/(p.stem+'_gate.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2),'utf8')
             print(json.dumps(report,ensure_ascii=False))
             passed &= report['pass']
         sys.exit(0 if passed else 1)

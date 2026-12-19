@@ -1,0 +1,35 @@
+[
+  {
+    "file": "滨海景观远景.jpg",
+    "page": "https://zsb.zcst.edu.cn/",
+    "url": "https://zsb.zcst.edu.cn/_upload/article/images/4f/50/90b270ff4140b414e78494cd2d97/746fe205-d808-41ed-bbea-2d1f9fcdef51.jpg",
+    "pixels": [
+      2508,
+      1559
+    ],
+    "sha256": "d59578c60aeb7f6f17e05334e06a39cce32e796c818b5dcfa3f3b40780c8d290",
+    "usage": "滨海景观远景，用于空间关系与材质参考，不能确认逐栋编号"
+  },
+  {
+    "file": "校园纵向航拍.jpg",
+    "page": "https://app.gaokaozhitongche.com/newsguide/h/Mgzaql3X",
+    "url": "https://mmbiz.qpic.cn/mmbiz_jpg/wLkGjKlNaGx4JcydgUA7kaorS2utEdJLwR4D8oTTc01fp70ibsQlGfsgZdsTUI57gts1SSo6ag0LU2njkvBDBtg58YX7uTa6AzJccuD5NvPw/640?wx_fmt=jpeg&from=appmsg#imgIndex=16",
+    "pixels": [
+      1080,
+      719
+    ],
+    "sha256": "67d182c3914bcb21c95637bca60eef3059b11f6585cf93a0d0a365cbdf814c04",
+    "usage": "校园纵向航拍，用于空间关系与材质参考，不能确认逐栋编号"
+  },
+  {
+    "file": "校园天际线.jpg",
+    "page": "https://app.gaokaozhitongche.com/newsguide/h/6X8MykQg",
+    "url": "https://mmbiz.qpic.cn/sz_mmbiz_jpg/nOpZwoynpXT8eGFhWws3g3MqfSmBFkvHfqaodSOI257rVI56A0xWs2wWoWic5EicF8rklFdTiakYYZJRibwaxKanDg/640?wx_fmt=jpeg&from=appmsg",
+    "pixels": [
+      1080,
+      720
+    ],
+    "sha256": "50654ea1e6a4137f148617f72da6b3848512c06c8fae9e61326b6629c6ee0ef9",
+    "usage": "校园天际线，用于空间关系与材质参考，不能确认逐栋编号"
+  }
+]

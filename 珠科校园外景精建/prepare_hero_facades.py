@@ -27,12 +27,12 @@ def rectify(image, quad, repairs=()):
     return out, transform.tolist()
 
 
-def sheet(key, patch, gain, seed, folder=OUT):
+def sheet(key, patch, gain, seed, folder=OUT, size=(1536,1024)):
     """Rebuild mortar below source resolution. Values are visual estimates, not scans."""
     from PIL import Image
     from scipy.ndimage import gaussian_filter
     rng = np.random.default_rng(seed)
-    w,h = 1536,1024
+    w,h = size
     source = np.array(patch, dtype=float)
     tone = np.median(source, axis=(0,1))*gain
     if key=='mingde':
@@ -180,10 +180,10 @@ def prepare_teaching():
     (TEACH_DIR/'sources.json').write_text(json.dumps(log,indent=2),encoding='utf8')
 
 
-def materials(teaching=None,stage3=None):
+def materials(teaching=None,stage3=None,dorm=False):
     import bpy
     result={}
-    folder=S3/"facades" if stage3 else TEACH_DIR if teaching else OUT
+    folder=S4/'facades' if dorm else S3/"facades" if stage3 else TEACH_DIR if teaching else OUT
     def flat(key,color,rough=.7,metal=0):
         m=bpy.data.materials.new(key)
         result[key]=m
@@ -388,6 +388,93 @@ def prepare_stage3():
     (S3/'plans.json').write_text(json.dumps(plans),'utf8')
 
 
+S4=ROOT/'renders_stage4'
+DORM_NAMES={665161078: '梅园1栋', 665161077: '梅园2栋', 665161076: '梅园3栋', 665161075: '梅园4栋', 665161074: '梅园5栋', 665161073: '梅园6栋', 665161072: '桂园1栋', 665161071: '桂园2栋', 665161066: '桂园3栋', 665161065: '桂园4栋', 635574388: '桂园5栋', 665161068: '桂园6栋', 665161069: '桂园7栋', 665161079: '榕园1栋', 665161080: '榕园2栋', 665161081: '榕园3栋', 665161082: '榕园4栋', 20125287: '榕园5栋', 20125286: '榕园6栋', 20125285: '榕园7栋', 20125284: '榕园8栋', 20125283: '榕园9栋', 20125282: '榕园10栋', 665161086: '榕园13栋', 665161087: '榕园12栋', 665161088: '榕园11栋', 665161089: '榕园14栋', 1015267950: '竹园1栋', 1015267951: '竹园2栋', 1469350845: '竹园3栋', 1314976408: '竹园4栋', 1314976407: '竹园5栋', 1314976406: '竹园6栋', 1314976405: '竹园7栋', 1314976404: '竹园8栋', 1314976409: '竹园9栋', 1314976410: '竹园10栋', 1015267948: '康园1栋', 1015267949: '康园2栋'}
+def dorm_ground():
+    import shapely as sh,math
+    data=json.loads((ROOT.parent/'珠科校园3D初版/campus-osm.json').read_text('utf8'))['elements']
+    sx=111319.49*math.cos(math.radians(22.055417480487804))
+    nodes={r['id']:((r['lon']-113.39896452439022)*sx,(r['lat']-22.055417480487804)*110747) for r in data if r['type']=='node'}
+    ways={r['id']:r for r in data if r['type']=='way'}
+
+    for oid in DORM_NAMES:
+        def line(i):return sh.LineString([nodes[j] for j in ways[i]['nodes']])
+        if oid in ways:
+            p=sh.Polygon(line(oid))
+        else:
+            members=next(r for r in data if r['type']=='relation' and r['id']==oid)['members']
+            def rings(role):
+                joined=sh.line_merge(sh.MultiLineString([line(m['ref']) for m in members if m['role']==role]))
+                return [l.coords for l in sh.get_parts(joined)]
+            p=sh.Polygon(rings('outer')[0],rings('inner'))
+        yield oid,sh.orient_polygons(p)
+
+
+DORM_SETBACK = {
+    # road-normal affine setbacks, fixed inland edge; service 435018948/9 and canteen spur
+    20125284: (.995523779,.024916602,.861303322,-16.226655,90.324643),
+    20125283: (.998492519,.009910084,.934851752,-7.112103,46.754507),
+    665161089: (.967873822,-.070677591,.844509300,42.281779,93.019913),
+}
+
+def dorm_plans():
+    from shapely.affinity import affine_transform
+    for oid,p in dorm_ground():
+        if oid in DORM_SETBACK:
+            a,b,c,x,y=DORM_SETBACK[oid]
+            p=affine_transform(p,[a,b,b,c,x,y])
+        yield oid,p
+
+
+def prepare_stage4():
+    import shapely as sh
+    from PIL import Image,ImageOps,ImageFont,ImageDraw
+    out=S4/'facades'
+    out.mkdir(parents=True,exist_ok=True)
+    # Common campus finish samples. 10.jpg actually labels Song 3.
+    sources={'terrace':('11.jpg',[(2330,1448),(2490,1473),(2490,1555),(2330,1534)]),
+             'apricot':('10.jpg',[(896,472),(962,463),(962,648),(896,655)]),
+             'limewash':('10.jpg',[(1025,436),(1164,413),(1164,689),(1025,695)]),
+             'rose':('官方地图与补充实拍/榕5宿舍楼下创新创业基地.jpg',[(3560,1300),(4030,1160),(4030,1370),(3560,1510)])}
+    for k,(file,q) in sources.items():
+        if (out/(k+'_ORM.png')).exists():continue
+        with Image.open(REF/file) as im:
+            tile,_=rectify(ImageOps.exif_transpose(im).convert('RGB'),q)
+        tile.save(out/(k+'_source.png'))
+        sheet(k,tile,1.,42,out,(768,512))
+    def label(key,text,bg,ink):
+        im=Image.new('RGB',(1024,256),bg)
+        draw=ImageDraw.Draw(im)
+        draw.rounded_rectangle((9,9,1014,246),14,outline=ink,width=5)
+        font=ImageFont.truetype('C:/Windows/Fonts/msyhbd.ttc',min(181,925//len(text)))
+        draw.text((512,118),text,font=font,anchor='mm',fill=ink)
+        im.save(out/(str(key)+'_sign.png'))
+    label('clinic','卫生服务中心','#fffdf6','#137878')
+    plans={}
+    for index,(oid,p) in enumerate(dorm_plans()):
+        title=DORM_NAMES[oid]
+        label(oid,title,'#faf5e9','#16539a' if title[0]!='康' else '#166656')
+        if title[0] in '梅榕':
+            # Blue stacked characters from Song 3 / Rong 3, not an invented crest.
+            tile='terrace' if 665161079<=oid<=665161082 else 'apricot' if title[0]=='梅' else 'rose'
+            board=Image.open(out/(tile+'_BaseColor.png')).resize((768,512))
+            draw=ImageDraw.Draw(board)
+            def glyph(x,y,text,size):
+                face=ImageFont.truetype('C:/Windows/Fonts/msyhbd.ttc',size)
+                for offset,ink in [(6,'#493933'),(0,'#094ab6')]:
+                    draw.text((x+offset,y+offset),text,font=face,anchor='mm',fill=ink)
+            glyph(100,117,title[0],132)
+            glyph(100,274,'园',132)
+            glyph(380,284,title[2:-1],307 if len(title)==4 else 248)
+            glyph(668,365,'栋',122)
+            board.save(out/(str(oid)+'_tower_sign.png'))
+        key=next(k for lim,k in [(6,'meiyuan'),(13,'guiyuan'),(23,'rongyuan_west'),(27,'rongyuan_east'),(39,'zhuyuan')] if index<lim)
+        tris=[[(x,y,0) for x,y in sh.orient_polygons(t).exterior.coords[:-1]]
+              for t in sh.constrained_delaunay_triangles(p).geoms]
+        assert sh.union_all([sh.Polygon(t) for t in tris]).symmetric_difference(p).area<.001
+        plans.setdefault(key+'_dorms',{})[oid]=dict(title=title,rings=[list(r.coords[:-1]) for r in [p.exterior,*p.interiors]],triangles=tris,center=list(p.centroid.coords[0]))
+    (S4/'plans.json').write_text(json.dumps(plans,ensure_ascii=False),'utf8')
+
 if __name__=='__main__':
     import sys
-    prepare_stage3() if '--stage3' in sys.argv else prepare_teaching() if '--teach' in sys.argv else main()
+    prepare_stage4() if "--stage4" in sys.argv else prepare_stage3() if '--stage3' in sys.argv else prepare_teaching() if '--teach' in sys.argv else main()

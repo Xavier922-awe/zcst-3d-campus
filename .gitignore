@@ -51,6 +51,27 @@
 !珠科校园外景精建/renders_stage3/cinema1280_sm.png
 !珠科校园外景精建/renders_stage3/pool_web_sm.png
 !珠科校园外景精建/renders_stage3/culture_detail_sm.png
+珠科校园外景精建/renders_stage4/*
+!珠科校园外景精建/renders_stage4/gates.json
+!珠科校园外景精建/renders_stage4/base_check.json
+!珠科校园外景精建/renders_stage4/corner_check.json
+!珠科校园外景精建/renders_stage4/runtime.json
+!珠科校园外景精建/renders_stage4/dorms_summary_sm.png
+!珠科校园外景精建/renders_stage4/corners_overview_sm.png
+!珠科校园外景精建/renders_stage4/dorms_web_sm.png
+珠科校园外景精建/renders_stage4_5/*
+!珠科校园外景精建/renders_stage4_5/report.json
+!珠科校园外景精建/renders_stage4_5/runtime.json
+!珠科校园外景精建/renders_stage4_5/runtime_fixed.json
+!珠科校园外景精建/renders_stage4_5/crossings.json
+!珠科校园外景精建/renders_stage4_5/main_compare.jpg
+!珠科校园外景精建/renders_stage4_5/junction_compare.jpg
+!珠科校园外景精建/renders_stage4_5/blue_compare.jpg
+!珠科校园外景精建/renders_stage4_5/east_compare.jpg
+!珠科校园外景精建/renders_stage4_5/web.jpg
+!珠科校园外景精建/renders_stage4_5/webjunction_fixed.png
+!珠科校园外景精建/renders_stage4_5/webmain_fixed.png
+!珠科校园外景精建/renders_stage4_5/rongyuan_teleport_ok.png
 
 # 系统与临时文件
 *.blend1

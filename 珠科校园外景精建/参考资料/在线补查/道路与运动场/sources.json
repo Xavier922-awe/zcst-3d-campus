@@ -1,0 +1,69 @@
+[
+  {
+    "page": "https://www.zcst.edu.cn/_s4/xyfg_4603/list.psp",
+    "images": [
+      {
+        "file": "02_校园航拍图.jpg",
+        "url": "https://www.zcst.edu.cn/_upload/article/images/82/3b/604398bc463caabac790a1ee60ad/a9875eda-b881-43ca-8f45-dad834374733.jpg",
+        "page": "https://www.zcst.edu.cn/xyfg_4603/list.htm",
+        "sha256": "e53fb73be9e8e17b01bf72604686e3f8a3c5c435e1785471fffa3b54505688fe",
+        "usage": "校园航拍图"
+      },
+      {
+        "file": "04_校园航拍图.jpg",
+        "url": "https://www.zcst.edu.cn/_upload/article/images/93/b1/68290cf9449eb4928985caab9e95/f29d2862-0123-4fd3-94dd-f2f12b2d35d2.jpg",
+        "page": "https://www.zcst.edu.cn/xyfg_4603/list.htm",
+        "sha256": "d9592192bf874f90bd52c5941b106f5bee7353fe47d2e687802d83a42fd1c655",
+        "usage": "校园航拍图"
+      },
+      {
+        "file": "16_东门大道.jpg",
+        "url": "https://www.zcst.edu.cn/_upload/article/images/18/99/a0cc99f24f9495a50deb7ea65640/0db67d52-ac71-4b4d-9e5b-70aa6a530c44.jpg",
+        "page": "https://www.zcst.edu.cn/xyfg_4603/list.htm",
+        "sha256": "d3d66123d27413fbe44bbb8447459479fc92d3c6599e5fedb5b86a3b5e0e5d74",
+        "usage": "东门大道"
+      },
+      {
+        "file": "17_运动场.jpg",
+        "url": "https://www.zcst.edu.cn/_upload/article/images/ac/61/986502184c199cadd8d1f1782e78/c8582ffe-dcdc-4e3f-90bd-3dd8031e678d.jpg",
+        "page": "https://www.zcst.edu.cn/xyfg_4603/list.htm",
+        "sha256": "2b956c77d767c16beeee2c5f538448f83ba4cb3c784db76e86b5ae5e37cc25bd",
+        "usage": "运动场"
+      }
+    ],
+    "status": "在线目录已核到东门大道、运动场，图片取自本地已归档官网原图",
+    "用途": "校园风光"
+  },
+  {
+    "page": "https://tw.zcst.edu.cn/2016/0320/c6067a19141/page.htm",
+    "images": [],
+    "status": "页面可读，仅见网站通用图标",
+    "用途": "篮球场",
+    "限制": "未取得可用原图，不作造型依据"
+  },
+  {
+    "page": "https://www.bilibili.com/video/BV1PL411F7DZ/",
+    "images": [],
+    "status": "HTTP Error 412: Precondition Failed",
+    "用途": "校道",
+    "限制": "未取得可用原图，不作造型依据"
+  },
+  {
+    "page": "https://www.bilibili.com/video/BV1Du4y1u7G1/",
+    "images": [],
+    "status": "HTTP Error 412: Precondition Failed",
+    "用途": "航拍",
+    "限制": "未取得可用原图，不作造型依据"
+  },
+  {
+    "page": "https://www.gaokao.cn/school/1455/newsdetail/68002/232484",
+    "images": [],
+    "status": "HTTP Error 503: Service Unavailable",
+    "用途": "南门道路",
+    "限制": "未取得可用原图，不作造型依据"
+  },
+  {
+    "page": "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-v10a.pdf#page=8",
+    "usage": "FIBA court marking dimensions"
+  }
+]

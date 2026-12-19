@@ -26,5 +26,38 @@
     "sha256": "6d03d2fefcd20b056a48c824fa7a7c44cac58c5a5406d4d548f5be759a396a9f",
     "date": "2026-12-17",
     "usage": "仅作空间与外观核对，公开访问不代表获准再发布或制成贴图。"
+  },
+  {
+    "file": "公共内廊.png",
+    "page": "https://app.gaokaozhitongche.com/newsguide/h/6X8MykQg",
+    "url": "https://mmbiz.qpic.cn/sz_mmbiz_png/nOpZwoynpXT8eGFhWws3g3MqfSmBFkvH036cEtN1EiaPxibYLSLYcvbOU3RF9SDibg9YSpAgrSTTw9u0YoWT3t61A/640?wx_fmt=png&from=appmsg",
+    "pixels": [
+      1080,
+      1439
+    ],
+    "sha256": "aea751bd746cbbd2bb82f5b3d38ac6ef70c6b75b90fbdc588b865b279fbacaeb",
+    "usage": "公共内廊，用于空间关系与材质参考，不能确认逐栋编号"
+  },
+  {
+    "file": "外廊看宿舍楼群.jpg",
+    "page": "https://app.gaokaozhitongche.com/newsguide/h/Mgzaql3X",
+    "url": "https://mmbiz.qpic.cn/mmbiz_jpg/mkS0I2yWf5KicDbkkAtHXvgqt9a4HqTqvpInoYjA6OHPlY9QLVzHnqykQ0JZ83ufk2EFldw5oe44hMh91wArH8jFZcg6jIrtECgJMNg2u52I/640?wx_fmt=jpeg&from=appmsg#imgIndex=14",
+    "pixels": [
+      1080,
+      810
+    ],
+    "sha256": "9a21ab91cd874399c3e94895b17ae74c0f950604281eb02efd0a69c244e11f04",
+    "usage": "外廊看宿舍楼群，用于空间关系与材质参考，不能确认逐栋编号"
+  },
+  {
+    "file": "党群生活服务中心_非卫生中心.png",
+    "page": "https://app.gaokaozhitongche.com/newsguide/h/6X8MykQg",
+    "url": "https://mmbiz.qpic.cn/sz_mmbiz_png/nOpZwoynpXT8eGFhWws3g3MqfSmBFkvH0zgyXicDuaf3GDOgmSWPs3o2MuDzPqib47ywuDH2rkObpZT9Oqrkia9Dw/640?wx_fmt=png&from=appmsg",
+    "pixels": [
+      1080,
+      719
+    ],
+    "sha256": "31e2aea96bf2fa411188f3afc2713c2da680ec61d05e9ec8a4bcb3da4c69ce71",
+    "usage": "党群生活服务中心_非卫生中心，用于空间关系与材质参考，不能确认逐栋编号"
   }
 ]

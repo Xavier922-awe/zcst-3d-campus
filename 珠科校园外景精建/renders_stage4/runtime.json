@@ -1,0 +1,1699 @@
+{
+  "harness": "Playwright Chromium; manual camera render, simulation loop paused after loaded; actual streamed GLBs and collision registries",
+  "requested_glbs": [
+    "campus-exterior.glb",
+    "street_furniture.glb",
+    "zhuxiaoke.glb",
+    "bowen_building.glb",
+    "meiyuan_dorms.glb",
+    "rongyuan_west_dorms.glb",
+    "mingde_building.glb",
+    "guoxue_building.glb",
+    "guiyuan_dorms.glb",
+    "jiufan_canteen.glb",
+    "minxue_building.glb",
+    "huide_west.glb",
+    "huide_east.glb",
+    "rongyuan_east_dorms.glb",
+    "hongyi_building.glb",
+    "shanxiang_canteen.glb",
+    "yayun_building.glb",
+    "wuhuan_gym.glb",
+    "zhuyuan_dorms.glb",
+    "youyong_guan.glb",
+    "golf_center.glb"
+  ],
+  "requests": 55,
+  "failed": 0,
+  "failures": [],
+  "console_errors": 0,
+  "console": [],
+  "page_errors": [],
+  "corners": {
+    "1469345101": [
+      [
+        "松园3栋_·_1469345101",
+        true,
+        true
+      ]
+    ],
+    "1469350851": [
+      [
+        "东北教师公寓_·_1469350851",
+        true,
+        true
+      ]
+    ]
+  },
+  "passed": 39,
+  "members": {
+    "665161078": {
+      "title": "梅园1栋",
+      "near": {
+        "contact": true,
+        "zone": "meiyuan-dorms",
+        "visible": true,
+        "distance": 155.35282180000547,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "梅园1栋_·_窗框与层间线_665161078",
+          "梅园楼牌_·_665161078",
+          "梅园1栋_·_屋面和入口外构_665161078"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "meiyuan-dorms",
+        "visible": false,
+        "distance": 2415.2939779662433,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "梅园1栋_·_窗框与层间线_665161078",
+          "梅园楼牌_·_665161078",
+          "梅园1栋_·_屋面和入口外构_665161078"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161077": {
+      "title": "梅园2栋",
+      "near": {
+        "contact": true,
+        "zone": "meiyuan-dorms",
+        "visible": true,
+        "distance": 100.75854455274636,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "梅园2栋_·_窗框与层间线_665161077",
+          "梅园楼牌_·_665161077",
+          "梅园2栋_·_屋面和入口外构_665161077"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "meiyuan-dorms",
+        "visible": false,
+        "distance": 2415.2939779662433,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "梅园2栋_·_窗框与层间线_665161077",
+          "梅园楼牌_·_665161077",
+          "梅园2栋_·_屋面和入口外构_665161077"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161076": {
+      "title": "梅园3栋",
+      "near": {
+        "contact": true,
+        "zone": "meiyuan-dorms",
+        "visible": true,
+        "distance": 24.557145836138254,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "梅园3栋_·_窗框与层间线_665161076",
+          "梅园楼牌_·_665161076",
+          "梅园3栋_·_屋面和入口外构_665161076"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "meiyuan-dorms",
+        "visible": false,
+        "distance": 2415.2939779662433,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "梅园3栋_·_窗框与层间线_665161076",
+          "梅园楼牌_·_665161076",
+          "梅园3栋_·_屋面和入口外构_665161076"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161075": {
+      "title": "梅园4栋",
+      "near": {
+        "contact": true,
+        "zone": "meiyuan-dorms",
+        "visible": true,
+        "distance": 27.607395996062873,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "梅园4栋_·_窗框与层间线_665161075",
+          "梅园楼牌_·_665161075",
+          "梅园4栋_·_屋面和入口外构_665161075"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "meiyuan-dorms",
+        "visible": false,
+        "distance": 2415.2939779662433,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "梅园4栋_·_窗框与层间线_665161075",
+          "梅园楼牌_·_665161075",
+          "梅园4栋_·_屋面和入口外构_665161075"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161074": {
+      "title": "梅园5栋",
+      "near": {
+        "contact": true,
+        "zone": "meiyuan-dorms",
+        "visible": true,
+        "distance": 100.15068642390122,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "梅园5栋_·_窗框与层间线_665161074",
+          "梅园楼牌_·_665161074",
+          "梅园5栋_·_屋面和入口外构_665161074"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "meiyuan-dorms",
+        "visible": false,
+        "distance": 2415.2939779662433,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "梅园5栋_·_窗框与层间线_665161074",
+          "梅园楼牌_·_665161074",
+          "梅园5栋_·_屋面和入口外构_665161074"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161073": {
+      "title": "梅园6栋",
+      "near": {
+        "contact": true,
+        "zone": "meiyuan-dorms",
+        "visible": true,
+        "distance": 152.09877555826748,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "梅园6栋_·_窗框与层间线_665161073",
+          "梅园6栋_·_屋面和入口外构_665161073"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "meiyuan-dorms",
+        "visible": false,
+        "distance": 2415.2939779662433,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "梅园6栋_·_窗框与层间线_665161073",
+          "梅园6栋_·_屋面和入口外构_665161073"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161072": {
+      "title": "桂园1栋",
+      "near": {
+        "contact": true,
+        "zone": "guiyuan-dorms",
+        "visible": true,
+        "distance": 160.53849503614808,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "桂园1栋_·_窗框与层间线_665161072",
+          "桂园1栋_·_屋面和入口外构_665161072"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "guiyuan-dorms",
+        "visible": false,
+        "distance": 2397.9226426221508,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "桂园1栋_·_窗框与层间线_665161072",
+          "桂园1栋_·_屋面和入口外构_665161072"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161071": {
+      "title": "桂园2栋",
+      "near": {
+        "contact": true,
+        "zone": "guiyuan-dorms",
+        "visible": true,
+        "distance": 107.86126741656723,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "桂园2栋_·_窗框与层间线_665161071",
+          "桂园2栋_·_屋面和入口外构_665161071"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "guiyuan-dorms",
+        "visible": false,
+        "distance": 2397.9226426221508,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "桂园2栋_·_窗框与层间线_665161071",
+          "桂园2栋_·_屋面和入口外构_665161071"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161066": {
+      "title": "桂园3栋",
+      "near": {
+        "contact": true,
+        "zone": "guiyuan-dorms",
+        "visible": true,
+        "distance": 48.00883121333735,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "桂园3栋_·_窗框与层间线_665161066",
+          "桂园3栋_·_屋面和入口外构_665161066"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "guiyuan-dorms",
+        "visible": false,
+        "distance": 2397.9226426221508,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "桂园3栋_·_窗框与层间线_665161066",
+          "桂园3栋_·_屋面和入口外构_665161066"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161065": {
+      "title": "桂园4栋",
+      "near": {
+        "contact": true,
+        "zone": "guiyuan-dorms",
+        "visible": true,
+        "distance": 4.6919452307880345,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "桂园4栋_·_窗框与层间线_665161065",
+          "桂园4栋_·_屋面和入口外构_665161065"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "guiyuan-dorms",
+        "visible": false,
+        "distance": 2397.9226426221508,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "桂园4栋_·_窗框与层间线_665161065",
+          "桂园4栋_·_屋面和入口外构_665161065"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "635574388": {
+      "title": "桂园5栋",
+      "near": {
+        "contact": true,
+        "zone": "guiyuan-dorms",
+        "visible": true,
+        "distance": 56.254724547249864,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "桂园5栋_·_窗框与层间线_635574388",
+          "桂园5栋_·_屋面和入口外构_635574388"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "guiyuan-dorms",
+        "visible": false,
+        "distance": 2397.9226426221508,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "桂园5栋_·_窗框与层间线_635574388",
+          "桂园5栋_·_屋面和入口外构_635574388"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161068": {
+      "title": "桂园6栋",
+      "near": {
+        "contact": true,
+        "zone": "guiyuan-dorms",
+        "visible": true,
+        "distance": 107.12694890722062,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "桂园6栋_·_窗框与层间线_665161068",
+          "桂园6栋_·_屋面和入口外构_665161068"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "guiyuan-dorms",
+        "visible": false,
+        "distance": 2397.9226426221508,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "桂园6栋_·_窗框与层间线_665161068",
+          "桂园6栋_·_屋面和入口外构_665161068"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161069": {
+      "title": "桂园7栋",
+      "near": {
+        "contact": true,
+        "zone": "guiyuan-dorms",
+        "visible": true,
+        "distance": 160.0053600136684,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "桂园7栋（含卫生服务中心）_·_窗框与层间线_665",
+          "桂园7栋（含卫生服务中心）_·_屋面和入口外构_"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "guiyuan-dorms",
+        "visible": false,
+        "distance": 2397.9226426221508,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "桂园7栋（含卫生服务中心）_·_窗框与层间线_665",
+          "桂园7栋（含卫生服务中心）_·_屋面和入口外构_"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161079": {
+      "title": "榕园1栋",
+      "near": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": true,
+        "distance": 87.69371003781927,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园1栋_·_窗框与层间线_665161079",
+          "榕园1栋_·_屋面和入口外构_665161079"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": false,
+        "distance": 2437.0638071252874,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园1栋_·_窗框与层间线_665161079",
+          "榕园1栋_·_屋面和入口外构_665161079"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161080": {
+      "title": "榕园2栋",
+      "near": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": true,
+        "distance": 32.71605901646286,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园2栋_·_窗框与层间线_665161080",
+          "榕园2栋_·_屋面和入口外构_665161080"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": false,
+        "distance": 2437.0638071252874,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园2栋_·_窗框与层间线_665161080",
+          "榕园2栋_·_屋面和入口外构_665161080"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161081": {
+      "title": "榕园3栋",
+      "near": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": true,
+        "distance": 33.41773063965693,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园3栋_·_窗框与层间线_665161081",
+          "榕园3栋_·_屋面和入口外构_665161081"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": false,
+        "distance": 2437.0638071252874,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园3栋_·_窗框与层间线_665161081",
+          "榕园3栋_·_屋面和入口外构_665161081"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161082": {
+      "title": "榕园4栋",
+      "near": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": true,
+        "distance": 87.05972405160978,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园4栋_·_窗框与层间线_665161082",
+          "榕园4栋_·_屋面和入口外构_665161082"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": false,
+        "distance": 2437.0638071252874,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园4栋_·_窗框与层间线_665161082",
+          "榕园4栋_·_屋面和入口外构_665161082"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "20125287": {
+      "title": "榕园5栋",
+      "near": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": true,
+        "distance": 90.07470105202879,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园5栋_·_窗框与层间线_20125287",
+          "榕园5栋_·_屋面和入口外构_20125287"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 12,
+        "lowActive": 0,
+        "highActive": 12,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": false,
+        "distance": 2437.0638071252874,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园5栋_·_窗框与层间线_20125287",
+          "榕园5栋_·_屋面和入口外构_20125287"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 12,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "20125286": {
+      "title": "榕园6栋",
+      "near": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": true,
+        "distance": 58.45819023015745,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园6栋_·_窗框与层间线_20125286",
+          "榕园6栋_·_屋面和入口外构_20125286"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": false,
+        "distance": 2437.0638071252874,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园6栋_·_窗框与层间线_20125286",
+          "榕园6栋_·_屋面和入口外构_20125286"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "20125285": {
+      "title": "榕园7栋",
+      "near": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": true,
+        "distance": 57.605603930158715,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园7栋_·_窗框与层间线_20125285",
+          "榕园7栋_·_屋面和入口外构_20125285"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": false,
+        "distance": 2437.0638071252874,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园7栋_·_窗框与层间线_20125285",
+          "榕园7栋_·_屋面和入口外构_20125285"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "20125284": {
+      "title": "榕园8栋",
+      "near": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": true,
+        "distance": 54.40661345104843,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园8栋_·_窗框与层间线_20125284",
+          "榕园8栋_·_屋面和入口外构_20125284"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": false,
+        "distance": 2437.0638071252874,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园8栋_·_窗框与层间线_20125284",
+          "榕园8栋_·_屋面和入口外构_20125284"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "20125283": {
+      "title": "榕园9栋",
+      "near": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": true,
+        "distance": 86.56069779217711,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园9栋_·_窗框与层间线_20125283",
+          "榕园9栋_·_屋面和入口外构_20125283"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": false,
+        "distance": 2437.0638071252874,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园9栋_·_窗框与层间线_20125283",
+          "榕园9栋_·_屋面和入口外构_20125283"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "20125282": {
+      "title": "榕园10栋",
+      "near": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": true,
+        "distance": 48.962178167582934,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园10栋_·_窗框与层间线_20125282",
+          "榕园10栋_·_屋面和入口外构_20125282"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "rongyuan-west-dorms",
+        "visible": false,
+        "distance": 2437.0638071252874,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "榕园10栋_·_窗框与层间线_20125282",
+          "榕园10栋_·_屋面和入口外构_20125282"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161086": {
+      "title": "榕园13栋",
+      "near": {
+        "contact": true,
+        "zone": "rongyuan-east-dorms",
+        "visible": true,
+        "distance": 78.60380471814214,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "榕园13栋_·_窗框与层间线_665161086",
+          "榕园13栋_·_屋面和入口外构_665161086"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "rongyuan-east-dorms",
+        "visible": false,
+        "distance": 2563.473034771382,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "榕园13栋_·_窗框与层间线_665161086",
+          "榕园13栋_·_屋面和入口外构_665161086"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161087": {
+      "title": "榕园12栋",
+      "near": {
+        "contact": true,
+        "zone": "rongyuan-east-dorms",
+        "visible": true,
+        "distance": 28.77999354293275,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "榕园12栋_·_窗框与层间线_665161087",
+          "榕园12栋_·_屋面和入口外构_665161087"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "rongyuan-east-dorms",
+        "visible": false,
+        "distance": 2563.473034771382,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "榕园12栋_·_窗框与层间线_665161087",
+          "榕园12栋_·_屋面和入口外构_665161087"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161088": {
+      "title": "榕园11栋",
+      "near": {
+        "contact": true,
+        "zone": "rongyuan-east-dorms",
+        "visible": true,
+        "distance": 22.082118219050415,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "榕园11栋_·_窗框与层间线_665161088",
+          "榕园11栋_·_屋面和入口外构_665161088"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "rongyuan-east-dorms",
+        "visible": false,
+        "distance": 2563.473034771382,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "榕园11栋_·_窗框与层间线_665161088",
+          "榕园11栋_·_屋面和入口外构_665161088"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "665161089": {
+      "title": "榕园14栋",
+      "near": {
+        "contact": true,
+        "zone": "rongyuan-east-dorms",
+        "visible": true,
+        "distance": 77.83809762425447,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "榕园14栋_·_窗框与层间线_665161089",
+          "榕园14栋_·_屋面和入口外构_665161089"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 0,
+        "highActive": 11,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "rongyuan-east-dorms",
+        "visible": false,
+        "distance": 2563.473034771382,
+        "radius": 360,
+        "low": 1,
+        "attachments": [
+          "榕园14栋_·_窗框与层间线_665161089",
+          "榕园14栋_·_屋面和入口外构_665161089"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 11,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "1015267950": {
+      "title": "竹园1栋",
+      "near": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": true,
+        "distance": 94.7641581679911,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园1栋_·_窗框与层间线_1015267950",
+          "竹园1栋_·_屋面和入口外构_1015267950"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": false,
+        "distance": 2251.4724071149526,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园1栋_·_窗框与层间线_1015267950",
+          "竹园1栋_·_屋面和入口外构_1015267950"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "1015267951": {
+      "title": "竹园2栋",
+      "near": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": true,
+        "distance": 75.78007852933864,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园2栋_·_窗框与层间线_1015267951",
+          "竹园2栋_·_屋面和入口外构_1015267951"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": false,
+        "distance": 2251.4724071149526,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园2栋_·_窗框与层间线_1015267951",
+          "竹园2栋_·_屋面和入口外构_1015267951"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "1469350845": {
+      "title": "竹园3栋",
+      "near": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": true,
+        "distance": 107.9997807558116,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园3栋_·_窗框与层间线_1469350845",
+          "竹园3栋_·_屋面和入口外构_1469350845"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": false,
+        "distance": 2251.4724071149526,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园3栋_·_窗框与层间线_1469350845",
+          "竹园3栋_·_屋面和入口外构_1469350845"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "1314976408": {
+      "title": "竹园4栋",
+      "near": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": true,
+        "distance": 95.7499448295413,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园4栋_·_窗框与层间线_1314976408",
+          "竹园4栋_·_屋面和入口外构_1314976408"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": false,
+        "distance": 2251.4724071149526,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园4栋_·_窗框与层间线_1314976408",
+          "竹园4栋_·_屋面和入口外构_1314976408"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "1314976407": {
+      "title": "竹园5栋",
+      "near": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": true,
+        "distance": 69.75164657381397,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园5栋_·_窗框与层间线_1314976407",
+          "竹园5栋_·_屋面和入口外构_1314976407"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": false,
+        "distance": 2251.4724071149526,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园5栋_·_窗框与层间线_1314976407",
+          "竹园5栋_·_屋面和入口外构_1314976407"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "1314976406": {
+      "title": "竹园6栋",
+      "near": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": true,
+        "distance": 80.05675234745563,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园6栋_·_窗框与层间线_1314976406",
+          "竹园6栋_·_屋面和入口外构_1314976406"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": false,
+        "distance": 2251.4724071149526,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园6栋_·_窗框与层间线_1314976406",
+          "竹园6栋_·_屋面和入口外构_1314976406"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "1314976405": {
+      "title": "竹园7栋",
+      "near": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": true,
+        "distance": 110.09073472035438,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园7栋_·_窗框与层间线_1314976405",
+          "竹园7栋_·_屋面和入口外构_1314976405"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": false,
+        "distance": 2251.4724071149526,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园7栋_·_窗框与层间线_1314976405",
+          "竹园7栋_·_屋面和入口外构_1314976405"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "1314976404": {
+      "title": "竹园8栋",
+      "near": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": true,
+        "distance": 149.39297402082437,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园8栋_·_窗框与层间线_1314976404",
+          "竹园8栋_·_屋面和入口外构_1314976404"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": false,
+        "distance": 2251.4724071149526,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园8栋_·_窗框与层间线_1314976404",
+          "竹园8栋_·_屋面和入口外构_1314976404"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "1314976409": {
+      "title": "竹园9栋",
+      "near": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": true,
+        "distance": 175.71366460680005,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园9栋_·_窗框与层间线_1314976409",
+          "竹园9栋_·_屋面和入口外构_1314976409"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": false,
+        "distance": 2251.4724071149526,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园9栋_·_窗框与层间线_1314976409",
+          "竹园9栋_·_屋面和入口外构_1314976409"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "1314976410": {
+      "title": "竹园10栋",
+      "near": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": true,
+        "distance": 168.43767879570416,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园10栋_·_窗框与层间线_1314976410",
+          "竹园10栋_·_屋面和入口外构_1314976410"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": false,
+        "distance": 2251.4724071149526,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "竹园10栋_·_窗框与层间线_1314976410",
+          "竹园10栋_·_屋面和入口外构_1314976410"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "1015267948": {
+      "title": "康园1栋",
+      "near": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": true,
+        "distance": 204.91346740479472,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "康园1栋_·_窗框与层间线_1015267948",
+          "康园1栋_·_屋面和入口外构_1015267948"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": false,
+        "distance": 2251.4724071149526,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "康园1栋_·_窗框与层间线_1015267948",
+          "康园1栋_·_屋面和入口外构_1015267948"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    },
+    "1015267949": {
+      "title": "康园2栋",
+      "near": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": true,
+        "distance": 186.05531189974914,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "康园2栋_·_窗框与层间线_1015267949",
+          "康园2栋_·_屋面和入口外构_1015267949"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 0,
+        "highActive": 10,
+        "pass": true
+      },
+      "far": {
+        "contact": true,
+        "zone": "zhuyuan-dorms",
+        "visible": false,
+        "distance": 2251.4724071149526,
+        "radius": 380,
+        "low": 1,
+        "attachments": [
+          "康园2栋_·_窗框与层间线_1015267949",
+          "康园2栋_·_屋面和入口外构_1015267949"
+        ],
+        "stray": [],
+        "high": 1,
+        "lowBodies": 1,
+        "highBodies": 10,
+        "lowActive": 1,
+        "highActive": 0,
+        "pass": true
+      },
+      "passed": true
+    }
+  }
+}

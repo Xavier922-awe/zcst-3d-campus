@@ -1,0 +1,265 @@
+{
+  "requests": 51,
+  "failures": [],
+  "console": [],
+  "page_errors": [],
+  "state": {
+    "loaded": true,
+    "cinema": {
+      "active": false,
+      "paused": false,
+      "index": 0,
+      "elapsed": 0,
+      "eye": [
+        268,
+        7,
+        -386
+      ]
+    },
+    "tod": "morning",
+    "qualityMode": "high",
+    "cameraMode": "third",
+    "labelsEnabled": true,
+    "visibleLabelCount": 0,
+    "minimapReady": true,
+    "minimapImageLoaded": true,
+    "selectedCollege": null,
+    "selectedCollegeBatch": null,
+    "onboardingStep": 1,
+    "onboardingComplete": false,
+    "stage": "step-1",
+    "bodiesCount": 274,
+    "roadMeshesCount": 89,
+    "waterCount": 8,
+    "waterCenters": [
+      {
+        "name": "水体_·_天鹅湖",
+        "x": -43,
+        "z": 112.7
+      },
+      {
+        "name": "水体_·_165468928",
+        "x": 134.7,
+        "z": -167.8
+      },
+      {
+        "name": "水体_·_水滴湖",
+        "x": -180.8,
+        "z": 759.9
+      },
+      {
+        "name": "水体_·_莲花湖",
+        "x": -167.2,
+        "z": 435.3
+      },
+      {
+        "name": "水体_·_226149975",
+        "x": -814.8,
+        "z": 1072
+      },
+      {
+        "name": "水体_·_1469350842",
+        "x": -397.9,
+        "z": 204.2
+      },
+      {
+        "name": "水体_·_图书馆荷花池",
+        "x": 367.4,
+        "z": 193.5
+      },
+      {
+        "name": "水体_·_游泳馆双泳池",
+        "x": -663.5,
+        "z": 908.7
+      }
+    ],
+    "windowMatCount": 23,
+    "lampCount": 300,
+    "roadLampCollisions": 0,
+    "bikeCount": 160,
+    "isRidingBike": false,
+    "nearBike": false,
+    "hasNavGraph": true,
+    "navActive": false,
+    "navTarget": "",
+    "lastQaMode": "local",
+    "lastQaActionCount": 0,
+    "playerPos": [
+      264,
+      1.65,
+      -404
+    ],
+    "cameraPos": [
+      268,
+      7,
+      -386
+    ],
+    "heroVisible": true,
+    "heroAnim": "Idle",
+    "heroAnimNames": [
+      "Idle",
+      "Run",
+      "Walk",
+      "Wave"
+    ],
+    "pixelRatio": 1,
+    "shadowEnabled": true,
+    "shadowMapRes": 2048,
+    "postProcessingEnabled": true,
+    "gtaoEnabled": true,
+    "bloomEnabled": true,
+    "fogType": "FogExp2",
+    "heroStreaming": [
+      {
+        "id": "hongyi-liujiao",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "library",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "guoxue",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "mingde",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "bowen",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "zhishan",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "minxue-shiyan",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "yayun-yinyue",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "wuhuan-gym",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "jiufan-canteen",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "shanxiang-canteen",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "huide-west",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "huide-east",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "meiyuan-dorms",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "guiyuan-dorms",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "rongyuan-west-dorms",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "rongyuan-east-dorms",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "zhuyuan-dorms",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "youyong-guan",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "golf-center",
+        "state": "ready",
+        "visible": false
+      }
+    ]
+  },
+  "shots": {
+    "main": [
+      [
+        -298.5,
+        -757,
+        9
+      ],
+      [
+        -298,
+        -719,
+        0
+      ]
+    ],
+    "junction": [
+      [
+        -327,
+        -648,
+        28
+      ],
+      [
+        -299,
+        -626,
+        0
+      ]
+    ],
+    "east": [
+      [
+        -646,
+        -677,
+        6
+      ],
+      [
+        -628,
+        -656,
+        1
+      ]
+    ],
+    "blue": [
+      [
+        268,
+        386,
+        7
+      ],
+      [
+        264,
+        404,
+        1
+      ]
+    ]
+  }
+}

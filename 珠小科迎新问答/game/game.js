@@ -371,7 +371,7 @@ const CAMPUS_LOCATIONS = [
     id: "rongyuan-dorm",
     name: "榕园",
     category: "宿舍生活",
-    position: new THREE.Vector3(525.0, 0.27, -700.0),
+    position: new THREE.Vector3(543.0, 0.27, -679.6),
     facing: { x: 564.0, z: -760.0 },
     anchor: { x: 564.0, z: -760.0 },
     labelHeight: 18.0,
@@ -871,7 +871,8 @@ function startGame(gl) {
   const nightAccentMaterials = [];
   const bikeAnchors = [];
   function matchesLowDetail(zone, node) {
-    const id = node.userData.osm_id;
+    const id = node.userData.osm_id ??
+      (zone.id.endsWith("-dorms") ? node.userData.facade_for_osm : undefined);
     if (id != null && zone.osmIds) return zone.osmIds.includes(Number(id));
     return !!node.name && zone.lod0Match.test(node.name);
   }
@@ -1738,7 +1739,21 @@ function startGame(gl) {
     const intersections = extractIntersectionNodes(graph);
     const exclusions = CAMPUS_LOCATIONS;
 
+    // Keep magnolias off both shoulders of the base-lit avenues.
+    const avenueFaces = [];
+    for (const { mesh } of roadMeshes) {
+      if (!/吉林大路|翠榕路|椰风路|丹桂路/.test(mesh.name)) continue;
+      const { index, attributes: { position } } = mesh.geometry;
+      const point = i => new THREE.Vector3().fromBufferAttribute(position, index ? index.getX(i) : i)
+        .applyMatrix4(mesh.matrixWorld).setY(0);
+      for (let i = 0; i < (index || position).count; i += 3) {
+        avenueFaces.push(new THREE.Triangle(point(i), point(i+1), point(i+2)));
+      }
+    }
+    const probe = new THREE.Vector3(), nearest = new THREE.Vector3();
     function isLampCandidateValid(x, z) {
+      probe.set(x, 0, z);
+      if (avenueFaces.some(t => t.closestPointToPoint(probe, nearest).distanceToSquared(probe) < 144)) return false;
       if (inEastGateClearance(x, z)) return false;
 
       for (let i = 0; i < intersections.length; i++) {

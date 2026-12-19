@@ -569,3 +569,34 @@
 ### 2. 总控五维验收结果
 - **代码与范围审计**：`git status` 仅命中授权的 8 个 GLB、4 个 Python 脚本与 `game.js`/`game.css`，`py_compile` 与 `node --check game.js` 全通过；
 - **独立浏览器实机验收（`http://127.0.0.1:8788/game/?v=stage3_qa`，`1280×800`）**：`50` 次网络请求 `0` 失败、`0` 控制台报错；实机确认 `08 国学院天鹅湖` 胶囊条完整、国学院古建塔楼正常、双蓝露天泳池与北附楼清晰无遮盖、五环体育馆外立面与路网净空达标。
+
+---
+
+## Stage 4 八大宿舍园区精建、边角补盲与 Stage 4.5 道路/FIBA 球场升级（2026-12-18 ~ 2026-12-19）
+
+### 1. Stage 4：5 个宿舍群（39 栋）路线 A 精建与底座边角补盲
+- **5 个宿舍群 Hero GLB 全员通过门禁（`build_extra_hero.py`、`prepare_hero_facades.py` → `renders_stage4\gates.json`）**：
+  - 全部满足 `pass: true`、`reversed_roof: 0`、`cross_void_area_m2: 0.0`、`no_uv_meshes: 0`（本地不限体积阶段，Stage 5 统一 WebP/Draco 轻量化）：
+    - `meiyuan_dorms.glb`（梅园 1–6 栋，`14.28 MB` / `98,040` 三角，最近道路净距 `9.03m`）
+    - `guiyuan_dorms.glb`（桂园 1–7 栋，`12.83 MB` / `113,340` 三角，净距 `15.41m`）
+    - `rongyuan_west_dorms.glb`（榕园 1–4 栋 + 5–10 栋，`30.59 MB` / `238,828` 三角，净距 `1.15m`）
+    - `rongyuan_east_dorms.glb`（榕园 11–14 栋，`9.82 MB` / `65,408` 三角，净距 `2.37m`）
+    - `zhuyuan_dorms.glb`（竹园 1–10 栋 + 康园 1–2 栋，`24.75 MB` / `233,340` 三角，净距 `2.78m`）
+- **底座边角补盲与 39 栋流式隐藏回归（`refine_campus.py`、`game.js`）**：
+  - 清理桂园/松园周边错置绿块，改为灰色曲折连廊（`桂松南连廊 / 桂松北连廊`）；核实东北教师公寓（教③–教⑫）、教工宿舍 A/B、教师公寓①②、松园 1–3 栋及观海亭南/北无缺 UV 与无压路违例（`renders_stage4\corner_check.json`、`corners_overview_sm.png`）；
+  - 39/39 栋宿舍流式加载、低模隐藏与碰撞切换全部通过（`renders_stage4\runtime.json`，`55` 请求 `0` 失败 `0` 报错）。
+- **在线补查归档**：新增公开实拍与航拍参考图归档至 `参考资料\在线补查\宿舍片区\`、`边角建筑\` 与 `道路与运动场\`（附 `sources.json`）。
+
+### 2. Stage 4.5 + 4.5b：道路标线/人行道、11 片 FIBA 篮球场升级与新旧街具去重
+- **道路与球场精细化（`refine_campus.py` → `campus-exterior.glb` `20.30 MB`）**：
+  - 主干道（吉林大路、翠榕路等）升级花岗岩人行道、路缘石、车道线、导向箭头、17 处斑马线、减速带与统一现代单侧路灯；
+  - 保留原有 8 片田径场东侧绿红场 + 3 片吉林大路西北侧蓝场中心坐标，依据 FIBA 规则重绘三分弧、禁区、罚球圈、中圈及边界线，并补全玻璃篮板、橙色篮筐、白网、防撞底座、墨绿围网出入口、高杆灯与长椅（`renders_stage4_5\blue_compare.jpg`、`east_compare.jpg`）；
+  - `[RoadGate]` 0 违例、`no_uv_meshes: 0`、`bad_building_solids: []`、`blender_glb_reimport: "passed"`，同步更新 2048×2048 `campus-minimap.webp`。
+- **Stage 4.5b 总控实机检出修复（`build_street_furniture.py`、`game.js`）**：
+  - **新旧街具去重**：剔除旧版 `street_furniture.glb` 中与新版主干道重叠并横穿十字路口的灰白人行道、粉红步道带与天蓝路灯（重导 `street_furniture.glb` 后实测 `street_overlap_m2 = 0.0`、`street_lamps = 0`、`base_junction = 0`、`procedural_within_12m = 0`）；
+  - **榕园传送坐标修复**：调整 `game.js` `rongyuan-dorm` 传送落点至 `(543.0, 0.27, -679.6)` 门前空阔路面，消除「这个地点暂时无法传送」碰撞拦截。
+
+### 3. 总控五维验收结果
+- **语法与范围审计**：全部 9 个 Python 脚本 `py_compile` 与 `node --check game.js` 通过；Stage 1–3 已验收 12 个 Hero GLB 字节级未改动。
+- **独立浏览器实机验收（`?v=stage4_5_qa` & `?v=stage4_5b_qa`，`1280×800`）**：`43–48` 次请求 `0` 失败、`0` 控制台报错；实机确认十字路口零横穿步道与零双套路灯（`webjunction_fixed.png`、`webmain_fixed.png`）、3 片蓝球场与 8 片绿红球场 FIBA 细部完整、梅园与榕园 `地点导览 M` 一键传送成功、`电影漫游 V` 8 机位条正常无回归。
+- **下一轮待办（Stage 4.6 精准返工精修）**：按用户验收意见，将先对 **图书馆 360° 全立面（重点精修面向博文楼的西背面与南北侧翼）** 及用户补充的其他不满意楼栋/道路集中精修，满意后再进入 Stage 5 统一压制与公网发布。
