@@ -267,6 +267,7 @@ def materials(teaching=None,stage3=None,dorm=False,p0=False):
         tex=tree.nodes.new('ShaderNodeTexImage')
         tex.image=bpy.data.images.load(str(P1/'mcdonalds_sign.png'),check_existing=True)
         tree.links.new(tex.outputs[0],bs.inputs['Base Color'])
+    if stage3 and stage3[0]=='youyong_guan':flat('pool_clay',(.48,.109,.064))
     if stage3 and stage3[0]=='huide_east':
         flat('sage',(.28,.68,.48),.68)
     if not teaching and not dorm and (not stage3 or stage3[0]=='jiufan_canteen'):
@@ -651,3 +652,37 @@ def prepare_p1():
 if __name__=='__main__':
     import sys
     prepare_p1() if "--p1" in sys.argv else prepare_gables() if "--gables" in sys.argv else prepare_hongyi() if "--p0" in sys.argv else prepare_stage4() if "--stage4" in sys.argv else prepare_stage3() if '--stage3' in sys.argv else prepare_teaching() if '--teach' in sys.argv else main()
+
+
+def prepare_south_gate():
+    # High-resolution facade graphics based on the south gate street photographs.
+    from PIL import Image,ImageDraw,ImageFont
+    from math import sin,cos,pi
+    dest=ROOT/'renders_stage4_9'
+    dest.mkdir(exist_ok=True)
+    def font(size):return ImageFont.truetype('C:/Windows/Fonts/msyhbd.ttc',size)
+    gold='#ffdf87'
+    im=Image.new('RGB',(640,2400),'#bc122a')
+    d=ImageDraw.Draw(im)
+    for r in (233,222,166):
+        d.ellipse((320-r,283-r,320+r,283+r),outline=gold,width=6)
+    for j in range(12):
+        a=j*pi/6
+        d.ellipse((315+194*cos(a),278+194*sin(a),325+194*cos(a),288+194*sin(a)),fill=gold)
+    for i in range(-3,4):
+        a=i*.41
+        pts=[(320+x*cos(a)-y*sin(a),354+x*sin(a)+y*cos(a)) for x,y in [(0,0),(-29,-87),(0,-202),(29,-87),(0,0)]]
+        d.line(pts,fill=gold,width=9)
+    for i,ch in enumerate('珠海科技学院'):
+        d.text((367,696+282*i),ch,font=font(246),anchor='mm',fill=gold)
+    label=Image.new('RGB',(1720,85),'#bc122a')
+    ImageDraw.Draw(label).text((860,42),'ZHUHAI COLLEGE OF SCIENCE AND TECHNOLOGY',font=font(64),anchor='mm',fill=gold)
+    im.paste(label.transpose(Image.Transpose.ROTATE_270),(43,550))
+    im.save(dest/'south.png')
+    for key,text,bg,colors in [('seven','7-ELEVEN    便利店','#faf9ee',['#ed7f15','#0d885a','#df3325']),('lawson','LAWSON    罗森便利店','#0479ca',['#ffffff','#ee5374']),('zhixing','知行楼    继续教育学院','#60372a',[gold])]:
+        im=Image.new('RGB',(2048,256),bg)
+        d=ImageDraw.Draw(im)
+        for i,c in enumerate(colors):
+            for y in (i*13,243-i*13):d.rectangle((0,y,2048,y+12),fill=c)
+        d.text((1024,122),text,font=font(146),fill='#00784b' if key=='seven' else gold if key=='zhixing' else 'white',anchor='mm')
+        im.save(dest/(key+'.png'))

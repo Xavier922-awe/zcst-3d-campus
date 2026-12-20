@@ -1114,7 +1114,7 @@ STAGE3={
     'huide_west': ('怀德西翼',14.8,['clay']),
     'huide_east': ('怀德东翼',13.6,['clay']),
     'golf_center': ('高尔夫教学中心',4.6,['cream']),
-    'youyong_guan': ('游泳馆北附楼',6.7,['blue'])}
+    'youyong_guan': ('游泳馆北附楼',8.6,['blue'])}
 X=Vector((1,0,0));Y=Vector((0,1,0));Z=Vector((0,0,1))
 GLASS='外景 · 通透蓝幕墙窗_Emissive_Window'
 FRAME='图馆_深灰铝框'
@@ -1426,45 +1426,57 @@ def build_sports(key,plan):
                     t=(u*(.19*L/12)+n*(.51*math.sin(math.pi*(j+1)/12)+.19-y))
                     box(q+t*.5,t,t.cross(Z),t.length+.016,.17,h-2,.46,'clay')
         elif key=='youyong_guan':
-            put(L/2,0,L,.54,.63,.4,'white')
-            wallgrid(L/2,L,1.,4.76,round(L/2),3,-.21,'grey')
-            put(L/2,0,L,.63,.81,5.65,'white')
-            for j in range(1,round(L/4)):
-                put(j*L/round(L/4),.12,.33,.52,6.21,.33,'white')
+            bays=round(L/3.9)
+            for floor in (0,4.3):
+                put(L/2,-.45,L,.52,4.3,floor,'pool_clay')
+                put(L/2,.015,L,.32,.18,floor+4.09,'white')
+                for j in range(bays):
+                    x=L*(j+.5)/bays
+                    sill=.12 if 1<=i<=3 and abs(x-L/2)<4.5 else 1.09
+                    wallgrid(x,L/bays-.52,floor+sill,3.62-sill,3,2,-.12)
+                    put(x,.035,L/bays-.22,.48,.14,floor+3.63,'white')
+                    put(x-L/bays*.5,0,.32,.48,4.12,floor,'pool_clay')
             if i==1:
-                put(L/2,1.4,15,3,.24,4.7,'blue')
-                for x in (-6,-2,2,6):put(L/2+x,2.5,.34,.34,4.7,.04,'white')
+                put(L/2,1.4,15,3,.24,4.17,'white')
+                for x in (-6,-2,2,6):put(L/2+x,2.5,.34,.34,4.14,.04,'white')
     if key=='youyong_guan':
-        # The shipped base has the water planes but no sp_deck mesh. Use separate
-        # strips outside conservative 25 x 50 m masks; never span a pool with a quad.
-        def deck(x0,x1,y0,y1):
-            box(Vector(((x0+x1)/2,(y0+y1)/2,0)),X,Y,x1-x0,y1-y0,.203,.037,BASE)
-        deck(-698.6,-628.4,-938.1,-933.71)
-        deck(-698.6,-628.4,-883.69,-880.11)
-        for left,right in [(-698.6,-693.71),(-668.69,-658.31),(-633.29,-628.4)]:
-            deck(left,right,-933.71,-883.69)
-            for j in range(25):
-                box(Vector(((left+right)/2,-932.7+2*j,0)),X,Y,right-left,.024,.008,.24,'grey')
-        for x in (-681.2,-645.8):
-            for side in (-1,1):
-                box(Vector((x+side*12.75,-908.7,0)),X,Y,.46,50,.075,.24,'ivory')
-                box(Vector((x,-908.7+side*25.24,0)),X,Y,25.95,.44,.075,.24,'ivory')
-                for j in range(100):
-                    box(Vector((x+side*13.08,-933.45+j*.5,0)),X,Y,.18,.436,.02,.24,'grey')
-            for side in (-1,1):
-                for j in range(8):
-                    # Eight independent starts per end aligned with the base lane pitch.
-                    p=Vector((x+(j-3.5)*3.05,-908.7+side*25.47,0))
-                    box(p,X,Y,.61,.58,.46,.24,'ivory')
-                    box(p,X,Y,.52,.39,.22,.7,'grey')
-                    box(p,X,Y,.73,.75,.12,.92,'blue')
-                    box(p+Y*side*.29,X,Y,.58,.08,.12,1.04,'white')
-                for j in range(13):
-                    p=Vector((x+(j-6)*2.,-908.7+side*26.8,0))
-                    if abs(j-6)<2:continue
-                    box(p,X,Y,.06,.06,1.15,.24,'grey')
-                    if j not in (4,12):
-                        for z in (.62,1.37):box(p+X,X,Y,2.,.04,.045,z,'grey')
+        for j in range(10):
+            p=Vector((-678+j*3.5,-870,8.64))
+            for dy in (-1,1):arch.beam(p+Y*dy,p+Y*dy+Z*(.48+.19*dy),.12,.12,'grey')
+            arch.beam(p-Y*1.38+Z*.22,p+Y*1.38+Z*.74,3.16,.095,'图馆_深灰铝框')
+        # Two flights of thirteen rises outside the coping. The inner landing
+        # meets the opening in the brick parapet; four towers stay off water.
+        for sx,x in [(-1,-701.6),(1,-623.2)]:
+            for sy,y in [(-1,-939.8),(1,-879.4)]:
+                along=-sy*Y
+                out=sx*X
+                def point(t,d,z):return Vector((x,y,z))+along*t+out*d
+                for d in (.25,3.55):
+                    for a,b in ((.08,3.06),(6.2,3.22)):
+                        arch.beam(point(a,d,.035),point(b,d,12.06),.36,.44,'white')
+                    for z in (4.3,8.15,11.85):
+                        w=3.1*(1-z/12)+.13
+                        arch.beam(point(3.14-w,d,z),point(3.14+w,d,z),.22,.25,'white')
+                for z in (4.18,11.96,12.44):
+                    arch.beam(point(3.14,0,z),point(3.14,3.8,z),.27,.18,'white')
+                for j in range(5):
+                    box(point(3.14,.42+j*.73,0),X,Y,.54,.46,.39,12,'grey')
+                    box(point(3.14,.42+j*.73,0)-out*.28,X,Y,.04,.39,.31,12.04,'white')
+                for flight in range(2):
+                    d=2.7-flight*1.55
+                    direction=1-2*flight
+                    start=.92 if not flight else 5.08
+                    for j in range(13):
+                        z=(flight*13+j+1)*4.3/26
+                        q=point(start+direction*(j+.5)*.32,d,0)
+                        box(q,along,out,.32,1.47,.185,z-.22,FRAME)
+                        box(q,along,out,.325,1.49,.035,z-.035,'white')
+                    for edge in (-.7,.7):
+                        def rail(t):return point(start+direction*4.16*t,d+edge,.98+2.15*(flight+t))
+                        arch.beam(rail(0),rail(1),.065,.065,'grey')
+                        for j in range(5):arch.beam(rail(j/4)-Z*.97,rail(j/4),.046,.046,'grey')
+                box(point(5.71,1.92,0),along,out,1.28,3.24,.17,1.98,'white')
+                box(point(.46,.91,0),along,out,.94,1.98,.17,4.13,'white')
     ob=arch.finish(title+' · 实拍精建')
     if key=='jiufan_canteen':
         uv=ob.data.uv_layers.active.data

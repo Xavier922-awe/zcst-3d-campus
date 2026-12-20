@@ -105,6 +105,33 @@
 !珠科校园外景精建/renders_stage4_8/contrast_curbs_stairs_sm.png
 !珠科校园外景精建/renders_stage4_8/connections_overview_sm.png
 !珠科校园外景精建/renders_stage4_8/web_stage4_8_sm.png
+珠科校园外景精建/renders_stage4_9/*
+!珠科校园外景精建/renders_stage4_9/base_check.json
+!珠科校园外景精建/renders_stage4_9/gates.json
+!珠科校园外景精建/renders_stage4_9/live.json
+!珠科校园外景精建/renders_stage4_9/lawn_upgrade_sm.png
+!珠科校园外景精建/renders_stage4_9/pool_2f_compare_sm.png
+!珠科校园外景精建/renders_stage4_9/south_gate1_compare_sm.png
+!珠科校园外景精建/renders_stage4_9/web_stage4_9_sm.png
+珠科校园外景精建/renders_stage4_10a/*
+!珠科校园外景精建/renders_stage4_10a/base_check.json
+!珠科校园外景精建/renders_stage4_10a/track_grandstand_compare_sm.png
+!珠科校园外景精建/renders_stage4_10a/track_east_courts_compare_sm.png
+!珠科校园外景精建/renders_stage4_10a/web_stage4_10a_sm.png
+珠科校园外景精建/renders_stage4_10b/*
+!珠科校园外景精建/renders_stage4_10b/base_check.json
+!珠科校园外景精建/renders_stage4_10b/guoxue_paths_compare_sm.png
+!珠科校园外景精建/renders_stage4_10b/exchange_westgate_compare_sm.png
+!珠科校园外景精建/renders_stage4_10b/corners_sidewalks_sm.png
+!珠科校园外景精建/renders_stage4_10b/web_stage4_10b_sm.png
+珠科校园外景精建/renders_stage4_10b_fix/*
+!珠科校园外景精建/renders_stage4_10b_fix/measure.json
+!珠科校园外景精建/renders_stage4_10b_fix/site_check.json
+!珠科校园外景精建/renders_stage4_10b_fix/street_check.json
+!珠科校园外景精建/renders_stage4_10b_fix/webgrad.png
+!珠科校园外景精建/renders_stage4_10b_fix/webgroad.png
+!珠科校园外景精建/renders_stage4_10b_fix/websix.png
+珠科校园外景精建/renders_stage4_10c/*
 
 # 系统与临时文件
 *.blend1

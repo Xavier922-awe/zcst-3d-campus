@@ -215,7 +215,7 @@ const CAMPUS_LOCATIONS = [
     id: "art-building",
     name: "雅韵楼（音乐舞蹈学院）",
     category: "教学科研",
-    position: new THREE.Vector3(-273, 0.27, 1278),
+    position: new THREE.Vector3(-286, 0.27, 1272),
     facing: { x: -333, z: 1225 },
     anchor: { x: -333.2, z: 1224.7 },
     labelHeight: 19.0,
@@ -233,7 +233,7 @@ const CAMPUS_LOCATIONS = [
     anchor: { x: -488.0, z: 756.9 },
     labelHeight: 15.0,
     priority: 8,
-    keywords: ["第一饭堂", "一饭", "食堂", "餐厅", "吃饭"],
+    keywords: ["第一饭堂", "知味园", "旧饭", "麦当劳", "一饭", "食堂", "餐厅", "吃饭"],
     summary: "紧邻兰园宿舍区与五环体育馆的大型学生食堂，大悬挑雨棚入口方便日常就餐。",
     note: "具体营业时间与窗口菜品请以学校后勤处及现场公示为准。"
   },
@@ -293,8 +293,8 @@ const CAMPUS_LOCATIONS = [
     id: "hongyi-liujiao",
     name: "弘毅楼（六教）",
     category: "教学实验",
-    position: new THREE.Vector3(488.6, 0.27, -402.1),
-    facing: { x: 402.0, z: -386.0 },
+    position: new THREE.Vector3(460, 0.27, -441),
+    facing: { x: 440, z: -440 },
     anchor: { x: 402.0, z: -386.0 },
     labelHeight: 22.0,
     priority: 8,
@@ -306,7 +306,7 @@ const CAMPUS_LOCATIONS = [
     id: "jlu-grad-school",
     name: "吉林大学研究生院（卓越工程师学院）",
     category: "教学科研",
-    position: new THREE.Vector3(474.9, 0.27, -339.7),
+    position: new THREE.Vector3(490, 0.27, -320),
     facing: { x: 514.6, z: -280.6 },
     anchor: { x: 514.6, z: -280.6 },
     labelHeight: 20.0,
@@ -319,17 +319,33 @@ const CAMPUS_LOCATIONS = [
     id: "track-grandstand",
     name: "田径场看台",
     category: "餐饮运动",
-    position: new THREE.Vector3(-745.0, 0.27, 752.0),
-    facing: { x: -768.5, z: 743.2 },
+    position: new THREE.Vector3(-685.0, 0.27, 744.75),
+    facing: { x: -768.5, z: 744.75 },
+    vista: [[-667.35, 3.05, 744.75], [-766, 4.3, 744.75]],
     anchor: { x: -768.5, z: 743.2 },
     labelHeight: 14.0,
     priority: 4,
     keywords: ["田径场看台", "田径场", "操场", "跑道", "体测"],
-    summary: "主田径场及西侧看台（中央白色弧形张拉膜主席台），东侧紧邻北 3 片、南 5 片室外篮球场，用于晨跑、体测与校运会。",
+    summary: "主田径场及西侧看台（中央白色弧形张拉膜主席台），东侧运动区设有北侧 3 片排球场、南侧 6 片篮球场（上 2 下 4），用于晨跑、体测与校运会。",
     note: "早晚锻炼与体育体测安排请以体育科学学院及课表为准。"
   },
   {
+    id: "south-gate-one",
+    name: "南一门（知行楼）",
+    category: "核心地标",
+    position: new THREE.Vector3(-756.7, 0.27, 1208.1),
+    facing: { x: -746, z: 1195 },
+    anchor: { x: -757, z: 1200 },
+    vista: [[-766, 3.6, 1215], [-748, 4.6, 1196]],
+    labelHeight: 8,
+    priority: 5,
+    keywords: ["南一门", "南1门", "知行楼", "继续教育学院", "安基东路", "玉兰路", "711", "罗森"],
+    summary: "玉兰路南端的校园入口，红色校名碑东侧是七层知行楼。",
+    note: "沿玉兰路向北可前往体育场。"
+  },
+  {
     id: "swimming-pool",
+    vista: [[-736, 21, 965], [-665, 4.8, 908]],
     name: "游泳馆",
     category: "餐饮运动",
     position: new THREE.Vector3(-717.4, 0.27, 896.8),
@@ -338,14 +354,29 @@ const CAMPUS_LOCATIONS = [
     labelHeight: 14.0,
     priority: 5,
     keywords: ["游泳馆", "游泳池", "泳池", "游泳"],
-    summary: "位于主田径场南侧、竹园北侧的白色框架游泳馆，南侧附设左右并排两座 50 米亮蓝标准室外泳池。",
+    summary: "位于主田径场南侧、竹园北侧的红砖游泳馆，二楼平台并排布置两座 50 米露天泳池。",
     note: "开放时段与入池管理规定以体育科学学院及现场公告为准。"
   },
   {
+    id: "west-gate",
+    name: "西门",
+    category: "核心地标",
+    position: new THREE.Vector3(-584, 0.27, 603),
+    facing: { x: -590, z: 614 },
+    anchor: { x: -590, z: 614 },
+    vista: [[-580, 4.6, 625], [-590, 1.75, 610]],
+    labelHeight: 5,
+    priority: 5,
+    keywords: ["西门", "桂园路", "西门岗亭", "田径场北路"],
+    summary: "西门位于田径场北侧，可沿人行道前往交流中心广场和国学院。",
+    note: "请按现场指引过街。"
+  },
+  {
     id: "academic-exchange",
+    vista: [[-497, 3.4, 212.3], [-479.74, 6.1, 238.07]],
     name: "国际交流中心（学术交流中心）",
     category: "核心地标",
-    position: new THREE.Vector3(-440.0, 0.27, 280.0),
+    position: new THREE.Vector3(-491, 0.27, 220),
     facing: { x: -460.0, z: 265.8 },
     anchor: { x: -460.0, z: 265.8 },
     labelHeight: 20.0,
@@ -436,35 +467,6 @@ const CAMPUS_LOCATIONS = [
 
 const locationById = new Map(CAMPUS_LOCATIONS.map(l => [l.id, l]));
 const locationByName = new Map(CAMPUS_LOCATIONS.map(l => [l.name, l]));
-
-// Built-in road/plaza anchors used for streetlamps before or alongside campus-road-graph.json
-const BUILTIN_LAMP_CORRIDORS = [
-  [[340, 632], [295, 615], [242, 595], [185, 572], [130, 550]],
-  [[275, 608], [260, 520], [240, 420], [220, 320], [205, 210], [198, 105]],
-  [[205, 290], [120, 310], [35, 330], [-55, 348], [-150, 355], [-260, 360], [-390, 362], [-505, 363]],
-  [[195, 95], [115, 82], [30, 68], [-55, 40], [-145, -25]],
-  [[-165, 960], [-235, 900], [-302, 838], [-375, 795], [-428, 760]]
-];
-
-// Symmetric outer-greenbelt magnolia lamp anchors along East Gate Avenue (±12.5 m off centerline, clear of globe 20m zone)
-function buildEastGateAvenueAnchors() {
-  const anchors = [];
-  const ax = 334, az = 629;
-  const bx = 175, bz = 564;
-  const dx = bx - ax, dz = bz - az;
-  const len = Math.hypot(dx, dz) || 1;
-  const ux = dx / len, uz = dz / len;
-  const nx = -uz, nz = ux;
-  const stations = [8, 22, 76, 98, 120, 144, 168];
-  for (const distAlong of stations) {
-    const cx = ax + ux * distAlong;
-    const cz = az + uz * distAlong;
-    anchors.push([cx + nx * 12.5, cz + nz * 12.5]);
-    anchors.push([cx - nx * 12.5, cz - nz * 12.5]);
-  }
-  return anchors;
-}
-const EAST_GATE_SYMMETRIC_ANCHORS = buildEastGateAvenueAnchors();
 
 const WATER_VERT = /* glsl */`
 #include <fog_pars_vertex>
@@ -810,6 +812,7 @@ function startGame(gl) {
   composer.addPass(outputPass);
 
   function renderFrame() {
+    meadow?.update();
     if (usePostProcessing) {
       try {
         composer.render();
@@ -1680,7 +1683,7 @@ function startGame(gl) {
         }
       ]),
       vertexShader: WATER_VERT,
-      fragmentShader: WATER_FRAG
+      fragmentShader: mesh.name.includes("游泳馆") ? WATER_FRAG.replace("vec4(color, alpha)", "vec4(mix(color,vec3(.016,.46,.84),.58),alpha*.63)") : WATER_FRAG
     });
     return mat;
   }
@@ -1734,91 +1737,8 @@ function startGame(gl) {
     return intersections;
   }
 
-  function sampleCorridorLamps(corridors, graph, minSpacing = 32, maxLamps = 300) {
-    const pts = [];
-    const intersections = extractIntersectionNodes(graph);
-    const exclusions = CAMPUS_LOCATIONS;
-
-    // Keep magnolias off both shoulders of the base-lit avenues.
-    const avenueFaces = [];
-    for (const { mesh } of roadMeshes) {
-      if (!/吉林大路|翠榕路|椰风路|丹桂路/.test(mesh.name)) continue;
-      const { index, attributes: { position } } = mesh.geometry;
-      const point = i => new THREE.Vector3().fromBufferAttribute(position, index ? index.getX(i) : i)
-        .applyMatrix4(mesh.matrixWorld).setY(0);
-      for (let i = 0; i < (index || position).count; i += 3) {
-        avenueFaces.push(new THREE.Triangle(point(i), point(i+1), point(i+2)));
-      }
-    }
-    const probe = new THREE.Vector3(), nearest = new THREE.Vector3();
-    function isLampCandidateValid(x, z) {
-      probe.set(x, 0, z);
-      if (avenueFaces.some(t => t.closestPointToPoint(probe, nearest).distanceToSquared(probe) < 144)) return false;
-      if (inEastGateClearance(x, z)) return false;
-
-      for (let i = 0; i < intersections.length; i++) {
-        const ix = intersections[i].x - x;
-        const iz = intersections[i].z - z;
-        if (ix * ix + iz * iz < 7.5 * 7.5) return false;
-      }
-
-      for (let i = 0; i < exclusions.length; i++) {
-        const ep = exclusions[i].position;
-        const dx = ep.x - x;
-        const dz = ep.z - z;
-        if (dx * dx + dz * dz < 10.5 * 10.5) return false;
-      }
-
-      if (floor && !walkable({ x, z })) return false;
-      if (hitsAnyMeshSet(x, z, roadMeshes, 1.8)) return false;
-      if (hitsAnyMeshSet(x, z, bodies, 0.8)) return false;
-      if (hitsAnyMeshSet(x, z, water, 1.4)) return false;
-      return true;
-    }
-
-    function tryAdd(x, z, spacingSq = minSpacing * minSpacing * 0.65) {
-      if (pts.length >= maxLamps) return false;
-      if (!isLampCandidateValid(x, z)) return false;
-      for (let i = 0; i < pts.length; i++) {
-        const dx = pts[i].x - x;
-        const dz = pts[i].z - z;
-        if (dx * dx + dz * dz < spacingSq) return false;
-      }
-      pts.push({ x, z });
-      return true;
-    }
-
-    // First place East Gate symmetric outer-greenbelt magnolia lamp anchors
-    for (const [ax, az] of EAST_GATE_SYMMETRIC_ANCHORS) {
-      tryAdd(ax, az, 16 * 16);
-    }
-
-    // Then sample along road corridors, stepping outward from asphalt onto sidewalk/greenbelt edge
-    const sideOffsets = [7.5, 9.5, 11.5, 13.5];
-    for (const line of corridors) {
-      for (let i = 0; i < line.length - 1; i++) {
-        const [ax, az] = line[i];
-        const [bx, bz] = line[i + 1];
-        const segLen = Math.hypot(bx - ax, bz - az);
-        if (segLen < 1) continue;
-        const steps = Math.max(1, Math.round(segLen / minSpacing));
-        const nx = -(bz - az) / segLen;
-        const nz = (bx - ax) / segLen;
-        for (let s = 0; s <= steps; s++) {
-          if (pts.length >= maxLamps) return pts;
-          const t = s / steps;
-          const cx = ax + (bx - ax) * t;
-          const cz = az + (bz - az) * t;
-          const dirSign = s % 2 === 0 ? 1 : -1;
-          for (let k = 0; k < sideOffsets.length; k++) {
-            const off = dirSign * sideOffsets[k];
-            if (tryAdd(cx + nx * off, cz + nz * off)) break;
-          }
-        }
-      }
-    }
-    return pts;
-  }
+  // Only use sites surveyed against this GLB's final paving and existing lights.
+  let ceremonialSites = [];
 
   function createMagnoliaLampGeometries() {
     const poleParts = [];
@@ -1943,35 +1863,17 @@ function startGame(gl) {
       lampGroup.remove(child);
     }
 
-    const prioritizedCorridors = [...BUILTIN_LAMP_CORRIDORS];
-    if (graph?.nodes?.length && graph?.edges?.length) {
-      const nodeMap = new Map(graph.nodes.map(n => [n.id, n]));
-      const edgeItems = [];
-      for (const edge of graph.edges) {
-        if (edge.kind === "plaza_connector") continue;
-        const a = nodeMap.get(edge.from);
-        const b = nodeMap.get(edge.to);
-        if (!a || !b) continue;
-        const mx = (a.x + b.x) * 0.5;
-        const mz = (a.z + b.z) * 0.5;
-        let minSq = Infinity;
-        for (let i = 0; i < CAMPUS_LOCATIONS.length; i++) {
-          const p = CAMPUS_LOCATIONS[i].position;
-          const dMid = (p.x - mx) ** 2 + (p.z - mz) ** 2;
-          const dA = (p.x - a.x) ** 2 + (p.z - a.z) ** 2;
-          const dB = (p.x - b.x) ** 2 + (p.z - b.z) ** 2;
-          const d = Math.min(dMid, dA, dB);
-          if (d < minSq) minSq = d;
-        }
-        edgeItems.push({ line: [[a.x, a.z], [b.x, b.z]], minSq });
-      }
-      edgeItems.sort((u, v) => u.minSq - v.minSq);
-      for (let i = 0; i < edgeItems.length; i++) {
-        prioritizedCorridors.push(edgeItems[i].line);
-      }
-    }
-
-    lampPositions = sampleCorridorLamps(prioritizedCorridors, graph, 32, 300);
+    const intersections = extractIntersectionNodes(graph);
+    lampPositions = ceremonialSites.filter(({ x, z }) => {
+      const along = (287 - x) * .866 + (601 - z) * .5;
+      const lateral = Math.abs((x - 287) * .5 + (601 - z) * .866);
+      return along > 32 && along < 206 && lateral >= 14 && lateral <= 26
+        && !inEastGateClearance(x, z)
+        && !intersections.some(p => Math.hypot(x - p.x, z - p.z) < 7.5)
+        && !hitsAnyMeshSet(x, z, roadMeshes, 1.8)
+        && !hitsAnyMeshSet(x, z, bodies, .8)
+        && !hitsAnyMeshSet(x, z, water, 1.4);
+    });
     roadLampCollisions = countRoadLampCollisions();
     if (!lampPositions.length) return;
 
@@ -2895,7 +2797,9 @@ function startGame(gl) {
     gl.domElement.focus();
   }
 
+  let arrivalView = null;
   function movePlayerTo(destination) {
+    arrivalView = destination.vista || null;
     lastLanding = destination;
     player.position.copy(destination.position);
     yaw = heading(destination.position, destination.facing);
@@ -3994,10 +3898,36 @@ function startGame(gl) {
       !water.some(({ mesh, box }) => location.x >= box.min.x && location.x <= box.max.x && location.z >= box.min.z && location.z <= box.max.z && ray.intersectObject(mesh, false).length > 0);
   }
 
+  // The four corner flights have the same 13 + 13 rises as the model.
+  // Never snap across a parapet, jump between runs or step into the water.
+  function poolSurface(x,z) {
+    const west=x < -662.4, north=z < 909.6;
+    const d=west ? -701.6-x : x+623.2;
+    const t=north ? z-879.4 : 939.8-z;
+    if(d<=0 && t>=0) {
+      if((d>-.48 && t>1.3) || (t<.44 && d<-.01)) return null;
+      if(z>883.32 && z<934.08 && (Math.abs(x+681.2)<12.93 || Math.abs(x+645.8)<12.93)) return null;
+      return 4.3;
+    }
+    if(d<0 || d>3.49 || t<0 || t>=6.36) return 0;
+    if(t<.92) return d<1.92 ? 4.3 : 0;
+    if(t>=5.08) return 2.15;
+    const rise=Math.min(13,Math.floor((t-.92)/.32)+1)*4.3/26;
+    return d>=1.92 ? rise : 4.3-rise+4.3/26;
+  }
+
   function clearStep(from, to) {
     direction.copy(to).sub(from);
     const distance = direction.length();
     if (distance < 0.001 || !walkable(to)) return false;
+    if(to.x>-708 && to.x<-617 && to.z>873 && to.z<946) {
+      const h=poolSurface(to.x,to.z);
+      if(h===null || Math.abs(h+.27-from.y)>.43) return false;
+      if(h>0 || from.y>.3) {
+        to.y=h+.27;
+        return true;
+      }
+    }
     direction.multiplyScalar(1 / distance);
     bbox.setFromPoints([from, to]);
     bbox.expandByScalar(0.58);
@@ -4067,6 +3997,16 @@ function startGame(gl) {
   }
 
   function updateCamera(alpha) {
+    if (arrivalView) {
+      if (drag || keys.size || navState.active || cinema.active || cameraMode === "first") {
+        arrivalView = null;
+      } else {
+        camera.position.set(...arrivalView[0]);
+        camera.lookAt(...arrivalView[1]);
+        cameraPosition.copy(camera.position);
+        return;
+      }
+    }
     if (cameraMode === "first") {
       aim.set(player.position.x, player.position.y + 1.65, player.position.z);
       const cosP = Math.cos(fpPitch);
@@ -4280,6 +4220,7 @@ function startGame(gl) {
       if (event.deltaY > 0) setCameraMode("third");
       return;
     }
+    arrivalView = null;
     cameraDistance = THREE.MathUtils.clamp(cameraDistance + Math.sign(event.deltaY) * 0.5, 3.7, 10);
   }, { passive: false });
 
@@ -4433,6 +4374,134 @@ function startGame(gl) {
   const roadMacroPattern = /(沥青|道路|road|asphalt)/i;
   const masonryMacroPattern = /(红砖|深砖|浅赭砖|松园粉砖|花岗岩|石板路|水磨石|混凝土路缘|水泥台基|水岸石|walk|shore|trim)/i;
 
+  // Rasterise actual horizontal projections once at 2 samples per metre.
+  // 1 = lawn, 2 = occupied. A one-cell halo protects blades at curb edges.
+  function makeMeadow(root, furniture) {
+    if (mobile) return null;
+    const side = 4400, scale = 2;
+    const mask = new Uint8Array(side * 5400);
+    const gx = x => (x + 1100) * scale, gz = z => (z + 1150) * scale;
+    const a = new THREE.Vector3(), b = a.clone(), c = a.clone();
+    function stamp(node, turf = false) {
+      if (!node.isMesh) return;
+      if (node.isInstancedMesh) {
+        const matrix = new THREE.Matrix4();
+        for(let i=0;i<node.count;i++) {
+          node.getMatrixAt(i,matrix);
+          a.setFromMatrixPosition(matrix.premultiply(node.matrixWorld));
+          const x=Math.floor(gx(a.x)), z=Math.floor(gz(a.z));
+          if(x>=0 && x<side && z>=0 && z<5400) mask[z*side+x]=2;
+        }
+        return;
+      }
+      const name = node.name + " " + (node.parent?.name || "");
+      if (!turf && /场景底座|公开地图校区边界|周边山体|公开高程|植被实例|大王椰|榕树|远山/.test(name)) return;
+      const {index, attributes:{position}} = node.geometry;
+      if (!position) return;
+      const mark = turf ? 1 : 2;
+      const point = (v,i) => v.fromBufferAttribute(position,index ? index.getX(i) : i).applyMatrix4(node.matrixWorld);
+      for (let i=0, len=(index || position).count; i<len; i+=3) {
+        point(a,i); point(b,i+1); point(c,i+2);
+        if (!turf && Math.max(a.y,b.y,c.y)<-.1 && !/水体/.test(name)) continue;
+        let p=a,q=b,r=c;
+        if(p.z>q.z) [p,q]=[q,p];
+        if(q.z>r.z) [q,r]=[r,q];
+        if(p.z>q.z) [p,q]=[q,p];
+        const x=gx(p.x), y=gz(p.z), mid=gz(q.z), high=gz(r.z);
+        if(high-y<.0001) continue;
+        const slope=(gx(r.x)-x)/(high-y);
+        for(let row=Math.max(0,Math.ceil(y-.5));row<Math.min(5400,high-.5);row++) {
+          const h=row+.5, lo=h<mid?p:q, hi=h<mid?q:r;
+          const left=x+(h-y)*slope;
+          const right=gx(lo.x)+(h-gz(lo.z))*(hi.x-lo.x)/(hi.z-lo.z);
+          const start=Math.max(0,Math.floor(Math.min(left,right)));
+          const end=Math.min(side,Math.ceil(Math.max(left,right)));
+          if(end>start) mask.fill(mark,row*side+start,row*side+end);
+        }
+      }
+    }
+    root.traverse(n => { if(n.name.includes("公开地图校区边界")) stamp(n,true); });
+    root.traverse(n => stamp(n));
+    furniture.updateMatrixWorld(true);
+    furniture.traverse(n => stamp(n));
+    const allowed = (x,z) => {
+      const col=Math.floor(gx(x)), row=Math.floor(gz(z));
+      if(col<1 || row<1 || col>=side-1 || row>=5399) return false;
+      for(let n=(row-1)*side+col;n<=(row+1)*side+col;n+=side)
+        if(mask[n-1]!==1 || mask[n]!==1 || mask[n+1]!==1) return false;
+      return true;
+    };
+    const positions=[], colors=[], indices=[];
+    for(let j=0;j<3;j++) {
+      const angle=j*2.0944, dx=Math.cos(angle), dz=Math.sin(angle), k=j*5;
+      for(const [h,w] of [[0,-.014],[0,.014],[.56,-.009],[.56,.009],[1,0]]) {
+        const bend=.024+.094*h*h;
+        positions.push(dx*bend-dz*w,h*(.148+j*.028),dz*bend+dx*w);
+        colors.push(.032+h*.31,.091+h*.44,.013+h*.086);
+      }
+      indices.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+3,k+4);
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+    geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));
+    geo.setIndex(indices);
+    const mat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});
+    const wind={value:0};
+    mat.onBeforeCompile = s => {
+      s.uniforms.uWindTime=wind;
+      s.vertexShader="uniform float uWindTime;\n"+s.vertexShader.replace("#include <begin_vertex>",`
+        vec3 transformed = position;
+        vec3 root=(modelMatrix*instanceMatrix[3]).xyz;
+        float lift=position.y*position.y;
+        float phase=dot(root.xz,vec2(.71,.39))+uWindTime*1.73;
+        transformed.xz+=lift*vec2(.67*sin(phase)+.19*sin(phase*2.17),.32*cos(phase));
+        transformed *= 1.-smoothstep(32.,48.,distance(cameraPosition,root));
+      `);
+    };
+    const blades=new THREE.InstancedMesh(geo,mat,5600);
+    blades.name="镜头草簇";
+    blades.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    blades.frustumCulled=false;
+    blades.count=0;
+    scene.add(blades);
+    const matrix=new THREE.Matrix4();
+    const hash=(x,z) => {
+      let v=Math.imul(x,0x1f123bb5)^Math.imul(z,0x54d4c17d);
+      v=Math.imul(v^(v>>>16),0x45d9f3b);
+      return ((v^(v>>>16))>>>0)/4294967296;
+    };
+    let lastX=Infinity,lastZ=Infinity;
+    function update() {
+      wind.value=time;
+      blades.visible=qualityMode==="high" && camera.position.y<48;
+      if(!blades.visible) return;
+      const {x,z}=camera.position;
+      if((lastX-x)**2+(lastZ-z)**2<3.24) return;
+      lastX=x;lastZ=z;
+      let count=0;
+      // Fixed world lattice with deterministic thinning. Fill near rings first.
+      const cx=Math.floor(x*3),cz=Math.floor(z*3);
+      function emit(ix,iz) {
+        if(count>=5600) return;
+        const seed=hash(ix,iz);
+        const px=(ix+.06+seed*.88)/3, pz=(iz+.06+hash(iz,ix)*.88)/3;
+        const d2=(px-x)**2+(pz-z)**2;
+        if(d2>2304 || hash(ix+913,iz)>Math.min(1,95/(d2+6)) || !allowed(px,pz)) return;
+        matrix.makeRotationY(seed*6.283);
+        matrix.scale(a.setScalar(.62+.67*hash(ix-47,iz)));
+        matrix.setPosition(px,.013,pz);
+        blades.setMatrixAt(count++,matrix);
+      }
+      for(let r=1;r<=145 && count<5600;r++) for(let d=-r;d<r;d++) {
+        emit(cx+d,cz-r);emit(cx-d,cz+r);emit(cx+r,cz+d);emit(cx-r,cz-d);
+      }
+      blades.count=count;
+      blades.instanceMatrix.needsUpdate=true;
+    }
+    return {blades,update,allowed,block(group){group.traverse(n=>stamp(n));lastX=Infinity;}};
+  }
+  let meadow=null;
+
   function injectMacroVariation(mat, kind) {
     if (!mat || mat.userData?._macroInjected) return;
     mat.userData._macroInjected = kind;
@@ -4456,11 +4525,23 @@ vMacroWorldPos = macroWp.xyz;`
       let macroLogic = "";
       if (kind === "grass") {
         macroLogic = `
-float m1 = macroFbm(vMacroWorldPos.xz * 0.038);
-float m2 = macroFbm(vMacroWorldPos.xz * 0.145 + vec2(17.3, -9.1));
-float mComb = (m1 * 0.65 + m2 * 0.35) - 0.5;
-vec3 warmGrass = vec3(1.0 + mComb * 0.18, 1.0 + mComb * 0.12, 1.0 - mComb * 0.08);
-diffuseColor.rgb *= warmGrass;`;
+vec2 ground = vMacroWorldPos.xz;
+float viewM = distance(cameraPosition, vMacroWorldPos);
+float detail = 1. - smoothstep(4.,35.,viewM);
+vec2 diagonal = mat2(.788,.616,-.616,.788) * ground;
+float dry = macroFbm(diagonal*.029 + macroNoise(ground*.06)*.68);
+float mComb = .68*dry + .32*macroFbm(ground*.131) - .5;
+float blade = macroNoise(diagonal * vec2(140.,24.))-.5;
+float stripes = sin(diagonal.x*.83 + dry*.54) * .026;
+#ifdef USE_MAP
+  vec4 wide = texture2D(map, diagonal*.089 + .042*macroNoise(ground*.032));
+  vec4 distant = texture2D(map, ground*.044 + diagonal*.021);
+  vec3 lowBand = mix(wide.rgb,distant.rgb,.48);
+  float band = smoothstep(9.,45.,viewM);
+  diffuseColor.rgb *= mix(vec3(1.),lowBand/max(sampledDiffuseColor.rgb,vec3(.016)),band);
+#endif
+diffuseColor.rgb *= 1. + blade*detail*.34 + stripes*smoothstep(25.,85.,viewM);
+diffuseColor.rgb *= vec3(1.) + vec3(.54,.29,-.14)*mComb;`;
       } else if (kind === "road") {
         macroLogic = `
 float m1 = macroFbm(vMacroWorldPos.xz * 0.075);
@@ -4519,7 +4600,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(surfaceLuma), ${kind === "grass" ?
         )
         .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
 float wet = smoothstep(-.31,.21,mComb);
-roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kind === "grass" ? "0.07" : "0.18"}, .32, 1.);`)
+roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kind === "grass" ? "0.02" : "0.18"}, .32, 1.);`)
         .replace("#include <fog_fragment>", `
 #ifdef USE_FOG
   float coastDepth = vFogDepth * (1.0 + .32 * exp(-max(vMacroWorldPos.y,0.) / 9.));
@@ -4551,6 +4632,7 @@ roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kin
     scene.add(campus.scene);
     scene.add(street.scene);
     campus.scene.updateMatrixWorld(true);
+    meadow=makeMeadow(campus.scene,street.scene);
 
     const seenWindowMats = new Set();
     const seenLampMats = new Set();
@@ -4566,6 +4648,9 @@ roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kin
     };
 
     campus.scene.traverse(node => {
+      if (typeof node.userData.ceremonialSites === "string") {
+        ceremonialSites = JSON.parse(node.userData.ceremonialSites).map(([x, z]) => ({ x, z }));
+      }
       if (node.name?.includes("共享单车") || node.parent?.name?.includes("共享单车")) {
         if (node.isInstancedMesh) {
           for (let i = 0; i < node.count; i++) {
@@ -4598,7 +4683,7 @@ roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kin
         node.receiveShadow = true;
         return;
       }
-      if (node.userData.osm_id) {
+      if (node.userData.osm_id || (node.isMesh && /南一门.*红碑/.test(node.parent?.name || node.name))) {
         const bEntry = { mesh: node, box: new THREE.Box3().setFromObject(node) };
         bodies.push(bEntry);
         for (const hz of heroZones) {
@@ -4656,7 +4741,15 @@ roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kin
               mat.envMapIntensity = 0.55;
             }
             if (grassMacroPattern.test(mat.name)) injectMacroVariation(mat, "grass");
-            else if (roadMacroPattern.test(mat.name)) injectMacroVariation(mat, "road");
+            else if (roadMacroPattern.test(mat.name) && mat.isMeshStandardMaterial) {
+              // Keep aggregate detail, without a grazing-angle wet specular mask.
+              mat.roughnessMap = null;
+              mat.roughness = .97;
+              mat.metalness = 0;
+              mat.normalScale.setScalar(.18);
+              mat.envMapIntensity = .48;
+              mat.needsUpdate = true;
+            }
             else if (/水磨石|石板路|花岗岩/.test(mat.name) && mat.isMeshStandardMaterial) injectMacroVariation(mat, "granite");
             else if (masonryMacroPattern.test(mat.name)) injectMacroVariation(mat, "masonry");
           }
@@ -4821,6 +4914,7 @@ roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kin
         loader.loadAsync(hz.url).then(gltf => {
           hz.heroGroup = gltf.scene;
           hz.heroGroup.updateMatrixWorld(true);
+          meadow?.block(hz.heroGroup);
           const localSeenWin = new Set();
           hz.heroGroup.traverse(n => {
             if (!n.isMesh) return;

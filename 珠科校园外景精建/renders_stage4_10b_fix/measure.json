@@ -1,0 +1,32 @@
+{
+  "model": {
+    "hard_on_asphalt_m2": 0.0,
+    "asphalt_coplanar_faces": 0,
+    "asphalt_overlap_m2": 0.0,
+    "asphalt_area_m2": 143006.02085949684,
+    "asphalt_triangles": 1233,
+    "hard_triangles": 88291,
+    "trees_tested": 1901,
+    "trees_on_paving": 94,
+    "bare_trees_on_hardscape": 0,
+    "procedural_lamp_on_sidewalk": 0,
+    "procedural_lamp_near_base_lamp": 0,
+    "min_lamp_gap_m": 13.184401213490657,
+    "lamp_count": 10
+  },
+  "decoded": {
+    "hard_on_asphalt_m2": 0.0,
+    "asphalt_coplanar_faces": 0,
+    "asphalt_overlap_m2": 0.0,
+    "asphalt_area_m2": 143005.94748951122,
+    "asphalt_triangles": 1233,
+    "hard_triangles": 86878,
+    "trees_tested": 1901,
+    "trees_on_paving": 94,
+    "bare_trees_on_hardscape": 0,
+    "procedural_lamp_on_sidewalk": 0,
+    "procedural_lamp_near_base_lamp": 0,
+    "min_lamp_gap_m": 13.184401213490657,
+    "lamp_count": 10
+  }
+}

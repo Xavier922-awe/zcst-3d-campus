@@ -663,3 +663,31 @@
 - **代码与门禁**：4 个脚本 `py_compile` 与 `git diff --check` 通过；`[RoadGate]` 0 违例、`no_uv_meshes: 0`、`bad_building_solids: []`、`blender_glb_reimport: "passed"`、`street_overlap_m2 = 0.0`、`base_junction = 0`、`plaza_road_intersection_m2 = 0.0`、`landing_overlap_m2 = 0.0`、`curb_overlap_m2 = 0.0`；其余 18 栋受保护 Hero GLB + `street_furniture.glb` 字节级未变。
 - **双路实机验证**：Codex 50 机位定点 + 正常动画页（`live.json` `136` 请求 `0` 失败 `0` 错）及总控独立浏览器实机复验（`50` 请求 `0` 失败、`0` 外链、`0` Console Error）。
 - **下一阶段（Stage 4.9 专项精修，然后再入 Stage 5）**：响应用户最新实景反馈，将集中攻克：① **方案 B 真实草坪升级**（缩回 `3–4m` 高清草皮 UV、恢复微纹理反差 + 双尺度 Shader + 树下/路缘暗影 + `game.js` GPU `InstancedMesh` 镜头周边 3D 风吹立体草簇）；② **游泳馆二楼架空露天双泳池 1:1 重建**；③ **南 1 门及西南片区未建完细节补齐**。
+
+---
+
+## Stage 4.9 + Stage 4.10a + Stage 4.10b & 4.10b-fix：草坪立体草簇、二楼游泳馆、南 1 门与知行楼、田径场 P0 重塑、国学院竹林小道/交流中心广场/西门及全校穿帮根治（2026-12-20）
+
+> 本阶段连续完成四轮高密度 1:1 实景重塑，新增归档 31 张高清实拍/720° 全景/19 级卫星参考图（`参考资料\在线补查\南一门与游泳馆\`、`田径场与全校补查\`、`国学院与外围角落\`、`实验楼与收口补查\`），并针对用户复审检出的 4 类路面/树池/玉兰灯穿帮执行 `Stage 4.10b-fix` 根治，经五维严审与独立浏览器实机复验（`48` 请求 `0` 失败、`0` Console Error）全部通过。
+
+### 1. Stage 4.9：方案 B 真实草坪、二楼架空游泳馆、南 1 门与 7 层知行楼
+- **方案 B 真实草坪 + GPU 3D 风吹立体草簇（`refine_campus.py`、`game.js`）**：草坪 UV 周期缩回 `3.55–3.82m`、恢复微纹理反差与树下/路缘 Contact AO，并在 `game.js` 注入双尺度防平铺 Shader 与镜头周边 GPU `InstancedMesh` 3D 风吹立体草簇（`+0 MB` 包体增量，实测 `64.23 FPS`，`webgl_context_lost: 0`）。
+- **游泳馆 1:1 二楼架空露天双泳池（`build_extra_hero.py` → `youyong_guan.glb` `1.24 MB`，路距 `7.14m`）**：重建一楼陶红砖连窗基座（`z=0→4.3m`）、四角白色混凝土 A 字室外楼梯灯塔、二楼露天双 50m 蓝泳池（`water_z = 4.55m`、`pool_roof_m2 = [0, 0]`）与北侧 2 层陶红砖更衣楼（`renders_stage4_9\pool_2f_compare_sm.png`）。
+- **南 1 门 & 7 层知行楼（继续教育学院，`1314976476`）**：在 `安基东路 × 玉兰路` 建全中国红竖向校名碑（翠绿边+金莲花校徽）、白弧张拉膜雨棚与闸机、弧形红砖圆球门柱围墙、斑马线/黄网格/石墩/岗亭，并将东侧大楼由 `8.5m` 纠偏重建为 7 层 `24.5m` 白框知行楼 + `7-ELEVEN` / `LAWSON` 底商（`south_gate_solid_overlap_m2 = 0.0`、`renders_stage4_9\south_gate1_compare_sm.png`）。
+
+### 2. Stage 4.10a（P0 专项）：田径场 / 风雨足球场 & 东侧运动场群 1:1 重塑
+- **西侧看台与 8 根高杆灯塔**：重塑跨度中央主席台的**白色双层空间管桁架半圆大拱顶（顶高 `14.74m`）**、12 级对称宝蓝/砖红/灰白观众席（`1.38→5.56m`）、陶红砖前挡墙+白护栏、4 西+4 东共 8 根 `25m` 夜景可亮泛光灯塔与东侧铁丝围网（`renders_stage4_10a\track_grandstand_compare_sm.png`）。
+- **8 道跑道与东侧运动场群**：补齐 9 条闭合白跑道线（8 道标准砖红跑道）、14 道双色草皮+黄 7 人线；将东侧南区纠偏为卫星图真实的 **2+4=6 片红框湖蓝内场全围网篮球场**（`trees_on_courts = 0`）、暖棕红运动广场 + 3 条对称绿岛花坛 + 北侧 3 片红蓝排球场（`renders_stage4_10a\track_east_courts_compare_sm.png`）。
+
+### 3. Stage 4.10b + Stage 4.10b-fix：国学院竹林小道/莲花明珠、交流中心广场与西门、全校 4 类穿帮彻底根治
+- **国学院与学术交流中心**：补齐 349 块草坪汀步石板、仿竹护栏、叠石池岸与卵石浅溪、深棕折线亲水木栈桥、昼夜自发光「莲花明珠」水景雕塑；补齐学术交流中心浅灰方石大广场+砖红饰带+蓝毯花岗岩台阶+造型松花坛+合院内庭伞座与西门岗亭道闸；全校 1,076 棵主路乔木统一树干刷白 `1.11–1.19m`（`renders_stage4_10b\guoxue_paths_compare_sm.png`、`exchange_westgate_compare_sm.png`）。
+- **Stage 4.10b-fix 四类几何穿帮根治（`campus-exterior.glb` `23.95 MB`，`renders_stage4_10b_fix\measure.json`）**：
+  - 彻底清除吉林大路沥青 Z-fighting 闪片与研究生院路口灰板吞车道问题（`hard_on_asphalt_m2 = 0.0`、`asphalt_coplanar_faces = 0`、`asphalt_overlap_m2 = 0.0`）；
+  - 全校 94 棵落入硬质石板/广场内的树木 100% 补齐抬高方形花岗岩树池与暗色泥土（`bare_trees_on_hardscape = 0`）；
+  - 收敛 `game.js` 程序化白玉兰灯仅留东门礼仪大道 10 根，彻底消灭堵人行道拐角与混插黑路灯问题（`procedural_lamp_on_sidewalk = 0`、`procedural_lamp_near_base_lamp = 0`、`min_lamp_gap_m = 13.18m`）；
+  - `[RoadGate]` **0 违例**、`no_uv_meshes = 0`、全部 20 栋 Hero GLB + `street_furniture.glb` 完整无损；独立浏览器实机复验 `48` 请求 `0` 失败、`0` Console Error。
+- **下一阶段（由新施工窗口接棒，总控持续严审）**：
+  - **Stage 4.10c**：东南大运动区（五环西南 2 网+6 篮+3 足）、音乐舞蹈学院红砖大广场、南二门与快递站围院、东门假山跌水、天鹅湖莲花望柱白 X 栏杆石桥、高尔夫 16 打位与肾形白沙坑，以及 A* 路网同步全 29+ 地标 & 3D 名牌防透墙遮脸；
+  - **Stage 4.10d**：研究生院（`1306711839`）、西门旁国际交流中心酒店（`20125196`）、实验楼与康园/松园/教师公寓高精补齐；
+  - **Stage 4.11**：游戏场景画风调色升级 + 前端 UI 重新设计；
+  - **Stage 5**：全校 WebP/Draco 轻量化压制 + Cloudflare Pages 公网发布。
