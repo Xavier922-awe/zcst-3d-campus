@@ -4567,20 +4567,21 @@ vMacroWorldPos = macroWp.xyz;`
 vec2 ground = vMacroWorldPos.xz;
 float viewM = distance(cameraPosition, vMacroWorldPos);
 float detail = 1. - smoothstep(4.,35.,viewM);
-vec2 diagonal = mat2(.788,.616,-.616,.788) * ground;
-float dry = macroFbm(diagonal*.029 + macroNoise(ground*.06)*.68);
-float mComb = .68*dry + .32*macroFbm(ground*.131) - .5;
-float blade = macroNoise(diagonal * vec2(140.,24.))-.5;
-float stripes = sin(diagonal.x*.83 + dry*.54) * .026;
+vec2 warp = vec2(macroFbm(ground*.015),macroFbm(ground*.022+vec2(31.,-72.)));
+vec2 field = ground + (warp-.5)*14.;
+vec2 diagonal = mat2(.788,.616,-.616,.788)*field;
+float low = macroFbm(diagonal*.031+warp);
+float mComb = .66*low+.34*macroFbm(field*.128)-.5;
+float blade = macroNoise(field*vec2(110.,37.))-.5;
 #ifdef USE_MAP
-  vec4 wide = texture2D(map, diagonal*.089 + .042*macroNoise(ground*.032));
-  vec4 distant = texture2D(map, ground*.044 + diagonal*.021);
-  vec3 lowBand = mix(wide.rgb,distant.rgb,.48);
-  float band = smoothstep(9.,45.,viewM);
-  diffuseColor.rgb *= mix(vec3(1.),lowBand/max(sampledDiffuseColor.rgb,vec3(.016)),band);
+  vec3 nearGrass = texture2D(map,diagonal*.273).rgb;
+  vec3 softGrass = texture2D(map,field*.099+diagonal*.017).rgb;
+  vec3 turf = mix(softGrass,nearGrass,detail);
+  diffuseColor.rgb *= turf/max(sampledDiffuseColor.rgb,vec3(.016));
 #endif
-diffuseColor.rgb *= 1. + blade*detail*.34 + stripes*smoothstep(25.,85.,viewM);
-diffuseColor.rgb *= vec3(1.) + vec3(.54,.29,-.14)*mComb;`;
+float hue = smoothstep(-.32,.32,mComb);
+diffuseColor.rgb *= mix(vec3(1.11,.90,.76),vec3(.86,1.04,.91),hue)
+  * (1. + blade*detail*.26 + mComb*.32);`;
       } else if (kind === "road") {
         macroLogic = `
 float m1 = macroFbm(vMacroWorldPos.xz * 0.075);

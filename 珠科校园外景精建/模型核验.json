@@ -16,7 +16,7 @@
     "外观照片已匹配": 24
   },
   "blender": "4.5.16 LTS",
-  "mesh_objects": 4316,
+  "mesh_objects": 5090,
   "no_uv_meshes": 0,
   "bad_building_solids": [],
   "height_bases": {
@@ -30,15 +30,15 @@
     "west grandstand service rooms": 3,
     "field check (open-air pool + north annex)": 1
   },
-  "glb_bytes": 25614808,
-  "glb_mb": 24.43,
-  "glb_gpu_instance_groups": 37,
-  "glb_vegetation_instances": 2948,
-  "glb_nodes": 480,
-  "glb_meshes": 476,
-  "glb_materials": 173,
-  "glb_images": 92,
-  "glb_triangles_unique": 2394803,
-  "glb_triangles_with_instances": 4061771,
+  "glb_bytes": 26038844,
+  "glb_mb": 24.83,
+  "glb_gpu_instance_groups": 44,
+  "glb_vegetation_instances": 2978,
+  "glb_nodes": 490,
+  "glb_meshes": 483,
+  "glb_materials": 183,
+  "glb_images": 97,
+  "glb_triangles_unique": 2451958,
+  "glb_triangles_with_instances": 4143568,
   "blender_glb_reimport": "passed"
 }
