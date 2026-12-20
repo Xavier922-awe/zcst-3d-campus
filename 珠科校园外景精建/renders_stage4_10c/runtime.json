@@ -1,0 +1,364 @@
+{
+  "url": "http://127.0.0.1:8788/game/index.html (verified via isolated ThreadingHTTPServer)",
+  "requests": 94,
+  "failed": 0,
+  "failures": [],
+  "console_errors": 0,
+  "console": [],
+  "page_errors": 0,
+  "page_error_list": [],
+  "context_lost": 0,
+  "roadLampCollisions": 0,
+  "procedural_lamp_on_sidewalk": 0,
+  "procedural_lamp_near_base_lamp": 0,
+  "locations_count": 31,
+  "teleports_verified": {
+    "东门": {
+      "playerPos": [
+        326,
+        0.27,
+        626
+      ]
+    },
+    "南二门": {
+      "playerPos": [
+        -478.4,
+        0.27,
+        1272
+      ]
+    },
+    "高尔夫球场": {
+      "playerPos": [
+        -121,
+        0.27,
+        1164
+      ]
+    },
+    "雅韵楼（音乐舞蹈学院）": {
+      "playerPos": [
+        -286,
+        0.27,
+        1272
+      ]
+    },
+    "国学院景观阁": {
+      "playerPos": [
+        -320,
+        0.27,
+        158
+      ]
+    }
+  },
+  "labels_east_overlook": [
+    {
+      "name": "博文楼",
+      "dist": 139,
+      "opacity": 1,
+      "isQuest": false,
+      "rect": [
+        146,
+        273,
+        245,
+        298
+      ]
+    }
+  ],
+  "labels_during_nav": [
+    {
+      "name": "高尔夫球场",
+      "dist": 375,
+      "opacity": 1,
+      "isQuest": true,
+      "rect": [
+        521,
+        289,
+        645,
+        314
+      ]
+    }
+  ],
+  "nav_tests": {
+    "南二门->高尔夫球场": {
+      "active": true,
+      "name": "高尔夫球场",
+      "pts": 7
+    },
+    "南二门->膳香园（新饭）": {
+      "active": true,
+      "name": "膳香园（新饭）",
+      "pts": 33
+    },
+    "南二门->雅韵楼（音乐舞蹈学院）": {
+      "active": true,
+      "name": "雅韵楼（音乐舞蹈学院）",
+      "pts": 9
+    },
+    "南二门->弘毅楼（六教）": {
+      "active": true,
+      "name": "弘毅楼（六教）",
+      "pts": 40
+    },
+    "南二门->游泳馆": {
+      "active": true,
+      "name": "游泳馆",
+      "pts": 16
+    }
+  },
+  "active_heroes": {
+    "web_se_sports": [
+      "yayun-yinyue",
+      "wuhuan-gym",
+      "zhuyuan-dorms",
+      "golf-center"
+    ],
+    "web_yayun_plaza": [
+      "yayun-yinyue",
+      "wuhuan-gym",
+      "zhuyuan-dorms",
+      "golf-center"
+    ],
+    "web_south2_gate": [
+      "yayun-yinyue",
+      "wuhuan-gym",
+      "zhuyuan-dorms"
+    ],
+    "web_golf_range": [
+      "yayun-yinyue",
+      "wuhuan-gym",
+      "zhuyuan-dorms",
+      "golf-center"
+    ],
+    "web_golf_bunker": [
+      "yayun-yinyue",
+      "wuhuan-gym",
+      "zhuyuan-dorms",
+      "golf-center"
+    ],
+    "web_east_rockery": [
+      "library",
+      "mingde",
+      "bowen",
+      "zhishan",
+      "meiyuan-dorms",
+      "guiyuan-dorms"
+    ],
+    "web_swan_bridge": [
+      "library",
+      "mingde",
+      "bowen",
+      "zhishan",
+      "minxue-shiyan",
+      "meiyuan-dorms",
+      "rongyuan-west-dorms"
+    ]
+  },
+  "state": {
+    "loaded": true,
+    "cinema": {
+      "active": false,
+      "paused": false,
+      "index": 0,
+      "elapsed": 0,
+      "eye": [
+        86,
+        2.6,
+        488
+      ]
+    },
+    "tod": "morning",
+    "qualityMode": "smooth",
+    "cameraMode": "third",
+    "labelsEnabled": true,
+    "visibleLabelCount": 1,
+    "minimapReady": true,
+    "minimapImageLoaded": true,
+    "selectedCollege": null,
+    "selectedCollegeBatch": null,
+    "onboardingStep": 1,
+    "onboardingComplete": false,
+    "stage": "step-1",
+    "bodiesCount": 271,
+    "roadMeshesCount": 5,
+    "waterCount": 8,
+    "waterCenters": [
+      {
+        "name": "水体_·_天鹅湖",
+        "x": -43,
+        "z": 112.7
+      },
+      {
+        "name": "水体_·_165468928",
+        "x": 134.7,
+        "z": -167.8
+      },
+      {
+        "name": "水体_·_水滴湖",
+        "x": -180.8,
+        "z": 759.9
+      },
+      {
+        "name": "水体_·_莲花湖",
+        "x": -167.2,
+        "z": 435.3
+      },
+      {
+        "name": "水体_·_226149975",
+        "x": -814.8,
+        "z": 1072
+      },
+      {
+        "name": "水体_·_1469350842",
+        "x": -397.9,
+        "z": 204.2
+      },
+      {
+        "name": "水体_·_图书馆荷花池",
+        "x": 367.4,
+        "z": 193.5
+      },
+      {
+        "name": "水体_·_游泳馆双泳池",
+        "x": -663.5,
+        "z": 908.7
+      }
+    ],
+    "windowMatCount": 21,
+    "lampCount": 10,
+    "roadLampCollisions": 0,
+    "bikeCount": 160,
+    "isRidingBike": false,
+    "nearBike": false,
+    "hasNavGraph": true,
+    "navActive": false,
+    "navTarget": "",
+    "lastQaMode": "local",
+    "lastQaActionCount": 0,
+    "playerPos": [
+      76,
+      0.27,
+      480
+    ],
+    "cameraPos": [
+      86,
+      2.6,
+      488
+    ],
+    "heroVisible": true,
+    "heroAnim": "Idle",
+    "heroAnimNames": [
+      "Idle",
+      "Run",
+      "Walk",
+      "Wave"
+    ],
+    "pixelRatio": 1,
+    "shadowEnabled": true,
+    "shadowMapRes": 1024,
+    "postProcessingEnabled": false,
+    "gtaoEnabled": false,
+    "bloomEnabled": false,
+    "fogType": "FogExp2",
+    "heroStreaming": [
+      {
+        "id": "hongyi-liujiao",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "library",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "guoxue",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "mingde",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "bowen",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "zhishan",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "minxue-shiyan",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "yayun-yinyue",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "wuhuan-gym",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "jiufan-canteen",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "shanxiang-canteen",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "huide-west",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "huide-east",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "meiyuan-dorms",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "guiyuan-dorms",
+        "state": "ready",
+        "visible": true
+      },
+      {
+        "id": "rongyuan-west-dorms",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "rongyuan-east-dorms",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "zhuyuan-dorms",
+        "state": "ready",
+        "visible": false
+      },
+      {
+        "id": "youyong-guan",
+        "state": "idle",
+        "visible": false
+      },
+      {
+        "id": "golf-center",
+        "state": "ready",
+        "visible": false
+      }
+    ]
+  }
+}

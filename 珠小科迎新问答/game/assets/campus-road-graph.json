@@ -142,9 +142,10 @@
     },
     {
       "id": "n23",
-      "x": 235.676,
-      "z": -77.835,
-      "kind": "osm"
+      "x": 235.7,
+      "z": -77.8,
+      "kind": "landmark",
+      "name": "实验楼"
     },
     {
       "id": "n24",
@@ -676,9 +677,10 @@
     },
     {
       "id": "n112",
-      "x": -509.276,
-      "z": 484.638,
-      "kind": "osm"
+      "x": -509.3,
+      "z": 484.6,
+      "kind": "landmark",
+      "name": "桂园"
     },
     {
       "id": "n113",
@@ -1066,9 +1068,10 @@
     },
     {
       "id": "n177",
-      "x": -717.366,
-      "z": 896.794,
-      "kind": "osm"
+      "x": -717.4,
+      "z": 896.8,
+      "kind": "landmark",
+      "name": "游泳馆"
     },
     {
       "id": "n178",
@@ -1150,9 +1153,10 @@
     },
     {
       "id": "n191",
-      "x": -406.773,
-      "z": 841.819,
-      "kind": "osm"
+      "x": -406.8,
+      "z": 841.8,
+      "kind": "landmark",
+      "name": "康园"
     },
     {
       "id": "n192",
@@ -1948,9 +1952,10 @@
     },
     {
       "id": "n324",
-      "x": -404.112,
-      "z": 517.939,
-      "kind": "osm"
+      "x": -404.1,
+      "z": 517.9,
+      "kind": "landmark",
+      "name": "松园"
     },
     {
       "id": "n325",
@@ -3040,123 +3045,287 @@
     },
     {
       "id": "n506",
+      "x": 424.758,
+      "z": -504.273,
+      "kind": "plaza"
+    },
+    {
+      "id": "n507",
+      "x": 484.926,
+      "z": -443.232,
+      "kind": "plaza"
+    },
+    {
+      "id": "n508",
+      "x": 470.354,
+      "z": -332.644,
+      "kind": "plaza"
+    },
+    {
+      "id": "n509",
+      "x": -758.519,
+      "z": 1215.676,
+      "kind": "plaza"
+    },
+    {
+      "id": "n510",
       "x": -429.0,
       "z": 760.7,
       "kind": "landmark",
       "name": "第一饭堂"
     },
     {
-      "id": "n507",
+      "id": "n511",
+      "x": -578.454,
+      "z": 604.471,
+      "kind": "plaza"
+    },
+    {
+      "id": "n512",
+      "x": -594.228,
+      "z": 740.716,
+      "kind": "plaza"
+    },
+    {
+      "id": "n513",
+      "x": -525.43,
+      "z": 1008.273,
+      "kind": "plaza"
+    },
+    {
+      "id": "n514",
       "x": 246.688,
       "z": 586.967,
       "kind": "plaza"
     },
     {
-      "id": "n508",
+      "id": "n515",
       "x": 283.056,
       "z": 608.189,
       "kind": "plaza"
     },
     {
-      "id": "n509",
+      "id": "n516",
       "x": -173.231,
       "z": 977.262,
       "kind": "plaza"
     },
     {
-      "id": "n510",
+      "id": "n517",
+      "x": -186.236,
+      "z": 1127.475,
+      "kind": "plaza"
+    },
+    {
+      "id": "n518",
       "x": 96.648,
       "z": 266.402,
       "kind": "plaza"
     },
     {
-      "id": "n511",
+      "id": "n519",
       "x": 160.588,
       "z": 72.561,
       "kind": "plaza"
     },
     {
-      "id": "n512",
+      "id": "n520",
+      "x": 543.0,
+      "z": -679.6,
+      "kind": "landmark",
+      "name": "榕园"
+    },
+    {
+      "id": "n521",
+      "x": 610.261,
+      "z": -775.692,
+      "kind": "plaza"
+    },
+    {
+      "id": "n522",
+      "x": -309.019,
+      "z": 166.123,
+      "kind": "plaza"
+    },
+    {
+      "id": "n523",
       "x": -147.6,
       "z": -31.0,
       "kind": "landmark",
       "name": "梅园宿舍区"
     },
     {
-      "id": "n513",
-      "x": -302.6,
-      "z": 836.8,
-      "kind": "landmark",
-      "name": "兰园宿舍区"
+      "id": "n524",
+      "x": 28.197,
+      "z": -259.627,
+      "kind": "plaza"
     },
     {
-      "id": "n514",
+      "id": "n525",
       "x": 322.845,
       "z": 631.409,
       "kind": "plaza"
     },
     {
-      "id": "n515",
+      "id": "n526",
+      "x": -478.4,
+      "z": 1272.0,
+      "kind": "landmark",
+      "name": "南二门"
+    },
+    {
+      "id": "n527",
       "x": 326.0,
       "z": 626.0,
       "kind": "landmark",
       "name": "东门"
     },
     {
-      "id": "n516",
+      "id": "n528",
       "x": 282.0,
       "z": 610.0,
       "kind": "landmark",
       "name": "东门地球仪"
     },
     {
-      "id": "n517",
+      "id": "n529",
+      "x": 242.0,
+      "z": 595.0,
+      "kind": "landmark",
+      "name": "迎新演示点"
+    },
+    {
+      "id": "n530",
       "x": 198.6,
       "z": 92.6,
       "kind": "landmark",
       "name": "图书馆"
     },
     {
-      "id": "n518",
+      "id": "n531",
       "x": -62.0,
       "z": 347.7,
       "kind": "landmark",
       "name": "明德楼"
     },
     {
-      "id": "n519",
+      "id": "n532",
       "x": 24.0,
       "z": 66.2,
       "kind": "landmark",
       "name": "博文楼"
     },
     {
-      "id": "n520",
+      "id": "n533",
       "x": 212.0,
       "z": 288.4,
       "kind": "landmark",
       "name": "至善楼"
     },
     {
-      "id": "n521",
+      "id": "n534",
       "x": -514.0,
       "z": 362.8,
       "kind": "landmark",
       "name": "国学院"
     },
     {
-      "id": "n522",
+      "id": "n535",
+      "x": -320.0,
+      "z": 158.0,
+      "kind": "landmark",
+      "name": "国学院景观阁"
+    },
+    {
+      "id": "n536",
+      "x": -286.0,
+      "z": 1272.0,
+      "kind": "landmark",
+      "name": "雅韵楼（音乐舞蹈学院）"
+    },
+    {
+      "id": "n537",
+      "x": 425.0,
+      "z": -504.0,
+      "kind": "landmark",
+      "name": "膳香园（新饭）"
+    },
+    {
+      "id": "n538",
       "x": -166.8,
       "z": 965.6,
       "kind": "landmark",
       "name": "五环体育馆"
     },
     {
-      "id": "n523",
-      "x": 242.0,
-      "z": 595.0,
+      "id": "n539",
+      "x": 28.0,
+      "z": -250.0,
       "kind": "landmark",
-      "name": "迎新演示点"
+      "name": "怀德楼"
+    },
+    {
+      "id": "n540",
+      "x": 460.0,
+      "z": -441.0,
+      "kind": "landmark",
+      "name": "弘毅楼（六教）"
+    },
+    {
+      "id": "n541",
+      "x": 490.0,
+      "z": -320.0,
+      "kind": "landmark",
+      "name": "吉林大学研究生院（卓越工程师学院）"
+    },
+    {
+      "id": "n542",
+      "x": -685.0,
+      "z": 744.75,
+      "kind": "landmark",
+      "name": "田径场看台"
+    },
+    {
+      "id": "n543",
+      "x": -756.7,
+      "z": 1208.1,
+      "kind": "landmark",
+      "name": "南一门（知行楼）"
+    },
+    {
+      "id": "n544",
+      "x": -584.0,
+      "z": 603.0,
+      "kind": "landmark",
+      "name": "西门"
+    },
+    {
+      "id": "n545",
+      "x": -491.0,
+      "z": 220.0,
+      "kind": "landmark",
+      "name": "国际交流中心（学术交流中心）"
+    },
+    {
+      "id": "n546",
+      "x": -520.0,
+      "z": 1005.0,
+      "kind": "landmark",
+      "name": "竹园"
+    },
+    {
+      "id": "n547",
+      "x": 630.0,
+      "z": -780.0,
+      "kind": "landmark",
+      "name": "教师公寓"
+    },
+    {
+      "id": "n548",
+      "x": -121.0,
+      "z": 1164.0,
+      "kind": "landmark",
+      "name": "高尔夫球场"
     }
   ],
   "edges": [
@@ -3337,8 +3506,15 @@
     },
     {
       "from": "n49",
+      "to": "n506",
+      "weight": 89.205,
+      "kind": "osm",
+      "roadName": "吉林大路"
+    },
+    {
+      "from": "n506",
       "to": "n50",
-      "weight": 129.595,
+      "weight": 40.39,
       "kind": "osm",
       "roadName": "吉林大路"
     },
@@ -3405,8 +3581,14 @@
     },
     {
       "from": "n7",
+      "to": "n507",
+      "weight": 41.249,
+      "kind": "osm"
+    },
+    {
+      "from": "n507",
       "to": "n35",
-      "weight": 73.34,
+      "weight": 32.091,
       "kind": "osm"
     },
     {
@@ -3423,8 +3605,14 @@
     },
     {
       "from": "n47",
+      "to": "n508",
+      "weight": 131.691,
+      "kind": "osm"
+    },
+    {
+      "from": "n508",
       "to": "n55",
-      "weight": 140.118,
+      "weight": 8.426,
       "kind": "osm"
     },
     {
@@ -3448,13 +3636,13 @@
     {
       "from": "n23",
       "to": "n60",
-      "weight": 63.166,
+      "weight": 63.162,
       "kind": "osm"
     },
     {
       "from": "n13",
       "to": "n23",
-      "weight": 50.204,
+      "weight": 50.211,
       "kind": "osm"
     },
     {
@@ -3715,8 +3903,15 @@
     },
     {
       "from": "n92",
+      "to": "n509",
+      "weight": 10.449,
+      "kind": "osm",
+      "roadName": "安基东路"
+    },
+    {
+      "from": "n509",
       "to": "n453",
-      "weight": 11.481,
+      "weight": 1.033,
       "kind": "osm",
       "roadName": "安基东路"
     },
@@ -4022,7 +4217,7 @@
     {
       "from": "n191",
       "to": "n195",
-      "weight": 30.725,
+      "weight": 30.697,
       "kind": "osm"
     },
     {
@@ -4033,12 +4228,12 @@
     },
     {
       "from": "n193",
-      "to": "n506",
+      "to": "n510",
       "weight": 11.379,
       "kind": "osm"
     },
     {
-      "from": "n506",
+      "from": "n510",
       "to": "n201",
       "weight": 10.374,
       "kind": "osm"
@@ -4134,14 +4329,14 @@
     {
       "from": "n177",
       "to": "n196",
-      "weight": 38.576,
+      "weight": 38.568,
       "kind": "osm",
       "roadName": "玉兰路"
     },
     {
       "from": "n177",
       "to": "n182",
-      "weight": 25.235,
+      "weight": 25.237,
       "kind": "osm",
       "roadName": "玉兰路"
     },
@@ -4176,14 +4371,14 @@
     {
       "from": "n172",
       "to": "n191",
-      "weight": 76.987,
+      "weight": 77.002,
       "kind": "osm",
       "roadName": "青竹路"
     },
     {
       "from": "n191",
       "to": "n317",
-      "weight": 20.892,
+      "weight": 20.877,
       "kind": "osm",
       "roadName": "青竹路"
     },
@@ -4500,8 +4695,15 @@
     },
     {
       "from": "n235",
+      "to": "n511",
+      "weight": 20.32,
+      "kind": "osm",
+      "roadName": "丹桂路"
+    },
+    {
+      "from": "n511",
       "to": "n308",
-      "weight": 23.74,
+      "weight": 3.42,
       "kind": "osm",
       "roadName": "丹桂路"
     },
@@ -4535,8 +4737,15 @@
     },
     {
       "from": "n255",
+      "to": "n512",
+      "weight": 55.064,
+      "kind": "osm",
+      "roadName": "丹桂路"
+    },
+    {
+      "from": "n512",
       "to": "n296",
-      "weight": 62.279,
+      "weight": 7.215,
       "kind": "osm",
       "roadName": "丹桂路"
     },
@@ -4584,8 +4793,15 @@
     },
     {
       "from": "n233",
+      "to": "n513",
+      "weight": 5.782,
+      "kind": "osm",
+      "roadName": "丹桂路"
+    },
+    {
+      "from": "n513",
       "to": "n245",
-      "weight": 17.69,
+      "weight": 11.908,
       "kind": "osm",
       "roadName": "丹桂路"
     },
@@ -4676,13 +4892,13 @@
     },
     {
       "from": "n312",
-      "to": "n507",
+      "to": "n514",
       "weight": 33.026,
       "kind": "osm",
       "roadName": "椰风路"
     },
     {
-      "from": "n507",
+      "from": "n514",
       "to": "n423",
       "weight": 182.127,
       "kind": "osm",
@@ -4690,13 +4906,13 @@
     },
     {
       "from": "n312",
-      "to": "n508",
+      "to": "n515",
       "weight": 9.081,
       "kind": "osm",
       "roadName": "椰风路"
     },
     {
-      "from": "n508",
+      "from": "n515",
       "to": "n435",
       "weight": 11.01,
       "kind": "osm",
@@ -4846,14 +5062,14 @@
     {
       "from": "n324",
       "to": "n328",
-      "weight": 108.001,
+      "weight": 108.041,
       "kind": "osm",
       "roadName": "金槐路"
     },
     {
       "from": "n320",
       "to": "n324",
-      "weight": 114.863,
+      "weight": 114.823,
       "kind": "osm",
       "roadName": "金槐路"
     },
@@ -4942,12 +5158,12 @@
     },
     {
       "from": "n333",
-      "to": "n509",
+      "to": "n516",
       "weight": 61.28,
       "kind": "osm"
     },
     {
-      "from": "n509",
+      "from": "n516",
       "to": "n383",
       "weight": 123.063,
       "kind": "osm"
@@ -4960,8 +5176,14 @@
     },
     {
       "from": "n332",
+      "to": "n517",
+      "weight": 58.975,
+      "kind": "osm"
+    },
+    {
+      "from": "n517",
       "to": "n334",
-      "weight": 118.965,
+      "weight": 59.991,
       "kind": "osm"
     },
     {
@@ -5161,13 +5383,13 @@
     },
     {
       "from": "n59",
-      "to": "n510",
+      "to": "n518",
       "weight": 8.307,
       "kind": "osm",
       "roadName": "紫荊路"
     },
     {
-      "from": "n510",
+      "from": "n518",
       "to": "n149",
       "weight": 25.234,
       "kind": "osm",
@@ -5196,13 +5418,13 @@
     },
     {
       "from": "n4",
-      "to": "n511",
+      "to": "n519",
       "weight": 28.095,
       "kind": "osm",
       "roadName": "紫荊路"
     },
     {
-      "from": "n511",
+      "from": "n519",
       "to": "n53",
       "weight": 25.025,
       "kind": "osm",
@@ -5375,8 +5597,14 @@
     },
     {
       "from": "n209",
+      "to": "n520",
+      "weight": 52.132,
+      "kind": "osm"
+    },
+    {
+      "from": "n520",
       "to": "n351",
-      "weight": 94.66,
+      "weight": 42.528,
       "kind": "osm"
     },
     {
@@ -5405,8 +5633,14 @@
     },
     {
       "from": "n358",
+      "to": "n521",
+      "weight": 6.454,
+      "kind": "osm"
+    },
+    {
+      "from": "n521",
       "to": "n360",
-      "weight": 46.646,
+      "weight": 40.191,
       "kind": "osm"
     },
     {
@@ -5662,14 +5896,14 @@
     {
       "from": "n112",
       "to": "n142",
-      "weight": 51.418,
+      "weight": 51.445,
       "kind": "osm",
       "roadName": "丹桂路"
     },
     {
       "from": "n107",
       "to": "n112",
-      "weight": 52.15,
+      "weight": 52.125,
       "kind": "osm",
       "roadName": "丹桂路"
     },
@@ -5703,8 +5937,15 @@
     },
     {
       "from": "n98",
+      "to": "n522",
+      "weight": 4.827,
+      "kind": "osm",
+      "roadName": "丹桂路"
+    },
+    {
+      "from": "n522",
       "to": "n130",
-      "weight": 59.247,
+      "weight": 54.42,
       "kind": "osm",
       "roadName": "丹桂路"
     },
@@ -5731,13 +5972,13 @@
     },
     {
       "from": "n104",
-      "to": "n512",
+      "to": "n523",
       "weight": 33.325,
       "kind": "osm",
       "roadName": "丹桂路"
     },
     {
-      "from": "n512",
+      "from": "n523",
       "to": "n140",
       "weight": 37.676,
       "kind": "osm",
@@ -5821,8 +6062,14 @@
     },
     {
       "from": "n265",
+      "to": "n524",
+      "weight": 5.399,
+      "kind": "osm"
+    },
+    {
+      "from": "n524",
       "to": "n311",
-      "weight": 76.436,
+      "weight": 71.037,
       "kind": "osm"
     },
     {
@@ -6023,15 +6270,8 @@
     },
     {
       "from": "n275",
-      "to": "n513",
-      "weight": 37.348,
-      "kind": "osm",
-      "roadName": "吉林大路"
-    },
-    {
-      "from": "n513",
       "to": "n495",
-      "weight": 13.475,
+      "weight": 50.823,
       "kind": "osm",
       "roadName": "吉林大路"
     },
@@ -6493,13 +6733,13 @@
     },
     {
       "from": "n262",
-      "to": "n514",
+      "to": "n525",
       "weight": 12.372,
       "kind": "osm",
       "roadName": "椰风路"
     },
     {
-      "from": "n514",
+      "from": "n525",
       "to": "n304",
       "weight": 5.784,
       "kind": "osm",
@@ -6710,8 +6950,15 @@
     },
     {
       "from": "n11",
+      "to": "n526",
+      "weight": 167.602,
+      "kind": "osm",
+      "roadName": "吉林大路"
+    },
+    {
+      "from": "n526",
       "to": "n446",
-      "weight": 178.437,
+      "weight": 10.835,
       "kind": "osm",
       "roadName": "吉林大路"
     },
@@ -7019,75 +7266,174 @@
       "roadName": "金海东路"
     },
     {
-      "from": "n514",
-      "to": "n515",
+      "from": "n525",
+      "to": "n527",
       "weight": 6.262,
       "kind": "plaza_connector"
     },
     {
-      "from": "n508",
-      "to": "n516",
+      "from": "n515",
+      "to": "n528",
       "weight": 2.096,
       "kind": "plaza_connector"
     },
     {
-      "from": "n511",
-      "to": "n517",
+      "from": "n514",
+      "to": "n529",
+      "weight": 9.301,
+      "kind": "plaza_connector"
+    },
+    {
+      "from": "n519",
+      "to": "n530",
       "weight": 42.971,
       "kind": "plaza_connector"
     },
     {
       "from": "n117",
-      "to": "n518",
+      "to": "n531",
       "weight": 99.707,
       "kind": "plaza_connector"
     },
     {
       "from": "n61",
-      "to": "n519",
+      "to": "n532",
       "weight": 101.287,
       "kind": "plaza_connector"
     },
     {
-      "from": "n510",
-      "to": "n520",
+      "from": "n518",
+      "to": "n533",
       "weight": 117.431,
       "kind": "plaza_connector"
     },
     {
       "from": "n282",
-      "to": "n521",
+      "to": "n534",
       "weight": 34.793,
       "kind": "plaza_connector"
     },
     {
-      "from": "n509",
-      "to": "n522",
+      "from": "n522",
+      "to": "n535",
+      "weight": 13.659,
+      "kind": "plaza_connector"
+    },
+    {
+      "from": "n335",
+      "to": "n536",
+      "weight": 13.949,
+      "kind": "plaza_connector"
+    },
+    {
+      "from": "n506",
+      "to": "n537",
+      "weight": 0.365,
+      "kind": "plaza_connector"
+    },
+    {
+      "from": "n516",
+      "to": "n538",
       "weight": 13.318,
       "kind": "plaza_connector"
     },
     {
+      "from": "n524",
+      "to": "n539",
+      "weight": 9.629,
+      "kind": "plaza_connector"
+    },
+    {
       "from": "n507",
-      "to": "n523",
-      "weight": 9.301,
+      "to": "n540",
+      "weight": 25.026,
+      "kind": "plaza_connector"
+    },
+    {
+      "from": "n508",
+      "to": "n541",
+      "weight": 23.363,
+      "kind": "plaza_connector"
+    },
+    {
+      "from": "n512",
+      "to": "n542",
+      "weight": 90.862,
+      "kind": "plaza_connector"
+    },
+    {
+      "from": "n509",
+      "to": "n543",
+      "weight": 7.791,
+      "kind": "plaza_connector"
+    },
+    {
+      "from": "n511",
+      "to": "n544",
+      "weight": 5.738,
+      "kind": "plaza_connector"
+    },
+    {
+      "from": "n469",
+      "to": "n545",
+      "weight": 228.816,
+      "kind": "plaza_connector"
+    },
+    {
+      "from": "n513",
+      "to": "n546",
+      "weight": 6.34,
+      "kind": "plaza_connector"
+    },
+    {
+      "from": "n521",
+      "to": "n547",
+      "weight": 20.204,
+      "kind": "plaza_connector"
+    },
+    {
+      "from": "n517",
+      "to": "n548",
+      "weight": 74.765,
       "kind": "plaza_connector"
     }
   ],
   "landmarks": {
-    "东门": "n515",
-    "东门地球仪": "n516",
-    "图书馆": "n517",
-    "明德楼": "n518",
-    "博文楼": "n519",
-    "至善楼": "n520",
-    "国学院": "n521",
-    "五环体育馆": "n522",
-    "第一饭堂": "n506",
-    "梅园宿舍区": "n512",
-    "兰园宿舍区": "n513",
-    "迎新演示点": "n523",
-    "start": "n515",
-    "globe": "n516",
-    "welcome": "n523"
+    "东门": "n527",
+    "东门地球仪": "n528",
+    "迎新演示点": "n529",
+    "图书馆": "n530",
+    "明德楼": "n531",
+    "博文楼": "n532",
+    "至善楼": "n533",
+    "国学院": "n534",
+    "国学院景观阁": "n535",
+    "实验楼": "n23",
+    "雅韵楼（音乐舞蹈学院）": "n536",
+    "第一饭堂": "n510",
+    "膳香园（新饭）": "n537",
+    "五环体育馆": "n538",
+    "梅园宿舍区": "n523",
+    "怀德楼": "n539",
+    "弘毅楼（六教）": "n540",
+    "吉林大学研究生院（卓越工程师学院）": "n541",
+    "田径场看台": "n542",
+    "南一门（知行楼）": "n543",
+    "游泳馆": "n177",
+    "西门": "n544",
+    "国际交流中心（学术交流中心）": "n545",
+    "竹园": "n546",
+    "榕园": "n520",
+    "教师公寓": "n547",
+    "松园": "n324",
+    "桂园": "n112",
+    "康园": "n191",
+    "南二门": "n526",
+    "高尔夫球场": "n548",
+    "start": "n527",
+    "globe": "n528",
+    "welcome": "n529",
+    "迎新报到服务区": "n529",
+    "兰园宿舍区": "n546"
   }
 }

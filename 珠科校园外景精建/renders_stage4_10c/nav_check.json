@@ -1,0 +1,373 @@
+{
+  "status": "PASSED",
+  "landmarks_expected": 31,
+  "landmarks_verified": 31,
+  "all_pairs_connected": 465,
+  "expected_pairs": 465,
+  "single_component": true,
+  "zero_building_crossings": true,
+  "zero_water_crossings": true,
+  "summary": {
+    "nodes_total": 549,
+    "node_kinds": {
+      "osm": 501,
+      "landmark": 31,
+      "plaza": 17
+    },
+    "edges_total": 623,
+    "edge_kinds": {
+      "osm": 601,
+      "plaza_connector": 22
+    },
+    "landmarks_total": 36,
+    "bfs_reachable": 549,
+    "astar_pairs_verified": 465,
+    "astar_total_hops": 11428,
+    "min_osm_bldg_clearance_m": 0.754,
+    "min_osm_water_clearance_m": 12.231,
+    "min_osm_globe_clearance_m": 2.86,
+    "min_plaza_bldg_clearance_m": 4.949,
+    "min_plaza_water_clearance_m": 10.865,
+    "min_plaza_globe_clearance_m": 3.447,
+    "min_plaza_sport_clearance_m": 0.0
+  },
+  "from_east_gate": {
+    "东门": {
+      "node": "n527",
+      "hops": 0,
+      "dist_m": 0.0,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "东门地球仪": {
+      "node": "n528",
+      "pos_xz": [
+        282.0,
+        610.0
+      ],
+      "hops": 6,
+      "dist_m": 54.4,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "迎新演示点": {
+      "node": "n529",
+      "pos_xz": [
+        242.0,
+        595.0
+      ],
+      "hops": 8,
+      "dist_m": 103.7,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "图书馆": {
+      "node": "n530",
+      "pos_xz": [
+        198.6,
+        92.6
+      ],
+      "hops": 21,
+      "dist_m": 760.2,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "明德楼": {
+      "node": "n531",
+      "pos_xz": [
+        -62.0,
+        347.7
+      ],
+      "hops": 25,
+      "dist_m": 794.5,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "博文楼": {
+      "node": "n532",
+      "pos_xz": [
+        24.0,
+        66.2
+      ],
+      "hops": 33,
+      "dist_m": 1116.4,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "至善楼": {
+      "node": "n533",
+      "pos_xz": [
+        212.0,
+        288.4
+      ],
+      "hops": 16,
+      "dist_m": 629.6,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "国学院": {
+      "node": "n534",
+      "pos_xz": [
+        -514.0,
+        362.8
+      ],
+      "hops": 37,
+      "dist_m": 1228.5,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "国学院景观阁": {
+      "node": "n535",
+      "pos_xz": [
+        -320.0,
+        158.0
+      ],
+      "hops": 33,
+      "dist_m": 1173.5,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "实验楼": {
+      "node": "n23",
+      "pos_xz": [
+        235.7,
+        -77.8
+      ],
+      "hops": 30,
+      "dist_m": 933.6,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "雅韵楼（音乐舞蹈学院）": {
+      "node": "n536",
+      "pos_xz": [
+        -286.0,
+        1272.0
+      ],
+      "hops": 28,
+      "dist_m": 1486.9,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "第一饭堂": {
+      "node": "n510",
+      "pos_xz": [
+        -429.0,
+        760.7
+      ],
+      "hops": 20,
+      "dist_m": 950.1,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "膳香园（新饭）": {
+      "node": "n537",
+      "pos_xz": [
+        425.0,
+        -504.0
+      ],
+      "hops": 37,
+      "dist_m": 1480.3,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "五环体育馆": {
+      "node": "n538",
+      "pos_xz": [
+        -166.8,
+        965.6
+      ],
+      "hops": 23,
+      "dist_m": 1116.8,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "梅园宿舍区": {
+      "node": "n523",
+      "pos_xz": [
+        -147.6,
+        -31.0
+      ],
+      "hops": 40,
+      "dist_m": 1239.4,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "怀德楼": {
+      "node": "n539",
+      "pos_xz": [
+        28.0,
+        -250.0
+      ],
+      "hops": 43,
+      "dist_m": 1451.2,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "弘毅楼（六教）": {
+      "node": "n540",
+      "pos_xz": [
+        460.0,
+        -441.0
+      ],
+      "hops": 33,
+      "dist_m": 1369.8,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "吉林大学研究生院（卓越工程师学院）": {
+      "node": "n541",
+      "pos_xz": [
+        490.0,
+        -320.0
+      ],
+      "hops": 29,
+      "dist_m": 1253.5,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "田径场看台": {
+      "node": "n542",
+      "pos_xz": [
+        -685.0,
+        744.75
+      ],
+      "hops": 24,
+      "dist_m": 1178.2,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "南一门（知行楼）": {
+      "node": "n543",
+      "pos_xz": [
+        -756.7,
+        1208.1
+      ],
+      "hops": 27,
+      "dist_m": 1626.6,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "游泳馆": {
+      "node": "n177",
+      "pos_xz": [
+        -717.4,
+        896.8
+      ],
+      "hops": 31,
+      "dist_m": 1444.8,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "西门": {
+      "node": "n544",
+      "pos_xz": [
+        -584.0,
+        603.0
+      ],
+      "hops": 22,
+      "dist_m": 1013.0,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "国际交流中心（学术交流中心）": {
+      "node": "n545",
+      "pos_xz": [
+        -491.0,
+        220.0
+      ],
+      "hops": 36,
+      "dist_m": 1699.8,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "竹园": {
+      "node": "n546",
+      "pos_xz": [
+        -520.0,
+        1005.0
+      ],
+      "hops": 30,
+      "dist_m": 1256.3,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "榕园": {
+      "node": "n520",
+      "pos_xz": [
+        543.0,
+        -679.6
+      ],
+      "hops": 48,
+      "dist_m": 1961.9,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "教师公寓": {
+      "node": "n547",
+      "pos_xz": [
+        630.0,
+        -780.0
+      ],
+      "hops": 43,
+      "dist_m": 1948.8,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "松园": {
+      "node": "n324",
+      "pos_xz": [
+        -404.1,
+        517.9
+      ],
+      "hops": 19,
+      "dist_m": 962.8,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "桂园": {
+      "node": "n112",
+      "pos_xz": [
+        -509.3,
+        484.6
+      ],
+      "hops": 21,
+      "dist_m": 1110.3,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "康园": {
+      "node": "n191",
+      "pos_xz": [
+        -406.8,
+        841.8
+      ],
+      "hops": 22,
+      "dist_m": 978.2,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "南二门": {
+      "node": "n526",
+      "pos_xz": [
+        -478.4,
+        1272.0
+      ],
+      "hops": 18,
+      "dist_m": 1354.4,
+      "bldg_hit": false,
+      "water_hit": false
+    },
+    "高尔夫球场": {
+      "node": "n548",
+      "pos_xz": [
+        -121.0,
+        1164.0
+      ],
+      "hops": 26,
+      "dist_m": 1373.7,
+      "bldg_hit": false,
+      "water_hit": false
+    }
+  }
+}

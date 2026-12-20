@@ -189,7 +189,7 @@ const CAMPUS_LOCATIONS = [
     id: "guoxue-pavilion",
     name: "国学院景观阁",
     category: "核心地标",
-    position: new THREE.Vector3(-306, 0.27, 150),
+    position: new THREE.Vector3(-320, 0.27, 158),
     facing: { x: -330, z: 144 },
     anchor: { x: -329.9, z: 144.1 },
     labelHeight: 23.0,
@@ -462,6 +462,34 @@ const CAMPUS_LOCATIONS = [
     keywords: ["康园", "宿舍", "五环体育馆", "田径场"],
     summary: "康园宿舍区（康1–2栋）位于西南运动片区，紧邻五环体育馆、田径场与知味园（旧饭），校巴环线经康园 2 栋站。",
     note: "宿舍均为空调四人间，具体楼栋分配以学校及学院通知为准。"
+  },
+  {
+    id: "south-gate-two",
+    name: "南二门",
+    category: "核心地标",
+    position: new THREE.Vector3(-478.4, 0.27, 1272.0),
+    facing: { x: -489.0, z: 1279.0 },
+    anchor: { x: -489.0, z: 1279.0 },
+    vista: [[-474.0, 4.2, 1264.0], [-489.0, 2.2, 1280.0]],
+    labelHeight: 6.5,
+    priority: 6,
+    keywords: ["南二门", "南2门", "安基东路", "吉林大路", "快递站", "音乐舞蹈学院"],
+    summary: "安基东路与吉林大路交口的南二门，设深红石质门柱、道闸、宽白斑马线及棕榈中分带，东侧紧邻快递站围院与雅韵楼（音乐舞蹈学院）。",
+    note: "请走两侧红砖人行通道有序进出校门。"
+  },
+  {
+    id: "golf-range",
+    name: "高尔夫球场",
+    category: "餐饮运动",
+    position: new THREE.Vector3(-121.0, 0.27, 1164.0),
+    facing: { x: -80.0, z: 1096.0 },
+    anchor: { x: -127.0, z: 1175.0 },
+    vista: [[-112.0, 5.2, 1148.0], [-127.0, 2.4, 1175.0]],
+    labelHeight: 8.5,
+    priority: 6,
+    keywords: ["高尔夫", "高尔夫球场", "高尔夫练习场", "打位", "白沙坑", "五环体育馆"],
+    summary: "位于五环体育馆东南侧的高尔夫教学练习场，配 16 个标准打位、绿袖方柱廊檐与宽阔绿草球道及肾形白沙坑。",
+    note: "开放教学与练习时段请以体育科学学院现场公告为准。"
   }
 ];
 
@@ -3827,7 +3855,10 @@ function startGame(gl) {
       const { loc } = entry;
       _projVec.set(loc.anchor.x, loc.labelHeight, loc.anchor.z);
       const dist = camera.position.distanceTo(_projVec);
-      if (dist >= 480) {
+      const isNavGoal = navState.active && navState.name === loc.name;
+      const isQuest = isNavGoal || spec.targetLoc?.id === loc.id;
+      // Regular landmarks only appear within 220 m (smoothly fading out across 150–220 m); active nav/quest target stays visible at any distance.
+      if (!isNavGoal && dist >= 220) {
         entry.el.hidden = true;
         continue;
       }
@@ -3843,24 +3874,29 @@ function startGame(gl) {
         continue;
       }
 
-      const isQuest = spec.targetLoc?.id === loc.id || navState.name === loc.name;
+      const opacity = isNavGoal ? 1 : (dist <= 150 ? 1 : Math.max(0.08, 1 - (dist - 150) / 70));
       candidates.push({
         entry,
         sx,
         sy,
         dist,
+        opacity,
+        isNavGoal,
         isQuest,
-        score: (isQuest ? -10000 : 0) - loc.priority * 18 + dist
+        score: (isNavGoal ? -20000 : isQuest ? -10000 : 0) + dist - loc.priority * 3
       });
     }
 
     candidates.sort((a, b) => a.score - b.score);
 
+    // Avoid covering the center-screen avatar & main building facade signage for regular labels
+    const centerKeepout = { l: w * 0.42, t: h * 0.44, r: w * 0.58, b: h * 0.80 };
     const occupied = hudSafeRects.slice();
     let shown = 0;
+    const maxLabels = 7;
     for (let i = 0; i < candidates.length; i++) {
       const c = candidates[i];
-      const { entry, sx, sy, dist, isQuest } = c;
+      const { entry, sx, sy, dist, opacity, isNavGoal, isQuest } = c;
       const halfW = entry.estWidth * 0.5;
       const halfH = entry.estHeight * 0.5;
       const rect = {
@@ -3870,7 +3906,9 @@ function startGame(gl) {
         b: sy + halfH + 4
       };
 
-      if (shown >= 12 || occupied.some(o => rectsOverlap(rect, o))) {
+      const hitsCenter = !isNavGoal && rectsOverlap(rect, centerKeepout);
+      const limitHit = !isNavGoal && shown >= maxLabels;
+      if (limitHit || hitsCenter || occupied.some(o => rectsOverlap(rect, o))) {
         entry.el.hidden = true;
         continue;
       }
@@ -3878,6 +3916,7 @@ function startGame(gl) {
       occupied.push(rect);
       shown++;
       entry.el.hidden = false;
+      entry.el.style.opacity = opacity.toFixed(2);
       entry.el.classList.toggle("is-quest", isQuest);
       const dRounded = Math.round(dist);
       if (entry.lastDist !== dRounded) {

@@ -5039,8 +5039,8 @@ for w_ob in water_objs:
                 env_b.block(sp, u, 1.8, 0.48, 0.10, 0.42, "水岸石")
                 stone_bench_count += 1
 
-    # Arched footbridges across narrow necks of 天鹅湖, 莲花湖, 水滴湖
-    if bridge_count < 3 and any(k in w_ob.name for k in ("天鹅湖", "莲花湖", "水滴湖")):
+    # Bridges across narrow necks of 莲花湖, 水滴湖 (天鹅湖 uses dedicated 1:1 水云间 lotus-finial bridge & pavilions below)
+    if bridge_count < 2 and any(k in w_ob.name for k in ("莲花湖", "水滴湖")):
         vs_w = [mw @ v.co for v in w_ob.data.vertices]
         min_x, max_x = min(v.x for v in vs_w), max(v.x for v in vs_w)
         min_y, max_y = min(v.y for v in vs_w), max(v.y for v in vs_w)
@@ -5084,19 +5084,38 @@ for w_ob in water_objs:
             u_br = (b_br - a_br).normalized()
             n_br = Vector((-u_br.y, u_br.x))
             total_l = (b_br - a_br).length
-            n_segs = 10
-            for s_i in range(n_segs):
-                t0 = s_i / n_segs
-                t1 = (s_i + 1) / n_segs
-                tm = (t0 + t1) * 0.5
+            n_bays = max(6, int(round(total_l / 2.4)))
+            bay_l = total_l / n_bays
+            for s_i in range(n_bays):
+                tm = (s_i + 0.5) / n_bays
                 p_seg = a_br.lerp(b_br, tm)
-                z_arch = 0.25 + 1.15 * sin(pi * tm)
-                env_b.block(p_seg, u_br, total_l / n_segs + 0.15, 2.8, 0.16, z_arch, "木栈道")
-                if s_i in (0, n_segs - 1):
-                    env_b.block(p_seg, u_br, total_l / n_segs + 0.3, 3.1, 0.35, 0.02, "水岸石")
-                for side_r in (-1.28, 1.28):
-                    env_b.circular(p_seg + n_br * side_r, 0.04, z_arch + 0.16, 0.90, "铁艺深灰", 6)
-                    env_b.block(p_seg + n_br * side_r, u_br, total_l / n_segs + 0.1, 0.07, 0.06, z_arch + 1.04, "木栈道")
+                z_deck = 0.44 + 0.24 * sin(pi * tm)
+                env_b.block(p_seg, u_br, bay_l + 0.08, 3.2, 0.16, z_deck, "陶红步砖")
+                for side_b in (-1.45, 1.45):
+                    env_b.block(p_seg + n_br * side_b, u_br, bay_l + 0.08, 0.34, 0.17, z_deck, "米白")
+                if s_i % 3 == 0 or s_i == n_bays - 1:
+                    for side_p in (-1.15, 1.15):
+                        env_b.block(p_seg + n_br * side_p, u_br, 0.38, 0.38, z_deck + 0.35, -0.30, "水岸石")
+                for side_r in (-1.52, 1.52):
+                    pa = a_br.lerp(b_br, s_i / n_bays) + n_br * side_r
+                    pb = a_br.lerp(b_br, (s_i + 1) / n_bays) + n_br * side_r
+                    za = 0.44 + 0.24 * sin(pi * (s_i / n_bays)) + 0.16
+                    zb = 0.44 + 0.24 * sin(pi * ((s_i + 1) / n_bays)) + 0.16
+                    # White X-cross railing bay
+                    env_b.block((pa + pb) * 0.5, u_br, bay_l + 0.02, 0.08, 0.08, (za + zb) * 0.5 + 0.88, "石灰涂白")
+                    env_b.block((pa + pb) * 0.5, u_br, bay_l + 0.02, 0.08, 0.07, (za + zb) * 0.5 + 0.12, "石灰涂白")
+                    env_b.slanted_column((*pa, za + 0.14), (*pb, zb + 0.86), u_br, 0.06, 0.06, "石灰涂白")
+                    env_b.slanted_column((*pa, za + 0.86), (*pb, zb + 0.14), u_br, 0.06, 0.06, "石灰涂白")
+            for k_p in range(n_bays + 1):
+                tk = k_p / n_bays
+                zp = 0.44 + 0.24 * sin(pi * tk) + 0.16
+                for side_r in (-1.52, 1.52):
+                    pp = a_br.lerp(b_br, tk) + n_br * side_r
+                    env_b.block(pp, u_br, 0.16, 0.16, 1.02, zp, "石灰涂白")
+                    env_b.block(pp, u_br, 0.21, 0.21, 0.06, zp + 1.02, "石灰涂白")
+                    env_b.circular(pp, 0.095, zp + 1.08, 0.09, "石灰涂白", 8)
+                    env_b.circular(pp, 0.065, zp + 1.17, 0.08, "石灰涂白", 8)
+                    env_b.circular(pp, 0.028, zp + 1.25, 0.05, "石灰涂白", 6)
             bridge_count += 1
 
 # 2) Sports court transparent perimeter fences & high-mast floodlights
@@ -5153,11 +5172,12 @@ if col_04:
                 for z in (fence_h,fence_h*.5):
                     env_b.block(mid_f,u_f,edge_l,.05,.05,z,"冷灰金属")
                 env_b.block(mid_f,u_f,edge_l,.14,.16,.02,"混凝土路缘")
-        # 4 corner high-mast floodlights for main courts
-        for lc in corners:
-            yaw_l = atan2((min_y + max_y) * 0.5 - lc.y, (min_x + max_x) * 0.5 - lc.x) - pi * 0.5
-            spawn_instance(f"球场高杆灯_{light_count:03d}", proto_sport_light, grp_lights, (lc.x, lc.y, 0.02), (1.0, 1.0, 1.0), yaw_l, grounds)
-            light_count += 1
+        # 4 corner high-mast floodlights for main courts (skip obsolete tilted SE parcels rebuilt with oriented masts)
+        if not obsolete:
+            for lc in corners:
+                yaw_l = atan2((min_y + max_y) * 0.5 - lc.y, (min_x + max_x) * 0.5 - lc.x) - pi * 0.5
+                spawn_instance(f"球场高杆灯_{light_count:03d}", proto_sport_light, grp_lights, (lc.x, lc.y, 0.02), (1.0, 1.0, 1.0), yaw_l, grounds)
+                light_count += 1
 
 # 3) Campus perimeter fence/wall along 公开地图校区边界内地面 (skipping road entrances)
 bnd_ob = next((o for o in col_01.objects if o.type == "MESH" and o.name.startswith("公开地图校区边界")), None) if col_01 else None
@@ -6474,24 +6494,583 @@ sports_b.circular(Vector((568.0, 214.0)), 11.0, 0.02, 0.085, "水岸石", 20)
 
 # 5) 游泳馆南侧两座亮蓝标准 50m 泳池 (170277507 / 170277512) 已由 1469350849 露天双泳池专建生成（含水体着色器网格）
 
-# 6) 高尔夫教学中心练习场 (1306711851) — 严格对照 高尔夫球场.jpg
-golf_u = Vector((0.94, 0.34)).normalized()
-golf_v = Vector((-golf_u.y, golf_u.x))
-golf_c = Vector((-92.0, -1085.0))
-for g_i in range(10):
-    gy = -100.0 + (g_i + 0.5) * 20.0
-    sports_b.block(golf_c + golf_v * gy, golf_u, 130.0, 20.05, 0.08, 0.03, "华南草坪" if g_i % 2 == 0 else "球场绿")
-tee_base = golf_c + golf_v * 104.0
-sports_b.block(tee_base, golf_u, 64.0, 6.5, 0.14, 0.04, "水岸石")
-for bi in range(14):
-    bx = (bi - 6.5) * 4.2
-    bp = tee_base + golf_u * bx
-    sports_b.block(bp - golf_v * 0.6, golf_u, 1.8, 1.6, 0.18, 0.05, "绿篱青")
-    sports_b.block(bp + golf_u * 2.1, golf_v, 2.2, 0.08, 0.92, 0.14, "冷灰金属")
-for dist_y, tag_w in ((25.0, 2.2), (-55.0, 2.6)):
-    sports_b.block(golf_c + golf_v * dist_y, golf_u, tag_w, 0.18, 1.25, 0.08, "奥运黄")
+# 6) Stage 4.10c — 东南运动大区（五环西南 2 网+6 篮+3 足）、高尔夫 16 打位与肾形白沙坑、南二门与快递站围院、东门假山跌水、天鹅湖水云间莲花望柱石桥与青瓦重檐亭
+def _register_stage410c_materials():
+    for key, rgb, rough in (
+        ("深红石柱", (0.28, 0.055, 0.055), 0.36),
+        ("假山黑石", (0.095, 0.105, 0.115), 0.72),
+        ("假山深岩", (0.145, 0.155, 0.162), 0.78),
+        ("跌水水幕", (0.68, 0.84, 0.94), 0.12),
+        ("白浪沫", (0.92, 0.96, 0.98), 0.28),
+        ("暖黄镶边砖", (0.76, 0.62, 0.36), 0.76),
+        ("水云青瓦", (0.14, 0.44, 0.48), 0.42),
+        ("水云木壁", (0.42, 0.25, 0.14), 0.72),
+        ("水云白栏", (0.91, 0.91, 0.88), 0.52),
+        ("乌木", (0.116, 0.053, 0.026), 0.78),
+        ("高尔夫暖杏", (0.84, 0.61, 0.43), 0.72),
+        ("高尔夫米檐", (0.90, 0.79, 0.56), 0.66),
+        ("高尔夫白沙", (0.93, 0.90, 0.83), 0.86),
+        ("快递蓝棚", (0.12, 0.38, 0.76), 0.55),
+        ("快递橙条", (0.90, 0.40, 0.08), 0.48),
+    ):
+        if key not in M:
+            field_material(key, rgb, rough)
+
+
+def _clear_veg_in_oriented_box(ctr, u, v, half_u, half_v):
+    """Remove stray vegetation instances inside new sports courts, courier yard, or gate thresholds."""
+    removed = 0
+    for ob in list(veg_col.objects):
+        if ob.type != "MESH" or ob.parent is None:
+            continue
+        rel = Vector((ob.location.x - ctr.x, ob.location.y - ctr.y))
+        if abs(rel.dot(u)) <= half_u and abs(rel.dot(v)) <= half_v:
+            bpy.data.objects.remove(ob, do_unlink=True)
+            removed += 1
+    return removed
+
+
+def _se_cage(batch, c, u, v, hx, hy, height=3.7, add_lights=True, gate_on_v=True):
+    """Lightweight high-clarity dark-green wire fence + twin-head high-mast floodlights."""
+    def span(p, q):
+        d = (q - p).normalized()
+        L = (q - p).length
+        if L < 0.2:
+            return
+        for h in (0.24, height * 0.52, height):
+            batch.block((p + q) * 0.5, d, L, 0.065, 0.065, h, "包塑墨绿")
+        n_posts = max(2, int(round(L / 4.2)))
+        for k in range(n_posts + 1):
+            batch.circular(p.lerp(q, k / n_posts), 0.052, 0.08, height, "包塑墨绿", 6)
+        # Translucent dark-green mesh backing + crisp vertical ribs (1.6m spacing keeps GLB lean)
+        batch.quad((*p, 0.28), (*q, 0.28), (*q, height), (*p, height), "网纱")
+        n_ribs = max(1, int(L / 1.6))
+        for k in range(1, n_ribs):
+            a = p + d * (L * k / n_ribs)
+            b = a + d * 0.022
+            batch.quad((*a, 0.28), (*b, 0.28), (*b, height), (*a, height), "包塑墨绿")
+
+    for side in (-1, 1):
+        span(c + v * (side * hy) - u * hx, c + v * (side * hy) + u * hx)
+        if gate_on_v:
+            for sign in (-1, 1):
+                span(c + u * (side * hx) + v * (sign * 1.1), c + u * (side * hx) + v * (sign * hy))
+        else:
+            span(c + u * (side * hx) - v * hy, c + u * (side * hx) + v * hy)
+        if add_lights:
+            for sign in (-1, 1):
+                pole = c + u * (side * (hx - 0.18)) + v * (sign * (hy - 1.8))
+                batch.circular(pole, 0.11, 0.10, 8.8, "冷灰金属", 8)
+                batch.block(pole, u, 1.35, 0.18, 0.12, 8.75, "冷灰金属")
+                for dx in (-0.42, 0.42):
+                    batch.block(pole + u * dx, u, 0.52, 0.36, 0.16, 8.88, "黑灰立柱")
+                    batch.block(pole + u * dx, u, 0.46, 0.32, 0.05, 8.82, "标线白")
+
+
+def _se_basketball_court(batch, ctr, u, v):
+    """Brick-red border + grass-green inner + red 3pt/paint/center circle + FIBA lines + glass backboards."""
+    from math import asin
+    def p(x, y):
+        return ctr + u * x + v * y
+    hx, hy = 9.7, 15.4
+    batch.block(ctr, u, 2 * hx, 2 * hy, 0.075, 0.04, "场道红")
+    batch.block(ctr, u, 15.0, 28.0, 0.042, 0.085, "球场绿")
+    # Red center circle + red paint/key rectangles + red 3-point semi-disk accents (matching aerial 09)
+    batch.circular(ctr, 1.78, 0.128, 0.008, "场道红", 20)
+    for s_end in (-1, 1):
+        batch.block(p(0, s_end * 11.1), u, 4.9, 5.8, 0.009, 0.128, "场道红")
+        batch.circular(p(0, s_end * 8.22), 1.78, 0.128, 0.008, "场道红", 16)
+    def line(a, b):
+        batch.strip(a, b, 0.055, 0.145, "标线白")
+    def arc(c0, r, start=0, end=2 * pi, steps=22):
+        pts = [c0 + u * (r * cos(start + (end - start) * j / steps)) + v * (r * sin(start + (end - start) * j / steps)) for j in range(steps + 1)]
+        for a, b in zip(pts, pts[1:]):
+            line(a, b)
+    line(p(-7.55, 0), p(7.55, 0))
+    arc(ctr, 1.78, steps=22)
+    t_ang = asin(6.575 / 6.725)
+    for s_end in (-1, 1):
+        line(p(s_end * 7.52, -14.0), p(s_end * 7.52, 14.0))
+        line(p(-7.55, s_end * 14.02), p(7.55, s_end * 14.02))
+        arc(p(0, s_end * 12.42), 6.725, -s_end * pi / 2 - t_ang, -s_end * pi / 2 + t_ang, steps=20)
+        for d in (-1, 1):
+            line(p(d * 6.575, 14.0 * s_end), p(d * 6.575, s_end * (12.42 - 6.725 * cos(t_ang))))
+            line(p(d * 2.45, 14.0 * s_end), p(d * 2.45, s_end * 8.22))
+        line(p(-2.45, s_end * 8.22), p(2.45, s_end * 8.22))
+        arc(p(0, s_end * 8.22), 1.78, steps=16)
+        # Basketball hoop stanchion + tempered glass backboard + orange rim
+        base = p(0, s_end * (hy - 0.65))
+        batch.block(base, u, 1.25, 0.95, 0.72, 0.12, "软垫")
+        batch.block(base, u, 0.40, 0.40, 1.45, 0.84, "软垫")
+        batch.slanted_column((*base, 2.02), (*p(0, s_end * 12.94), 3.58), u, 0.20, 0.22, "冷灰金属")
+        batch.block(p(0, s_end * 12.83), u, 1.80, 0.05, 1.05, 3.04, "篮板钢化玻璃")
+        for half, lo, hi in ((0.89, 3.04, 4.09), (0.28, 3.18, 3.60)):
+            for d in (-1, 1):
+                batch.block(p(d * half, s_end * 12.79), u, 0.045, 0.04, hi - lo, lo, "标线白")
+            for z0 in (lo, hi):
+                batch.block(p(0, s_end * 12.79), u, half * 2, 0.045, 0.04, z0, "标线白")
+        rim = p(0, s_end * 12.42)
+        batch.block(p(0, s_end * 12.72), v, 0.20, 0.14, 0.045, 3.15, "橙筐")
+        batch.torus_ring(Vector((rim.x, rim.y, 3.16)), Vector((0, 0, 1)), 0.23, 0.018, "橙筐", seg_u=14, seg_v=5)
+
+
+def _se_blue_tennis_court(batch, ctr, u, v):
+    """Bright-blue inner court + green surround + white lines + net + blue posts (photo 08 & aerial 09)."""
+    batch.block(ctr, u, 33.6, 18.2, 0.08, 0.045, "球场绿")
+    batch.block(ctr, u, 23.77, 10.97, 0.048, 0.088, "奥运蓝")
+    for s_end in (-1, 1):
+        for y0 in (4.115, 5.485):
+            batch.strip(ctr + v * (s_end * y0) - u * 11.885, ctr + v * (s_end * y0) + u * 11.885, 0.055, 0.146, "标线白")
+        for x0, y0 in ((6.4, 4.115), (11.885, 5.485)):
+            batch.strip(ctr + u * (s_end * x0) - v * y0, ctr + u * (s_end * x0) + v * y0, 0.055, 0.146, "标线白")
+        batch.circular(ctr + v * (s_end * 6.4), 0.055, 0.14, 1.95, "奥运蓝", 8)
+    batch.strip(ctr - u * 6.4, ctr + u * 6.4, 0.055, 0.146, "标线白")
+    batch.block(ctr, v, 12.8, 0.03, 1.05, 0.85, "网纱")
+    batch.block(ctr, v, 12.8, 0.045, 0.055, 1.90, "标线白")
+    _se_cage(batch, ctr, u, v, 16.75, 9.05, height=3.8, add_lights=True)
+
+
+def _se_soccer_pitch(batch, ctr, u, v, pitch_w, pitch_l, n_stripes=10, is_large=True):
+    """Two-tone striped artificial turf soccer pitch + FIFA lines + goals + fence + floodlights."""
+    def p(x, y):
+        return ctr + u * x + v * y
+    batch.block(ctr, u, pitch_w + 3.0, pitch_l + 3.0, 0.055, 0.03, "球场绿")
+    stripe_l = pitch_l / n_stripes
+    for k in range(n_stripes):
+        cy = -pitch_l * 0.5 + (k + 0.5) * stripe_l
+        batch.block(p(0, cy), u, pitch_w, stripe_l + 0.04, 0.048, 0.075, "场草深" if k % 2 else "场草亮")
+    hw, hl = pitch_w * 0.5 - 1.2, pitch_l * 0.5 - 1.5
+    lw = 0.11 if is_large else 0.07
+    def line(a, b, mat="标线白"):
+        batch.strip(a, b, lw, 0.138, mat)
+    def arc(c0, r, steps=24, mat="标线白"):
+        pts = [c0 + u * (r * cos(2 * pi * j / steps)) + v * (r * sin(2 * pi * j / steps)) for j in range(steps + 1)]
+        for a, b in zip(pts, pts[1:]):
+            line(a, b, mat)
+    line(p(-hw, 0), p(hw, 0))
+    arc(ctr, 8.2 if is_large else 3.2)
+    for s_end in (-1, 1):
+        line(p(s_end * hw, -hl), p(s_end * hw, hl))
+        line(p(-hw, s_end * hl), p(hw, s_end * hl))
+        box_w = 18.0 if is_large else 6.0
+        box_d = 14.5 if is_large else 4.2
+        line(p(-box_w, s_end * (hl - box_d)), p(box_w, s_end * (hl - box_d)))
+        for d in (-1, 1):
+            line(p(d * box_w, s_end * hl), p(d * box_w, s_end * (hl - box_d)))
+        # White tubular goal + net backing
+        gw, gh, gd = (3.66, 2.44, 1.8) if is_large else (1.8, 1.95, 1.2)
+        for d in (-1, 1):
+            batch.circular(p(d * gw, s_end * hl), 0.055, 0.12, gh, "标线白", 8)
+            batch.slanted_column((*p(d * gw, s_end * (hl + gd)), 0.12), (*p(d * gw, s_end * hl), gh + 0.12), u, 0.045, 0.045, "标线白")
+        batch.block(p(0, s_end * hl), u, gw * 2 + 0.1, 0.09, 0.09, gh + 0.08, "标线白")
+        batch.quad((*p(-gw, s_end * (hl + gd)), 0.14), (*p(gw, s_end * (hl + gd)), 0.14), (*p(gw, s_end * hl), gh + 0.1), (*p(-gw, s_end * hl), gh + 0.1), "网纱")
+    if is_large:
+        # Cross-pitch yellow 7-a-side markings (matching aerial 09)
+        for s_end in (-1, 1):
+            cy = s_end * hl * 0.5
+            line(p(-hw + 1.0, cy - hl * 0.42), p(hw - 1.0, cy - hl * 0.42), "横场黄")
+            line(p(-hw + 1.0, cy + hl * 0.42), p(hw - 1.0, cy + hl * 0.42), "横场黄")
+            line(p(0, cy - hl * 0.42), p(0, cy + hl * 0.42), "横场黄")
+        _se_cage(batch, ctr, u, v, pitch_w * 0.5 + 1.2, pitch_l * 0.5 + 1.2, height=3.8, add_lights=False)
+        for side in (-1, 1):
+            for vy in (-pitch_l * 0.36, 0.0, pitch_l * 0.36):
+                pole = ctr + u * (side * (pitch_w * 0.5 + 1.35)) + v * vy
+                batch.circular(pole, 0.15, 0.08, 13.5, "冷灰金属", 8)
+                batch.block(pole, v, 2.2, 0.22, 0.14, 13.45, "冷灰金属")
+                for dy in (-0.7, 0.0, 0.7):
+                    batch.block(pole + v * dy, v, 0.52, 0.38, 0.22, 13.62, "黑灰立柱")
+                    batch.block(pole + v * dy - u * (side * 0.15), v, 0.46, 0.12, 0.18, 13.62, "标线白")
+    else:
+        _se_cage(batch, ctr, u, v, pitch_w * 0.5 + 0.9, pitch_l * 0.5 + 0.9, height=3.6, add_lights=True)
+
+
+def build_stage4_10c_all():
+    _register_stage410c_materials()
+    se_u = Vector((0.8678, -0.4970)).normalized()
+    se_v = Vector((0.4970, 0.8678)).normalized()
+    O_w = Vector((-366.8, -1115.4))
+    O_e = Vector((-288.8, -1134.1))
+    def pw(u0, v0):
+        return O_w + se_u * u0 + se_v * v0
+    def pe(u0, v0):
+        return O_e + se_u * u0 + se_v * v0
+
+    # Clear stray trees inside new SE sports parcels, golf fairway, courier compound, South Gate 2, and East Gate rockery
+    cleared_veg = 0
+    cleared_veg += _clear_veg_in_oriented_box(pw(38.6, 65.0), se_u, se_v, 40.0, 66.0)
+    cleared_veg += _clear_veg_in_oriented_box(pe(36.0, 52.0), se_u, se_v, 36.5, 53.0)
+    gu = Vector((0.858, -0.514)).normalized()
+    gv = Vector((0.514, 0.858)).normalized()
+    gm = Vector((-68.8, -1078.0))
+    def pg(u0, v0):
+        return gm + gu * u0 + gv * v0
+    cleared_veg += _clear_veg_in_oriented_box(pg(0.0, -4.0), gu, gv, 64.0, 124.0)
+    s2_in = Vector((0.493, 0.870)).normalized()
+    s2_r = Vector((0.870, -0.493)).normalized()
+    s2_o = Vector((-489.0, -1279.0))
+    def ps2(r0, i0):
+        return s2_o + s2_r * r0 + s2_in * i0
+    cleared_veg += _clear_veg_in_oriented_box(Vector((-405.0, -1282.0)), s2_r, s2_in, 38.0, 22.0)
+    cleared_veg += _clear_veg_in_oriented_box(ps2(0.0, -1.0), s2_r, s2_in, 18.0, 10.0)
+    cleared_veg += _clear_veg_in_oriented_box(Vector((67.5, -472.5)), Vector((1, 0)), Vector((0, 1)), 12.5, 10.5)
+    print("[Stage4.10c] Cleared stray vegetation inside new sites:", cleared_veg)
+
+    # 1) Five-Rings SW Sports Complex (2 blue tennis + 2 small cage soccer + 6 2x3 basketball + 1 large soccer)
+    se_b = Batch()
+    se_b.orig = Vector((-280.0, -1090.0, 0.0))
+    # Continuous concrete base apron beneath the 6 basketball courts (zero gap)
+    se_b.block(pw(38.6, 38.0), se_u, 69.0, 68.0, 0.032, 0.015, "水岸石")
+    for u0 in (20.0, 57.2):
+        _se_blue_tennis_court(se_b, pw(u0, 113.5), se_u, se_v)
+        _se_soccer_pitch(se_b, pw(u0, 87.5), se_u, se_v, 31.6, 19.6, n_stripes=6, is_large=False)
+    for r_v in (20.5, 55.5):
+        for c_u in (16.0, 38.6, 61.2):
+            _se_basketball_court(se_b, pw(c_u, r_v), se_u, se_v)
+    # Perimeter cage enclosing the 2x3 basketball complex + 4 aisle high-mast lights (matching aerial 09)
+    _se_cage(se_b, pw(38.6, 38.0), se_u, se_v, 33.8, 33.6, height=3.8, add_lights=True)
+    for c_u in (27.3, 49.9):
+        pole = pw(c_u, 38.0)
+        se_b.circular(pole, 0.11, 0.08, 9.2, "冷灰金属", 8)
+        se_b.block(pole, se_u, 1.4, 0.2, 0.14, 9.15, "冷灰金属")
+        for dx in (-0.45, 0.45):
+            se_b.block(pole + se_u * dx, se_u, 0.52, 0.36, 0.16, 9.28, "黑灰立柱")
+            se_b.block(pole + se_u * dx, se_u, 0.46, 0.32, 0.05, 9.22, "标线白")
+    _se_soccer_pitch(se_b, pe(36.0, 52.0), se_u, se_v, 61.0, 93.0, n_stripes=12, is_large=True)
+    se_b.finish("场地 · 五环西南运动大区网球篮球与足球场群", col_04)
+
+    # 2) Golf Driving Range: 1:1 OSM fairway + 16 hitting bays (17 green dividers + green-sleeved columns + eaves lights) + 2 kidney white sand bunkers
+    golf_b = Batch()
+    golf_b.orig = Vector((-85.0, -1100.0, 0.0))
+    for g_i in range(12):
+        gy = -108.0 + (g_i + 0.5) * 19.0
+        golf_b.block(pg(0.0, gy), gu, 122.0, 19.05, 0.06, 0.03, "场草深" if g_i % 2 == 0 else "场草亮")
+    # 2 sunken kidney-shaped white sand bunkers with grassy berm lips (matching 05 panorama & 07 satellite)
+    for b_u, b_v, rx, ry, rot_a in ((16.0, -68.0, 9.2, 4.6, 0.22), (-18.0, -18.0, 8.2, 4.1, -0.35)):
+        bc = pg(b_u, b_v)
+        ca, sa = cos(rot_a), sin(rot_a)
+        bu = gu * ca + gv * sa
+        bv = -gu * sa + gv * ca
+        n_seg = 24
+        outer_ring, lip_ring, inner_ring = [], [], []
+        for k in range(n_seg):
+            t = 2 * pi * k / n_seg
+            # Kidney bean curve: indented on one side
+            kx = cos(t) * rx
+            ky = (sin(t) + 0.32 * cos(2 * t) - 0.18) * ry
+            p_in = bc + bu * kx + bv * ky
+            p_lip = bc + bu * (kx * 1.16) + bv * (ky * 1.22)
+            p_out = bc + bu * (kx * 1.32) + bv * (ky * 1.38)
+            inner_ring.append((*p_in, 0.105))
+            lip_ring.append((*p_lip, 0.34))
+            outer_ring.append((*p_out, 0.088))
+        # White sand flat basin
+        golf_b.append([(*bc, 0.105)] + inner_ring, [(0, k + 1, (k + 1) % n_seg + 1) for k in range(n_seg)], "高尔夫白沙")
+        # Inner sandy-earth sloped bank & outer grassy berm slope
+        golf_b.append(inner_ring + lip_ring, [(k, (k + 1) % n_seg, n_seg + (k + 1) % n_seg, n_seg + k) for k in range(n_seg)], "土缝")
+        golf_b.append(lip_ring + outer_ring, [(k, (k + 1) % n_seg, n_seg + (k + 1) % n_seg, n_seg + k) for k in range(n_seg)], "华南草坪")
+    # 3 yellow fairway distance marker boards (50 / 100 / 150 yards, matching 05 panorama)
+    for dy, dx in ((-62.0, -12.0), (-14.0, 8.0), (34.0, -4.0)):
+        mp = pg(dx, dy)
+        golf_b.block(mp, gu, 2.2, 0.16, 1.15, 0.25, "奥运黄")
+        for sx in (-0.75, 0.75):
+            golf_b.circular(mp + gu * sx, 0.045, 0.08, 0.9, "石灰白", 6)
+    # 16-Bay Driving Range Pavilion along SW baseline (matching 06 panorama)
+    tee_c = pg(0.0, -114.0)
+    golf_b.block(tee_c - gv * 2.2, gu, 68.0, 12.6, 0.16, 0.03, "水岸石")
+    # Main rear building: warm apricot stucco + white lower wainscot + dark-green framed windows + stainless doors + roller shutter
+    rear_c = tee_c - gv * 5.6
+    golf_b.block(rear_c, gu, 66.0, 6.2, 1.15, 0.19, "水云白栏")
+    golf_b.block(rear_c, gu, 66.0, 6.2, 2.85, 1.34, "高尔夫暖杏")
+    front_wall = rear_c + gv * 3.12
+    for wx in (-24.0, -12.0, 0.0, 18.0):
+        golf_b.block(front_wall + gu * wx, gu, 5.2, 0.12, 2.15, 1.32, "玻璃")
+        for mx in (-2.6, 0.0, 2.6):
+            golf_b.block(front_wall + gu * (wx + mx) + gv * 0.05, gu, 0.10, 0.12, 2.20, 1.30, "包塑墨绿")
+        for mz in (1.30, 2.38, 3.45):
+            golf_b.block(front_wall + gu * wx + gv * 0.05, gu, 5.3, 0.12, 0.09, mz, "包塑墨绿")
+    for dx in (-18.5, -5.5, 24.5, 27.5):
+        golf_b.block(front_wall + gu * dx + gv * 0.04, gu, 1.45, 0.10, 2.25, 0.20, "冷灰金属")
+    golf_b.block(front_wall + gu * 9.5 + gv * 0.04, gu, 3.6, 0.12, 2.95, 0.20, "黑灰立柱")
+    # Cantilevered warm-cream overhanging roof eaves + fascia floodlights
+    eave_c = tee_c - gv * 3.0
+    golf_b.block(eave_c, gu, 69.2, 11.8, 0.42, 4.18, "高尔夫米檐")
+    golf_b.block(eave_c + gv * 5.88, gu, 69.4, 0.16, 0.48, 4.15, "高尔夫暖杏")
+    for lx in (-28.0, -14.0, 0.0, 14.0, 28.0):
+        lp = eave_c + gu * lx + gv * 6.02
+        golf_b.block(lp, gu, 0.56, 0.34, 0.22, 4.56, "黑灰立柱")
+        golf_b.block(lp + gv * 0.16, gu, 0.48, 0.06, 0.18, 4.56, "标线白")
+    # 9 Green-Sleeved Warm-Apricot Square Columns along canopy front (绿袖方柱, photo 06)
+    col_line = tee_c + gv * 1.4
+    for k in range(9):
+        cx = -31.2 + k * 7.8
+        cp = col_line + gu * cx
+        golf_b.block(cp, gu, 0.42, 0.42, 1.00, 0.19, "水云白栏")
+        golf_b.block(cp, gu, 0.44, 0.44, 1.25, 1.19, "包塑墨绿")
+        golf_b.block(cp, gu, 0.42, 0.42, 1.78, 2.44, "高尔夫暖杏")
+    # 16 Standard Hitting Bays separated by 17 low deep-green trapezoidal dividers + hitting mats
+    bay_w = 3.9
+    for di in range(17):
+        dx = -31.2 + di * bay_w
+        dp = tee_c + gu * dx + gv * 1.45
+        # Low green angled divider panel + vertical frame post
+        golf_b.block(dp, gv, 1.45, 0.08, 0.72, 0.22, "包塑墨绿")
+        golf_b.block(dp + gv * 0.48, gv, 0.48, 0.09, 0.28, 0.94, "包塑墨绿")
+        golf_b.block(dp + gv * 0.72, gu, 0.12, 0.10, 1.04, 0.19, "冷灰金属")
+    for bi in range(16):
+        bx = -31.2 + (bi + 0.5) * bay_w
+        bp = tee_c + gu * bx + gv * 1.45
+        golf_b.block(bp, gu, 1.55, 1.55, 0.035, 0.19, "球场绿")
+        golf_b.block(bp - gv * 0.95, gu, 0.55, 0.32, 0.08, 0.19, "黑灰立柱")
+    golf_b.finish("场地 · 高尔夫练习场16打位与肾形白沙坑", col_04)
+
+    # 3) South Gate 2 + Courier Station Compound (matching satellite 07 & street view 08)
+    s2_b = Batch()
+    s2_b.orig = Vector((-450.0, -1280.0, 0.0))
+    # Wide white zebra crosswalk across South Gate 2 entrance lanes (strictly above z=0.15 asphalt)
+    for k in range(14):
+        s2_b.block(ps2(-8.1 + k * 1.25, -8.2), s2_r, 0.55, 3.8, 0.015, 0.165, "标线白")
+    # Red-and-white lift barrier gates + grey housings on median tip & outer shoulders
+    for side in (-1, 1):
+        h_in = ps2(side * 1.2, 0.6)
+        h_out = ps2(side * 10.1, 0.6)
+        for hp in (h_in, h_out):
+            s2_b.block(hp, s2_r, 0.52, 0.44, 1.12, 0.16, "冷灰金属")
+            s2_b.block(hp, s2_r, 0.56, 0.48, 0.12, 1.28, "黑灰立柱")
+        # Striped barrier arm hovering across the carriageway at z=1.08m
+        for seg_k in range(10):
+            ap = ps2(side * (1.8 + seg_k * 0.72), 0.6)
+            s2_b.block(ap, s2_r, 0.70, 0.08, 0.10, 1.08, "标线白" if seg_k % 2 else "碑红")
+    # 4 Symmetric deep-red stone gate piers + spherical ball finials (photo 08)
+    for r_pos in (-15.2, -10.8, 10.8, 15.2):
+        pp = ps2(r_pos, -2.0)
+        s2_b.block(pp, s2_r, 1.05, 1.05, 0.35, 0.16, "水岸石")
+        s2_b.block(pp, s2_r, 0.92, 0.92, 2.55, 0.51, "深红石柱")
+        s2_b.block(pp, s2_r, 1.06, 1.06, 0.16, 3.06, "水岸石")
+        # Sculpted spherical ball finial on top of pier
+        for j in range(7):
+            frac = (j + 0.5) / 7.0
+            rad = 0.34 * max(0.18, (1.0 - (2 * frac - 1.0) ** 2) ** 0.5)
+            s2_b.circular(pp, rad, 3.22 + j * 0.092, 0.095, "深红石柱", 12)
+    # Wrought iron grille fence & grey stone perimeter wall flanking South Gate 2 along Anji East Road
+    for r0, r1 in ((-36.0, -15.6), (15.6, 86.0)):
+        seg_n = max(4, int((r1 - r0) / 3.5))
+        for k in range(seg_n):
+            ra = r0 + (r1 - r0) * k / seg_n
+            rb = r0 + (r1 - r0) * (k + 1) / seg_n
+            rm = (ra + rb) * 0.5
+            wl = rb - ra
+            s2_b.block(ps2(rm, -2.0), s2_r, wl + 0.04, 0.34, 1.15, 0.12, "浅灰")
+            s2_b.block(ps2(rm, -2.0), s2_r, wl + 0.06, 0.42, 0.12, 1.27, "水岸石")
+            s2_b.block(ps2(rm, -2.0), s2_r, wl, 0.07, 0.07, 2.35, "铁艺深灰")
+            s2_b.block(ps2(ra, -2.0), s2_r, 0.42, 0.42, 2.48, 0.12, "浅灰")
+            for pk in range(1, 5):
+                s2_b.block(ps2(ra + wl * pk / 5.0, -2.0), s2_r, 0.04, 0.04, 1.06, 1.34, "铁艺深灰")
+    # Central palm & trimmed-hedge median strip entering campus along Jilin Great Road (photo 08)
+    s2_b.block(ps2(0.0, 29.5), s2_r, 3.0, 56.0, 0.32, 0.03, "花坛草")
+    for side in (-1, 1):
+        s2_b.block(ps2(side * 1.56, 29.5), s2_r, 0.16, 56.2, 0.28, 0.03, "水岸石")
+    for k in range(11):
+        mp = ps2(0.0, 4.0 + k * 5.0)
+        clipped_shrub(s2_b, mp, 0.58, 0.85, 0.62, "嫩叶球")
+    for k in range(7):
+        pp = ps2(0.0, 6.5 + k * 8.0)
+        spawn_instance(f"南二门中分带_大王椰_{k:02d}", proto_palm, grp_palm, (pp.x, pp.y, 0.34), (0.92, 0.92, 1.05), k * 1.9, veg_col)
+
+    # Courier Station Compound east of South Gate 2 (satellite 07)
+    cs_c = Vector((-405.0, -1282.0))
+    def pcs(u0, v0):
+        return cs_c + s2_r * u0 + s2_in * v0
+    # Compound perimeter grey low wall + iron fence (leaving entrance break on NW side)
+    for pa, pb in (
+        (pcs(-36.5, -20.5), pcs(36.5, -20.5)),
+        (pcs(36.5, -20.5), pcs(36.5, 20.5)),
+        (pcs(36.5, 20.5), pcs(-36.5, 20.5)),
+        (pcs(-36.5, 20.5), pcs(-36.5, 4.5)),
+        (pcs(-36.5, -4.5), pcs(-36.5, -20.5)),
+    ):
+        du = (pb - pa).normalized()
+        L = (pb - pa).length
+        s2_b.block((pa + pb) * 0.5, du, L, 0.28, 1.35, 0.18, "浅灰")
+        s2_b.block((pa + pb) * 0.5, du, L, 0.08, 0.08, 2.25, "铁艺深灰")
+        for pk in range(max(2, int(L / 4.5)) + 1):
+            s2_b.block(pa.lerp(pb, pk / max(2, int(L / 4.5))), du, 0.34, 0.34, 2.35, 0.18, "浅灰")
+    # 4 White prefabricated courier station sheds (申通/极兔/菜鸟驿站) + blue canopy tent
+    for du, dv, sw, sd, sh, stripe_mat in (
+        (-18.0, 7.5, 18.0, 9.2, 3.6, "快递橙条"),
+        (-18.0, -7.5, 18.0, 8.8, 3.6, "快递蓝棚"),
+        (6.0, 9.0, 20.0, 9.5, 3.8, "碑红"),
+        (19.0, -5.0, 14.0, 12.0, 3.5, "快递蓝棚"),
+    ):
+        sp = pcs(du, dv)
+        s2_b.block(sp, s2_r, sw, sd, sh, 0.19, "水云白栏")
+        s2_b.block(sp, s2_r, sw + 0.8, sd + 0.8, 0.28, 0.19 + sh, "冷灰金属")
+        s2_b.block(sp - s2_in * (sd * 0.5 + 0.05), s2_r, sw * 0.92, 0.12, 0.62, 0.19 + sh - 0.68, stripe_mat)
+        for wx in (-sw * 0.28, 0.0, sw * 0.28):
+            s2_b.block(sp + s2_r * wx - s2_in * (sd * 0.5 + 0.04), s2_r, 2.6, 0.08, 2.1, 0.22, "通透蓝玻璃")
+    # Blue outdoor sorting canopy + white loading bay lines
+    s2_b.block(pcs(2.0, -8.5), s2_r, 12.0, 5.5, 0.12, 2.95, "快递蓝棚")
+    for sx in (-5.6, 0.0, 5.6):
+        for sy in (-2.5, 2.5):
+            s2_b.circular(pcs(2.0 + sx, -8.5 + sy), 0.05, 0.19, 2.8, "冷灰金属", 6)
+    for k in range(7):
+        s2_b.strip(pcs(-6.0 + k * 3.0, -18.5), pcs(-6.0 + k * 3.0, -13.5), 0.10, 0.205, "标线白")
+    s2_b.finish("南二门与快递站 · 门柱道闸围墙及驿站棚房", grounds)
+
+    # 4) East Gate Avenue West-Corner Rockery & Multi-Tier Waterfall (photo 04 — NO white colonnade frame!)
+    rk_b = Batch()
+    rk_c = Vector((67.5, -472.5))
+    rk_b.orig = Vector((rk_c.x, rk_c.y, 0.0))
+    rk_u = Vector((cos(-0.44), sin(-0.44))).normalized()
+    rk_v = Vector((-rk_u.y, rk_u.x))
+    def prk(x, y):
+        return rk_c + rk_u * x + rk_v * y
+    def rock_blob(p2, z0, rx, ry, rz, mat, seg=7):
+        pts = []
+        rings = 4
+        for j in range(rings + 1):
+            a = pi * 0.46 * (2 * j / rings - 1)
+            for k in range(seg):
+                h = k * 2 * pi / seg + 0.27 * j
+                jitter = 0.86 + 0.24 * ((k * 3 + j * 5) % 4) / 3.0
+                pts.append((p2.x + rx * jitter * cos(a) * cos(h), p2.y + ry * jitter * cos(a) * sin(h), z0 + rz * sin(a)))
+        rk_b.append(pts, [(i * seg + k, i * seg + (k + 1) % seg, (i + 1) * seg + (k + 1) % seg, (i + 1) * seg + k) for i in range(rings) for k in range(seg)], mat)
+    # Raised elliptical green island mound + granite curb rim
+    n_el = 28
+    el_in, el_out = [], []
+    for k in range(n_el):
+        t = 2 * pi * k / n_el
+        p_in = prk(cos(t) * 9.8, sin(t) * 6.2)
+        p_out = prk(cos(t) * 10.2, sin(t) * 6.6)
+        el_in.append((*p_in, 0.32))
+        el_out.append((*p_out, 0.19))
+    rk_b.append([(*rk_c, 0.56)] + el_in, [(0, k + 1, (k + 1) % n_el + 1) for k in range(n_el)], "花坛草")
+    rk_b.append(el_in + el_out, [(k, (k + 1) % n_el, n_el + (k + 1) % n_el, n_el + k) for k in range(n_el)], "水岸石")
+    # Deep grey-black stacked natural stone rockery mass (tiered left, center-back, right peaks)
+    rock_specs = [
+        (-3.2, 0.4, 1.05, 1.9, 1.4, 1.15, "假山黑石"),
+        (-1.8, 0.8, 1.65, 1.7, 1.4, 1.35, "假山深岩"),
+        (0.0, 1.2, 2.05, 2.0, 1.5, 1.55, "假山黑石"),
+        (1.9, 0.7, 1.55, 1.8, 1.4, 1.30, "假山深岩"),
+        (3.3, 0.2, 0.95, 1.7, 1.3, 1.05, "假山黑石"),
+        (-2.2, -0.6, 0.78, 1.4, 1.1, 0.82, "假山黑石"),
+        (2.3, -0.7, 0.82, 1.5, 1.1, 0.88, "假山黑石"),
+        (-0.8, 0.1, 1.35, 1.1, 1.0, 0.95, "假山深岩"),
+        (0.9, 0.1, 1.25, 1.1, 1.0, 0.92, "假山黑石"),
+        (0.0, -0.4, 0.65, 1.4, 0.9, 0.55, "假山黑石"),
+    ]
+    for rx0, ry0, z0, sx0, sy0, sz0, mat in rock_specs:
+        rock_blob(prk(rx0, ry0), z0, sx0, sy0, sz0, mat)
+    # Tall standing dark carved landscape stele stone behind rockery (photo 04)
+    st_p = prk(-0.8, 1.9)
+    rk_b.block(st_p, rk_u, 2.6, 0.62, 4.4, 0.45, "假山深岩")
+    rk_b.block(st_p + rk_u * 0.35, rk_u, 1.65, 0.54, 0.85, 4.75, "假山深岩")
+    rk_b.block(st_p - rk_v * 0.32, rk_u, 1.8, 0.04, 1.4, 2.75, "假山黑石")
+    # Central multi-tier cascading waterfall + white foaming splash pool (facing SE toward East Gate Avenue)
+    rk_b.circular(prk(0.0, -2.35), 2.4, 0.28, 0.18, "假山黑石", 16)
+    rk_b.circular(prk(0.0, -2.35), 2.1, 0.46, 0.06, "跌水水幕", 16)
+    for tier_i, (ty, z_lo, z_hi, tw) in enumerate(((-0.7, 1.55, 2.55, 1.85), (-1.35, 0.92, 1.65, 2.15), (-1.95, 0.48, 1.02, 2.45))):
+        rk_b.block(prk(0.0, ty), rk_u, tw, 0.26, z_hi - z_lo, z_lo, "跌水水幕")
+        rk_b.block(prk(0.0, ty - 0.16), rk_u, tw * 0.92, 0.16, 0.22, z_lo, "白浪沫")
+    # Draped bonsai pines over boulders + manicured shrubs & flower border (photo 04)
+    for px0, py0, pz0, r0, h0 in (
+        (-2.6, -0.3, 1.85, 1.55, 0.55),
+        (-1.4, 0.4, 2.35, 1.35, 0.48),
+        (2.1, 0.2, 2.45, 1.65, 0.62),
+        (3.1, -0.5, 1.65, 1.35, 0.52),
+    ):
+        rock_blob(prk(px0, py0), pz0, r0, r0 * 0.82, h0, "榕树叶", seg=8)
+    for k in range(18):
+        t = 2 * pi * k / 18
+        fp = prk(cos(t) * 7.6, sin(t) * 4.7)
+        clipped_shrub(rk_b, fp, 0.55, 0.68 if k % 2 else 0.52, 0.48, "嫩叶球" if k % 3 else ("粉花" if k % 2 else "香槟黄"))
+    rk_b.finish("东门大道 · 西转角假山跌水与花境绿岛", grounds)
+
+    # 5) Swan Lake Shuiyunjian Lotus-Finial White-X-Railing Brick Bridge + Wood Decks + Twin Cyan-Tile Double-Eave Pavilions (photos 07 & 08)
+    sw_b = Batch()
+    sw_b.orig = Vector((-2.0, -43.0, 0.0))
+    def add_lotus_post(p2, z_base):
+        sw_b.block(p2, Vector((1, 0)), 0.17, 0.17, 1.04, z_base, "水云白栏")
+        sw_b.block(p2, Vector((1, 0)), 0.23, 0.23, 0.065, z_base + 1.04, "水云白栏")
+        # 3D sculpted lotus-bud finial (collar + bulbous lotus petals + pointed tip)
+        sw_b.circular(p2, 0.078, z_base + 1.105, 0.045, "水云白栏", 8)
+        sw_b.circular(p2, 0.115, z_base + 1.15, 0.095, "水云白栏", 8)
+        sw_b.circular(p2, 0.088, z_base + 1.245, 0.075, "水云白栏", 8)
+        sw_b.circular(p2, 0.042, z_base + 1.32, 0.055, "水云白栏", 6)
+
+    def add_white_x_rail(pa, pb, z_base, add_start_post=True, add_end_post=True, lifebuoy=False):
+        du = (pb - pa).normalized()
+        dn = Vector((-du.y, du.x))
+        L = (pb - pa).length
+        n_bays = max(1, int(round(L / 2.25)))
+        for k in range(n_bays):
+            q0 = pa.lerp(pb, k / n_bays)
+            q1 = pa.lerp(pb, (k + 1) / n_bays)
+            qm = (q0 + q1) * 0.5
+            bl = (q1 - q0).length
+            sw_b.block(qm, du, bl + 0.02, 0.085, 0.085, z_base + 0.90, "水云白栏")
+            sw_b.block(qm, du, bl + 0.02, 0.085, 0.075, z_base + 0.12, "水云白栏")
+            sw_b.slanted_column((*q0, z_base + 0.15), (*q1, z_base + 0.88), du, 0.065, 0.065, "水云白栏")
+            sw_b.slanted_column((*q0, z_base + 0.88), (*q1, z_base + 0.15), du, 0.065, 0.065, "水云白栏")
+            if k > 0 or add_start_post:
+                add_lotus_post(q0, z_base)
+            if lifebuoy and k == n_bays // 2:
+                sw_b.torus_ring(Vector((qm.x + dn.x * 0.14, qm.y + dn.y * 0.14, z_base + 0.55)), Vector((dn.x, dn.y, 0.0)), 0.34, 0.085, "橙筐", seg_u=14, seg_v=5)
+        if add_end_post:
+            add_lotus_post(pb, z_base)
+
+    # Main 42m Swan Lake bridge at y=-43 (x=-23..+19): warm terracotta brick center + warm yellow border strips + piers
+    br_a, br_b = Vector((-23.0, -43.0)), Vector((19.0, -43.0))
+    br_u = Vector((1.0, 0.0))
+    br_n = Vector((0.0, 1.0))
+    br_mid = (br_a + br_b) * 0.5
+    br_l = (br_b - br_a).length
+    sw_b.block(br_mid, br_u, br_l, 4.5, 0.24, 0.28, "水岸石")
+    sw_b.block(br_mid, br_u, br_l, 3.45, 0.06, 0.52, "陶红步砖")
+    for side_y in (-1.95, 1.95):
+        sw_b.block(br_mid + br_n * side_y, br_u, br_l, 0.46, 0.065, 0.52, "暖黄镶边砖")
+    for k in range(7):
+        px = br_a.x + br_l * k / 6.0
+        for py in (-1.55, 1.55):
+            sw_b.block(Vector((px, -43.0 + py)), br_u, 0.45, 0.45, 0.72, -0.35, "水岸石")
+    add_white_x_rail(br_a + br_n * 2.12, br_b + br_n * 2.12, 0.56, lifebuoy=True)
+    add_white_x_rail(br_a - br_n * 2.12, br_b - br_n * 2.12, 0.56, lifebuoy=True)
+
+    # Twin lakeside wood boardwalk decks + cyan-green glazed-tile double-eave wooden pavilions (photos 07 & 08)
+    for pav_c, dir_y in ((Vector((14.0, -34.2)), 1.0), (Vector((-17.5, -51.8)), -1.0)):
+        # Wood plank waterfront deck extending out from bridge + submerged pilings
+        deck_c = pav_c - Vector((0.0, dir_y * 0.8))
+        sw_b.block(deck_c, br_u, 11.2, 8.8, 0.22, 0.30, "乌木")
+        sw_b.block(deck_c, br_u, 11.0, 8.6, 0.06, 0.52, "木栈道")
+        for sx in (-4.8, 0.0, 4.8):
+            for sy in (-3.6, 3.6):
+                sw_b.circular(deck_c + Vector((sx, sy)), 0.14, -0.35, 0.75, "乌木", 8)
+        # White X-cross railing with lotus finials along exposed water edges of deck
+        c_nw = deck_c + Vector((-5.4, dir_y * 4.2))
+        c_ne = deck_c + Vector((5.4, dir_y * 4.2))
+        c_sw = deck_c + Vector((-5.4, -dir_y * 4.2))
+        c_se = deck_c + Vector((5.4, -dir_y * 4.2))
+        add_white_x_rail(c_nw, c_ne, 0.56, lifebuoy=True)
+        add_white_x_rail(c_sw, c_nw, 0.56, add_end_post=False)
+        add_white_x_rail(c_se, c_ne, 0.56, add_end_post=False)
+        # Wooden pavilion body (warm horizontal plank walls, reddish-brown lattice door, multi-pane windows)
+        sw_b.block(pav_c, br_u, 7.6, 5.6, 2.75, 0.56, "水云木壁")
+        door_face = pav_c - Vector((0.0, dir_y * 2.82))
+        sw_b.block(door_face, br_u, 1.65, 0.10, 2.25, 0.58, "文化红")
+        for wx in (-2.4, 2.4):
+            sw_b.block(door_face + Vector((wx, 0.0)), br_u, 1.6, 0.10, 1.55, 1.15, "玻璃")
+            sw_b.block(door_face + Vector((wx, -dir_y * 0.04)), br_u, 1.68, 0.08, 0.08, 1.92, "木栈道")
+        # Double-eave cyan-green glazed-tile hipped roof (青瓦重檐) + clerestory band + white lotus roof finial
+        sw_b.pyramid_roof(pav_c, br_u, 9.6, 7.6, 3.22, 1.15, "水云青瓦")
+        sw_b.block(pav_c, br_u, 5.4, 3.8, 0.58, 3.95, "水云木壁")
+        sw_b.block(pav_c, br_u, 5.5, 3.9, 0.32, 4.08, "玻璃")
+        sw_b.pyramid_roof(pav_c, br_u, 6.8, 5.0, 4.48, 1.25, "水云青瓦")
+        sw_b.circular(pav_c, 0.18, 5.70, 0.36, "水云白栏", 8)
+        sw_b.circular(pav_c, 0.11, 6.06, 0.18, "水云白栏", 8)
+    sw_b.finish("天鹅湖水云间 · 莲花望柱白X石桥与青瓦重檐亭", grounds)
+
 
 sports_b.finish("场地 · 全校运动场地精建", next(c for c in campus.children if c.name.startswith("04 ·")))
+build_stage4_10c_all()
 
 # ==============================================================================
 # Surveyed garden and missing pavement infill. Compute the union first,
@@ -6557,17 +7136,29 @@ zones.extend(join(p,w) for p,w in [((-456,-276),7),((-582,-540),10),((-505,-402)
 zones.append(path([(-583,-293),(-567,-323),(-532,-331),(-495,-319),(-447,-302)],6))
 zones.append(path([(-637,-514),(-642,-477),(-615,-461),(-592,-469),(-566,-516)],3.1))
 zones.append(path([(-582,-542),(-581,-574),(-588,-601),(-585,-635)],5.3))
+# Stage 4.10c: Courier Station paved courtyard (east of South Gate 2)
+def _rbox(cx,cy,ux,uy,w,d):
+    vx,vy=-uy,ux
+    return s.Polygon([(cx-ux*w/2-vx*d/2,cy-uy*w/2-vy*d/2),(cx+ux*w/2-vx*d/2,cy+uy*w/2-vy*d/2),(cx+ux*w/2+vx*d/2,cy+uy*w/2+vy*d/2),(cx-ux*w/2+vx*d/2,cy-uy*w/2+vy*d/2)])
+zones.append(_rbox(-405.0,-1282.0,0.870,-0.493,74.0,42.0))
+zones.append(path([(-442.0,-1262.0),(-470.0,-1248.0)],6.0))
 roadcut=roads.buffer(.018,quad_segs=3)
 skip=s.union_all([water.buffer(.08),buildings.buffer(.055),roadcut])
 lot=s.Polygon([(-575+.5*x-.866*y,-285+.866*x+.5*y) for x,y in ((-13,-7.75),(13,-7.75),(13,7.75),(-13,7.75))])
-hard=s.union_all(zones).difference(skip).difference(lot)
+# Stage 4.10c warm red-brick plazas: Music & Dance College (Yayun) square plaza (with central tree island cutout), South Gate 2 pedestrian walks, East Gate rockery red-brick ring
+yayun_plaza=plaza([(-424,-1175),(-396,-1128),(-368,-1118),(-298,-1156),(-256,-1220),(-265,-1232),(-345,-1180),(-398,-1188)])
+yayun_island=_rbox(-355.0,-1158.0,0.8678,-0.4970,18.2,4.8)
+s2_walks=[_rbox(-489.0+0.870*r+0.493*24.0,-1279.0-0.493*r+0.870*24.0,0.870,-0.493,4.2,58.0) for r in (-12.7,12.7)]
+rk_ring=s.Point(67.5,-472.5).buffer(12.2,quad_segs=14).difference(s.Point(67.5,-472.5).buffer(9.4,quad_segs=14))
+red_plaza=s.union_all([yayun_plaza.difference(yayun_island)]+s2_walks+[rk_ring]).difference(skip)
+hard=s.union_all(zones).difference(skip).difference(lot).difference(red_plaza)
 regions=s.union_all([s.box(295,185,592,508),s.box(-694,-623,-395,-250),s.box(-388,-385,-246,-205),s.box(-261,-631,90,-610)])
 street=roads.intersection(regions.buffer(6))
 walk=street.buffer(2.27,quad_segs=6).intersection(regions).difference(skip)
 cross=json.loads((D/'crossings.json').read_text('utf8'))
-mouth=s.union_all([s.Point(*x['center'][:2]).buffer(x['width']/2+2.7) for x in cross]+[hard.buffer(.36)])
+mouth=s.union_all([s.Point(*x['center'][:2]).buffer(x['width']/2+2.7) for x in cross]+[hard.buffer(.36),red_plaza.buffer(.36)])
 curbs=street.buffer(.27,quad_segs=6).intersection(walk).difference(mouth)
-walk=walk.difference(hard).difference(curbs)
+walk=walk.difference(hard).difference(red_plaza).difference(curbs)
 planks=[(-442,-197),(-434,-202),(-430,-217),(-425,-228),(-414,-237),(-405,-231),(-400,-217),(-402,-206),(-395,-199)]
 bridge=s.LineString(planks).buffer(1.57).union(s.box(-432,-222,-422,-214))
 assert bridge.distance(hero)>.6
@@ -6613,7 +7204,7 @@ for curve0 in s.get_parts(street.buffer(2.11).boundary.intersection(regions).dif
  if curve0.length<8 or curve0.bounds[0]<300:continue
  for x,y,a in sample(curve0,2.1):
     if s.Point(x,y).distance(roads)>1.96:rails.append((x,y,a))
-data=dict(hard=list(polys(hard)),walk=list(polys(walk)),curb=list(polys(curbs)),trim=list(polys(hard.difference(hard.buffer(-.14)))),
+data=dict(hard=list(polys(hard)),red_plaza=list(polys(red_plaza)),walk=list(polys(walk)),curb=list(polys(curbs)),trim=list(polys(hard.difference(hard.buffer(-.14)))),
  stones=stepping,bamboo=bamboo,rocks=rocks,guards=guards,rails=rails,planks=planks,gap=hero.distance(bridge))
 (D/'layout.json').write_text(json.dumps(data))
 '''
@@ -6644,7 +7235,7 @@ def build_gardens(plan):
     pearl.inputs['Emission Color'].default_value=(1,.78,.5,1)
     pearl.inputs['Emission Strength'].default_value=.36
     # Each shared edge has exactly the same vertex elevation.
-    for key,z,m in [('hard',.188,'广场浅灰板'),('walk',.279,'暖灰方砖'),('trim',.196,'缘侧'),('curb',.315,'缘顶')]:
+    for key,z,m in [('hard',.188,'广场浅灰板'),('red_plaza',.188,'陶红步砖'),('walk',.279,'暖灰方砖'),('trim',.196,'缘侧'),('curb',.315,'缘顶')]:
         for tri in plan[key]:
             B.append([(*p,z) for p in tri],[(0,1,2)],m)
             if key in ('walk','curb'):
@@ -6655,6 +7246,18 @@ def build_gardens(plan):
         for a,b,top in rims.values():
             B.quad((*a,.012),(*b,.012),(*b,top),(*a,top),'缘侧')
         rims.clear()
+    # Stage 4.10c: Music & Dance College (Yayun) central granite-curbed tree island planter & parking bay lines (photo 07 & satellite 07)
+    yu=Vector((0.8678,-0.4970)).normalized()
+    yv=Vector((-yu.y,yu.x))
+    yi=Vector((-355.0,-1158.0))
+    B.block(yi,yu,18.0,4.6,.22,.04,'水岸石')
+    B.block(yi,yu,17.4,4.0,.14,.26,'花坛草')
+    for k,dx in enumerate((-5.6,0.0,5.6)):
+        tp=yi+yu*dx
+        spawn_instance(f'音乐广场绿岛_榕树_{k:02d}',proto_banyan,grp_banyan,(tp.x,tp.y,.39),(.88,.88,.94),k*2.1,veg_col)
+    for k in range(13):
+        pk=Vector((-348.0,-1136.0))+yu*(k*2.7)
+        B.strip(pk-yv*2.4,pk+yv*2.4,.09,.198,'标线白')
     for x,y,a in plan['stones']:
         B.block(Vector((x,y)),Vector((cos(a),sin(a))),.73,.76,.036,.014,'踏石')
     for key in ('guards',):
@@ -6707,6 +7310,13 @@ def build_gardens(plan):
     for sign in (-1,1):
         for j in range(6):B.circular(c+Y*(sign*3.88)+X*(j*1.1-.9),.07,.04,1.51,'乌木',8)
         B.block(c+Y*(sign*3.88)+X*1.85,X,5.5,.09,.11,1.42,'乌木')
+    # Stage 4.10c (4.10b loose end): west-end transition landing & 3 granite/wood steps connecting boardwalk flush to stone garden path
+    w_dir=(pts[0]-pts[1]).normalized()
+    w_n=Vector((-w_dir.y,w_dir.x))
+    for st_i,st_z in enumerate((0.40,0.31,0.22)):
+        sp=pts[0]+w_dir*(0.45+st_i*0.52)
+        B.block(sp,w_dir,0.54,3.05,st_z-0.16,0.16,'踏石' if st_i==2 else '木栈道')
+    B.block(pts[0]+w_dir*2.05,w_dir,0.85,3.15,0.032,0.188,'踏石')
     B.finish('国学院 · 折线亲水栈桥与观景平台',grounds)
     B=Batch()
     B.orig=Vector((-416,-215,0))
@@ -7117,7 +7727,7 @@ trees=data['trees']
 points=s.MultiPoint(trees)
 pits=[]
 moves={}
-entrances=s.MultiPoint([(-514,-362.8),(-491,-220),(460,441),(490,320),(-286,-1272),(-584,-603)])
+entrances=s.MultiPoint([(-514,-362.8),(-491,-220),(460,441),(490,320),(-286,-1272),(-584,-603),(-478.4,-1272.0),(-320,-148)])
 for j,(x,y) in enumerate(trees):
     q=s.Point(x,y)
     z=top(q,.16)

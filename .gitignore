@@ -132,6 +132,17 @@
 !珠科校园外景精建/renders_stage4_10b_fix/webgroad.png
 !珠科校园外景精建/renders_stage4_10b_fix/websix.png
 珠科校园外景精建/renders_stage4_10c/*
+!珠科校园外景精建/renders_stage4_10c/base_check.json
+!珠科校园外景精建/renders_stage4_10c/nav_check.json
+!珠科校园外景精建/renders_stage4_10c/runtime.json
+!珠科校园外景精建/renders_stage4_10c/se_sports_south2_compare_sm.png
+!珠科校园外景精建/renders_stage4_10c/landmarks_detail_compare_sm.png
+!珠科校园外景精建/renders_stage4_10c/web_stage4_10c_sm.png
+
+# Stage 4.11 本地交互原型草稿（不纳入正式发布源码）
+珠小科迎新问答/ui_proposals_stage4_11.html
+珠小科迎新问答/zcst-emblem-red.png
+珠小科迎新问答/zcst-emblem-white.png
 
 # 系统与临时文件
 *.blend1
