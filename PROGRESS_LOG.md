@@ -807,4 +807,4 @@
 ### 2. 总控五维验收结果与公网部署
 - **双端连续传送压测零 OOM（`renders_stage5\runtime.json`）**：桌面 `1920×1080` 高画质连续传送 10 站（`309` 请求、`gtao_enabled: true`）与手机 `390×844` 连续传送 10 站（`321` 请求、`hud_overlap_count: 0`）均 `0` Console/Page Error、`0` 纹理/请求失败、`0` WebGL Context Lost、`0` `sunset` HDR 请求；`node test_phase6_rag.mjs` **24/24 全通过**；`nav_check.json` 31/31 地标 465/465 对全连通。
 - **独立 `browser` 子代理直连 `dist_pages/` 核验**：实测高画质加载、图书馆/国学院/南一门/东门连续传送（13 个压缩 GLB + 1 个 HDR 全部 HTTP 200）、AI 抽屉“快递在哪”触发南二门 A* 导航及 `poster.html` 留白与对比度，全程 `0` 报错。
-- **公网发布**：已准备通过 `wrangler pages deploy` 将 `dist_pages/` 与 `functions/api/chat.js` 部署至 Cloudflare Pages 公网 HTTPS。
+- **公网发布（✅ 已上线 Cloudflare Pages HTTPS）**：已通过 `wrangler pages deploy` 将 `dist_pages/`（71 静态资产）与 `functions/api/chat.js` 编译部署至项目 `zcst-campus-3d`，公网直达入口：`https://zcst-campus-3d.pages.dev/game/`（海报页 `/poster`、问答页 `/`），边缘实弹核验静态/GLB HTTP 200 及 `/api/chat` 跨源 `403 forbidden_origin` 防刷生效；同步生成 `574×574` 高容错体验二维码（`renders_stage5\zcst_campus_3d_qrcode.png`）、课程最终报告与更新版 `README.md`。
