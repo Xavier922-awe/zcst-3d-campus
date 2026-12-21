@@ -2,8 +2,30 @@ import knowledgeMod from "../../knowledge.js";
 import assistantMod from "../../assistant.js";
 
 const RATE_WINDOW_MS = 60_000;
-const RATE_MAX_REQ = 25;
+const RATE_MAX_REQ = 15;
 const rateBuckets = new Map();
+
+function isAllowedOrigin(request) {
+  let reqUrl;
+  try {
+    reqUrl = new URL(request.url);
+  } catch {
+    return true;
+  }
+  const host = reqUrl.hostname;
+  if (host === "127.0.0.1" || host === "localhost") return true;
+  const origin = request.headers.get("origin");
+  if (origin) return origin === reqUrl.origin;
+  const referer = request.headers.get("referer");
+  if (referer) {
+    try {
+      return new URL(referer).origin === reqUrl.origin;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
 
 function getKnowledge() {
   return knowledgeMod?.entries ? knowledgeMod : globalThis.ZhuxiaokeKnowledge;
@@ -123,11 +145,12 @@ function sanitizeLLMResult(rawObj, validNamesSet) {
   return { reply, citations, actions };
 }
 
-export async function onRequestOptions() {
+export async function onRequestOptions(context) {
+  const reqOrigin = context?.request ? (() => { try { return new URL(context.request.url).origin; } catch { return ""; } })() : "";
   return new Response(null, {
     status: 204,
     headers: {
-      "Access-Control-Allow-Origin": "*",
+      ...(reqOrigin ? { "Access-Control-Allow-Origin": reqOrigin } : {}),
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type"
     }
@@ -136,6 +159,10 @@ export async function onRequestOptions() {
 
 export async function onRequestPost(context) {
   const { request, env = {} } = context;
+
+  if (!isAllowedOrigin(request)) {
+    return jsonResponse({ ok: false, fallback: true, reason: "forbidden_origin" }, 403);
+  }
 
   const clientIp = request.headers.get("cf-connecting-ip")
     || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
@@ -197,6 +224,7 @@ export async function onRequestPost(context) {
       body: JSON.stringify({
         model,
         temperature: 0.2,
+        max_tokens: 450,
         response_format: { type: "json_object" },
         messages
       }),

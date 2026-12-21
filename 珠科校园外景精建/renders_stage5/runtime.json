@@ -1,0 +1,211 @@
+{
+  "stage": "Stage 5",
+  "generated_at": "2026-12-21T08:33:17.987037+00:00",
+  "source_dir": "D:\\珠海科技学院\\人工智能导论\\珠科校园外景精建\\renders_stage5",
+  "dist_pages_audit": {
+    "files": 72,
+    "total_bytes": 81696290,
+    "total_mib": 77.91,
+    "largest_bytes": 25887448,
+    "largest_mib": 24.69,
+    "under_25MiB_all": true,
+    "glbs": 25,
+    "case_issues": 0,
+    "missing_refs": 0,
+    "hardcoded_localhost": 0,
+    "external_cdn": 0,
+    "redundant": 0,
+    "issues": []
+  },
+  "compression_summary": {
+    "glb_count": 25,
+    "before_bytes": 316593224,
+    "before_mib": 301.93,
+    "after_bytes": 69585860,
+    "after_mib": 66.36,
+    "saved_pct": 78.02,
+    "all_under_25MiB": true,
+    "pool_roof_m2": [
+      0.0,
+      0.0
+    ],
+    "water_z": 4.55
+  },
+  "desktop_10sites_stress": {
+    "sites": [
+      "gate",
+      "library",
+      "guoxue",
+      "south1",
+      "south2",
+      "grad",
+      "hotel",
+      "rong",
+      "food",
+      "zhu"
+    ],
+    "site_count": 10,
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "external_requests": 0,
+    "sunset_requests": 0,
+    "webgl_context_lost": 0,
+    "total_requests": 309,
+    "loaded_glbs_count": 21,
+    "load_seconds_after": 13.06,
+    "load_seconds_before": 12.71,
+    "quality_mode": "high",
+    "gtao_enabled": true,
+    "gtao_depth_bound": true,
+    "road_lamp_collisions": 0,
+    "lamp_count": 10,
+    "tod": "morning",
+    "all_site_errors_zero": true
+  },
+  "desktop_resize_and_ux": {
+    "sequence": [
+      "639x818",
+      "1920x1080",
+      "639x818",
+      "1366x768",
+      "1920x1080"
+    ],
+    "states": {
+      "first": {
+        "renderSize": [
+          639,
+          818
+        ],
+        "qualityMode": "high",
+        "gtaoEnabled": true,
+        "gtaoDepthBound": true
+      },
+      "desktop": {
+        "renderSize": [
+          1920,
+          1080
+        ],
+        "qualityMode": "high",
+        "gtaoEnabled": true,
+        "gtaoDepthBound": true
+      },
+      "narrow": {
+        "renderSize": [
+          639,
+          818
+        ],
+        "qualityMode": "high",
+        "gtaoEnabled": true,
+        "gtaoDepthBound": true
+      },
+      "medium": {
+        "renderSize": [
+          1366,
+          768
+        ],
+        "qualityMode": "high",
+        "gtaoEnabled": true,
+        "gtaoDepthBound": true
+      },
+      "desktopAgain": {
+        "renderSize": [
+          1920,
+          1080
+        ],
+        "qualityMode": "high",
+        "gtaoEnabled": true,
+        "gtaoDepthBound": true
+      }
+    },
+    "all_gtao_enabled": true,
+    "fps_high": 38.29,
+    "fps_smooth": 49.71,
+    "colleges_count": 15,
+    "souvenir_card_exported": true,
+    "ai_linked_navigation": {
+      "第一饭堂": [
+        true,
+        "第一饭堂"
+      ],
+      "图书馆": [
+        true,
+        "图书馆"
+      ]
+    },
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "external_requests": 0,
+    "sunset_requests": 0,
+    "webgl_context_lost": 0
+  },
+  "mobile_390x844": {
+    "viewport": [
+      390,
+      844
+    ],
+    "quality_mode": "smooth",
+    "gtao_enabled": false,
+    "load_seconds": 8.49,
+    "requests": 321,
+    "shots_verified": [
+      "mobile",
+      "phone_gate",
+      "phone_library",
+      "phone_guoxue",
+      "phone_south1",
+      "phone_south2",
+      "phone_grad",
+      "phone_hotel",
+      "phone_rong",
+      "phone_food",
+      "phone_zhu",
+      "mobileAsk",
+      "indexPhone",
+      "posterPhone"
+    ],
+    "has_mobileAsk": true,
+    "has_indexPhone": true,
+    "has_posterPhone": true,
+    "hud_bounds_count": 6,
+    "hud_overlap_count": 0,
+    "sites_teleported": 10,
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "external_requests": 0,
+    "sunset_requests": 0,
+    "webgl_context_lost": 0
+  },
+  "navigation_graph": {
+    "status": "PASSED",
+    "landmarks_verified": 31,
+    "all_pairs_connected": 465,
+    "nodes_total": 549,
+    "edges_total": 623,
+    "bfs_reachable": 549
+  },
+  "url_check": {
+    "total": 24,
+    "http_200": 14,
+    "non_200_urls": [
+      "https://guangdong.eol.cn/gdgd/202508/t20250818_2685808.shtml",
+      "https://pjgz.zcst.edu.cn/_upload/article/files/9f/03/a973ad634846b2051d1832bd3ad5/e9925193-ffab-4aed-b7ac-73f34d1a8ab2.pdf",
+      "https://www.zcst.edu.cn/",
+      "https://www.zcst.edu.cn/2018/0731/c62a122884/page.htm",
+      "https://www.zcst.edu.cn/2026/0829/c4675a193889/page.htm",
+      "https://www.zcst.edu.cn/2026/0914/c4675a194946/page.htm",
+      "https://www.zcst.edu.cn/_t3/2026/0826/c4604a193815/page.htm",
+      "https://www.zcst.edu.cn/xyfg_4603/list.htm",
+      "https://xxgk.zcst.edu.cn/2026/0629/c268a192897/page.htm",
+      "https://www.zcst.edu.cn/2026/0826/c4604a193815/page.htm"
+    ]
+  },
+  "rag_tests": {
+    "source": "renders_stage5/rag.log",
+    "passed": 24,
+    "total": 24,
+    "all_passed": true
+  }
+}

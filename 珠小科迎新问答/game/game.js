@@ -1434,7 +1434,7 @@ function startGame(gl) {
 
   // --- Byte-level Asset Loading Progress ---
   const assetProgress = {
-    campus: { loaded: 0, total: 25711856, done: false },
+    campus: { loaded: 0, total: 25887448, done: false },
     street: { loaded: 0, total: 53960, done: false },
     hero: { loaded: 0, total: 772236, done: false },
     hdrMorning: { loaded: 0, total: 1118343, done: false },

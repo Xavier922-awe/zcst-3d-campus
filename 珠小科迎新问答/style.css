@@ -136,4 +136,15 @@ body .guide-copy .game-link:hover,.poster-primary:hover,.composer button:hover{b
 .bubble.question,.suggestions button:hover,.reset:hover:not(:disabled){background:#22584e;color:white}
 
 body.poster-page a.poster-primary{color:#fff;font-weight:700}
+body.poster-page .poster-header{padding:16px 24px;margin-bottom:18px;border:1px solid var(--border);border-radius:16px}
+body.poster-page .poster-header h1{margin:0}
+body.poster-page .poster-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+body.poster-page .poster-main{padding:14px;border:1px solid var(--border);border-radius:18px}
+body.poster-page .poster-main figcaption{padding:10px 6px 2px;background:transparent}
+body.poster-page .character-design{padding:22px 24px 24px;border:1px solid var(--border);border-radius:18px}
+body.poster-page .character-design p{margin:8px 0 16px}
+@media (max-width: 710px){
+  body.poster-page .poster-header{padding:14px 16px}
+  body.poster-page .character-design{padding:16px}
+}
 .composer button{color:#fff}.guide-copy .poster-jump{display:block;width:fit-content;margin-top:10px}.guide-copy .game-link{font-weight:700}

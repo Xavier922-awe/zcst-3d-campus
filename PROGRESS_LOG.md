@@ -788,3 +788,23 @@
 ### 2. 总控五维验收结果与下一阶段（Stage 5 终极压制与 Cloudflare Pages 公网发布）
 - **代码、哈希与实机全绿**：8 个前端文件 + 1 张正版红校徽，`node --check` 与 `git diff --check` 全绿，**25/25 活跃 GLB SHA-256 零变动**；独立 `browser` 子代理实机核验 `639×818` 首帧与 `1280×720` 缩放高画质全正常、`0` Console/Page/Network Error、`0` 外链、`0` 次 `sunset` HDR 请求；`Stage 4.11-fix` 5 张高清单图复核零瑕疵。
 - **下一阶段（Stage 5 · 终极收官）**：全校 25 个活跃 GLB 高保真 WebP（`q=82–88`，招牌贴图 `≥1024–2048px`）+ Draco 14–16 bit 轻量化压制（单文件严格 `< 25 MiB`、总盘减重 ~65–70% 彻底消除连续传送显存压力）、6 组压制前后无损画质对比、构建纯净发布目录 `珠小科迎新问答\dist_pages\`（剥离 `>200 MiB` 临时备份/截图/旧 HDR）、同步 `assetProgress` 真实字节数、桌面/移动端全量实机压测与 Cloudflare Pages 公网部署准备。
+
+---
+
+## Stage 5（终极压制、纯净包构建与 Cloudflare Pages 公网发布）：全校 25 GLB 瘦身 78%、10 站连续传送零 OOM 与公网防刷加固（2026-12-21）
+
+> 本阶段由 `gpt6.3astra` 完成全校 25 个活跃 GLB 高保真 16-bit Draco + WebP 压制、`dist_pages/` 白名单构建与 10 站双端实机压测，由并行 Gemini 完成最后 2% 汇总与验收拼图，总控补齐 `poster.html` 卡片内边距留白与 `functions/api/chat.js` 公网同源防盗刷加固，并完成最终五维逐像素严审 + 独立 `browser` 子代理直连 `dist_pages/` 实机核验全部 PASS。
+
+### 1. 本阶段交付内容（23 个压缩活跃 GLB、`game/game.js`、`style.css`、`functions/api/chat.js`、`build_dist_pages.mjs`）
+- **全校 25 个活跃 GLB 高保真压制（总盘 `301.93 MiB → 66.36 MiB`，瘦身 `78.02%`，`renders_stage5\compression_report.json`）**：
+  - 22 栋 Hero 全部采用 16-bit Draco + WebP、均通过 Blender 重新导入校验（`no_uv_meshes: 0`），最大 Hero 仅 **`7.23 MiB`**（`zhuyuan_dorms.glb` `33.69→7.23 MiB`、`rongyuan_west_dorms.glb` `30.59→6.14 MiB`、`guoxue_building.glb` `25.99→3.34 MiB`、`intl_hotel.glb` `17.36→1.87 MiB`、`library_building.glb` `12.01→2.23 MiB`、`grad_school.glb` `12.35→1.25 MiB`）；
+  - `campus-exterior.glb` 保持 **`24.69 MiB < 25 MiB`**（`45` 实例节点 / `4,813` 实例 / 全部非图片缓冲区逐字节一致）；豁免的 `zhuxiaoke.glb`（`0.74 MiB`）与 `street_furniture.glb`（`0.05 MiB`）SHA-256 零变动；
+  - 6 组同机位压制前后高清对比（`renders_stage5\before_after_6pairs_sm.png`）放大盲审确认招牌/校名碑/门牌/窗框/红砖/绿瓦肉眼无损清晰、零 Z-fighting。
+- **纯净公网包 `dist_pages\` 构建与体检（`build_dist_pages.mjs`、`renders_stage5\dist_audit.json`）**：
+  - 严格白名单打包 **72 个活跃文件共 `77.91 MiB`**，最大单文件 **`24.69 MiB < 25 MiB`**，彻底剥离 `> 200 MiB` 备份/截图/旧 HDR/开发测试脚本；`case_issues: 0`、`missing_refs: 0`、`hardcoded_localhost: 0`、`external_cdn: 0`、`redundant: 0`；
+  - 同步校准 `game/game.js` `assetProgress` 精确压后字节数；精修 `style.css` 海报页 `.poster-header` / `.poster-main` / `.character-design` 圆角留白；为 `functions/api/chat.js` 补强公网 `Origin / Referer` 同源防盗刷拦截、单 IP `15 req / 60s` 限流与 `max_tokens: 450` 输出封顶。
+
+### 2. 总控五维验收结果与公网部署
+- **双端连续传送压测零 OOM（`renders_stage5\runtime.json`）**：桌面 `1920×1080` 高画质连续传送 10 站（`309` 请求、`gtao_enabled: true`）与手机 `390×844` 连续传送 10 站（`321` 请求、`hud_overlap_count: 0`）均 `0` Console/Page Error、`0` 纹理/请求失败、`0` WebGL Context Lost、`0` `sunset` HDR 请求；`node test_phase6_rag.mjs` **24/24 全通过**；`nav_check.json` 31/31 地标 465/465 对全连通。
+- **独立 `browser` 子代理直连 `dist_pages/` 核验**：实测高画质加载、图书馆/国学院/南一门/东门连续传送（13 个压缩 GLB + 1 个 HDR 全部 HTTP 200）、AI 抽屉“快递在哪”触发南二门 A* 导航及 `poster.html` 留白与对比度，全程 `0` 报错。
+- **公网发布**：已准备通过 `wrangler pages deploy` 将 `dist_pages/` 与 `functions/api/chat.js` 部署至 Cloudflare Pages 公网 HTTPS。

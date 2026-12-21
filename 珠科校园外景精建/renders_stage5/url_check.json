@@ -1,0 +1,146 @@
+[
+  {
+    "url": "https://cgzx.zcst.edu.cn/2026/0622/c1927a192746/page.htm",
+    "status": 200,
+    "final": "https://cgzx.zcst.edu.cn/2026/0622/c1927a192746/page.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://cgzx.zcst.edu.cn/2026/0803/c1930a193455/page.htm",
+    "status": 200,
+    "final": "https://cgzx.zcst.edu.cn/2026/0803/c1930a193455/page.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://guangdong.eol.cn/gdgd/202508/t20250818_2685808.shtml",
+    "error": "HTTPSConnectionPool(host='guangdong.eol.cn', port=443): Max retries exceeded with url: /gdgd/202508/t20250818_2685808.shtml (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))",
+    "retry": "curl: (35) schannel: failed to receive handshake, SSL/TLS connection failed\r\n",
+    "candidate_only": false
+  },
+  {
+    "url": "https://hq.zcst.edu.cn/",
+    "status": 200,
+    "final": "https://hq.zcst.edu.cn/",
+    "candidate_only": false
+  },
+  {
+    "url": "https://hq.zcst.edu.cn/2020/0717/c265a178948/page.htm",
+    "status": 200,
+    "final": "https://hq.zcst.edu.cn/2020/0717/c265a178948/page.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://jw.zcst.edu.cn/",
+    "status": 200,
+    "final": "https://jw.zcst.edu.cn/xtgl/login_slogin.html",
+    "candidate_only": false
+  },
+  {
+    "url": "https://jx.zcst.edu.cn/2026/0820/c1319a193643/page.htm",
+    "status": 200,
+    "final": "https://jx.zcst.edu.cn/2026/0820/c1319a193643/page.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://jx.zcst.edu.cn/2026/1019/c2684a195810/page.htm",
+    "status": 200,
+    "final": "https://jx.zcst.edu.cn/2026/1019/c2684a195810/page.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://library.zcst.edu.cn/",
+    "status": 200,
+    "final": "https://library.zcst.edu.cn/",
+    "candidate_only": false
+  },
+  {
+    "url": "https://library.zcst.edu.cn/2026/0904/c3498a194299/page.htm",
+    "status": 200,
+    "final": "https://library.zcst.edu.cn/2026/0904/c3498a194299/page.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://pjgz.zcst.edu.cn/_upload/article/files/9f/03/a973ad634846b2051d1832bd3ad5/e9925193-ffab-4aed-b7ac-73f34d1a8ab2.pdf",
+    "status": 403,
+    "final": "https://pjgz.zcst.edu.cn/_upload/article/files/9f/03/a973ad634846b2051d1832bd3ad5/e9925193-ffab-4aed-b7ac-73f34d1a8ab2.pdf",
+    "candidate_only": false
+  },
+  {
+    "url": "https://www.zcst.edu.cn/",
+    "status": 403,
+    "final": "https://www.zcst.edu.cn/",
+    "candidate_only": false
+  },
+  {
+    "url": "https://www.zcst.edu.cn/2018/0731/c62a122884/page.htm",
+    "status": 403,
+    "final": "https://www.zcst.edu.cn/2018/0731/c62a122884/page.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://www.zcst.edu.cn/2026/0829/c4675a193889/page.htm",
+    "status": 403,
+    "final": "https://www.zcst.edu.cn/2026/0829/c4675a193889/page.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://www.zcst.edu.cn/2026/0914/c4675a194946/page.htm",
+    "status": 403,
+    "final": "https://www.zcst.edu.cn/2026/0914/c4675a194946/page.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://www.zcst.edu.cn/_t3/2026/0826/c4604a193815/page.htm",
+    "status": 403,
+    "final": "https://www.zcst.edu.cn/_t3/2026/0826/c4604a193815/page.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://www.zcst.edu.cn/xyfg_4603/list.htm",
+    "status": 403,
+    "final": "https://www.zcst.edu.cn/xyfg_4603/list.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://xxgk.zcst.edu.cn/2026/0629/c268a192897/page.htm",
+    "error": "('Connection aborted.', ConnectionResetError(10054, '远程主机强迫关闭了一个现有的连接。', None, 10054, None))",
+    "retry": "curl: (6) Could not resolve host: xxgk.zcst.edu.cn\r\n",
+    "candidate_only": false
+  },
+  {
+    "url": "https://zsb.zcst.edu.cn/2021/0617/c4655a161739/page.htm",
+    "status": 200,
+    "final": "https://zsb.zcst.edu.cn/2021/0617/c4655a161739/page.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://zsb.zcst.edu.cn/2021/0617/c4655a161740/page.htm",
+    "status": 200,
+    "final": "https://zsb.zcst.edu.cn/2021/0617/c4655a161740/page.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://zsb.zcst.edu.cn/2025/0530/c4468a183468/page.htm",
+    "status": 200,
+    "final": "https://zsb.zcst.edu.cn/2025/0530/c4468a183468/page.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://zsb.zcst.edu.cn/2026/0713/c4470a193167/page.htm",
+    "status": 200,
+    "final": "https://zsb.zcst.edu.cn/2026/0713/c4470a193167/page.htm",
+    "candidate_only": false
+  },
+  {
+    "url": "https://zsb.zcst.edu.cn/_upload/article/files/18/38/ccbe6b894f1aa1ea770e7053ff3e/1d18330e-4df2-4ed5-9d3f-8c4db9c3f9a8.pdf",
+    "status": 200,
+    "final": "https://zsb.zcst.edu.cn/_upload/article/files/18/38/ccbe6b894f1aa1ea770e7053ff3e/1d18330e-4df2-4ed5-9d3f-8c4db9c3f9a8.pdf",
+    "candidate_only": false
+  },
+  {
+    "url": "https://www.zcst.edu.cn/2026/0826/c4604a193815/page.htm",
+    "status": 403,
+    "final": "https://www.zcst.edu.cn/2026/0826/c4604a193815/page.htm",
+    "candidate_only": true
+  }
+]
