@@ -253,7 +253,7 @@
       entries: topEntries.slice(0, 4),
       locations: topLocations.slice(0, 3),
       collegeBatch,
-      allLocationNames: locations.map(l => l.name)
+      allLocationNames: [...new Set(locations.map(l => l.relatedLocationId || l.name))]
     };
   }
 

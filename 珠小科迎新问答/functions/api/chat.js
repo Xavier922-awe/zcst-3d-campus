@@ -83,6 +83,7 @@ function buildSystemPrompt(rag, currentLocation, selectedCollege) {
       type: "campus_location",
       id: loc.id,
       name: loc.name,
+      targetId: loc.relatedLocationId || loc.name,
       category: loc.category,
       summary: loc.summary,
       details: loc.details || [],
