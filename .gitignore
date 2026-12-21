@@ -157,6 +157,14 @@
 !珠科校园外景精建/renders_stage4_10d/grad_hotel_minxue_1to1_sm.png
 !珠科校园外景精建/renders_stage4_10d/dorms_bamboo_1to1_sm.png
 !珠科校园外景精建/renders_stage4_10d/web_stage4_10d_sm.png
+珠科校园外景精建/renders_stage4_11/*
+!珠科校园外景精建/renders_stage4_11/runtime.json
+!珠科校园外景精建/renders_stage4_11/glb_hashes.json
+!珠科校园外景精建/renders_stage4_11/rag_test.json
+!珠科校园外景精建/renders_stage4_11/nav_check.json
+!珠科校园外景精建/renders_stage4_11/ui_desktop_1920_sm.png
+!珠科校园外景精建/renders_stage4_11/ui_mobile_portal_sm.png
+!珠科校园外景精建/renders_stage4_11/gtao_resize_lighting_sm.png
 
 # Stage 4.11 本地交互原型草稿（不纳入正式发布源码）
 珠小科迎新问答/ui_proposals_stage4_11.html

@@ -765,3 +765,26 @@
   - 按用户定稿落地 **方案 3「海风极简」UI**（参考 `ui_proposals_stage4_11.html`）、**固定「晴朗上午 · 滨海日光」**（移除三时段切换与 `hdrSunset` 预加载）、**官方正版红校徽加载页**（`zcst_emblem_red_badge_512.png`）；
   - 根治 `game.js` `EffectComposer`/`GTAOPass` 在 `画质: 高画质` 首帧加载及窗口缩放时偶发纯天空黑屏 Bug；
   - 同步改色入口落地页（`index.html` + `style.css`）并合并 `knowledge.js` / `assistant.js` 迎新知识库纠偏与扩容补丁（`test_phase6_rag.mjs` 100% 通过）。
+
+---
+
+## Stage 4.11 + 4.11-fix：方案 3「海风极简」UI 重构、固定晴朗上午光影、GTAO 首帧 Bug 根治与迎新知识库纠偏扩容（2026-12-21）
+
+> 本阶段为纯前端 UI/渲染管线/迎新知识库全面升级，**零 3D 模型改动（25/25 活跃 GLB SHA-256 零变动）**。初版经总控五维逐像素严审与独立 `browser` 子代理实机复验，核心渲染与功能 100% 通过并精准抓出 4 处 CSS 对比度/重叠微瑕；`gpt6.3astra` 2 分钟极速完成 `Stage 4.11-fix` 后经 5 张高清单图复审全部 PASS。
+
+### 1. 本阶段交付内容（`game/index.html`、`game/game.css`、`game/game.js`、`index.html`、`style.css`、`knowledge.js`、`assistant.js`、`test_phase6_rag.mjs`、`game/assets/zcst-emblem-red.png`）
+- **根治 `画质: 高画质` 首帧 & 动态缩放纯天空 Bug（`game/game.js`）**：
+  - 修复 `EffectComposer` 帧间目标切换导致的 `GTAOPass` 深度纹理失步（逐帧同步 `composer.readBuffer.depthTexture` 至 `gtaoPass.setGBuffer(...)` 并统一缩放尺寸），实测 `639×818` 首帧及 `1920×1080 ↔ 639×818 ↔ 1366×768` 动态缩放全程完整渲染全校建筑与地表（`gtaoEnabled: true`、`gtaoDepthBound: true`）。
+- **固定「晴朗上午 · 滨海日光」氛围（移除三时段切换）**：
+  - 删除 `#tod-switcher` 三时段按钮，彻底移除 `qwantani_sunset_puresky_1k.hdr` 预加载与夜景动态点光源开销（实机 `sunset_requests = 0`）；应用定稿晴朗上午摄影级参数（`exposure 1.00`、太阳 `#fff2da / 2.45`、半球光 `#bddfff / #7a6f62 / 1.10`、蓝灰指数大气雾 `#c2d8e8 / 0.00055`、克制 Bloom `1.68 / 0.11`）。
+- **方案 3「海风极简」全套 UI 与门户页翻新（`renders_stage4_11\ui_desktop_1920_sm.png`、`ui_mobile_portal_sm.png`）**：
+  - **正版红校徽加载页**：接入官网提取的 `game/assets/zcst-emblem-red.png`（512×512），彻底替换旧海豚 Emoji；
+  - **游戏主 HUD & 弹窗**：单行深海玻璃胶囊顶栏、可折叠 15 学院 5 步迎新任务卡、右下圆形雷达小地图（`N` 标位于裁剪容器外正 12 点位零裁切）、右侧滑入 AI 问答抽屉与 3D 导航联动、翻新全屏地图/15 学院/3D 通关纪念卡（`Stage 4.11-fix` 修复 `#retake-card` 次按钮与 `.college-batch h3` 对比度）；移动端 `390×844` 与 `639×818` 窄窗采用 `◎ 雷达` 紧凑悬浮钮与单一打卡提示（`overlap = 0`、底部控制条 0 残影）；
+  - **门户与海报同源翻新**：`index.html` 与 `poster.html` 全面切换至同源海风极简深色玻璃体系，新增「进入 3D 虚拟校园 ↗」醒目直达入口并修复海报顶栏砖红 CTA 按钮白字高对比度。
+- **迎新知识库纠偏扩容与 31 地标防漏链修复（`knowledge.js`、`assistant.js`、`test_phase6_rag.mjs`）**：
+  - 修复 `assistant.js` `locationByName` 双键索引（解决“第一饭堂/知味园”导航按钮静默丢失）与 `"兰园宿舍区" → "康园"`；
+  - 修复 `knowledge.js` `military-clothes` 旧校名域名（`cgzx.jluzh.edu.cn → cgzx.zcst.edu.cn`）、补全 `campus-card` 电子校园卡口径与 `course-time` 静态摘要、清理 `yayun`/`shanxiangyuan`/`gym`/`zhixing`/`express-and-services`/`huaide` 别名串台与调试坐标泄露；新增 7 条新生高频问答与 6 个实景地标卡；`node test_phase6_rag.mjs` **24/24 全通过**。
+
+### 2. 总控五维验收结果与下一阶段（Stage 5 终极压制与 Cloudflare Pages 公网发布）
+- **代码、哈希与实机全绿**：8 个前端文件 + 1 张正版红校徽，`node --check` 与 `git diff --check` 全绿，**25/25 活跃 GLB SHA-256 零变动**；独立 `browser` 子代理实机核验 `639×818` 首帧与 `1280×720` 缩放高画质全正常、`0` Console/Page/Network Error、`0` 外链、`0` 次 `sunset` HDR 请求；`Stage 4.11-fix` 5 张高清单图复核零瑕疵。
+- **下一阶段（Stage 5 · 终极收官）**：全校 25 个活跃 GLB 高保真 WebP（`q=82–88`，招牌贴图 `≥1024–2048px`）+ Draco 14–16 bit 轻量化压制（单文件严格 `< 25 MiB`、总盘减重 ~65–70% 彻底消除连续传送显存压力）、6 组压制前后无损画质对比、构建纯净发布目录 `珠小科迎新问答\dist_pages\`（剥离 `>200 MiB` 临时备份/截图/旧 HDR）、同步 `assetProgress` 真实字节数、桌面/移动端全量实机压测与 Cloudflare Pages 公网部署准备。

@@ -1,0 +1,32 @@
+{
+  "exit_code": 0,
+  "passed": 24,
+  "log": [
+    "PASS: Q1: 本科新生几号报到？",
+    "PASS: Q2: 报到当天要带哪些材料？",
+    "PASS: Q3: 宿舍是几人间，有没有空调？",
+    "PASS: Q4: 军训服装在哪里领？",
+    "PASS: Q5 & Q6: 选课系统什么时候开放？ + 旅游与公共管理学院追问",
+    "PASS: Q7: 商学院几号选课？",
+    "PASS: Q8: 助学贷款怎么申请？",
+    "PASS: Q9: 校园卡丢了怎么办？",
+    "PASS: Q10: 学校有几个食堂？(answer + actions)",
+    "PASS: Q11: 转专业 & 专升本 & 年份 & 购票边界",
+    "PASS: All 36 3D campus locations present in knowledge.js & local actions",
+    "PASS: 知味园在哪",
+    "PASS: 快递在哪",
+    "PASS: 图书馆几点关门",
+    "PASS: 田径场在哪",
+    "PASS: 宿舍报修",
+    "PASS: 电费",
+    "PASS: 校医院医保",
+    "PASS: 校园卡挂失",
+    "PASS: retrieveContext injects relevant entries, locations, and college batch",
+    "PASS: Mock LLM /api/chat structured JSON & invalid-target filtering",
+    "PASS: Upstream error returns clean fallback signal",
+    "PASS: Input length > 300 rejected with 400",
+    "PASS: Missing API Key returns clean 200 fallback signal",
+    "",
+    "ALL 24 PHASE 6 AUTOMATED TESTS PASSED!"
+  ]
+}

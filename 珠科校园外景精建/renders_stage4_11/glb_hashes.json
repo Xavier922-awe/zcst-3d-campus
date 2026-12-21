@@ -1,0 +1,131 @@
+{
+  "baseline": "1f1a6fa",
+  "unchanged": 25,
+  "assets": {
+    "zhuxiaoke.glb": {
+      "sha256": "cc9c643531e28ee811e4615f30d5ba19a6c0efd24837fe8e5ca02e560b6bf2ad",
+      "baseline": "cc9c643531e28ee811e4615f30d5ba19a6c0efd24837fe8e5ca02e560b6bf2ad",
+      "bytes": 772236
+    },
+    "campus-exterior.glb": {
+      "sha256": "afb1b2208df6d7df23717d60ae0fde33eac8cf5032c8503a6c2c0a1bdcdd2b1c",
+      "baseline": "afb1b2208df6d7df23717d60ae0fde33eac8cf5032c8503a6c2c0a1bdcdd2b1c",
+      "bytes": 25711856
+    },
+    "bowen_building.glb": {
+      "sha256": "701659fdb7d204f4b11ff2c9c587bff48613b51707ca77b166443027de1561e0",
+      "baseline": "701659fdb7d204f4b11ff2c9c587bff48613b51707ca77b166443027de1561e0",
+      "bytes": 12870708
+    },
+    "golf_center.glb": {
+      "sha256": "6bcd50461926114716701d04fb4c2623bc3e74ff17303a0276537a3ee4e9746a",
+      "baseline": "6bcd50461926114716701d04fb4c2623bc3e74ff17303a0276537a3ee4e9746a",
+      "bytes": 3874000
+    },
+    "grad_school.glb": {
+      "sha256": "c0866e9bc8ce9db984e9828713095f759c76a7778603e96b6b93ba19b6e68d2a",
+      "baseline": "c0866e9bc8ce9db984e9828713095f759c76a7778603e96b6b93ba19b6e68d2a",
+      "bytes": 12944856
+    },
+    "guiyuan_dorms.glb": {
+      "sha256": "151a4a36be83cb8b9191d5ac1d04fe79af51f629aff7cb324407b36857dab403",
+      "baseline": "151a4a36be83cb8b9191d5ac1d04fe79af51f629aff7cb324407b36857dab403",
+      "bytes": 13457980
+    },
+    "guoxue_building.glb": {
+      "sha256": "c39926088a9ce1d6e13713f73813ad9c2b945dfcf303cb272496d76826b72795",
+      "baseline": "c39926088a9ce1d6e13713f73813ad9c2b945dfcf303cb272496d76826b72795",
+      "bytes": 27251352
+    },
+    "hongyi_building.glb": {
+      "sha256": "79498911757345a7330055dc505708e0f64030bc65568e9f35765429299c2ebe",
+      "baseline": "79498911757345a7330055dc505708e0f64030bc65568e9f35765429299c2ebe",
+      "bytes": 15921384
+    },
+    "huide_east.glb": {
+      "sha256": "d64241f92753e0b1a6afc9194841b71d4a55dbd4aa70eb34e9f1ae903d99e128",
+      "baseline": "d64241f92753e0b1a6afc9194841b71d4a55dbd4aa70eb34e9f1ae903d99e128",
+      "bytes": 5339016
+    },
+    "huide_west.glb": {
+      "sha256": "189388ffc1260da26436c46e3bc120aa9231e8573f20e3c73dd3997fbf93f5a3",
+      "baseline": "189388ffc1260da26436c46e3bc120aa9231e8573f20e3c73dd3997fbf93f5a3",
+      "bytes": 4857992
+    },
+    "intl_hotel.glb": {
+      "sha256": "328ffc3663221278b2db342b1a80bb0285f100a3d5e62d7ecdbeed1b5611525c",
+      "baseline": "328ffc3663221278b2db342b1a80bb0285f100a3d5e62d7ecdbeed1b5611525c",
+      "bytes": 18198568
+    },
+    "jiufan_canteen.glb": {
+      "sha256": "418eb378abe89443c3122bf296ba4e5dd4d20c875627651baa2e414520f9ca03",
+      "baseline": "418eb378abe89443c3122bf296ba4e5dd4d20c875627651baa2e414520f9ca03",
+      "bytes": 6122228
+    },
+    "library_building.glb": {
+      "sha256": "c3c3965430691155444d4177917aa562a6b326bf5fcf558a2ea2730ba2748f26",
+      "baseline": "c3c3965430691155444d4177917aa562a6b326bf5fcf558a2ea2730ba2748f26",
+      "bytes": 12592472
+    },
+    "meiyuan_dorms.glb": {
+      "sha256": "9ae420bdab47bd14d3c98765f148ce03d8f40aa555223185098ae5b48e9da8cf",
+      "baseline": "9ae420bdab47bd14d3c98765f148ce03d8f40aa555223185098ae5b48e9da8cf",
+      "bytes": 14975944
+    },
+    "mingde_building.glb": {
+      "sha256": "508d03623abf32249df70aae724b71d61b19c71b0e13b895f5a0f0247b04b68c",
+      "baseline": "508d03623abf32249df70aae724b71d61b19c71b0e13b895f5a0f0247b04b68c",
+      "bytes": 12901672
+    },
+    "minxue_building.glb": {
+      "sha256": "6e36e56fff826de4acfc3471773427da6d2bce580b00469a76e63a7eb10a7968",
+      "baseline": "6e36e56fff826de4acfc3471773427da6d2bce580b00469a76e63a7eb10a7968",
+      "bytes": 14324080
+    },
+    "rongyuan_east_dorms.glb": {
+      "sha256": "6f9bc0379c6716fad0039a73e9a064152418486bcc6af03dbb038c4e946157a2",
+      "baseline": "6f9bc0379c6716fad0039a73e9a064152418486bcc6af03dbb038c4e946157a2",
+      "bytes": 10297968
+    },
+    "rongyuan_west_dorms.glb": {
+      "sha256": "be970ddf09a487de6619fcc6675872cb557189ec1a8c5a7e85522aa4cd1ef039",
+      "baseline": "be970ddf09a487de6619fcc6675872cb557189ec1a8c5a7e85522aa4cd1ef039",
+      "bytes": 32078852
+    },
+    "shanxiang_canteen.glb": {
+      "sha256": "4be40f08565aef6bbdee3e60c78f1a01e2ca205e5d31d4ab91ec7e7a5d216b28",
+      "baseline": "4be40f08565aef6bbdee3e60c78f1a01e2ca205e5d31d4ab91ec7e7a5d216b28",
+      "bytes": 11150936
+    },
+    "street_furniture.glb": {
+      "sha256": "e855acbb279748056da12e2d1080c4a1fc4a80976ca576db629c249b4b0960d1",
+      "baseline": "e855acbb279748056da12e2d1080c4a1fc4a80976ca576db629c249b4b0960d1",
+      "bytes": 53960
+    },
+    "wuhuan_gym.glb": {
+      "sha256": "cd573b34fb9f00f03029929f9559d7422ff1cec83533e536e190a75504dc3a15",
+      "baseline": "cd573b34fb9f00f03029929f9559d7422ff1cec83533e536e190a75504dc3a15",
+      "bytes": 10045920
+    },
+    "yayun_building.glb": {
+      "sha256": "583508cdeb9edda48764640fce50cb64462a8bee7b535277e3a55ae8517626e4",
+      "baseline": "583508cdeb9edda48764640fce50cb64462a8bee7b535277e3a55ae8517626e4",
+      "bytes": 6799084
+    },
+    "youyong_guan.glb": {
+      "sha256": "aeaf6c16fd49e47ece54eb750b9d6691471857676ace9c17689e9d826e2e8860",
+      "baseline": "aeaf6c16fd49e47ece54eb750b9d6691471857676ace9c17689e9d826e2e8860",
+      "bytes": 1303348
+    },
+    "zhishan_building.glb": {
+      "sha256": "146efad4105af57289ddad3a6a139694e87da1bebf3cf5ea436f5ed94098af52",
+      "baseline": "146efad4105af57289ddad3a6a139694e87da1bebf3cf5ea436f5ed94098af52",
+      "bytes": 7420884
+    },
+    "zhuyuan_dorms.glb": {
+      "sha256": "defabca2a7d3d58546bcd31877d10022c834d6b6832e0d37350b9f8b41acae13",
+      "baseline": "defabca2a7d3d58546bcd31877d10022c834d6b6832e0d37350b9f8b41acae13",
+      "bytes": 35325928
+    }
+  }
+}

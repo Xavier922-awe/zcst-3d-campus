@@ -39,10 +39,10 @@ check("Q3: 宿舍是几人间，有没有空调？", () => {
   assert.ok(r.actions.some(a => a.targetId === "梅园宿舍区"));
 });
 
-check("Q4: 军训服装在哪里领？(partial)", () => {
+check("Q4: 军训服装在哪里领？", () => {
   const r = assistant.respond("军训服装在哪里领？");
   assert.equal(r.id, "military-clothes");
-  assert.equal(r.state, "partial");
+  assert.equal(r.state, "answer");
 });
 
 check("Q5 & Q6: 选课系统什么时候开放？ + 旅游与公共管理学院追问", () => {
@@ -67,16 +67,16 @@ check("Q8: 助学贷款怎么申请？", () => {
   assert.ok(r.summary.includes("8 月 20 日"));
 });
 
-check("Q9: 校园卡丢了怎么办？(partial)", () => {
+check("Q9: 校园卡丢了怎么办？", () => {
   const r = assistant.respond("校园卡丢了怎么办？");
   assert.equal(r.id, "campus-card");
-  assert.equal(r.state, "partial");
+  assert.equal(r.state, "answer");
 });
 
-check("Q10: 学校有几个食堂？(partial + actions)", () => {
+check("Q10: 学校有几个食堂？(answer + actions)", () => {
   const r = assistant.respond("学校有几个食堂？");
   assert.equal(r.id, "dining");
-  assert.equal(r.state, "partial");
+  assert.equal(r.state, "answer");
   assert.ok(r.actions.some(a => a.targetId === "第一饭堂"));
 });
 
@@ -87,13 +87,26 @@ check("Q11: 转专业 & 专升本 & 年份 & 购票边界", () => {
   assert.equal(assistant.respond("帮我买高铁票").state, "unavailable");
 });
 
-// 2. All 16 3D landmarks coverage & actions
-check("All 16 3D campus locations present in knowledge.js & local actions", () => {
-  assert.equal(knowledge.locations.length, 16);
+// 2. All 36 3D landmarks coverage & actions
+check("All 36 3D campus locations present in knowledge.js & local actions", () => {
+  assert.equal(knowledge.locations.length, 36);
   for (const loc of knowledge.locations) {
     const r = assistant.respond(`${loc.name}在哪里，怎么走？`);
-    assert.ok(r.actions.some(a => a.type === "navigate" && a.targetId === loc.name), `Missing navigate for ${loc.name}`);
-    assert.ok(r.actions.some(a => a.type === "teleport" && a.targetId === loc.name), `Missing teleport for ${loc.name}`);
+    assert.ok(r.actions.some(a => a.type === "navigate" && a.targetId === (loc.relatedLocationId || loc.name)), `Missing navigate for ${loc.name}`);
+    assert.ok(r.actions.some(a => a.type === "teleport" && a.targetId === (loc.relatedLocationId || loc.name)), `Missing teleport for ${loc.name}`);
+  }
+});
+
+for (const [query, id, target] of [
+  ["知味园在哪","canteen-1","第一饭堂"], ["快递在哪","express-and-services","南二门"],
+  ["图书馆几点关门","library-guide","图书馆"], ["田径场在哪","track-grandstand","田径场看台"],
+  ["宿舍报修","dorm-utilities-repair","竹园"], ["电费","dorm-utilities-repair","竹园"],
+  ["校医院医保","campus-clinic-insurance","桂园"], ["校园卡挂失","campus-card","迎新报到服务区"]
+]) check(query, () => {
+  const answer = assistant.respond(query);
+  assert.equal(answer.id, id);
+  for (const type of ["navigate", "teleport"]) {
+    assert.ok(answer.actions.some(a => a.type === type && a.targetId === target));
   }
 });
 

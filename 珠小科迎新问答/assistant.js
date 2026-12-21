@@ -4,7 +4,13 @@
 
   const locations = Array.isArray(knowledge.locations) ? knowledge.locations : [];
   const byId = new Map(knowledge.entries.map(entry => [entry.id, entry]));
-  const locationByName = new Map(locations.map(loc => [loc.name, loc]));
+  const locationByName = new Map();
+  for (const loc of locations) {
+    if (loc.name) locationByName.set(loc.name, loc);
+    if (loc.relatedLocationId && !locationByName.has(loc.relatedLocationId)) {
+      locationByName.set(loc.relatedLocationId, loc);
+    }
+  }
 
   const normalize = input => String(input || "").normalize("NFKC").toLowerCase()
     .replace(/报道/g, "报到").replace(/[\s\p{P}\p{S}]/gu, "");
@@ -182,7 +188,7 @@
         }
         if (!extra.includes("膳香园（新饭）")) extra.push("膳香园（新饭）");
       }
-      if (top.entry.id === "dorm" && input.includes("兰园")) extra.unshift("兰园宿舍区");
+      if (top.entry.id === "dorm" && input.includes("兰园")) extra.unshift("康园");
       if (top.entry.id === "campus-bus" && !extra.includes("明德楼")) extra.push("明德楼");
       return brief(top.entry, {}, extra);
     }

@@ -1,0 +1,1417 @@
+{
+  "request_failures": 0,
+  "console_errors": 0,
+  "page_errors": 0,
+  "webgl_context_lost": 0,
+  "external_cdn": 0,
+  "sunset_requests": 0,
+  "procedural_lamp_near_base_lamp": 0,
+  "min_gap_m": 13.276211426029555,
+  "procedural_lamp_on_sidewalk": 0,
+  "lamp_geometry": "Stage 4.10d decoded + fixed_geom, locked GLBs",
+  "gtaoEnabled": true,
+  "nav": {
+    "nodes_total": 549,
+    "node_kinds": {
+      "osm": 501,
+      "landmark": 31,
+      "plaza": 17
+    },
+    "edges_total": 623,
+    "edge_kinds": {
+      "osm": 601,
+      "plaza_connector": 22
+    },
+    "landmarks_total": 36,
+    "bfs_reachable": 549,
+    "astar_pairs_verified": 465,
+    "astar_total_hops": 11428,
+    "min_osm_bldg_clearance_m": 0.754,
+    "min_osm_water_clearance_m": 12.231,
+    "min_osm_globe_clearance_m": 2.86,
+    "min_plaza_bldg_clearance_m": 4.949,
+    "min_plaza_water_clearance_m": 10.865,
+    "min_plaza_globe_clearance_m": 3.447,
+    "min_plaza_sport_clearance_m": 0.0
+  },
+  "desktop": {
+    "console": [],
+    "errors": [],
+    "failed": [],
+    "external": [],
+    "sunset": [],
+    "lost": 0,
+    "requests": 142,
+    "shots": {
+      "loading": {
+        "size": [
+          639,
+          818
+        ],
+        "dark": 0.998779296875,
+        "green": 0.005126953125,
+        "colors": 352
+      },
+      "initial": {
+        "size": [
+          639,
+          818
+        ],
+        "dark": 0.67333984375,
+        "green": 0.35302734375,
+        "colors": 1834
+      },
+      "desktop": {
+        "size": [
+          1920,
+          1080
+        ],
+        "dark": 0.747802734375,
+        "green": 0.329345703125,
+        "colors": 1800
+      },
+      "narrow": {
+        "size": [
+          639,
+          818
+        ],
+        "dark": 0.67626953125,
+        "green": 0.349853515625,
+        "colors": 1818
+      },
+      "medium": {
+        "size": [
+          1366,
+          768
+        ],
+        "dark": 0.78173828125,
+        "green": 0.299072265625,
+        "colors": 1953
+      },
+      "desktopAgain": {
+        "size": [
+          1920,
+          1080
+        ],
+        "dark": 0.748291015625,
+        "green": 0.329345703125,
+        "colors": 1788
+      },
+      "folded": {
+        "size": [
+          1920,
+          1080
+        ],
+        "dark": 0.74365234375,
+        "green": 0.352783203125,
+        "colors": 1619
+      },
+      "college": {
+        "size": [
+          1920,
+          1080
+        ],
+        "dark": 0.989013671875,
+        "green": 0.064208984375,
+        "colors": 823
+      },
+      "map": {
+        "size": [
+          1920,
+          1080
+        ],
+        "dark": 0.9853515625,
+        "green": 0.400634765625,
+        "colors": 1093
+      },
+      "card": {
+        "size": [
+          1920,
+          1080
+        ],
+        "dark": 0.898681640625,
+        "green": 0.123291015625,
+        "colors": 1689
+      },
+      "ask第一饭堂": {
+        "size": [
+          1920,
+          1080
+        ],
+        "dark": 1.0,
+        "green": 0.24462890625,
+        "colors": 1238
+      },
+      "nav第一饭堂": {
+        "size": [
+          1920,
+          1080
+        ],
+        "dark": 0.719482421875,
+        "green": 0.36083984375,
+        "colors": 1860
+      },
+      "ask图书馆": {
+        "size": [
+          1920,
+          1080
+        ],
+        "dark": 1.0,
+        "green": 0.244873046875,
+        "colors": 1251
+      },
+      "nav图书馆": {
+        "size": [
+          1920,
+          1080
+        ],
+        "dark": 0.718994140625,
+        "green": 0.366455078125,
+        "colors": 1834
+      },
+      "gate": {
+        "size": [
+          1920,
+          1080
+        ],
+        "dark": 0.622314453125,
+        "green": 0.15234375,
+        "colors": 1873
+      },
+      "library": {
+        "size": [
+          1920,
+          1080
+        ],
+        "dark": 0.468994140625,
+        "green": 0.498046875,
+        "colors": 1371
+      },
+      "lake": {
+        "size": [
+          1920,
+          1080
+        ],
+        "dark": 0.731201171875,
+        "green": 0.745849609375,
+        "colors": 2997
+      },
+      "guoxue": {
+        "size": [
+          1920,
+          1080
+        ],
+        "dark": 0.231689453125,
+        "green": 0.031005859375,
+        "colors": 1892
+      }
+    },
+    "lamps": [
+      {
+        "x": 253.9,
+        "z": 562.3
+      },
+      {
+        "x": 233.7,
+        "z": 541.4
+      },
+      {
+        "x": 188.9,
+        "z": 570.9
+      },
+      {
+        "x": 207.9,
+        "z": 538
+      },
+      {
+        "x": 163.7,
+        "z": 558.6
+      },
+      {
+        "x": 185.7,
+        "z": 520.5
+      },
+      {
+        "x": 139.4,
+        "z": 544.6
+      },
+      {
+        "x": 159.4,
+        "z": 510
+      },
+      {
+        "x": 115.2,
+        "z": 530.6
+      },
+      {
+        "x": 137.2,
+        "z": 492.5
+      }
+    ],
+    "locations": [
+      {
+        "id": "east-gate",
+        "name": "东门",
+        "category": "核心地标"
+      },
+      {
+        "id": "east-globe",
+        "name": "东门地球仪",
+        "category": "核心地标"
+      },
+      {
+        "id": "welcome-plaza",
+        "name": "迎新报到服务区",
+        "category": "迎新报到"
+      },
+      {
+        "id": "library",
+        "name": "图书馆",
+        "category": "核心地标"
+      },
+      {
+        "id": "mingde",
+        "name": "明德楼",
+        "category": "教学科研"
+      },
+      {
+        "id": "bowen",
+        "name": "博文楼",
+        "category": "教学科研"
+      },
+      {
+        "id": "zhishan",
+        "name": "至善楼",
+        "category": "教学科研"
+      },
+      {
+        "id": "guoxue",
+        "name": "国学院",
+        "category": "教学科研"
+      },
+      {
+        "id": "guoxue-pavilion",
+        "name": "国学院景观阁",
+        "category": "核心地标"
+      },
+      {
+        "id": "lab-building",
+        "name": "实验楼",
+        "category": "教学科研"
+      },
+      {
+        "id": "art-building",
+        "name": "雅韵楼（音乐舞蹈学院）",
+        "category": "教学科研"
+      },
+      {
+        "id": "canteen-1",
+        "name": "第一饭堂",
+        "category": "餐饮运动"
+      },
+      {
+        "id": "shanxiangyuan",
+        "name": "膳香园（新饭）",
+        "category": "餐饮运动"
+      },
+      {
+        "id": "gym",
+        "name": "五环体育馆",
+        "category": "餐饮运动"
+      },
+      {
+        "id": "meiyuan-dorm",
+        "name": "梅园宿舍区",
+        "category": "宿舍生活"
+      },
+      {
+        "id": "huaide-bldg",
+        "name": "怀德楼",
+        "category": "教学实验"
+      },
+      {
+        "id": "hongyi-liujiao",
+        "name": "弘毅楼（六教）",
+        "category": "教学实验"
+      },
+      {
+        "id": "jlu-grad-school",
+        "name": "吉林大学研究生院（卓越工程师学院）",
+        "category": "教学科研"
+      },
+      {
+        "id": "track-grandstand",
+        "name": "田径场看台",
+        "category": "餐饮运动"
+      },
+      {
+        "id": "south-gate-one",
+        "name": "南一门（知行楼）",
+        "category": "核心地标"
+      },
+      {
+        "id": "swimming-pool",
+        "name": "游泳馆",
+        "category": "餐饮运动"
+      },
+      {
+        "id": "west-gate",
+        "name": "西门",
+        "category": "核心地标"
+      },
+      {
+        "id": "academic-exchange",
+        "name": "国际交流中心（学术交流中心）",
+        "category": "核心地标"
+      },
+      {
+        "id": "zhuyuan-dorm",
+        "name": "竹园",
+        "category": "宿舍生活"
+      },
+      {
+        "id": "rongyuan-dorm",
+        "name": "榕园",
+        "category": "宿舍生活"
+      },
+      {
+        "id": "faculty-dorm",
+        "name": "教师公寓",
+        "category": "宿舍生活"
+      },
+      {
+        "id": "songyuan-dorm",
+        "name": "松园",
+        "category": "宿舍生活"
+      },
+      {
+        "id": "guiyuan-dorm",
+        "name": "桂园",
+        "category": "宿舍生活"
+      },
+      {
+        "id": "kangyuan-dorm",
+        "name": "康园",
+        "category": "宿舍生活"
+      },
+      {
+        "id": "south-gate-two",
+        "name": "南二门",
+        "category": "核心地标"
+      },
+      {
+        "id": "golf-range",
+        "name": "高尔夫球场",
+        "category": "餐饮运动"
+      }
+    ],
+    "first": {
+      "qualityMode": "high",
+      "gtaoEnabled": true,
+      "renderSize": [
+        639,
+        818
+      ],
+      "depthSize": [
+        639,
+        818
+      ],
+      "aoSize": [
+        243,
+        311
+      ],
+      "gtaoDepthBound": true,
+      "postProcessingEnabled": true,
+      "roadLampCollisions": 0,
+      "lampCount": 10,
+      "tod": "morning",
+      "visibleLabelCount": 0
+    },
+    "desktop": {
+      "qualityMode": "high",
+      "gtaoEnabled": true,
+      "renderSize": [
+        1920,
+        1080
+      ],
+      "depthSize": [
+        1920,
+        1080
+      ],
+      "aoSize": [
+        730,
+        410
+      ],
+      "gtaoDepthBound": true,
+      "postProcessingEnabled": true,
+      "roadLampCollisions": 0,
+      "lampCount": 10,
+      "tod": "morning",
+      "visibleLabelCount": 1
+    },
+    "narrow": {
+      "qualityMode": "high",
+      "gtaoEnabled": true,
+      "renderSize": [
+        639,
+        818
+      ],
+      "depthSize": [
+        639,
+        818
+      ],
+      "aoSize": [
+        243,
+        311
+      ],
+      "gtaoDepthBound": true,
+      "postProcessingEnabled": true,
+      "roadLampCollisions": 0,
+      "lampCount": 10,
+      "tod": "morning",
+      "visibleLabelCount": 0
+    },
+    "medium": {
+      "qualityMode": "high",
+      "gtaoEnabled": true,
+      "renderSize": [
+        1366,
+        768
+      ],
+      "depthSize": [
+        1366,
+        768
+      ],
+      "aoSize": [
+        519,
+        292
+      ],
+      "gtaoDepthBound": true,
+      "postProcessingEnabled": true,
+      "roadLampCollisions": 0,
+      "lampCount": 10,
+      "tod": "morning",
+      "visibleLabelCount": 1
+    },
+    "desktopAgain": {
+      "qualityMode": "high",
+      "gtaoEnabled": true,
+      "renderSize": [
+        1920,
+        1080
+      ],
+      "depthSize": [
+        1920,
+        1080
+      ],
+      "aoSize": [
+        730,
+        410
+      ],
+      "gtaoDepthBound": true,
+      "postProcessingEnabled": true,
+      "roadLampCollisions": 0,
+      "lampCount": 10,
+      "tod": "morning",
+      "visibleLabelCount": 1
+    },
+    "fpsHigh": 40.59629974710501,
+    "fpsSmooth": 47.06038311128784,
+    "colleges": 15,
+    "card": "data:image/png;base64,iVBORw0KGg",
+    "第一饭堂": [
+      true,
+      "第一饭堂"
+    ],
+    "图书馆": [
+      true,
+      "图书馆"
+    ]
+  },
+  "mobile": {
+    "console": [],
+    "errors": [],
+    "failed": [],
+    "external": [],
+    "sunset": [],
+    "lost": 0,
+    "requests": 152,
+    "shots": {
+      "mobile_loading": {
+        "size": [
+          390,
+          844
+        ],
+        "dark": 0.982666015625,
+        "green": 0.037353515625,
+        "colors": 502
+      },
+      "mobile": {
+        "size": [
+          390,
+          844
+        ],
+        "dark": 0.582275390625,
+        "green": 0.637939453125,
+        "colors": 1598
+      },
+      "mobileAsk": {
+        "size": [
+          390,
+          844
+        ],
+        "dark": 0.990478515625,
+        "green": 0.0,
+        "colors": 267
+      },
+      "indexPhone": {
+        "size": [
+          390,
+          844
+        ],
+        "dark": 0.98779296875,
+        "green": 0.0,
+        "colors": 295
+      },
+      "index": {
+        "size": [
+          1440,
+          900
+        ],
+        "dark": 0.98779296875,
+        "green": 0.007080078125,
+        "colors": 564
+      },
+      "posterPhone": {
+        "size": [
+          390,
+          844
+        ],
+        "dark": 0.529296875,
+        "green": 0.00439453125,
+        "colors": 1305
+      },
+      "poster": {
+        "size": [
+          1440,
+          900
+        ],
+        "dark": 0.747802734375,
+        "green": 0.22412109375,
+        "colors": 2928
+      }
+    },
+    "lamps": [
+      {
+        "x": 253.9,
+        "z": 562.3
+      },
+      {
+        "x": 233.7,
+        "z": 541.4
+      },
+      {
+        "x": 188.9,
+        "z": 570.9
+      },
+      {
+        "x": 207.9,
+        "z": 538
+      },
+      {
+        "x": 163.7,
+        "z": 558.6
+      },
+      {
+        "x": 185.7,
+        "z": 520.5
+      },
+      {
+        "x": 139.4,
+        "z": 544.6
+      },
+      {
+        "x": 159.4,
+        "z": 510
+      },
+      {
+        "x": 115.2,
+        "z": 530.6
+      },
+      {
+        "x": 137.2,
+        "z": 492.5
+      }
+    ],
+    "locations": [
+      {
+        "id": "east-gate",
+        "name": "东门",
+        "category": "核心地标"
+      },
+      {
+        "id": "east-globe",
+        "name": "东门地球仪",
+        "category": "核心地标"
+      },
+      {
+        "id": "welcome-plaza",
+        "name": "迎新报到服务区",
+        "category": "迎新报到"
+      },
+      {
+        "id": "library",
+        "name": "图书馆",
+        "category": "核心地标"
+      },
+      {
+        "id": "mingde",
+        "name": "明德楼",
+        "category": "教学科研"
+      },
+      {
+        "id": "bowen",
+        "name": "博文楼",
+        "category": "教学科研"
+      },
+      {
+        "id": "zhishan",
+        "name": "至善楼",
+        "category": "教学科研"
+      },
+      {
+        "id": "guoxue",
+        "name": "国学院",
+        "category": "教学科研"
+      },
+      {
+        "id": "guoxue-pavilion",
+        "name": "国学院景观阁",
+        "category": "核心地标"
+      },
+      {
+        "id": "lab-building",
+        "name": "实验楼",
+        "category": "教学科研"
+      },
+      {
+        "id": "art-building",
+        "name": "雅韵楼（音乐舞蹈学院）",
+        "category": "教学科研"
+      },
+      {
+        "id": "canteen-1",
+        "name": "第一饭堂",
+        "category": "餐饮运动"
+      },
+      {
+        "id": "shanxiangyuan",
+        "name": "膳香园（新饭）",
+        "category": "餐饮运动"
+      },
+      {
+        "id": "gym",
+        "name": "五环体育馆",
+        "category": "餐饮运动"
+      },
+      {
+        "id": "meiyuan-dorm",
+        "name": "梅园宿舍区",
+        "category": "宿舍生活"
+      },
+      {
+        "id": "huaide-bldg",
+        "name": "怀德楼",
+        "category": "教学实验"
+      },
+      {
+        "id": "hongyi-liujiao",
+        "name": "弘毅楼（六教）",
+        "category": "教学实验"
+      },
+      {
+        "id": "jlu-grad-school",
+        "name": "吉林大学研究生院（卓越工程师学院）",
+        "category": "教学科研"
+      },
+      {
+        "id": "track-grandstand",
+        "name": "田径场看台",
+        "category": "餐饮运动"
+      },
+      {
+        "id": "south-gate-one",
+        "name": "南一门（知行楼）",
+        "category": "核心地标"
+      },
+      {
+        "id": "swimming-pool",
+        "name": "游泳馆",
+        "category": "餐饮运动"
+      },
+      {
+        "id": "west-gate",
+        "name": "西门",
+        "category": "核心地标"
+      },
+      {
+        "id": "academic-exchange",
+        "name": "国际交流中心（学术交流中心）",
+        "category": "核心地标"
+      },
+      {
+        "id": "zhuyuan-dorm",
+        "name": "竹园",
+        "category": "宿舍生活"
+      },
+      {
+        "id": "rongyuan-dorm",
+        "name": "榕园",
+        "category": "宿舍生活"
+      },
+      {
+        "id": "faculty-dorm",
+        "name": "教师公寓",
+        "category": "宿舍生活"
+      },
+      {
+        "id": "songyuan-dorm",
+        "name": "松园",
+        "category": "宿舍生活"
+      },
+      {
+        "id": "guiyuan-dorm",
+        "name": "桂园",
+        "category": "宿舍生活"
+      },
+      {
+        "id": "kangyuan-dorm",
+        "name": "康园",
+        "category": "宿舍生活"
+      },
+      {
+        "id": "south-gate-two",
+        "name": "南二门",
+        "category": "核心地标"
+      },
+      {
+        "id": "golf-range",
+        "name": "高尔夫球场",
+        "category": "餐饮运动"
+      }
+    ],
+    "first": {
+      "qualityMode": "smooth",
+      "gtaoEnabled": false,
+      "renderSize": [
+        390,
+        844
+      ],
+      "depthSize": [
+        390,
+        844
+      ],
+      "aoSize": [
+        148,
+        321
+      ],
+      "gtaoDepthBound": true,
+      "postProcessingEnabled": false,
+      "roadLampCollisions": 0,
+      "lampCount": 10,
+      "tod": "morning",
+      "visibleLabelCount": 0
+    },
+    "bounds": [
+      [
+        ".menu",
+        10,
+        10,
+        380,
+        89
+      ],
+      [
+        "#quest",
+        10,
+        98,
+        340,
+        172.265625
+      ],
+      [
+        "#minimap-widget",
+        301.453125,
+        687,
+        378,
+        734
+      ],
+      [
+        "#touch-move",
+        12,
+        708,
+        146,
+        792
+      ],
+      [
+        "#controls",
+        12,
+        795.953125,
+        378,
+        827
+      ],
+      [
+        "#touch-interact",
+        248.3125,
+        755,
+        378,
+        790
+      ]
+    ],
+    "overlap": 0
+  },
+  "scope": "Chrome headless D3D11, low-memory mode. Regular desktop and touch emulation only. Card opened programmatically. Local fallback AI. Inspect cameras do not force Hero streaming.",
+  "additional_probe": "Separate attempts under memory pressure experienced D3D compilation failure and texture errors on HD teleport. Excluded from regular counts. See scenes.log.",
+  "hd_start": {
+    "size": [
+      1920,
+      1080
+    ],
+    "dark": 0.748291015625,
+    "green": 0.364501953125,
+    "colors": 1702
+  },
+  "css_fix": {
+    "native": {
+      "console": [],
+      "errors": [],
+      "failed": [],
+      "external": [],
+      "sunset": [],
+      "lost": 0,
+      "requests": 144,
+      "shots": {
+        "initial": {
+          "size": [
+            639,
+            818
+          ],
+          "dark": 0.67431640625,
+          "green": 0.35302734375,
+          "colors": 1846
+        },
+        "college": {
+          "size": [
+            1920,
+            1080
+          ],
+          "dark": 0.98876953125,
+          "green": 0.06396484375,
+          "colors": 696
+        },
+        "card": {
+          "size": [
+            1920,
+            1080
+          ],
+          "dark": 0.92041015625,
+          "green": 0.1220703125,
+          "colors": 1668
+        },
+        "poster": {
+          "size": [
+            1920,
+            1080
+          ],
+          "dark": 0.852294921875,
+          "green": 0.117919921875,
+          "colors": 1425
+        }
+      },
+      "lamps": [
+        {
+          "x": 253.9,
+          "z": 562.3
+        },
+        {
+          "x": 233.7,
+          "z": 541.4
+        },
+        {
+          "x": 188.9,
+          "z": 570.9
+        },
+        {
+          "x": 207.9,
+          "z": 538
+        },
+        {
+          "x": 163.7,
+          "z": 558.6
+        },
+        {
+          "x": 185.7,
+          "z": 520.5
+        },
+        {
+          "x": 139.4,
+          "z": 544.6
+        },
+        {
+          "x": 159.4,
+          "z": 510
+        },
+        {
+          "x": 115.2,
+          "z": 530.6
+        },
+        {
+          "x": 137.2,
+          "z": 492.5
+        }
+      ],
+      "locations": [
+        {
+          "id": "east-gate",
+          "name": "东门",
+          "category": "核心地标"
+        },
+        {
+          "id": "east-globe",
+          "name": "东门地球仪",
+          "category": "核心地标"
+        },
+        {
+          "id": "welcome-plaza",
+          "name": "迎新报到服务区",
+          "category": "迎新报到"
+        },
+        {
+          "id": "library",
+          "name": "图书馆",
+          "category": "核心地标"
+        },
+        {
+          "id": "mingde",
+          "name": "明德楼",
+          "category": "教学科研"
+        },
+        {
+          "id": "bowen",
+          "name": "博文楼",
+          "category": "教学科研"
+        },
+        {
+          "id": "zhishan",
+          "name": "至善楼",
+          "category": "教学科研"
+        },
+        {
+          "id": "guoxue",
+          "name": "国学院",
+          "category": "教学科研"
+        },
+        {
+          "id": "guoxue-pavilion",
+          "name": "国学院景观阁",
+          "category": "核心地标"
+        },
+        {
+          "id": "lab-building",
+          "name": "实验楼",
+          "category": "教学科研"
+        },
+        {
+          "id": "art-building",
+          "name": "雅韵楼（音乐舞蹈学院）",
+          "category": "教学科研"
+        },
+        {
+          "id": "canteen-1",
+          "name": "第一饭堂",
+          "category": "餐饮运动"
+        },
+        {
+          "id": "shanxiangyuan",
+          "name": "膳香园（新饭）",
+          "category": "餐饮运动"
+        },
+        {
+          "id": "gym",
+          "name": "五环体育馆",
+          "category": "餐饮运动"
+        },
+        {
+          "id": "meiyuan-dorm",
+          "name": "梅园宿舍区",
+          "category": "宿舍生活"
+        },
+        {
+          "id": "huaide-bldg",
+          "name": "怀德楼",
+          "category": "教学实验"
+        },
+        {
+          "id": "hongyi-liujiao",
+          "name": "弘毅楼（六教）",
+          "category": "教学实验"
+        },
+        {
+          "id": "jlu-grad-school",
+          "name": "吉林大学研究生院（卓越工程师学院）",
+          "category": "教学科研"
+        },
+        {
+          "id": "track-grandstand",
+          "name": "田径场看台",
+          "category": "餐饮运动"
+        },
+        {
+          "id": "south-gate-one",
+          "name": "南一门（知行楼）",
+          "category": "核心地标"
+        },
+        {
+          "id": "swimming-pool",
+          "name": "游泳馆",
+          "category": "餐饮运动"
+        },
+        {
+          "id": "west-gate",
+          "name": "西门",
+          "category": "核心地标"
+        },
+        {
+          "id": "academic-exchange",
+          "name": "国际交流中心（学术交流中心）",
+          "category": "核心地标"
+        },
+        {
+          "id": "zhuyuan-dorm",
+          "name": "竹园",
+          "category": "宿舍生活"
+        },
+        {
+          "id": "rongyuan-dorm",
+          "name": "榕园",
+          "category": "宿舍生活"
+        },
+        {
+          "id": "faculty-dorm",
+          "name": "教师公寓",
+          "category": "宿舍生活"
+        },
+        {
+          "id": "songyuan-dorm",
+          "name": "松园",
+          "category": "宿舍生活"
+        },
+        {
+          "id": "guiyuan-dorm",
+          "name": "桂园",
+          "category": "宿舍生活"
+        },
+        {
+          "id": "kangyuan-dorm",
+          "name": "康园",
+          "category": "宿舍生活"
+        },
+        {
+          "id": "south-gate-two",
+          "name": "南二门",
+          "category": "核心地标"
+        },
+        {
+          "id": "golf-range",
+          "name": "高尔夫球场",
+          "category": "餐饮运动"
+        }
+      ],
+      "hud": {
+        "interact": 165.890625,
+        "touch": 0,
+        "area": 0,
+        "visibleChildren": 0
+      },
+      "wide": {
+        "interact": 521.546875,
+        "touch": 0,
+        "area": 0,
+        "visibleChildren": 12
+      },
+      "titles": [
+        [
+          "rgb(244, 250, 253)",
+          "rgba(0, 0, 0, 0)",
+          "700"
+        ],
+        [
+          "rgb(244, 250, 253)",
+          "rgba(0, 0, 0, 0)",
+          "700"
+        ]
+      ],
+      "tag": [
+        [
+          "rgb(79, 224, 183)",
+          "rgba(79, 224, 183, 0.16)",
+          "700"
+        ],
+        [
+          "rgb(79, 224, 183)",
+          "rgba(79, 224, 183, 0.16)",
+          "700"
+        ]
+      ],
+      "button": [
+        [
+          "rgb(244, 250, 253)",
+          "rgba(255, 255, 255, 0.08)",
+          "700"
+        ]
+      ],
+      "hover": [
+        [
+          "rgb(244, 250, 253)",
+          "rgba(255, 255, 255, 0.16)",
+          "700"
+        ]
+      ],
+      "cta": [
+        [
+          "rgb(255, 255, 255)",
+          "rgb(200, 79, 43)",
+          "700"
+        ],
+        [
+          "rgb(255, 255, 255)",
+          "rgb(200, 79, 43)",
+          "700"
+        ]
+      ]
+    },
+    "phone": {
+      "console": [],
+      "errors": [],
+      "failed": [],
+      "external": [],
+      "sunset": [],
+      "lost": 0,
+      "requests": 140,
+      "shots": {
+        "mobile": {
+          "size": [
+            390,
+            844
+          ],
+          "dark": 0.583984375,
+          "green": 0.638916015625,
+          "colors": 1603
+        }
+      },
+      "lamps": [
+        {
+          "x": 253.9,
+          "z": 562.3
+        },
+        {
+          "x": 233.7,
+          "z": 541.4
+        },
+        {
+          "x": 188.9,
+          "z": 570.9
+        },
+        {
+          "x": 207.9,
+          "z": 538
+        },
+        {
+          "x": 163.7,
+          "z": 558.6
+        },
+        {
+          "x": 185.7,
+          "z": 520.5
+        },
+        {
+          "x": 139.4,
+          "z": 544.6
+        },
+        {
+          "x": 159.4,
+          "z": 510
+        },
+        {
+          "x": 115.2,
+          "z": 530.6
+        },
+        {
+          "x": 137.2,
+          "z": 492.5
+        }
+      ],
+      "locations": [
+        {
+          "id": "east-gate",
+          "name": "东门",
+          "category": "核心地标"
+        },
+        {
+          "id": "east-globe",
+          "name": "东门地球仪",
+          "category": "核心地标"
+        },
+        {
+          "id": "welcome-plaza",
+          "name": "迎新报到服务区",
+          "category": "迎新报到"
+        },
+        {
+          "id": "library",
+          "name": "图书馆",
+          "category": "核心地标"
+        },
+        {
+          "id": "mingde",
+          "name": "明德楼",
+          "category": "教学科研"
+        },
+        {
+          "id": "bowen",
+          "name": "博文楼",
+          "category": "教学科研"
+        },
+        {
+          "id": "zhishan",
+          "name": "至善楼",
+          "category": "教学科研"
+        },
+        {
+          "id": "guoxue",
+          "name": "国学院",
+          "category": "教学科研"
+        },
+        {
+          "id": "guoxue-pavilion",
+          "name": "国学院景观阁",
+          "category": "核心地标"
+        },
+        {
+          "id": "lab-building",
+          "name": "实验楼",
+          "category": "教学科研"
+        },
+        {
+          "id": "art-building",
+          "name": "雅韵楼（音乐舞蹈学院）",
+          "category": "教学科研"
+        },
+        {
+          "id": "canteen-1",
+          "name": "第一饭堂",
+          "category": "餐饮运动"
+        },
+        {
+          "id": "shanxiangyuan",
+          "name": "膳香园（新饭）",
+          "category": "餐饮运动"
+        },
+        {
+          "id": "gym",
+          "name": "五环体育馆",
+          "category": "餐饮运动"
+        },
+        {
+          "id": "meiyuan-dorm",
+          "name": "梅园宿舍区",
+          "category": "宿舍生活"
+        },
+        {
+          "id": "huaide-bldg",
+          "name": "怀德楼",
+          "category": "教学实验"
+        },
+        {
+          "id": "hongyi-liujiao",
+          "name": "弘毅楼（六教）",
+          "category": "教学实验"
+        },
+        {
+          "id": "jlu-grad-school",
+          "name": "吉林大学研究生院（卓越工程师学院）",
+          "category": "教学科研"
+        },
+        {
+          "id": "track-grandstand",
+          "name": "田径场看台",
+          "category": "餐饮运动"
+        },
+        {
+          "id": "south-gate-one",
+          "name": "南一门（知行楼）",
+          "category": "核心地标"
+        },
+        {
+          "id": "swimming-pool",
+          "name": "游泳馆",
+          "category": "餐饮运动"
+        },
+        {
+          "id": "west-gate",
+          "name": "西门",
+          "category": "核心地标"
+        },
+        {
+          "id": "academic-exchange",
+          "name": "国际交流中心（学术交流中心）",
+          "category": "核心地标"
+        },
+        {
+          "id": "zhuyuan-dorm",
+          "name": "竹园",
+          "category": "宿舍生活"
+        },
+        {
+          "id": "rongyuan-dorm",
+          "name": "榕园",
+          "category": "宿舍生活"
+        },
+        {
+          "id": "faculty-dorm",
+          "name": "教师公寓",
+          "category": "宿舍生活"
+        },
+        {
+          "id": "songyuan-dorm",
+          "name": "松园",
+          "category": "宿舍生活"
+        },
+        {
+          "id": "guiyuan-dorm",
+          "name": "桂园",
+          "category": "宿舍生活"
+        },
+        {
+          "id": "kangyuan-dorm",
+          "name": "康园",
+          "category": "宿舍生活"
+        },
+        {
+          "id": "south-gate-two",
+          "name": "南二门",
+          "category": "核心地标"
+        },
+        {
+          "id": "golf-range",
+          "name": "高尔夫球场",
+          "category": "餐饮运动"
+        }
+      ],
+      "hud": {
+        "interact": 0,
+        "touch": 129.6875,
+        "area": 0,
+        "visibleChildren": 0
+      }
+    }
+  }
+}

@@ -103,3 +103,37 @@ h1 { font-size: clamp(2.8rem, 6vw, 4.2rem); line-height: 1; letter-spacing: -.03
  .guide-copy .poster-jump { margin-top: 5px; }
 }
 
+
+:root {
+
+    --glass-bg: rgba(15, 27, 37, 0.76);
+    --glass-bg-strong: rgba(13, 24, 34, 0.92);
+    --glass-border: rgba(214, 236, 246, 0.20);
+    --glass-shadow: 0 12px 30px rgba(6, 14, 22, 0.34);
+    --glass-blur: blur(18px);
+    --ink-primary: #f4fafd;
+    --ink-secondary: #a8c2d2;
+    --mint: #4fe0b7;
+    --mint-ink: #0b222c;
+    --mint-soft: rgba(79, 224, 183, 0.16);
+    --brick: #c84f2b;
+    --brick-hover: #b04120;
+    --brick-ink: #ffffff;
+    --modal-bg: #11202c;
+    --modal-head: #0c1822;
+    --radius-card: 16px;
+    --radius-pill: 999px;
+   --panel:var(--glass-bg);--edge:var(--glass-border);--teal:var(--mint);color-scheme:dark;color:var(--ink-primary);background:#0c1822 }
+
+:root{--ink:#f4fafd;--blue:#4fe0b7;--border:#ffffff2b}
+body{background:radial-gradient(ellipse at 12% 8%,#1b4349,transparent 58%),#0c1822;color:var(--ink)}
+.workspace,.guide,.chat,.chat-header,.conversation,.composer,.poster-main,.character-design,.poster-main figcaption,.poster-header{background:#11202c;color:var(--ink);border-color:var(--border)}
+.guide-copy,.suggestions,.poster-topics a,.bubble,.composer input,.suggestions button,.reset,.answer-sources{background:#1a3140;color:var(--ink);border-color:var(--border)}
+body :is(h1,h2,h3,p,li,small,.guide-caption,.bubble,.notice,.character-design p){color:var(--ink)}
+body :is(a,.answer-sources a,.poster-main figcaption a,.edition,.guide-copy .poster-jump){color:var(--mint)}
+body .guide-copy .game-link,.poster-primary,.composer button{display:inline-block;background:var(--brick);color:white;border-radius:32px;padding:11px 17px;text-decoration:none}
+body .guide-copy .game-link:hover,.poster-primary:hover,.composer button:hover{background:#b04120}
+.bubble.question,.suggestions button:hover,.reset:hover:not(:disabled){background:#22584e;color:white}
+
+body.poster-page a.poster-primary{color:#fff;font-weight:700}
+.composer button{color:#fff}.guide-copy .poster-jump{display:block;width:fit-content;margin-top:10px}.guide-copy .game-link{font-weight:700}

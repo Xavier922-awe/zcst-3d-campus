@@ -18,7 +18,7 @@ const loadingText = $("loading-text");
 const loadingBar = $("loading-bar");
 const loadingFill = $("loading-fill");
 const loadingPct = $("loading-pct");
-const dialog = $("knowledge-dialog");
+const dialog = $("ask-dialog");
 const locationsDialog = $("locations-dialog");
 const collegeDialog = $("college-dialog");
 const cardDialog = $("card-dialog");
@@ -48,7 +48,6 @@ const toggleQualityButton = $("toggle-quality");
 const qualityToast = $("quality-toast");
 const qualityToastText = $("quality-toast-text");
 const qualityToastClose = $("quality-toast-close");
-const todButtons = Array.from(document.querySelectorAll("#tod-switcher button[data-tod]"));
 
 // Minimap & Fullmap DOM
 const minimapWidget = $("minimap-widget");
@@ -234,7 +233,7 @@ const CAMPUS_LOCATIONS = [
     labelHeight: 15.0,
     priority: 8,
     keywords: ["第一饭堂", "知味园", "旧饭", "麦当劳", "一饭", "食堂", "餐厅", "吃饭"],
-    summary: "紧邻兰园宿舍区与五环体育馆的大型学生食堂，大悬挑雨棚入口方便日常就餐。",
+    summary: "紧邻康园/竹园宿舍区与五环体育馆的大型学生食堂，大悬挑雨棚入口方便日常就餐。",
     note: "具体营业时间与窗口菜品请以学校后勤处及现场公示为准。"
   },
   {
@@ -326,7 +325,7 @@ const CAMPUS_LOCATIONS = [
     labelHeight: 14.0,
     priority: 4,
     keywords: ["田径场看台", "田径场", "操场", "跑道", "体测"],
-    summary: "主田径场及西侧看台（中央白色弧形张拉膜主席台），东侧运动区设有北侧 3 片排球场、南侧 6 片篮球场（上 2 下 4），用于晨跑、体测与校运会。",
+    summary: "主田径场及西侧看台（白色双层空间管桁架半圆大拱顶看台），东侧运动区设有北侧 3 片排球场、南侧 6 片篮球场（上 2 下 4），用于晨跑、体测与校运会。",
     note: "早晚锻炼与体育体测安排请以体育科学学院及课表为准。"
   },
   {
@@ -670,82 +669,29 @@ const TOD_PRESETS = {
     skyVisible: true,
     sunElev: 25,
     sunAzim: 142,
-    sky: { turbidity: 2.6, rayleigh: 1.32, mieCoefficient: 0.0038, mieDirectionalG: 0.80, cloudCoverage: 0.28, cloudDensity: 0.38, showSunDisc: 1 },
-    sunColor: "#ffebd0",
-    sunIntensity: 2.18,
-    hemiSky: "#c5e2ff",
-    hemiGround: "#776e63",
-    hemiIntensity: 1.22,
-    fogColor: "#c4d2db",
-    fogDensity: 0.00086,
+    sky: { turbidity: 2.15, rayleigh: 1.48, mieCoefficient: 0.0032, mieDirectionalG: 0.80, cloudCoverage: 0.28, cloudDensity: 0.38, showSunDisc: 1 },
+    sunColor: "#fff2da",
+    sunIntensity: 2.45,
+    hemiSky: "#bddfff",
+    hemiGround: "#7a6f62",
+    hemiIntensity: 1.10,
+    fogColor: "#c2d8e8",
+    fogDensity: 0.00055,
     bgColor: "#9cc9e6",
-    exposure: 0.96,
+    exposure: 1.00,
     envKey: "morning",
     envIntensity: 0.80,
-    bloomStrength: 0.14,
-    bloomThreshold: 1.65,
+    bloomStrength: 0.11,
+    bloomThreshold: 1.68,
     water: { skyZenith: "#2f78c4", skyHorizon: "#b8d4ea", shallow: "#258484", deep: "#0b374d", sun: "#fff4d9" },
-    windowGlow: 0,
-    lampGlow: 0,
-    accentGlow: 0,
-    pointIntensity: 0
-  },
-  sunset: {
-    label: "黄金日落",
-    skyVisible: true,
-    sunElev: 9,
-    sunAzim: 245,
-    sky: { turbidity: 8.5, rayleigh: 3.1, mieCoefficient: 0.008, mieDirectionalG: 0.86, cloudCoverage: 0.42, cloudDensity: 0.46, showSunDisc: 1 },
-    sunColor: "#ff9e58",
-    sunIntensity: 2.15,
-    hemiSky: "#ffd3a8",
-    hemiGround: "#594f47",
-    hemiIntensity: 1.12,
-    fogColor: "#dca783",
-    fogDensity: 0.00112,
-    bgColor: "#d69d78",
-    exposure: 0.94,
-    envKey: "sunset",
-    envIntensity: 0.68,
-    bloomStrength: 0.10,
-    bloomThreshold: 1.4,
-    water: { skyZenith: "#5a6ea8", skyHorizon: "#efaa78", shallow: "#266e72", deep: "#102e42", sun: "#ffb06a" },
-    windowGlow: 0.35,
-    lampGlow: 0.95,
-    accentGlow: 0.6,
-    pointIntensity: 6
-  },
-  night: {
-    label: "校园夜景",
-    skyVisible: false,
-    sunElev: 32,
-    sunAzim: 210,
-    sky: { turbidity: 2.0, rayleigh: 0.5, mieCoefficient: 0.002, mieDirectionalG: 0.70, cloudCoverage: 0, cloudDensity: 0, showSunDisc: 0 },
-    sunColor: "#7ea6e0",
-    sunIntensity: 0.55,
-    hemiSky: "#263c66",
-    hemiGround: "#131b26",
-    hemiIntensity: 0.52,
-    fogColor: "#0b1628",
-    fogDensity: 0.00085,
-    bgColor: "#08111f",
-    exposure: 1.12,
-    envKey: "morning",
-    envIntensity: 0.16,
-    bloomStrength: 0.26,
-    bloomThreshold: 0.92,
-    water: { skyZenith: "#0c1c36", skyHorizon: "#1c3356", shallow: "#113745", deep: "#061624", sun: "#9cbfff" },
-    windowGlow: 0.55,
-    lampGlow: 2.5,
-    accentGlow: 2.2,
-    pointIntensity: 22
+    lampGlow: 0
   }
 };
 
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({
-    antialias: true,
+    antialias: false,
     powerPreference: "high-performance",
     preserveDrawingBuffer: true
   });
@@ -757,9 +703,9 @@ else $("ask").addEventListener("click", () => { location.href = "../index.html";
 
 function startGame(gl) {
   const mobile = matchMedia("(pointer:coarse)").matches || innerWidth <= 690;
-  let qualityMode = mobile ? "smooth" : "high";
+  let qualityMode = innerWidth < 520 && mobile ? "smooth" : "high";
   let cameraMode = "third"; // "third" | "first"
-  let currentTod = "morning";
+  const currentTod = "morning";
 
   gl.outputColorSpace = THREE.SRGBColorSpace;
   gl.toneMapping = THREE.ACESFilmicToneMapping;
@@ -807,7 +753,7 @@ function startGame(gl) {
   const renderPass = new RenderPass(scene, camera);
   const gtaoPass = new GTAOPass(scene, camera, Math.max(1, Math.round(initW * 0.38)), Math.max(1, Math.round(initH * 0.38)));
   // Reuse main RenderPass depthTexture so GTAOPass skips a second full-scene G-buffer render
-  gtaoPass.setGBuffer(composerTarget.depthTexture);
+  gtaoPass.setGBuffer(composer.readBuffer.depthTexture);
   gtaoPass.output = GTAOPass.OUTPUT.Default;
   gtaoPass.blendIntensity = 0.78;
   gtaoPass.updateGtaoMaterial({
@@ -834,6 +780,7 @@ function startGame(gl) {
     TOD_PRESETS.morning.bloomThreshold
   );
   const outputPass = new OutputPass();
+  composer.setPixelRatio(1);
   composer.addPass(renderPass);
   composer.addPass(gtaoPass);
   composer.addPass(bloomPass);
@@ -843,6 +790,9 @@ function startGame(gl) {
     meadow?.update();
     if (usePostProcessing) {
       try {
+        // RenderPass writes to readBuffer. OutputPass can swap the targets each frame.
+        const depth = composer.readBuffer.depthTexture;
+        if (gtaoPass.depthTexture !== depth) gtaoPass.setGBuffer(depth);
         composer.render();
         return;
       } catch (err) {
@@ -863,9 +813,10 @@ function startGame(gl) {
     showQualityToast("检测到 WebGL 图形上下文重置，正在尝试恢复（可尝试切换「画质: 流畅」或刷新页面）");
   });
   gl.domElement.addEventListener("webglcontextrestored", () => {
-    applyQuality("smooth");
+    applyQuality(qualityMode);
+    if (loaded) pending.hidden = true;
     gl.shadowMap.needsUpdate = true;
-    showQualityToast("已恢复 3D 渲染（已自动切换为流畅模式）");
+    showQualityToast("已恢复 3D 渲染");
   });
 
   const sun = new THREE.DirectionalLight(TOD_PRESETS.morning.sunColor, TOD_PRESETS.morning.sunIntensity);
@@ -888,6 +839,7 @@ function startGame(gl) {
   const timer = new THREE.Timer();
   timer.connect(document);
   const dracoLoader = new DRACOLoader();
+  dracoLoader.setWorkerLimit(1);
   dracoLoader.setDecoderPath("./vendor/jsm/libs/draco/gltf/");
   const loader = new GLTFLoader();
   loader.setDRACOLoader(dracoLoader);
@@ -898,8 +850,6 @@ function startGame(gl) {
   const roadMeshes = [];
   const waterMaterials = [];
   const windowMaterials = [];
-  const lampMaterials = [];
-  const nightAccentMaterials = [];
   const bikeAnchors = [];
   function matchesLowDetail(zone, node) {
     const id = node.userData.osm_id ??
@@ -1223,7 +1173,7 @@ function startGame(gl) {
       state: "idle"
     }
   ];
-  const envMaps = { morning: null, sunset: null };
+  const envMaps = { morning: null };
   let floor, rig;
   let waveUntil = 0;
   let isRidingBike = false;
@@ -1403,15 +1353,6 @@ function startGame(gl) {
   lampGroup.name = "ProceduralStreetlamps";
   scene.add(lampGroup);
   let lampGlobeMat = null;
-  const lampPool = [];
-  for (let i = 0; i < 6; i++) {
-    const pt = new THREE.PointLight("#ffb86c", 0, 28, 1.5);
-    pt.castShadow = false;
-    scene.add(pt);
-    lampPool.push(pt);
-  }
-  let activeLampPoolLimit = qualityMode === "high" ? 6 : 2;
-  const _lampRankScratch = [];
 
   // A* Road Graph & Guide Ribbon state
   let navGraph = null;
@@ -1493,11 +1434,10 @@ function startGame(gl) {
 
   // --- Byte-level Asset Loading Progress ---
   const assetProgress = {
-    campus: { loaded: 0, total: 7311904, done: false },
-    street: { loaded: 0, total: 2200000, done: false },
-    hero: { loaded: 0, total: 1523000, done: false },
+    campus: { loaded: 0, total: 25711856, done: false },
+    street: { loaded: 0, total: 53960, done: false },
+    hero: { loaded: 0, total: 772236, done: false },
     hdrMorning: { loaded: 0, total: 1118343, done: false },
-    hdrSunset: { loaded: 0, total: 1061624, done: false }
   };
   let maxReportedPct = 0;
 
@@ -1962,38 +1902,8 @@ function startGame(gl) {
     globes.instanceMatrix.needsUpdate = true;
     banners.instanceMatrix.needsUpdate = true;
     lampGroup.add(poles, globes, banners);
-    updateLampPointLights();
   }
 
-  function updateLampPointLights() {
-    const preset = TOD_PRESETS[currentTod];
-    const targetIntensity = preset.pointIntensity;
-    if (targetIntensity <= 0 || !lampPositions.length) {
-      for (let i = 0; i < lampPool.length; i++) lampPool[i].intensity = 0;
-      return;
-    }
-    _lampRankScratch.length = 0;
-    const px = player.position.x;
-    const pz = player.position.z;
-    for (let i = 0; i < lampPositions.length; i++) {
-      const lp = lampPositions[i];
-      const dx = lp.x - px;
-      const dz = lp.z - pz;
-      _lampRankScratch.push({ idx: i, dSq: dx * dx + dz * dz });
-    }
-    _lampRankScratch.sort((a, b) => a.dSq - b.dSq);
-    for (let i = 0; i < lampPool.length; i++) {
-      if (i < activeLampPoolLimit && i < _lampRankScratch.length) {
-        const lp = lampPositions[_lampRankScratch[i].idx];
-        lampPool[i].position.set(lp.x, 5.2, lp.z);
-        lampPool[i].intensity = targetIntensity;
-      } else {
-        lampPool[i].intensity = 0;
-      }
-    }
-  }
-
-  // --- Texel-Snapped Hero-Following Directional Shadow ---
   function updateSunShadow() {
     if (!gl.shadowMap.enabled || !sun.castShadow) return;
     const S = shadowHalfExtent;
@@ -2027,12 +1937,7 @@ function startGame(gl) {
 
   // --- Time-of-Day & Quality Modes ---
   function applyTimeOfDay(presetKey) {
-    const preset = TOD_PRESETS[presetKey] || TOD_PRESETS.morning;
-    currentTod = presetKey;
-
-    for (const btn of todButtons) {
-      btn.setAttribute("aria-pressed", btn.dataset.tod === presetKey ? "true" : "false");
-    }
+    const preset = TOD_PRESETS.morning;
 
     const phi = THREE.MathUtils.degToRad(90 - preset.sunElev);
     const theta = THREE.MathUtils.degToRad(preset.sunAzim);
@@ -2075,42 +1980,7 @@ function startGame(gl) {
       wMat.uniforms.uDeepColor.value.set(preset.water.deep);
     }
 
-    for (const entry of windowMaterials) {
-      if (preset.windowGlow > 0) {
-        entry.mat.emissive.set("#ffd280");
-        entry.mat.emissiveIntensity = preset.windowGlow;
-      } else {
-        entry.mat.emissive.copy(entry.origEmissive);
-        entry.mat.emissiveIntensity = entry.origIntensity;
-      }
-    }
-
-    for (const entry of lampMaterials) {
-      if (preset.lampGlow > 0) {
-        entry.mat.emissive.set("#ffc678");
-        entry.mat.emissiveIntensity = preset.lampGlow;
-      } else {
-        entry.mat.emissive.copy(entry.origEmissive);
-        entry.mat.emissiveIntensity = entry.origIntensity;
-      }
-    }
-
-    for (const entry of nightAccentMaterials) {
-      if (preset.accentGlow > 0) {
-        entry.mat.emissive.set("#ffcf87");
-        entry.mat.emissiveIntensity = preset.accentGlow;
-      } else {
-        entry.mat.emissive.copy(entry.origEmissive);
-        entry.mat.emissiveIntensity = entry.origIntensity;
-      }
-    }
-
-    if (lampGlobeMat) {
-      lampGlobeMat.emissiveIntensity = preset.lampGlow;
-    }
-
     updateSunShadow();
-    updateLampPointLights();
   }
 
   function applyQuality(mode) {
@@ -2146,9 +2016,7 @@ function startGame(gl) {
     }
 
     sky.material.uniforms.cloudCoverage.value = isHigh ? TOD_PRESETS[currentTod].sky.cloudCoverage : 0;
-    activeLampPoolLimit = isHigh ? 6 : 2;
     updateSunShadow();
-    updateLampPointLights();
   }
 
   function showQualityToast(msg) {
@@ -2497,7 +2365,7 @@ function startGame(gl) {
       return;
     }
     const rem = remainingDistanceAlongPath(player.position.x, player.position.z);
-    const label = `导航至 ${navState.name} · 剩余 ${Math.round(rem)} 米 · ${formatEta(rem)}`;
+    const label = `导航中 · ${navState.name} · ${Math.round(rem)} 米`;
     if (navText.textContent !== label) navText.textContent = label;
   }
 
@@ -2849,7 +2717,6 @@ function startGame(gl) {
     keys.clear();
     drag = null;
     updateSunShadow();
-    updateLampPointLights();
     updateCamera(1);
     refreshProximity();
   }
@@ -3505,7 +3372,7 @@ function startGame(gl) {
     minimapBody.hidden = collapsed;
     minimapWidget.classList.toggle("is-collapsed", collapsed);
     minimapZoomBtn.hidden = collapsed;
-    minimapCollapseBtn.textContent = collapsed ? "展开" : "收起";
+    minimapCollapseBtn.textContent = collapsed ? "◎ 雷达" : "收起";
     minimapCollapseBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
     labelHudDirty = true;
     if (!collapsed) drawMinimap();
@@ -4043,7 +3910,6 @@ function startGame(gl) {
     }
     if (moving) {
       updateSunShadow();
-      updateLampPointLights();
     }
   }
 
@@ -4097,11 +3963,20 @@ function startGame(gl) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     gl.setSize(w, h, false);
-    const pr = gl.getPixelRatio();
-    composer.setPixelRatio(pr);
-    composer.setSize(w, h);
-    gtaoPass.setSize(Math.max(1, Math.round(w * pr * 0.38)), Math.max(1, Math.round(h * pr * 0.38)));
-    bloomPass.setSize(Math.max(1, Math.round(w * pr * 0.28)), Math.max(1, Math.round(h * pr * 0.28)));
+    // Use physical pixels throughout, including fractional DPR and odd viewport sizes.
+    const { width, height } = gl.domElement;
+    composer.setSize(width, height);
+    for (const target of [composer.readBuffer, composer.writeBuffer]) {
+      const depth = target.depthTexture;
+      if (!depth || depth.image.width !== width || depth.image.height !== height) {
+        target.dispose();
+        target.depthTexture = new THREE.DepthTexture(width, height, THREE.UnsignedInt248Type,
+          undefined, undefined, undefined, undefined, undefined, undefined, THREE.DepthStencilFormat);
+      }
+    }
+    gtaoPass.setGBuffer(composer.readBuffer.depthTexture);
+    gtaoPass.setSize(Math.max(1, Math.round(width * .38)), Math.max(1, Math.round(height * .38)));
+    bloomPass.setSize(Math.max(1, Math.round(width * .28)), Math.max(1, Math.round(height * .28)));
     labelHudDirty = true;
     if (locationsDialog.open) drawFullmap();
   }
@@ -4275,9 +4150,6 @@ function startGame(gl) {
     cameraDistance = THREE.MathUtils.clamp(cameraDistance + Math.sign(event.deltaY) * 0.5, 3.7, 10);
   }, { passive: false });
 
-  for (const btn of todButtons) {
-    btn.addEventListener("click", () => applyTimeOfDay(btn.dataset.tod));
-  }
   toggleCameraButton.addEventListener("click", () => {
     if (loaded) setCameraMode(cameraMode === "third" ? "first" : "third");
   });
@@ -4399,16 +4271,27 @@ function startGame(gl) {
   // --- Initial Setup & Async Asset Loading ---
   initLabelsLayer();
   setLabelsEnabled(true);
-  setMinimapCollapsed(mobile);
+  const compactHud = matchMedia("(max-width: 690px)");
+  setMinimapCollapsed(compactHud.matches);
+  const fold = $("quest-fold");
+  function foldQuest(value) {
+    $("quest").classList.toggle("folded", value);
+    fold.textContent = value ? "+" : "−";
+    fold.setAttribute("aria-expanded", String(!value));
+  }
+  foldQuest(compactHud.matches);
+  compactHud.addEventListener("change", event => {
+    foldQuest(event.matches);
+    setMinimapCollapsed(event.matches);
+  });
+  fold.onclick = () => foldQuest(!$("quest").classList.contains("folded"));
   resize();
   updateHud();
   applyQuality(qualityMode);
   applyTimeOfDay(currentTod);
   rebuildStreetlamps(null);
   loadMinimapAssets();
-  if (mobile) {
-    showQualityToast("检测到移动端设备，已自动启用流畅模式与折叠小地图，可随时展开或切换高画质。");
-  }
+
 
   // Non-blocking road graph fetch
   loadRoadGraph();
@@ -4419,8 +4302,6 @@ function startGame(gl) {
   const groundPattern = /(场景底座|公开地图校区边界|珠科周边公开高程|道路|步道|路肩|斑马线|场地|标线|水体|湖岸|树地)/;
   const roadPattern = /(道路|标线|斑马线)/;
   const windowPattern = /(窗|玻璃|glass|window|emissive_window)/i;
-  const lampPattern = /(路灯|streetlamp|emissive_streetlamp)/i;
-  const nightAccentPattern = /emissive_night/i;
   const grassMacroPattern = /(华南草坪|花坛草|草坪底|grass|低地绿|远山)/i;
   const roadMacroPattern = /(沥青|道路|road|asphalt)/i;
   const masonryMacroPattern = /(红砖|深砖|浅赭砖|松园粉砖|花岗岩|石板路|水磨石|混凝土路缘|水泥台基|水岸石|walk|shore|trim)/i;
@@ -4669,16 +4550,15 @@ roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kin
     loader.loadAsync("assets/buildings/street_furniture.glb", trackProgress("street")).then(r => { markAssetDone("street"); return r; }),
     loader.loadAsync("assets/zhuxiaoke.glb", trackProgress("hero")).then(r => { markAssetDone("hero"); return r; }),
     hdrLoader.loadAsync("assets/env/qwantani_morning_puresky_1k.hdr", trackProgress("hdrMorning")).then(t => { markAssetDone("hdrMorning"); return t; }),
-    hdrLoader.loadAsync("assets/env/qwantani_sunset_puresky_1k.hdr", trackProgress("hdrSunset")).then(t => { markAssetDone("hdrSunset"); return t; })
-  ]).then(([campus, street, hero, hdrMorning, hdrSunset]) => {
+  ]).then(async ([campus, street, hero, hdrMorning]) => {
     refreshLoadProgress("正在构建校园光影与水体…");
 
+    // Release the base-scene WASM heap before uploading textures and compiling shaders.
+    dracoLoader.dispose();
+    loader.setDRACOLoader(new DRACOLoader().setWorkerLimit(1).setDecoderPath("./vendor/jsm/libs/draco/gltf/"));
     hdrMorning.mapping = THREE.EquirectangularReflectionMapping;
-    hdrSunset.mapping = THREE.EquirectangularReflectionMapping;
     envMaps.morning = pmrem.fromEquirectangular(hdrMorning);
-    envMaps.sunset = pmrem.fromEquirectangular(hdrSunset);
     hdrMorning.dispose();
-    hdrSunset.dispose();
     pmrem.dispose();
 
     scene.add(campus.scene);
@@ -4687,8 +4567,6 @@ roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kin
     meadow=makeMeadow(campus.scene,street.scene);
 
     const seenWindowMats = new Set();
-    const seenLampMats = new Set();
-    const seenAccentMats = new Set();
     const _bikeMat4 = new THREE.Matrix4();
     const _bikeWorldMat = new THREE.Matrix4();
     const _bikePos = new THREE.Vector3();
@@ -4763,28 +4641,10 @@ roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kin
             if ("metalness" in mat) mat.metalness = 0.18;
             if ("envMapIntensity" in mat) mat.envMapIntensity = 1.78;
             mat.needsUpdate = true;
-            windowMaterials.push({
-              mat,
-              origEmissive: mat.emissive.clone(),
-              origIntensity: mat.emissiveIntensity ?? 1
-            });
+            windowMaterials.push(mat);
           } else if (mat.name && /(镜面不锈钢|globeRing|steel|冷灰金属)/i.test(mat.name) && "envMapIntensity" in mat) {
             mat.envMapIntensity = 1.5;
             mat.needsUpdate = true;
-          } else if (mat.name && lampPattern.test(mat.name) && !seenLampMats.has(mat) && "emissive" in mat) {
-            seenLampMats.add(mat);
-            lampMaterials.push({
-              mat,
-              origEmissive: mat.emissive.clone(),
-              origIntensity: mat.emissiveIntensity ?? 1
-            });
-          } else if (mat.name && nightAccentPattern.test(mat.name) && !seenAccentMats.has(mat) && "emissive" in mat) {
-            seenAccentMats.add(mat);
-            nightAccentMaterials.push({
-              mat,
-              origEmissive: mat.emissive.clone(),
-              origIntensity: mat.emissiveIntensity ?? 1
-            });
           }
           if (mat.name) {
             if (/(水磨石|水岸石|石灰白)/i.test(mat.name) && "roughness" in mat) {
@@ -4845,15 +4705,34 @@ roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kin
     }
     player.add(hero.scene);
 
-    loaded = true;
-    tourButton.disabled = false;
-    openLocationsButton.disabled = false;
+
     rebuildStreetlamps(navGraph);
     applyTimeOfDay(currentTod);
     applyQuality(qualityMode);
     player.rotation.y = yaw;
     updateCamera(1);
-    pending.hidden = true;
+    // Compile one representative mesh per material / vertex layout before texture uploads.
+    const variants = new Map();
+    scene.traverseVisible(o => {
+      if (!o.isMesh || o.children.length) return;
+      const materials = Array.isArray(o.material) ? o.material : [o.material];
+      const layout = Object.keys(o.geometry.attributes).join(",") + o.type + !!o.isInstancedMesh;
+      for (const m of materials) variants.set(m.uuid + layout, o);
+    });
+    refreshLoadProgress("正在准备滨海日光与建筑材质…");
+    if (gl.extensions.has("KHR_parallel_shader_compile")) {
+      for (const mesh of new Set(variants.values())) await gl.compileAsync(mesh, camera, scene);
+    } else {
+      gl.compile(scene, camera);
+    }
+    loaded = true;
+    tourButton.disabled = false;
+    openLocationsButton.disabled = false;
+    renderFrame();
+    if (gl.getContext().isContextLost()) {
+      pending.hidden = false;
+      loadingText.textContent = "图形资源不足，正在等待浏览器恢复…";
+    } else pending.hidden = true;
     drawMinimap();
   }).catch(error => {
     console.error(error);
@@ -4873,7 +4752,7 @@ roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kin
       debugInspectPose = null;
     },
     setQuality(mode) { applyQuality(mode); },
-    setTimeOfDay(tod) { applyTimeOfDay(tod); },
+    setTimeOfDay() { return "morning"; },
     get minimapReady() { return minimapState.ready; },
     get visibleLabelCount() { return visibleLabelCount; },
     get selectedCollege() { return selectedCollege ? selectedCollege.name : null; },
@@ -4924,7 +4803,11 @@ roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kin
         shadowEnabled: gl.shadowMap.enabled,
         shadowMapRes,
         postProcessingEnabled: usePostProcessing,
-        gtaoEnabled: gtaoPass.enabled,
+        gtaoEnabled: usePostProcessing && gtaoPass.enabled,
+        renderSize: [gl.domElement.width, gl.domElement.height],
+        depthSize: [gtaoPass.depthTexture.image.width, gtaoPass.depthTexture.image.height],
+        gtaoDepthBound: gtaoPass.gtaoMaterial.uniforms.tDepth.value === gtaoPass.depthTexture,
+        aoSize: [gtaoPass.gtaoRenderTarget.width, gtaoPass.gtaoRenderTarget.height],
         bloomEnabled: bloomPass.enabled,
         fogType: scene.fog?.isFogExp2 ? "FogExp2" : "Fog",
         heroStreaming: heroZones.map(z => ({ id: z.id, state: z.state, visible: z.heroGroup?.visible ?? false }))
@@ -4989,11 +4872,7 @@ roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kin
                 if ("metalness" in m) m.metalness = 0.18;
                 if ("envMapIntensity" in m) m.envMapIntensity = 1.78;
                 m.needsUpdate = true;
-                windowMaterials.push({
-                  mat: m,
-                  origEmissive: m.emissive.clone(),
-                  origIntensity: m.emissiveIntensity ?? 1
-                });
+                windowMaterials.push(m);
               }
             }
             if (!/竹林|植被/.test(n.name || "")) {
@@ -5019,6 +4898,7 @@ roughnessFactor = clamp(roughnessFactor - wet * ${kind === "road" ? "0.21" : kin
 
   let minimapFrameTick = 0;
   gl.setAnimationLoop(timestamp => {
+    if (!loaded) return;
     timer.update(timestamp);
     const dt = Math.min(timer.getDelta(), 0.042);
     time += dt;
