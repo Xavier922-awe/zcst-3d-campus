@@ -903,12 +903,24 @@ function startGame(gl) {
   const bikeAnchors = [];
   function matchesLowDetail(zone, node) {
     const id = node.userData.osm_id ??
-      (zone.id.endsWith("-dorms") ? node.userData.facade_for_osm : undefined);
+      ((zone.id.endsWith("-dorms") || zone.id === "grad-school" || zone.id === "intl-hotel") ? node.userData.facade_for_osm : undefined);
     if (id != null && zone.osmIds) return zone.osmIds.includes(Number(id));
     return !!node.name && zone.lod0Match.test(node.name);
   }
 
   const heroZones = [
+    {
+      id: "grad-school", url: "assets/buildings/grad_school.glb",
+      centerX: 515.4, centerZ: -270.3, loadRadius: 235, unloadRadius: 330,
+      osmIds: [1306711839], lod0Match: /1306711839/,
+      lod0Nodes: [], lod0Bodies: [], heroGroup: null, heroBodies: [], state: "idle"
+    },
+    {
+      id: "intl-hotel", url: "assets/buildings/intl_hotel.glb",
+      centerX: -664.2, centerZ: 531.5, loadRadius: 235, unloadRadius: 330,
+      osmIds: [20125196], lod0Match: /20125196/,
+      lod0Nodes: [], lod0Bodies: [], heroGroup: null, heroBodies: [], state: "idle"
+    },
     {
       id: "hongyi-liujiao",
       url: "assets/buildings/hongyi_building.glb",

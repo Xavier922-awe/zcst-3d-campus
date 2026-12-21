@@ -32,7 +32,7 @@ ROOT = Path(__file__).parent
 OSM_PATH = ROOT.parent / "珠科校园3D初版" / "campus-osm.json"
 OUT_DIR = ROOT.parent / "珠小科迎新问答" / "game" / "assets" / "buildings"
 OUT_GLB = OUT_DIR / "library_building.glb"
-REPORT_JSON = ROOT / "renders_stage4_8" / "library_hero_report.json"
+REPORT_JSON = ROOT / "renders_stage4_10d" / "library_hero_report.json"
 
 ORIGIN_LON = 113.39896452439022
 ORIGIN_LAT = 22.055417480487804
@@ -145,23 +145,23 @@ class ArchMeshBuilder:
         brick = "图馆_红砖PBR"
         light = "图馆_清水混凝土PBR"
         frame = "图馆_银灰幕墙框"
-        glass = "外景 · 通透蓝幕墙窗_Emissive_Window"
+        glass = "暗窗"
         span = (z_top-z_bot)/n_floors
         bays = max(2, round(w_len/1.46))
         pitch = w_len/bays
         for fl in range(n_floors):
             z = z_bot + fl*span
             upper = include_clerestory and fl == n_floors-1
-            sill = .13 if upper else .69
-            self.add_box(mid,uu,n_out,w_len,.44,sill,z,light if upper else brick)
-            self.add_box(mid-n_out*.018,uu,n_out,w_len,.14,.036,z+sill,light if upper else brick)
-            self.add_box(mid-n_out*.065,uu,n_out,w_len,.18,.095,z+span-.16,light if upper else brick)
+            sill = .13 if upper else .78
+            self.add_box(mid,uu,n_out,w_len,.44,sill,z,light if upper else "陶灰层带")
+            self.add_box(mid-n_out*.018,uu,n_out,w_len,.14,.036,z+sill,light if upper else "陶灰层带")
+            self.add_box(mid-n_out*.065,uu,n_out,w_len,.18,.095,z+span-.16,light if upper else "陶灰层带")
             # Recess is open up to the glazing; no brick wall across the pane.
-            self.add_box(mid-n_out*.20,uu,n_out,w_len,.045,span-sill-.16,z+sill,glass)
+            self.add_box(mid-n_out*.20,uu,n_out,w_len,.045,span-sill-.16,z+sill,"蓝灰点幕" if upper else glass)
             self.add_box(mid-n_out*.155,uu,n_out,w_len,.07,.052,z+span*.72,"图馆_深灰铝框")
             for i in range(bays):
                 p = sa + uu*((i+.5)*pitch)
-                self.add_box(p-n_out*.12,uu,n_out,.058,.12,span-sill-.14,z+sill,frame)
+                self.add_box(p-n_out*.12,uu,n_out,.058,.12,span-sill-.14,z+sill,"图馆_深灰铝框")
         cap = z_top-span if include_clerestory else z_top
         for i in range(bays+1):
             p = sa + uu*(i*pitch)
@@ -169,10 +169,13 @@ class ArchMeshBuilder:
             self.add_box(p+n_out*.23,uu,n_out,width,1.04,cap-z_bot,z_bot,brick)
             if n_floors==3:
                 self.add_box(p+n_out*.766,uu,n_out,width,.032,cap-z_bot,z_bot,'pier')
-            if include_clerestory and (i%2==0 or i==bays):
+            corner=include_clerestory and (i<5 or i>bays-5)
+            if corner:
+                self.add_box(p+n_out*.02,uu,n_out,.105,.22,span,cap,frame)
+            if include_clerestory and not corner and i%2==0:
                 self.add_box(p+n_out*.22,uu,n_out,.52,1.12,span,cap,light)
             for side in (-1,1):
-                self.add_box(p+uu*(side*width/2)-n_out*.09,uu,n_out,.075,.25,cap-z_bot,z_bot,frame)
+                self.add_box(p+uu*(side*width/2)-n_out*.09,uu,n_out,.075,.25,cap-z_bot,z_bot,"图馆_深灰铝框")
 
     def apply_box_uvs(self) -> None:
         self.bm.normal_update()
@@ -256,11 +259,19 @@ def build_library_hero() -> None:
         img=tex.image.copy()
         rgba=np.empty(len(img.pixels),dtype=np.float32)
         img.pixels.foreach_get(rgba)
-        rgba.reshape(-1,4)[:,:3]*=(.67,.42,.35)
+        rgba.reshape(-1,4)[:,:3]*=(.98,.77,.66)
         img.pixels.foreach_set(rgba)
         img.update()
         img.pack()
         tex.image=img
+    for key,rgb in [('陶灰层带',(.24,.215,.197)),('蓝灰点幕',(.135,.228,.291)),('天空釉',(.32,.52,.626)),('湖蓝釉',(.062,.236,.44)),('暗窗',(.053,.102,.134))]:
+        m=bpy.data.materials.new(key)
+        m.use_nodes=True
+        bs=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+        bs.inputs['Base Color'].default_value=(*rgb,1)
+        bs.inputs['Roughness'].default_value=.55 if key=='陶灰层带' else .21
+        bs.inputs['Metallic'].default_value=.24
+        mats[key]=m
     arch = ArchMeshBuilder(mats)
 
     c = LIB_LOC.copy()
@@ -334,10 +345,19 @@ def build_library_hero() -> None:
     glass="外景 · 通透蓝幕墙窗_Emissive_Window"
     rear(0,-1.80,22,.078,29.72,1,glass)
     rear(0,-6.3,21.8,.16,29.6,1,"图馆_室内暗影")
-    for j in range(-11,12):
-        rear(j*.98,-1.71,.057,.135,29.68,1,dark)
-    for j in range(1,25):
-        rear(0,-1.695,21.86,.095,.12 if j%3==0 else .048,1+j*1.2167,dark)
+    for ix in range(12):
+        x=(ix-5.5)*1.8
+        for iz in range(18):
+            accent={(2,15),(3,14),(8,13),(9,4),(1,7),(6,16)}
+            tint=('湖蓝釉' if (ix+iz)%2 else '天空釉') if (ix,iz) in accent else ('暗窗' if iz<2 else '蓝灰点幕')
+            rear(x,-1.728,1.784,.044,1.61,1.04+iz*1.63,tint)
+    for j in range(13):
+        rear((j-6)*1.8,-1.65,.046,.115,29.55,1,dark)
+        for k in range(1,18):rear((j-6)*1.8,-1.564,.09,.064,.09,1+k*1.63,"图馆_银灰幕墙框")
+    for j in range(19):
+        rear(0,-1.646,21.66,.126,.052,1+j*1.63,dark)
+    for side in (-1,1):rear(side*10.67,-.49,.49,1.96,29.8,1,dark)
+    rear(0,-.54,21.74,1.98,.77,29.94,dark)
     for k in range(1,8):
         rear(0,-2.12,21.94,.54,.23,1+k*3.65,concrete)
     for side in (-1,1):
@@ -423,6 +443,12 @@ def build_library_hero() -> None:
             arch.add_box(entry+u*sgn*.96+s_dir*j,s_dir,u,.09,.1,3.4,.9,dark)
         for j in range(5):
             arch.add_box(entry+u*sgn*(.92+.38*j),s_dir,u,8,.38,.89-.16*j,0,"图馆_花岗岩台基PBR")
+    port=c+u*65+n_dir*40.91
+    arch.add_box(port+n_dir*1.92,u,n_dir,14.5,5.23,.43,4.41,concrete)
+    arch.add_box(port,u,n_dir,11.8,.18,3.6,.88,'暗窗')
+    for x in range(-5,6):arch.add_box(port+u*x+n_dir*.13,u,n_dir,.078,.14,3.54,.9,dark)
+    for x in (-6,6):arch.add_box(port+u*x+n_dir*3.2,u,n_dir,.47,.47,4.26,.15,concrete)
+    facade.entry_flight(arch,port+n_dir*.22,u,n_dir,10.6,6,.52,.93,.145,carpet=True)
     # Rooftop Pergola/Trellis Beams on Left & Right Wings (matching photo)
     for wing_u_c in (-81.0, 80.5):
         perg_c = c + u * wing_u_c + s_dir * 8.0

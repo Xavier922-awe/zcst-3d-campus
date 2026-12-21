@@ -1568,6 +1568,12 @@ def build_dorm(oid,plan,mats):
         depth={'梅':1.67,'桂':1.56,'竹':1.43,'康':1.9,'榕':1.42}[garden]
         count=round(L/(3.96 if kang else 3.58))
         pitch=L/count
+        if kang and edge is front:
+            for j in range(2,count-2):
+                x=(j+.5)*pitch
+                arch.beam(a+u*(x-1.25)-n*3+Z*(H+.35),a+u*(x+1.25)-n*3+Z*(H+1.1),1.62,.11,GLASS)
+                for sign in (-1,1):
+                    put(x+sign,-3,.085,1.56,.46+sign*.29,H+.25,FRAME)
         put(mid,-depth-.14,L,.23,H-.5,.22,'ivory')
         for j in range(count+1):
             x=min(L-.16,max(.16,j*pitch))
@@ -1581,6 +1587,12 @@ def build_dorm(oid,plan,mats):
                 for h in (1.08,1.29):put(mid,.025,L,.094,.064,z+h,'white')
             for j in range(count):
                 x=(j+.5)*pitch
+                if kang and f:
+                    for k in range(-4,5):
+                        put(x+k*.38,-.08,.046,.06,.54,z+.84,FRAME)
+                    put(x+1.38,-depth+.33,.83,.48,.62,z+2.45,'white')
+                    for k in range(5):
+                        put(x+1.38,-depth+.59,.73,.06,.048,z+2.53+k*.105,FRAME)
                 put(x,-depth+.04,pitch-.46,.16,1.52 if f else 2.71,z+(.98 if f else .19),GLASS)
                 put(x,-depth+.14,.085,.09,2.45,z+.18,FRAME)
                 if f:
@@ -1631,6 +1643,200 @@ def run_dorms(only):
         photo3.export_glb(OUT_DIR/(key+'.glb'))
 
 
+def build_courtyard_asset(key):
+    '''Independent wings keep the walkable courts outside the collision boxes.'''
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    mats=photo3.materials('minxue')
+    for label,rgb in [('tile',(.037,.156,.125)),('ridge',(.08,.23,.19)),('terracotta',(.34,.092,.052)),('jade',(.06,.30,.32))]:
+        m=bpy.data.materials.new(label)
+        m.use_nodes=True
+        node=next(q for q in m.node_tree.nodes if q.type=='BSDF_PRINCIPLED')
+        node.inputs[0].default_value=(*rgb,1)
+        mats[label]=m
+    pale='ivory'
+    def tower(p,u,n,width,height):
+        b=Architecture(mats)
+        box=lambda x,y,w,d,h,z,k:b.add_box(p+x*u+y*n,u,n,w,d,h,z,k)
+        box(0,-2.45,width,4.8,height,.2,pale)
+        box(0,.03,width-1,.28,height-.82,.4,'jade')
+        for j in range(9):
+            box((j-4)*(width-1)/8,.21,.12,.23,height-.6,.35,pale if j%4==0 else FRAME)
+        for j in range(1,15):
+            box(0,.22,width-1,.09,.08,j*height/15,FRAME)
+        for j in (-1,1):
+            box(j*(width/2-.28),.16,.58,.65,height,.2,pale)
+            box(j*(width/2+.02),-2.46,.13,3.5,height-2,1,GLASS)
+        for j in range(6):
+            box(0,-j+.1,width+.48,.23,.33,height+.21,pale)
+        b.finish(key+' · 通高玻璃梯塔')
+    def wing(origin,u,n,L,D,floors,name,hotel=False,lift=0):
+        b=Architecture(mats)
+        box=lambda x,y,w,d,h,z,k:b.add_box(origin+x*u+y*n,u,n,w,d,h,z,k)
+        top=floors*3.8+.2
+        base=.2+lift*3.8
+        box(0,0,L,D-1.04,top-base,base,pale if hotel else 'terracotta')
+        for side in (-1,1):
+            count=max(2,round(L/3.65))
+            pitch=L/count
+            for floor in range(lift,floors):
+                z=.2+floor*3.8
+                y=side*(D/2-.42)
+                box(0,y,L,.72,.22,z,'terracotta' if hotel and floor==0 else pale)
+                box(0,y,L,.53,.67,z+.21,'terracotta' if not floor or not hotel else pale)
+                for j in range(count):
+                    x=(j+.5)*pitch-L/2
+                    box(x,y,pitch-.38,.12,2.37,z+.89,GLASS)
+                    for s in (-1,0,1):
+                        box(x+s*pitch*.26,y+side*.1,.072,.1,2.37,z+.89,FRAME)
+                    box(x,y+side*.1,pitch-.36,.1,.09,z+2.65,FRAME)
+                    box(x,y+side*.2,pitch-.15,.65,.14,z+3.28,pale)
+                    box(x-pitch*.5+.2,y,.44,.88,3.8,z,pale if hotel and floor else 'minxue')
+        if hotel:
+            rise=D*.19
+            for side in (-1,1):
+                a=origin+Z*(top+rise)
+                end=origin+n*side*(D/2+.56)+Z*top
+                b.beam(a,end,L+.98,.26,'tile')
+                for i in range(round(L/.67)+1):
+                    off=u*L*(i/round(L/.67)-.5)+Z*.14
+                    b.beam(a+off,end+off,.067,.085,'ridge')
+                box(0,side*(D/2+.49),L+1,.23,.37,top-.25,'ridge')
+            box(0,0,L+1.26,.44,.43,top+rise,'ridge')
+            for s in (-1,1):
+                if D>=8:
+                    for f in range(floors):
+                        z=.2+3.8*f
+                        box(s*(L/2+.028),0,.14,D*.51,3.77,z,'terracotta')
+                        box(s*(L/2+.12),0,.09,D*.41,2.31,z+.88,GLASS)
+                        for j in range(-2,3):
+                            box(s*(L/2+.18),D*j*.08,.12,.085,2.35,z+.87,pale)
+                        box(s*(L/2+.21),0,.59,D*.52,.19,z+3.22,pale)
+                for i in range(22):
+                    box(s*(L/2-.1),0,.21,D*(1-i/22),rise/22+.02,top+i*rise/22,pale)
+        else:
+            box(0,0,L+.28,D+.45,.28,top,pale)
+            for side in (-1,1):
+                box(0,side*D/2,L,.18,.88,top+.22,pale)
+        b.finish(name)
+    if key=='minxue_building':
+        import build_teach_hero as teach
+        _,ob=teach.build_teach('minxue',dict(osm_id=1306620025,name='敏学楼',floors=5,out='minxue_building.glb'),mats,False)
+        # Surveyed footprint has two inset courts absent from the OSM outer loop.
+        # Split the cap into opaque wings and glazed daylight spans with purlins.
+        from mathutils.geometry import tessellate_polygon
+        outer=json.loads((photo3.TEACH_DIR/'minxue.json').read_text('utf8'))['rings'][0]
+        origin=Vector((*outer[1],0))
+        u=(Vector((*outer[0],0))-origin).normalized()
+        n=Vector((u.y,-u.x,0))
+        def at(i,j):return origin+u*i+n*j
+        cuts=[(59,22,93,55),(116,22,177,73)]
+        bm=bmesh.new()
+        bm.from_mesh(ob.data)
+        roof_faces=[f for f in bm.faces if ob.data.materials[f.material_index]==mats[ROOF]
+                    and all(19.95<v.co.z<20.31 for v in f.verts)]
+        assert roof_faces
+        bmesh.ops.delete(bm,geom=roof_faces,context='FACES')
+        bm.to_mesh(ob.data)
+        bm.free()
+        sky=bpy.data.materials.new('敏学楼 · 退台屋面采光玻璃')
+        sky.use_nodes=True
+        node=next(q for q in sky.node_tree.nodes if q.type=='BSDF_PRINCIPLED')
+        node.inputs[0].default_value=(.25,.46,.51,1)
+        node.inputs['Alpha'].default_value=.19
+        sky.surface_render_method='BLENDED'
+        mats['skylight']=sky
+        b=Architecture(mats)
+        loops=[[Vector((*p,0)) for p in outer]]
+        for x,y,r,t in cuts:
+            loops.append([at(x,y),at(r,y),at(r,t),at(x,t)])
+        points=sum(loops,[])
+        for tri in tessellate_polygon(loops):
+            p,q,r=[points[i] for i in tri]
+            if (q-p).cross(r-p).z<0:q,r=r,q
+            b.prism([(v.x,v.y,0) for v in (p,q,r)],20.3,.32,ROOF)
+        for x,y,r,t in cuts:
+            w,d=r-x,t-y
+            c=at((x+r)/2,(y+t)/2)
+            def box(i,j,l,h,depth,z,m):
+                b.add_box(at(i,j),u,n,l,h,depth,z,m)
+            pane=[at(x,y),at(x,t),at(r,t),at(r,y)]
+            for i in [1,2]:
+                b.prism([(v.x,v.y,0) for v in (pane[0],pane[i],pane[i+1])],20.3,.09,'skylight')
+            b.add_box(c,u,n,w-4,d-4,.22,.9,'ridge')
+            for axis,length,side,span in [(u,w,n,d),(n,d,-u,w)]:
+                for sign in (-1,1):
+                    a=c+side*(sign*span/2)
+                    def put(p,L,D,H,z,m):b.add_box(p,axis,side,L,D,H,z,m)
+                    put(a,length,.46,.69,20.3,pale)
+                    for f in range(4):
+                        z=5.5+3.7*f
+                        put(a+side*sign*1.08,length,2.34,.23,z-.24,pale)
+                        put(a+side*sign*2,length,.22,3.46,z,GLASS)
+                        put(a,length,.18,.73,z,pale)
+                        put(a,length,.09,.09,z+1.07,FRAME)
+                    for j in range(round(length/4)+1):
+                        p=a+axis*length*(j/round(length/4)-.5)
+                        put(p,.48,.55,19.4,.9,'minxue')
+                        if sign==1 and j>0 and j<round(length/4):
+                            put(p-side*span/2,.105,span,.23,19.98,FRAME)
+            for j in range(4):
+                box(x+w*.37,(y+t)/2,3.6,d,.26,5.22+3.7*j,pale)
+                for s in (-1,1):
+                    box(x+w*.37+s*1.75,(y+t)/2,.12,d,1.12,5.48+3.7*j,'jade')
+            for j in range(1,5):
+                box(x+w*.37,y+d*j/5,.15,.15,14.9,5.32,FRAME)
+        b.finish('敏学楼 · 双院采光顶与架空连廊')
+
+        n=Vector((u.y,-u.x,0))
+        for x,y in [(164.48,88.59),(221.82,103.67)]:
+            tower(Vector((x,y,0))+u*6+n*.54,u,n,10.7,26.4)
+    elif key=='grad_school':
+        u=Vector((.474,.881,0)).normalized()
+        n=Z.cross(u)
+        c=Vector((515.4,270.3,0))
+        for s in (-1,1):
+            wing(c+n*s*23,u,n,83,16,5 if s<0 else 4,'研究生院 · 教学翼')
+        wing(c+u*34,n,-u,30,14,4,'研究生院 · 北楼')
+        wing(c-u*25,n,-u,30,8,4,'研究生院 · 架空连廊',lift=1)
+        tower(c-u*41.7+n*17,-n,-u,10,21.4)
+        b=Architecture(mats)
+        center=c-u*39-n*23
+        for i in range(24):
+            t=math.pi*(i+.5)/24
+            r=-u*math.sin(t)+n*math.cos(t)
+            v=Z.cross(r)
+            def arc(rad,w,d,h,z,k):
+                b.add_box(center+rad*r,v,r,w,d,h,z,k)
+            arc(3.8,1.04,7.6,18.9,.2,'terracotta')
+            arc(7.7,1.03,.18,18.75,.28,GLASS)
+            arc(7.88,.09,.14,18.8,.28,FRAME)
+            for f in range(5):
+                z=.2+3.8*f
+                arc(8.6,1.32,2.28,.27,z,pale)
+                arc(9.62,.055,.07,1.05,z+.22,FRAME)
+                for h in (.56,.84,1.26):arc(9.62,1.28,.08,.066,z+h,pale)
+            arc(4,1.12,8,.32,19.1,pale)
+            arc(8.92,.16,4.65,.29,20.86,pale)
+            arc(10,1.36,.26,.36,20.64,pale)
+            if i%4==1:arc(8.2,.23,.23,2,19,pale)
+        b.finish('研究生院 · 弧廊与放射花架')
+    else:
+        for i,(x,y,l,d,f) in enumerate([
+            (-665,-526,133,10,4),(-665,-550.5,133,10.5,5),
+            (-720.5,-538,25,14,4),(-689.6,-538,3,14,3),(-658.5,-538,3,14,3),
+            (-611,-538,25,14,4),(-712,-508.5,8.4,24,3),(-699.5,-503,17,8,3),
+            (-695.5,-510,8,6,3),(-640.5,-517,16,8,3),(-596,-538,5,9,2)]):
+            vertical=d>l
+            wing(Vector((x,y,0)),Y if vertical else X,-X if vertical else Y,
+                 max(l,d),min(l,d),f,'酒店 · 瓦院%02d'%i,True)
+        b=Architecture(mats)
+        b.add_box(Vector((-733.68,-538,0)),X,Y,1.36,9,.37,4.3,'tile')
+        for i in range(4):
+            b.add_box(Vector((-733.69,-538,0)),X,Y,1.39-i*.28,9,.14,.13+i*.14,pale)
+        b.finish('酒店 · 西入口')
+    photo3.export_glb(OUT_DIR/(key+'.glb'))
+
+
 def main() -> None:
     argv = sys.argv
     only = None
@@ -1645,6 +1851,10 @@ def main() -> None:
         if "--render" in rest:
             do_render = True
 
+    if only and all(k in ('minxue_building','grad_school','intl_hotel') for k in only):
+        for key in only:
+            build_courtyard_asset(key)
+        return
     if only and all(k.removesuffix('_dorms') in ('stage4','meiyuan','guiyuan','rongyuan_west','rongyuan_east','zhuyuan') for k in only):
         return run_dorms(only)
     if not only or only==['stage3']:

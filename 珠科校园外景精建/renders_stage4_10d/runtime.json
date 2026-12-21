@@ -1,0 +1,846 @@
+{
+  "capture": "Chrome D3D11 headless, 1360x850 smooth, animation paused after load, manual inspection camera",
+  "lamps": [
+    {
+      "x": 253.9,
+      "z": 562.3
+    },
+    {
+      "x": 233.7,
+      "z": 541.4
+    },
+    {
+      "x": 188.9,
+      "z": 570.9
+    },
+    {
+      "x": 207.9,
+      "z": 538
+    },
+    {
+      "x": 163.7,
+      "z": 558.6
+    },
+    {
+      "x": 185.7,
+      "z": 520.5
+    },
+    {
+      "x": 139.4,
+      "z": 544.6
+    },
+    {
+      "x": 159.4,
+      "z": 510
+    },
+    {
+      "x": 115.2,
+      "z": 530.6
+    },
+    {
+      "x": 137.2,
+      "z": 492.5
+    }
+  ],
+  "failures": [],
+  "console": [],
+  "page_errors": [],
+  "requests": 264,
+  "failed": 0,
+  "context_lost": 0,
+  "console_errors": 0,
+  "roadLampCollisions": 0,
+  "shots": {
+    "welcome": [
+      [
+        260,
+        -614,
+        1.75
+      ],
+      [
+        238,
+        -601,
+        1.96
+      ]
+    ],
+    "avenue": [
+      [
+        242,
+        -583,
+        2.4
+      ],
+      [
+        204,
+        -554,
+        1.22
+      ]
+    ],
+    "west": [
+      [
+        174,
+        -78,
+        3
+      ],
+      [
+        256,
+        -125,
+        16
+      ]
+    ],
+    "westWing": [
+      [
+        216,
+        3,
+        8
+      ],
+      [
+        262,
+        -85,
+        13
+      ]
+    ],
+    "westParking": [
+      [
+        171,
+        -69,
+        12
+      ],
+      [
+        235,
+        -102,
+        3
+      ]
+    ],
+    "westRail": [
+      [
+        185,
+        -60,
+        1.62
+      ],
+      [
+        245,
+        -101,
+        9
+      ]
+    ],
+    "westLane": [
+      [
+        158,
+        -123,
+        2.1
+      ],
+      [
+        225,
+        -131,
+        7
+      ]
+    ],
+    "service": [
+      [
+        251,
+        -626,
+        8
+      ],
+      [
+        237,
+        -602,
+        1
+      ]
+    ],
+    "median": [
+      [
+        203,
+        -558,
+        1.6
+      ],
+      [
+        243,
+        -582,
+        1.4
+      ]
+    ],
+    "grad": [
+      [
+        473,
+        192,
+        3.2
+      ],
+      [
+        516,
+        235,
+        10
+      ]
+    ],
+    "gradSky": [
+      [
+        595,
+        189,
+        94
+      ],
+      [
+        515,
+        270,
+        7
+      ]
+    ],
+    "minxue": [
+      [
+        241,
+        61,
+        4
+      ],
+      [
+        205,
+        125,
+        10
+      ]
+    ],
+    "minxueSky": [
+      [
+        369,
+        54,
+        156
+      ],
+      [
+        233,
+        157,
+        6
+      ]
+    ],
+    "court": [
+      [
+        282,
+        117,
+        124
+      ],
+      [
+        225,
+        163,
+        10
+      ]
+    ],
+    "gradCorner": [
+      [
+        549,
+        197,
+        6
+      ],
+      [
+        514,
+        228,
+        9
+      ]
+    ],
+    "hotelSky": [
+      [
+        -670,
+        -637,
+        114
+      ],
+      [
+        -664,
+        -531,
+        6
+      ]
+    ],
+    "hotelEast": [
+      [
+        -555,
+        -550,
+        5
+      ],
+      [
+        -609,
+        -537,
+        9
+      ]
+    ],
+    "hotelCourt": [
+      [
+        -629,
+        -538,
+        2.1
+      ],
+      [
+        -655,
+        -538,
+        8
+      ]
+    ],
+    "bamboo": [
+      [
+        -435,
+        -201,
+        2.2
+      ],
+      [
+        -430,
+        -218,
+        1.6
+      ]
+    ],
+    "grove": [
+      [
+        -517,
+        -248,
+        3
+      ],
+      [
+        -531,
+        -275,
+        1
+      ]
+    ],
+    "bambooPath": [
+      [
+        -414,
+        -176,
+        4
+      ],
+      [
+        -401,
+        -152,
+        2
+      ]
+    ],
+    "hotelTop": [
+      [
+        -659,
+        -562,
+        158
+      ],
+      [
+        -664,
+        -530,
+        5
+      ]
+    ],
+    "hotelWest": [
+      [
+        -769,
+        -551,
+        5
+      ],
+      [
+        -729,
+        -539,
+        8
+      ]
+    ],
+    "kang": [
+      [
+        -379,
+        -963,
+        15
+      ],
+      [
+        -352,
+        -906,
+        10
+      ]
+    ],
+    "kangRoof": [
+      [
+        -436,
+        -968,
+        80
+      ],
+      [
+        -360,
+        -888,
+        12
+      ]
+    ],
+    "song": [
+      [
+        -364,
+        -636,
+        12
+      ],
+      [
+        -367,
+        -583,
+        10
+      ]
+    ],
+    "teacher": [
+      [
+        679,
+        832,
+        6
+      ],
+      [
+        658,
+        869,
+        8
+      ]
+    ],
+    "teacherSky": [
+      [
+        696,
+        799,
+        89
+      ],
+      [
+        722,
+        864,
+        9
+      ]
+    ],
+    "fence": [
+      [
+        178,
+        -65.8,
+        1.55
+      ],
+      [
+        254,
+        -123,
+        11
+      ]
+    ],
+    "parking": [
+      [
+        190,
+        -24,
+        3
+      ],
+      [
+        227,
+        -75,
+        1
+      ]
+    ],
+    "racks": [
+      [
+        204,
+        -31,
+        2
+      ],
+      [
+        208,
+        -48,
+        1.5
+      ]
+    ],
+    "arrival": [
+      [
+        259,
+        -613,
+        2
+      ],
+      [
+        232,
+        -598,
+        2
+      ]
+    ],
+    "strip": [
+      [
+        225,
+        -569,
+        2
+      ],
+      [
+        180,
+        -543,
+        1
+      ]
+    ],
+    "teacherFront": [
+      [
+        669,
+        851,
+        6
+      ],
+      [
+        655,
+        869,
+        11
+      ]
+    ],
+    "teacherBack": [
+      [
+        666,
+        897,
+        15
+      ],
+      [
+        658,
+        872,
+        9
+      ]
+    ],
+    "teacherRoof": [
+      [
+        644,
+        850,
+        34
+      ],
+      [
+        658,
+        867,
+        19
+      ]
+    ],
+    "teacherStreet": [
+      [
+        673,
+        850,
+        2
+      ],
+      [
+        658,
+        867,
+        6
+      ]
+    ],
+    "kangDetail": [
+      [
+        -351,
+        -887,
+        13
+      ],
+      [
+        -372,
+        -902,
+        10
+      ]
+    ],
+    "songRoof": [
+      [
+        -404,
+        -626,
+        38
+      ],
+      [
+        -372,
+        -587,
+        15
+      ]
+    ],
+    "bambooWalk": [
+      [
+        -538,
+        -267,
+        2
+      ],
+      [
+        -520,
+        -249,
+        2
+      ]
+    ]
+  },
+  "active": {
+    "welcome": [
+      "assets/buildings/zhishan_building.glb"
+    ],
+    "avenue": [
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/zhishan_building.glb"
+    ],
+    "west": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "westWing": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "westParking": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "westRail": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "westLane": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "service": [
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/zhishan_building.glb"
+    ],
+    "median": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb"
+    ],
+    "grad": [
+      "assets/buildings/grad_school.glb",
+      "assets/buildings/hongyi_building.glb",
+      "assets/buildings/minxue_building.glb"
+    ],
+    "gradSky": [
+      "assets/buildings/grad_school.glb",
+      "assets/buildings/hongyi_building.glb",
+      "assets/buildings/minxue_building.glb"
+    ],
+    "minxue": [
+      "assets/buildings/hongyi_building.glb",
+      "assets/buildings/library_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "minxueSky": [
+      "assets/buildings/grad_school.glb",
+      "assets/buildings/hongyi_building.glb",
+      "assets/buildings/library_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "court": [
+      "assets/buildings/grad_school.glb",
+      "assets/buildings/hongyi_building.glb",
+      "assets/buildings/library_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb",
+      "assets/buildings/rongyuan_east_dorms.glb"
+    ],
+    "gradCorner": [
+      "assets/buildings/grad_school.glb",
+      "assets/buildings/hongyi_building.glb",
+      "assets/buildings/library_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb",
+      "assets/buildings/rongyuan_east_dorms.glb"
+    ],
+    "hotelSky": [
+      "assets/buildings/intl_hotel.glb",
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/guiyuan_dorms.glb",
+      "assets/buildings/youyong_guan.glb"
+    ],
+    "hotelEast": [
+      "assets/buildings/intl_hotel.glb",
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/guiyuan_dorms.glb",
+      "assets/buildings/youyong_guan.glb"
+    ],
+    "hotelCourt": [
+      "assets/buildings/intl_hotel.glb",
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/guiyuan_dorms.glb",
+      "assets/buildings/youyong_guan.glb"
+    ],
+    "bamboo": [
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/meiyuan_dorms.glb",
+      "assets/buildings/guiyuan_dorms.glb"
+    ],
+    "grove": [
+      "assets/buildings/intl_hotel.glb",
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/meiyuan_dorms.glb",
+      "assets/buildings/guiyuan_dorms.glb"
+    ],
+    "bambooPath": [
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/meiyuan_dorms.glb",
+      "assets/buildings/guiyuan_dorms.glb"
+    ],
+    "hotelTop": [
+      "assets/buildings/intl_hotel.glb",
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/guiyuan_dorms.glb",
+      "assets/buildings/youyong_guan.glb"
+    ],
+    "hotelWest": [
+      "assets/buildings/intl_hotel.glb",
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/guiyuan_dorms.glb",
+      "assets/buildings/youyong_guan.glb"
+    ],
+    "kang": [
+      "assets/buildings/yayun_building.glb",
+      "assets/buildings/wuhuan_gym.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/zhuyuan_dorms.glb",
+      "assets/buildings/youyong_guan.glb",
+      "assets/buildings/golf_center.glb"
+    ],
+    "kangRoof": [
+      "assets/buildings/yayun_building.glb",
+      "assets/buildings/wuhuan_gym.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/zhuyuan_dorms.glb",
+      "assets/buildings/youyong_guan.glb",
+      "assets/buildings/golf_center.glb"
+    ],
+    "song": [
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/wuhuan_gym.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/guiyuan_dorms.glb",
+      "assets/buildings/zhuyuan_dorms.glb",
+      "assets/buildings/youyong_guan.glb",
+      "assets/buildings/golf_center.glb"
+    ],
+    "teacher": [
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "teacherSky": [
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "fence": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "parking": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "racks": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/bowen_building.glb",
+      "assets/buildings/zhishan_building.glb",
+      "assets/buildings/minxue_building.glb",
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "arrival": [
+      "assets/buildings/zhishan_building.glb"
+    ],
+    "strip": [
+      "assets/buildings/library_building.glb",
+      "assets/buildings/mingde_building.glb",
+      "assets/buildings/zhishan_building.glb"
+    ],
+    "teacherFront": [
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "teacherBack": [
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "teacherRoof": [
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "teacherStreet": [
+      "assets/buildings/rongyuan_west_dorms.glb"
+    ],
+    "kangDetail": [
+      "assets/buildings/yayun_building.glb",
+      "assets/buildings/wuhuan_gym.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/zhuyuan_dorms.glb",
+      "assets/buildings/golf_center.glb"
+    ],
+    "songRoof": [
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/wuhuan_gym.glb",
+      "assets/buildings/jiufan_canteen.glb",
+      "assets/buildings/guiyuan_dorms.glb",
+      "assets/buildings/zhuyuan_dorms.glb",
+      "assets/buildings/golf_center.glb"
+    ],
+    "bambooWalk": [
+      "assets/buildings/guoxue_building.glb",
+      "assets/buildings/guiyuan_dorms.glb"
+    ]
+  },
+  "grad-school": {
+    "loaded": {
+      "id": "grad-school",
+      "low": 5,
+      "lowVisible": 0,
+      "high": true,
+      "lowBodies": 0,
+      "lowTotal": 1,
+      "highBodies": 28
+    },
+    "unloaded": {
+      "id": "grad-school",
+      "low": 5,
+      "lowVisible": 5,
+      "high": false,
+      "lowBodies": 1,
+      "lowTotal": 1,
+      "highBodies": 0
+    }
+  },
+  "intl-hotel": {
+    "loaded": {
+      "id": "intl-hotel",
+      "low": 18,
+      "lowVisible": 0,
+      "high": true,
+      "lowBodies": 0,
+      "lowTotal": 1,
+      "highBodies": 79
+    },
+    "unloaded": {
+      "id": "intl-hotel",
+      "low": 18,
+      "lowVisible": 18,
+      "high": false,
+      "lowBodies": 1,
+      "lowTotal": 1,
+      "highBodies": 0
+    }
+  },
+  "captures": 40,
+  "procedural_lamp_on_sidewalk": 0,
+  "procedural_lamp_near_base_lamp": 0,
+  "min_lamp_gap_m": 13.276211426029555,
+  "base_lamps": 618,
+  "glb_sha256": "afb1b2208df6d7df23717d60ae0fde33eac8cf5032c8503a6c2c0a1bdcdd2b1c",
+  "request_failures": 0,
+  "page_error_count": 0,
+  "webgl_context_lost": 0,
+  "geometry": {
+    "trees_on_se_courts": 0,
+    "trees_too_close_to_wall": 0,
+    "min_trunk_to_wall_m": 3.0792168663109343,
+    "trees_on_sidewalk_corridor": 0,
+    "hard_on_asphalt_m2": 0.0,
+    "asphalt_coplanar_faces": 0,
+    "asphalt_overlap_m2": 0.0,
+    "asphalt_area_m2": 143080.70490749925,
+    "asphalt_triangles": 1235,
+    "hard_triangles": 93656,
+    "trees_tested": 1940,
+    "trees_on_paving": 67,
+    "bare_trees_on_hardscape": 0,
+    "procedural_lamp_on_sidewalk": 0,
+    "procedural_lamp_near_base_lamp": 0,
+    "min_lamp_gap_m": 13.276211426029555,
+    "lamp_count": 10
+  }
+}

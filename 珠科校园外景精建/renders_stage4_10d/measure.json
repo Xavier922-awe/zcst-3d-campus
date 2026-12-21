@@ -1,0 +1,40 @@
+{
+  "model": {
+    "trees_on_se_courts": 0,
+    "trees_too_close_to_wall": 0,
+    "min_trunk_to_wall_m": 3.0792168663109343,
+    "trees_on_sidewalk_corridor": 0,
+    "hard_on_asphalt_m2": 0.0,
+    "asphalt_coplanar_faces": 0,
+    "asphalt_overlap_m2": 0.0,
+    "asphalt_area_m2": 143080.77744186873,
+    "asphalt_triangles": 1235,
+    "hard_triangles": 95062,
+    "trees_tested": 1940,
+    "trees_on_paving": 67,
+    "bare_trees_on_hardscape": 0,
+    "procedural_lamp_on_sidewalk": 0,
+    "procedural_lamp_near_base_lamp": 0,
+    "min_lamp_gap_m": 13.276211426029555,
+    "lamp_count": 10
+  },
+  "decoded": {
+    "trees_on_se_courts": 0,
+    "trees_too_close_to_wall": 0,
+    "min_trunk_to_wall_m": 3.0792168663109343,
+    "trees_on_sidewalk_corridor": 0,
+    "hard_on_asphalt_m2": 0.0,
+    "asphalt_coplanar_faces": 0,
+    "asphalt_overlap_m2": 0.0,
+    "asphalt_area_m2": 143080.70490749925,
+    "asphalt_triangles": 1235,
+    "hard_triangles": 93656,
+    "trees_tested": 1940,
+    "trees_on_paving": 67,
+    "bare_trees_on_hardscape": 0,
+    "procedural_lamp_on_sidewalk": 0,
+    "procedural_lamp_near_base_lamp": 0,
+    "min_lamp_gap_m": 13.276211426029555,
+    "lamp_count": 10
+  }
+}

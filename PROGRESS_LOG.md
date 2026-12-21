@@ -739,3 +739,29 @@
 - **下一阶段（Stage 4.10d · 交 `gpt6.3astra` 一次性建模封板）**：
   - **P0 穿帮与还原度清零**：彻底删除全校 6 块蓝底高速龙门路牌（`refine_campus.py` L4792–4827）、根治东门迎新拱门/米黄板插穿绿篱与黑白杂点水磨石穿帮、对照实拍彻底重塑 **图书馆面向博文楼（西立面）及楼前白蓝竖管护栏/水泥车位/草坡**；
   - **P1 剩余 4 组建筑 1:1 封板**：吉林大学研究生院（`1306711839`）、西门旁国际交流中心绿瓦合院酒店（`20125196`）、实验楼（`1306620025`）、康园 1–2 / 松园 1–3 / 东北教师公寓（严格内收避让）+ 加密国学院竹林。
+
+---
+
+## Stage 4.10d（全校 1:1 3D 建模正式封板）：三大 P0 穿帮与图书馆西立面重塑、研究生院/绿瓦合院酒店/敏学楼/康松教师公寓全覆盖与竹林加密（2026-12-21）
+
+> 本阶段由 `gpt6.3astra` 完成全校最后一批 3D 穿帮清零与剩余建筑高精 1:1 补齐，经总控五维逐像素严审（放大验看高清单图 + 独立 `browser` 子代理 Chrome WebGL 实机 5 处人眼机位复验，0 报错）及用户拍板确认，**全校 1:1 3D 建模至此正式封板**，后续仅进入 Stage 4.11（前端 UI/光影/知识库）与 Stage 5（WebP+Draco 轻量化压制与公网发布）。
+
+### 1. 本阶段交付内容（`refine_campus.py`、`build_library_hero.py`、`build_extra_hero.py`、`game.js`）
+- **P0 三大实景穿帮彻底根治 + 图书馆西立面 1:1 重塑（`renders_stage4_10d\p0_cleanup_library_west_sm.png`）**：
+  - **清零 6 块虚假高速龙门蓝路牌**：彻底移除全校 6 处路口蓝底高速悬臂路牌（`blue_wayfinding_gantries = 0`）；
+  - **东门迎新服务区彻底清理**：消除迎新龙门与米黄板插穿绿篱问题（`welcome_arch_hedge_overlap = 0.0`、`welcome_arch_clear_m = 10.23m`），棚下地面由刺眼杂点水磨石替换为浅暖灰方砖，绿篱平滑连续无探出碎块；
+  - **图书馆面向博文楼（西立面）1:1 重建（`library_building.glb` `12.01 MB`）**：对照实拍补齐暖陶红砖竖肋与内凹浅灰楼层带、8 层通长玻璃回廊、深凹细格栅蓝灰中庭及点缀蓝釉方块、北侧副翼雨棚红毯台阶，以及楼前白色带蓝横条竖管护栏、水泥停车位、自行车架与自然草坡。
+- **P1 剩余 4 组建筑 1:1 全覆盖 & 国学院竹林加密（`renders_stage4_10d\grad_hotel_minxue_1to1_sm.png`、`dorms_bamboo_1to1_sm.png`）**：
+  - **吉林大学研究生院（`1306711839` → 新建 `grad_school.glb` `12.35 MB`，路距 `33.83m`）**：深棕红砖主体 + 西南弧形外廊与白色辐射屋顶花架 + 高耸蓝玻璃楼梯塔；
+  - **西门旁国际交流中心酒店 / 素食馆（`20125196` → 新建 `intl_hotel.glb` `17.36 MB`，路距 `8.42m`）**：多翼青绿琉璃瓦坡顶岭南合院酒店建筑群；
+  - **敏学楼 / 实验楼（`1306620025` → `minxue_building.glb` `13.66 MB`，路距 `24.28m`）**：青蓝玻璃角塔、红砖翼楼与分格采光中庭；
+  - **康园 1–2 / 松园 1–3 / 东北教师公寓（`zhuyuan_dorms.glb` `33.69 MB`，康园 2 栋净距 `2.78m`；教师公寓严格内收退让，吉林大路侧净距 `2.82m`）**：补齐阳台、窗洞与屋顶太阳能棚架细部；
+  - **国学院竹林小道加密**：竹丛增至 **`guoxue_bamboo = 328`**，沿汀步石板与木栈桥形成茂密竹林氛围。
+
+### 2. 总控五维验收结果与下一阶段（Stage 4.11 UI/光影/知识库）
+- **代码、哈希与门禁全绿**：13 个授权修改文件 + 2 个新增 Hero GLB（`grad_school.glb`、`intl_hotel.glb`），`py_compile` / `node --check` / `git diff --check` 全绿；**19/19 栋锁定 Hero GLB SHA-256 零变动**；5 栋新建/更新 Hero 100% 通过 `verify_hero_clearance.py`（`gates.json` 全 `pass: true`）；`RoadGate = 0`、`no_uv_meshes = 0`、`hard_on_asphalt_m2 = 0.0`、`asphalt_coplanar_faces = 0`、`bare_trees_on_hardscape = 0`、`trees_too_close_to_wall = 0`（最小树墙距 `3.08 m`）、`trees_on_sidewalk_corridor = 0`、`procedural_lamp_on_sidewalk = 0`、`nav_check.json` 31/31 地标 465/465 对全连通。
+- **独立实机验证**：独立 `browser` 子代理 Chrome WebGL 实机加载全部新旧 Hero HTTP 200，`0` 控制台/页面/网络报错，5 个核心人眼视角截图逐张核验通过。
+- **下一阶段（Stage 4.11 · 纯前端 UI/光影/知识库升级，锁定全部 25 个 `.glb` 与 Blender 源码零改动）**：
+  - 按用户定稿落地 **方案 3「海风极简」UI**（参考 `ui_proposals_stage4_11.html`）、**固定「晴朗上午 · 滨海日光」**（移除三时段切换与 `hdrSunset` 预加载）、**官方正版红校徽加载页**（`zcst_emblem_red_badge_512.png`）；
+  - 根治 `game.js` `EffectComposer`/`GTAOPass` 在 `画质: 高画质` 首帧加载及窗口缩放时偶发纯天空黑屏 Bug；
+  - 同步改色入口落地页（`index.html` + `style.css`）并合并 `knowledge.js` / `assistant.js` 迎新知识库纠偏与扩容补丁（`test_phase6_rag.mjs` 100% 通过）。

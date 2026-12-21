@@ -9,7 +9,7 @@ import bmesh
 from mathutils import Vector, Matrix
 
 ROOT = Path(__file__).parent
-(ROOT/"renders_stage4_10c_fix").mkdir(exist_ok=True)
+(ROOT/"renders_stage4_10d").mkdir(exist_ok=True)
 BASE = ROOT.parent / "珠科校园3D初版" / "珠海科技学院全校园初版.blend"
 OUT = ROOT / "珠海科技学院全校园外景精建.blend"
 TEX = ROOT / "textures"
@@ -1176,8 +1176,12 @@ def build_library_landmark(lib_obj, grounds_col, sign_b):
             for k in range(49):
                 p=site(side*(start+k*.25),-92)
                 major=k%12==0
-                plaza.block(p,u,.093 if major else .038,.067,1.17,.146,'石灰涂白')
-                if major:plaza.block(p+n_dir*.041,u,.065,.022,.66,.46,'奥运蓝')
+                for z,h,m in ((.146,.26,'石灰涂白'),(.406,.51,'奥运蓝'),(.916,.40,'石灰涂白')):
+                    plaza.block(p,u,.095 if major else .042,.065,h,z,m)
+        for j in range(16):
+            p=site(side*(49+.93*j),-84.7)
+            for d in (-.36,.36):plaza.circular(p+s_dir*d,.028,.145,.72,'冷灰金属',6)
+            plaza.block(p,s_dir,.78,.058,.058,.83,'冷灰金属')
         for y in (14,26):
             p=site(19*side,y)
             plaza.block(p,u,4.4,4.4,.47,.93,'水岸石')
@@ -1990,6 +1994,18 @@ for body in build:
     # No individual door numbers inferred for the northeast or A/B groups.
     corner = (1469350851 <= key <= 1469350860 or 1469345085 <= key <= 1469345090
               or key in (1469345101,1469345102,1469345103,1306711852,1306711853,1469345099,1469345100))
+    if 1469350851 <= key <= 1469350860:
+        # Inset the envelope before deriving windows. Retain the inland building line.
+        mw=body.matrix_world.copy()
+        inv=mw.inverted()
+        uv=Vector((.98,.2,0)).normalized()
+        for axis,lo,hi in ((uv,2.32 if key==1469350853 else 1.27 if key==1469350854 else .78,5.32 if key==1469350851 else .78),
+                           (Vector((-uv.y,uv.x,0)),2.18 if key==1469350854 else .78,1.28 if key==1469350851 else .78)):
+            projections=[(mw@v.co).dot(axis) for v in body.data.vertices]
+            a0,b0=min(projections),max(projections)
+            for vert,x0 in zip(body.data.vertices,projections):
+                vert.co=inv@((mw@vert.co)+axis*(lo-(lo+hi)*(x0-a0)/(b0-a0)))
+        body.data.update()
     if key in DORM_SETBACK:
         aa,ab,bb,dx,dy=DORM_SETBACK[key]
         mw=body.matrix_world.copy()
@@ -2816,7 +2832,7 @@ for body in build:
             for sy in (-0.42, 0.42):
                 additions.block(center + direction * (sx * size.x) + tang * (sy * size.y), direction, 0.36, 0.36, height, 0.04, "红砖")
 
-    if style == "dorm" and height >= 14.0:
+    if style == "dorm" and height >= 14.0 and not 1469350851<=key<=1469350860:
         # Iconic ZCST dorm stairwell/elevator red-brick core tower + rooftop solar collector rows (10.jpg, 11.jpg, zcst_27.jpg)
         dir_d = (longest[1] - longest[0]).normalized()
         tang_d = Vector((-dir_d.y, dir_d.x))
@@ -2836,7 +2852,7 @@ for body in build:
             # Two rows of tilted rooftop solar collector arrays along long axis
             for row_s in (-0.22, 0.22):
                 for s_i in range(max(3, int(u_len_d / 11.0))):
-                    su = -u_len_d * 0.36 + s_i * (u_len_d * 0.72 / max(1, int(u_len_d / 11.0) - 1))
+                    su = -u_len_d * 0.36 + s_i * (u_len_d * 0.72 / (max(3, int(u_len_d / 11.0)) - 1))
                     sp_c = obb_d + dir_d * su + tang_d * (row_s * v_len_d)
                     additions.slope(sp_c, dir_d, 6.4, 2.2, roofz + 0.15, 0.65, 0.08, "冷灰金属", "通透蓝玻璃")
 
@@ -2903,6 +2919,25 @@ for body in build:
                 for side4 in (-1,1):
                     b.block((a4+q4)*.5+d4.normalized()*side4*1.18+n4*.20,d4,.15,.36,
                             height-.68,.36,"松园粉砖" if key in (1469345101,1469345102,1469345103) else "红砖")
+    if 1469350851<=key<=1469350860 or 1469345101<=key<=1469345103:
+        a0,b0,n0=max(edges,key=lambda edge:(edge[1]-edge[0]).length)
+        axis0=(b0-a0).normalized()
+        L=(b0-a0).length
+        for j in range(1,floor_count):
+            basez=.84+j*floor_step
+            if basez+1.15>=roofz:continue
+            for z in (.12,.55,1.02):
+                b.wall_box(a0,axis0,n0,.48,L-.48,.17,.24,basez+z,basez+z+.055,'冷灰金属')
+            for k in range(1,int(L/2)):
+                b.wall_box(a0,axis0,n0,k*2-.04,k*2+.04,.17,.24,basez,basez+1.08,'窗框')
+            for k in range(3,int(L)-2,8):
+                for h in range(4):
+                    b.wall_box(a0,axis0,n0,k,k+1.12,.08,.23,basez+.24+.14*h,basez+.32+.14*h,'冷灰金属')
+        for k in range(3,int(L)-3,5):
+            pt=a0+axis0*k-n0*3.4
+            additions.block(pt,axis0,3.32,1.72,.36,roofz,'冷灰金属')
+            additions.block(pt,axis0,3.22,1.62,.09,roofz+.36,'通透蓝玻璃')
+            additions.block(pt,axis0,.05,1.64,.034,roofz+.45,'石灰白')
     if corner:
         name=label
     named = b.finish(name + " · 窗框与层间线 " + str(key), facades)
@@ -4764,76 +4799,14 @@ for rb_i, (rb_xy, rb_yaw) in enumerate(roadside_bench_spots):
         if not is_on_road(tb_xy.x, tb_xy.y, margin=0.5):
             spawn_instance(f"垃圾分类亭_{rb_i:02d}", proto_trash_bin, grp_trash_bins, (tb_xy.x, tb_xy.y, .188 if rb_i in (4,5) else .03), (1.0, 1.0, 1.0), rb_yaw, grounds)
 
-totem_b = Batch()
-totem_b.orig = Vector((0, 0, 0))
-guide_totems = [
-    (Vector((285.0, -155.0, 0.0)), Vector((0.866, -0.5, 0.0))),   # Library Plaza
-    (Vector((254.0, -608.0, 0.0)), Vector((0.866, -0.5, 0.0))),   # East Gate Avenue
-    (Vector((-469.0, -207.0, 0.0)), Vector((0.866, 0.5, 0.0))),   # Guoxueyuan
-    (Vector((-158.0, 22.0, 0.0)), Vector((0.78, 0.62, 0.0))),     # Meiyuan Dorms
-]
-for gt_pos, gt_n in guide_totems:
-    if is_on_road(gt_pos.x, gt_pos.y, margin=0.6):
-        gt_pos = gt_pos + gt_n * 2.5
-    gt_u = Vector((-gt_n.y, gt_n.x, 0.0)).normalized()
-    totem_b.block(gt_pos, gt_u, 1.55, 0.36, 0.14, 0.02, "水岸石")
-    totem_b.block(gt_pos - gt_u * 0.62, gt_u, 0.12, 0.16, 2.25, 0.16, "文化红")
-    totem_b.block(gt_pos + gt_u * 0.62, gt_u, 0.10, 0.16, 2.25, 0.16, "导览绿")
-    sign_batch.add_sign(gt_pos + Vector((0, 0, 1.56)), gt_n, 1.15, 1.38, SIGN_MATS["campus_map_green"], double_sided=True, depth=0.06)
-totem_b.finish("校园道路 · 导视立牌", grounds)
-
-
-# ==============================================================================
-# 6 Real #0b4da2 Blue Bilingual Campus Traffic Road Sign Gantries (图09, 20, 24)
-# & Collection 10 (迎新报到场景 near welcome=(242,-595))
-# ==============================================================================
-wf_b = Batch()
-wf_b.orig = Vector((0, 0, 0))
-wayfinding_spots = [
-    # 1. East Gate / Zhuke Avenue main intersection (图20 style: 珠科大路 / 丹桂路 / 紫薇路)
-    (Vector((266.0, -579.0, 0.0)), Vector((0.866, -0.5, 0.0)), "road_sign_dangui"),
-    # 2. Yefeng Lu / Cuirong Lu / Zijing Lu T-junction near Zhishan & Bowen (图09 style)
-    (Vector((210.0, -250.0, 0.0)), Vector((0.866, -0.5, 0.0)), "road_sign_yefeng"),
-    # 3. Bowen / Library Avenue junction (图20 style)
-    (Vector((185.0, -72.0, 0.0)), Vector((-0.866, 0.5, 0.0)), "road_sign_dangui"),
-    # 4. Mingde / Zhuke Dalu / Cuirong Lu junction (图24 style)
-    (Vector((70.0, -325.0, 0.0)), Vector((-0.5, 0.866, 0.0)), "road_sign_cuirong"),
-    # 5. West campus / Meiyuan junction (图09 style)
-    (Vector((-335.0, -210.0, 0.0)), Vector((0.866, 0.5, 0.0)), "road_sign_yefeng"),
-    # 6. Lanyuan / Canteen 1 junction (图24 style)
-    (Vector((-312.0, -820.0, 0.0)), Vector((0.5, 0.866, 0.0)), "road_sign_cuirong"),
-]
-for wf_pos, wf_n, wf_mat_key in wayfinding_spots:
-    if is_on_road(wf_pos.x, wf_pos.y, margin=0.6):
-        wf_pos = wf_pos + wf_n * 3.0
-    wf_u = Vector((-wf_n.y, wf_n.x, 0.0)).normalized()
-    # Heavy galvanized steel cantilever traffic gantry (post on right, truss bars mounted behind signboard)
-    post_p = wf_pos + wf_u * 1.95 - wf_n * 0.14
-    wf_b.circular(post_p, 0.16, 0.02, 0.36, "混凝土路缘", 10)
-    wf_b.circular(post_p, 0.11, 0.36, 4.45, "冷灰金属", 10)
-    # Upper & lower horizontal cantilever truss bars behind the signboard (zero front-face clipping)
-    wf_b.block(wf_pos + wf_u * 0.25 - wf_n * 0.14, wf_u, 3.65, 0.10, 0.12, 4.18, "冷灰金属")
-    wf_b.block(wf_pos + wf_u * 0.25 - wf_n * 0.14, wf_u, 3.65, 0.09, 0.10, 2.98, "冷灰金属")
-    # Blue-background bilingual highway-style signboard (2.85m x 1.78m)
-    sign_batch.add_sign(
-        wf_pos - wf_u * 0.15 + Vector((0, 0, 3.58)),
-        wf_n,
-        2.85,
-        1.78,
-        SIGN_MATS[wf_mat_key],
-        double_sided=True,
-        depth=0.07,
-    )
-wf_b.finish("校园路口 · 蓝底双语交通路牌龙门架", grounds)
-
 wel_b = Batch()
 wel_center = Vector((242.0, -595.0, 0.0))
 wel_b.orig = wel_center.copy()
 u_w = Vector((-0.8660254, 0.5, 0.0))
 n_w = Vector((0.5, 0.8660254, 0.0))
 
-plaza_w_c = wel_center - n_w * 4.5
-wel_b.block(plaza_w_c, u_w, 34.0, 11.5, 0.04, 0.01, "水磨石")
+plaza_w_c = wel_center - n_w * 7.4
+wel_b.block(plaza_w_c, u_w, 41.0, 13.0, 0.12, 0.012, "暖灰方砖")
 
 for t_i in range(4):
     tu = -10.5 + t_i * 7.0
@@ -4849,13 +4822,14 @@ for t_i in range(4):
         wel_b.block(t_pos + u_w * ch_x - n_w * 0.45, u_w, 0.46, 0.46, 0.46, 0.04, "黑灰立柱")
         wel_b.block(t_pos + u_w * ch_x - n_w * 0.64, u_w, 0.46, 0.08, 0.45, 0.50, "迎新棚蓝")
 
-arch_pos = Vector((252.0, -596.5, 0.0))
+welcome_axes=(u_w.copy(),n_w.copy())
+arch_pos = plaza_w_c-u_w*17.4
 wel_b.circular(arch_pos - n_w * 2.8, 0.14, 0.04, 4.0, "迎新棚蓝", 10)
 wel_b.circular(arch_pos + n_w * 2.8, 0.14, 0.04, 4.0, "迎新棚蓝", 10)
 wel_b.block(arch_pos, n_w, 6.2, 0.42, 0.36, 3.85, "立体金字")
 sign_batch.add_sign(arch_pos + Vector((0, 0, 3.42)), -u_w, 5.8, 0.96, SIGN_MATS["welcome_banner"], double_sided=True, depth=0.08)
 
-for bu, bn_off, b_rot in ((-14.2, 2.6, 0.25), (0.0, 2.8, 0.0), (14.2, 2.6, -0.25)):
+for bu, bn_off, b_rot in ((-12.3, 3.8, 0.25), (0.0, 2.8, 0.0), (14.2, 2.6, -0.25)):
     bd_pos = plaza_w_c + u_w * bu + n_w * bn_off
     bd_n = (Matrix.Rotation(b_rot, 3, "Z") @ n_w).normalized()
     bd_u = Vector((-bd_n.y, bd_n.x, 0.0)).normalized()
@@ -5442,7 +5416,7 @@ json.dump(out,sys.stdout)
                           input=json.dumps(inputs),text=True,capture_output=True)
     if result.returncode:raise RuntimeError(result.stderr)
     parts=json.loads(result.stdout)
-    (ROOT/'renders_stage4_10c_fix'/'landings.json').write_text(result.stdout,'utf8')
+    (ROOT/'renders_stage4_10d'/'landings.json').write_text(result.stdout,'utf8')
     mask=_TriGrid2D()
     paving=Batch()
     paving.orig=Vector((0,0,0))
@@ -5509,10 +5483,7 @@ def soil_edge(batch,c,u,outside,length,offset,width,top):
     a=c+outside*offset-u*(length/2)
     b=a+u*length
     batch.strip(a,b,width,top,'土缝')
-    a+=outside*(width/2)
-    b+=outside*(width/2)
-    if u.x*outside.y-u.y*outside.x>0:a,b=b,a
-    batch.quad((*a,.002),(*b,.002),(*b,top),(*a,top),'土缝')
+    # This soil seam sits below the pavement lip; only the top receives light.
 
 def continuous_walk(q):
     return (295<q.x<592 and 185<q.y<508 or -694<q.x<-395 and -623<q.y<-250
@@ -5597,18 +5568,25 @@ print('[RoadDetail]',len(audit),len(props))
 median=Batch()
 axis=Vector((-.8660254,.5))
 across=Vector((.5,.8660254))
+runs=[]
 for j in range(91):
     q=e+axis*(23+2*j)
     if any(abs((q-p).dot(axis))<3.6 and abs((q-p).dot(across))<14 for p in placed_crossings):continue
     if any(clearance.roads.contains(*(q+across*y),margin=.14) for y in (-2.14,0,2.14)):continue
-    median.block(q,axis,2.01,4.04,.64,.029,'花坛草')
-    for sign in (-1,1):
-        median.block(q+across*sign*2.1,axis,1.995,.18,.24,.035,'升旗台红石' if j%2 else '水岸石')
-    if j%5==0:
-        clipped_shrub(median,q,1.05,.85,.77,"嫩叶球")
+    if not runs or j!=runs[-1][-1]+1:runs.append([])
+    runs[-1].append(j)
+for run in runs:
+    q=e+axis*(23+run[0]+run[-1])
+    length=len(run)*2-.03
+    median.block(q,axis,length,4.04,.53,.03,'花坛草')
+    median.block(q,axis,length-.09,3.89,.13,.56,'绿篱青')
+    for side in (-1,1):
+        median.block(q+across*side*2.12,axis,length,.17,.22,.035,'水岸石')
+    for j in run[2::6]:
+        clipped_shrub(median,e+axis*(23+2*j),.84,.66,.5,'嫩叶球')
 median.finish('东门大道 · 修剪中分带',grounds)
 paint.finish("步道 · 花岗岩道缘与分级交通设施",grounds)
-(ROOT/'renders_stage4_10c_fix'/'crossings.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2),'utf8')
+(ROOT/'renders_stage4_10d'/'crossings.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2),'utf8')
 
 # GPU-Instanced Outdoor Canteen Umbrella Tables (外摆遮阳伞餐桌椅) & Smart Insulated Food Lockers (智能保温外卖柜)
 def build_proto_dining_umbrella():
@@ -7165,7 +7143,7 @@ build_stage4_10c_all()
 # then cut road and building masks once instead of discarding whole 3 m tiles.
 def garden_plan():
     import subprocess,shutil
-    folder=ROOT/'renders_stage4_10c_fix'
+    folder=ROOT/'renders_stage4_10d'
     program=r'''
 import json,sys,math,random
 from pathlib import Path
@@ -7493,9 +7471,10 @@ def build_gardens(plan):
     proto=B.finish('竹丛源',veg_col)
     mesh=proto.data
     bpy.data.objects.remove(proto,do_unlink=True)
-    for j,(x,y) in enumerate(rng.sample(plan['bamboo'],min(135,len(plan['bamboo'])))):
+    grove=make_instance_group('设施实例 · 竹林深处',grounds)
+    for j,(x,y) in enumerate(rng.sample(plan['bamboo'],min(328,len(plan['bamboo'])))):
         sc=rng.uniform(.78,.95)
-        spawn_instance('国学院翠竹_%03d'%j,mesh,group,(x,y,.02),(sc,sc,rng.uniform(.86,1.18)),j*2.4,veg_col)
+        spawn_instance('国学院翠竹_%03d'%j,mesh,group if j<135 else grove,(x,y,.02),(sc,sc,rng.uniform(.78,1.31)),j*2.4,veg_col if j<135 else grounds)
     B=Batch()
     B.orig=Vector((-515,-288,0))
     u=Vector((.8307,.5567)).normalized()
@@ -7750,7 +7729,7 @@ align_street_trees()
 def finish_paving():
     """Resolve the actual evaluated street footprint after every plaza and tree pass."""
     import shutil,subprocess
-    folder=ROOT/'renders_stage4_10c_fix'
+    folder=ROOT/'renders_stage4_10d'
     bpy.context.view_layer.update()
     trees=[o for o in veg_col.objects if o.type=='MESH' and o.parent in (grp_banyan,grp_palm)]
     rows=[]
@@ -7863,7 +7842,8 @@ wet=blocked.buffer(.19)
 patch=mouths.intersection(passage.buffer(3.2,quad_segs=3)).difference(s.union_all([wet,restricted,social,passage.buffer(.025),asphalt.buffer(.11)]))
 patch=s.union_all([v for v in s.get_parts(patch.buffer(-.18,quad_segs=2).buffer(.18,quad_segs=3)) if v.area>1.1]).simplify(.03)
 passage=s.union_all([passage,patch])
-hazard=s.union_all([wall_area.buffer(2.68),asphalt.buffer(1.28),passage.buffer(.48),restricted,base.buffer(1.38),entrances.buffer(2.9)])
+welcome=s.Polygon([(238.3-.866*i+.5*j,-601.41+.5*i+.866*j) for i,j in [(-22,-8),(22,-8),(22,8),(-22,8)]])
+hazard=s.union_all([welcome,wall_area.buffer(2.68),asphalt.buffer(1.28),passage.buffer(.48),restricted,base.buffer(1.38),entrances.buffer(2.9)])
 safe=s.union_all([hazard,blocked.buffer(1.2),points.buffer(2.25,quad_segs=4),asphalt.buffer(2.25)])
 s.prepare(safe)
 s.prepare(hazard)
@@ -7950,6 +7930,13 @@ print('Paving:',len(pits),len(moves),len(edges),len(rails),len(lamps),len(data['
             bpy.data.objects.remove(obj,do_unlink=True)
         else:
             apply_metric_tangent_uv(obj)
+    for ob in list(veg_col.objects):
+        if ob.parent not in (grp_hedge,grp_shrub,grp_flower):continue
+        v=ob.location-plaza_w_c
+        a=(ob.location.xy-Vector((287,-601))).dot(Vector((-.866,.5)))
+        b=(ob.location.xy-Vector((287,-601))).dot(Vector((.5,.866)))
+        if abs(v.dot(welcome_axes[0]))<22 and abs(v.dot(welcome_axes[1]))<8 or ob.parent==grp_hedge and 15<a<208 and abs(b)<20:
+            bpy.data.objects.remove(ob,do_unlink=True)
     for i,(x,y) in result['moves'].items():
         o=trees[int(i)]
         o.location.x=x
@@ -8040,7 +8027,7 @@ def roadside_paint():
             cache[key]=mesh
         ob.data=cache[key]
         stats[('palm' if palm else 'banyan') if roadside else 'natural']+=1
-    (ROOT/'renders_stage4_10c_fix'/'paint.json').write_text(json.dumps(stats))
+    (ROOT/'renders_stage4_10d'/'paint.json').write_text(json.dumps(stats))
 roadside_paint()
 
 # Export actual spawned tree coordinates so build_street_furniture.py only places stakes on existing trees
@@ -8049,7 +8036,7 @@ _tree_pts = [
     for ob in veg_col.objects
     if ob.type == "MESH" and any(k in ob.name for k in ("大王椰", "榕树", "椰树"))
 ]
-(ROOT / "renders_stage4_10c_fix/tree_positions.json").write_text(json.dumps(_tree_pts, ensure_ascii=False), encoding="utf-8")
+(ROOT / "renders_stage4_10d/tree_positions.json").write_text(json.dumps(_tree_pts, ensure_ascii=False), encoding="utf-8")
 
 # ==============================================================================
 # Cameras & Save Master Blend
@@ -8118,7 +8105,7 @@ for screen in bpy.data.screens:
             view.region_3d.view_distance = 3650
             view.shading.color_type = "MATERIAL"
             view.overlay.show_floor = False
-(ROOT / "renders_stage4_10c_fix/逐栋外景核对.json").write_text(json.dumps(refs, ensure_ascii=False, indent=2), encoding="utf-8")
+(ROOT / "renders_stage4_10d/逐栋外景核对.json").write_text(json.dumps(refs, ensure_ascii=False, indent=2), encoding="utf-8")
 prefs = bpy.context.preferences.filepaths
 save_version = prefs.save_version
 try:
